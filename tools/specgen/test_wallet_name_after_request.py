@@ -322,9 +322,15 @@ class NonHostPopAndOtherHostPaths(unittest.TestCase):
             {"do": "host", "request": "showaddr wpkh m/84h/1h/0h/0/0", "stop_at_prompt": True}
         )
         self.assertEqual(popup["state"], "wallet.address")
+        # the popup is the screen of the address asked for, at the index of its path
+        # (`WalletScreen(w, network, idx, branch_idx)`, src/apps/wallets/manager.py:719-722;
+        # measured on the oracle, 2026-12-26: "Receiving address #0"), over the screen that
+        # stands at index 1; the Rust model puts the same on the screen from what its wallet
+        # shows (`show_address`, rust/model/src/wallet_screens.rs:241-252) (#559)
+        self.assertEqual(popup["note"], "Receiving address #0")
         model.act(click(NEXT_ADDR))
         model.act(click(NEXT_ADDR))
-        self.assertEqual(model.vars["index"], 3)
+        self.assertEqual(model.vars["index"], 2)
 
         model.act(click(SETTINGS))
         model.act(click("Export wallet descriptor"))

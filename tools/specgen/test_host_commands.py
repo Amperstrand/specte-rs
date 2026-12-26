@@ -18,13 +18,16 @@ the calls between apps only (`set_mnemonic`) is the request of no app.
 """
 from __future__ import annotations
 
+import re
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 
-from specter_harness.spec import NO_KEY_REFUSED, SpecModel, load_spec  # noqa: E402
+from specter_harness.spec import (  # noqa: E402
+    NO_KEY_REFUSED, SpecModel, load_spec, python_int, read_derivation, read_verify_address,
+)
 
 GOOD = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
 WRONG_CHECKSUM = "abandon " * 11 + "abandon"
@@ -254,6 +257,200 @@ class WhatTheModelAnswers(unittest.TestCase):
                 self.assertEqual(self.model.state, "menu.init")
                 self.assertFalse(self.model.stack)
 
+    def test_a_request_too_short_is_answered_and_never_raised_on(self):
+        # #559: a screen would read parts of a request that are not there. Each command of the
+        # table by its word alone, on the device that holds the key: the line of the Rust model
+        # for those it answers with one, read from its code (`message::read`,
+        # rust/crypto/src/message.rs:123; `xpub`, rust/crypto/src/lib.rs:506; `checked`,
+        # :713; `derived_address`, :600; `psbt_bytes`, rust/crypto/src/sign.rs:153), and a screen
+        # for the others. `verify_address` is the word of no app of the legacy
+        # (`door-routing-by-word`, #506) and `getrandom` alone is entropy, which the Rust model
+        # makes and this model does not: the two are held to an answer only
+        lines = {
+            "signmessage": "error: Invalid data encoding",
+            "xpub": 'error: Invalid path: ""',
+            "addwallet": "error: Can't parse descriptor",
+            "showaddr": "error: Too many arguments",
+            "sign": "error: Invalid PSBT magic!",
+        }
+        words = [prefix for _, prefix in named(self.spec)]
+        self.assertGreaterEqual(len(words), 12)
+        for word in words:
+            for stop in (False, True):
+                with self.subTest(word=word, stop=stop):
+                    self.model = on_the_main_menu(self.spec)
+                    try:
+                        out = self.model.act({"do": "host", "request": word, "stop_at_prompt": stop})
+                    except Exception as exc:  # noqa: BLE001 - what this test forbids
+                        self.fail(f"{word!r} raises {type(exc).__name__}: {exc}")
+                    if word in lines:
+                        self.assertIsNone(out["screen"])
+                        self.assertEqual(self.model.host_result, lines[word])
+                        self.assertEqual(self.model.state, "menu.main")
+                        self.assertFalse(self.model.stack)
+                    else:
+                        self.assertTrue(out["screen"] is not None or self.model.host_result, "no screen, no answer")
+        # the same lines, by what is left of the request where a screen would have read more of it
+        for request, line in (("signmessage ", "error: Invalid data encoding"),
+                              ("signmessage m/84h/1h/0h/0/0", "error: Invalid data encoding"),
+                              ("xpub ", 'error: Invalid path: ""'),
+                              ("xpub M", 'error: Invalid path: "M"'),
+                              ("addwallet ", "error: Can't parse descriptor"),
+                              ("showaddr wpkh", "error: Too many arguments"),
+                              ("showaddr wpkh m/84h/1h/0h/0/0 x y", "error: Too many arguments"),
+                              ("sign ", "error: Invalid PSBT magic!"),
+                              ("sign psbt", "error: Invalid PSBT magic!")):
+            with self.subTest(request):
+                out = self.act(request)
+                self.assertIsNone(out["screen"])
+                self.assertEqual(self.model.host_result, line)
+                self.assertEqual(self.model.state, "menu.main")
+
+    def test_a_token_that_is_no_path_and_no_fingerprint_is_an_unknown_error(self):
+        # #559: `unhexlify(path[:8])` of the legacy raises for a token that is neither a path
+        # from `m` nor eight hex digits (src/apps/signmessage/signmessage.py:46-47), before the
+        # keystore is asked for its fingerprint, and its USB host answers an exception it does
+        # not know as "error: Unknown error" (src/hosts/usb.py:176-178; measured on the oracle,
+        # fa39eb7, 2026-12-26). The Rust model reads it the same way (`message::read`,
+        # rust/crypto/src/message.rs:334-336), on a device that holds a key and on one that holds
+        # none; a path it cannot read is answered the same line
+        for start, loaded in (("menu.main", True), ("menu.init", False)):
+            for token in ("zzz/84h/1h/0h/0/0", "73c5da0/84h/1h/0h/0/0", "M/84h/1h/0h/0/0",
+                          "zzzzzzzz/0/1", "m/zz/1h/0h/0/0"):
+                with self.subTest(start=start, token=token):
+                    self.model = SpecModel(self.spec, start=start, variables={"mnemonic_loaded": loaded})
+                    out = self.model.act({"do": "host", "request": f"signmessage {token} ascii:x", "confirm": "Confirm"})
+                    self.assertIsNone(out["screen"])
+                    self.assertEqual(self.model.host_result, "error: Unknown error")
+                    self.assertEqual(self.model.state, start)
+        errors = self.spec["commands"]["signmessage"]["errors"]
+        self.assertEqual(errors["malformed path"], "error: Unknown error")
+        self.assertEqual(errors["short"], "error: Invalid data encoding")
+
+    def test_an_address_is_verified_by_a_wallet_the_device_holds(self):
+        # #559: the address and the index are read before a wallet is looked for
+        # (`read_verify_address`, rust/model/src/crypto.rs:156-180; src/apps/wallets/manager.py:259-271,
+        # measured on the oracle, fa39eb7, 2026-12-26), and where none owns the address the line
+        # is answered without a screen (`find_wallet_from_address`, :801-824). A device with the
+        # PIN entered and no key holds no wallet either: the same line there, as the Rust model
+        # answers (`RealCrypto::verified_address`), where the legacy has its USB host off
+        # (src/specter.py:243-247). The lines carry no name of the class of the error
+        # (src/specter.py:716-719, src/hosts/usb.py:169-170)
+        address = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk"
+        not_found = f"error: Can't find wallet owning address {address}"
+        no_index = "error: Can't verify address with unknown index"
+        before_any_wallet = (
+            (f"bitcoin:{address}", no_index),
+            (f"bitcoin:{address}?foo=1", no_index),
+            ("index=0", no_index),
+            (f"bitcoin:{address}?index=abc", "error: Unknown error"),
+            (f"bitcoin:{address}?index=0?", "error: Unknown error"),
+        )
+        for start, loaded in (("menu.main", True), ("menu.init", False)):
+            for request, line in before_any_wallet:
+                with self.subTest(start=start, tail=request[-12:]):
+                    self.model = SpecModel(self.spec, start=start, variables={"mnemonic_loaded": loaded})
+                    out = self.model.act({"do": "host", "request": request, "confirm": "Close"})
+                    self.assertIsNone(out["screen"])
+                    self.assertEqual(self.model.host_result, line)
+                    self.assertEqual(self.model.state, start)
+        # no key, no wallet: the line of a wallet that is not found, with the address in it
+        self.model = SpecModel(self.spec, start="menu.init")
+        out = self.model.act({"do": "host", "request": f"bitcoin:{address}?index=0", "confirm": "Close"})
+        self.assertIsNone(out["screen"])
+        self.assertEqual(self.model.host_result, not_found)
+        self.assertEqual(self.model.state, "menu.init")
+        # the rows of the command table state the lines, without the name of the class
+        errors = self.spec["commands"]["verify_address"]["errors"]
+        self.assertEqual(errors, {"no index": no_index, "unknown": "error: Can't find wallet owning address <addr>",
+                                  "malformed": "error: Unknown error",
+                                  "no key": "error: Can't find wallet owning address <addr>"})
+
+    def test_a_request_for_an_address_opens_the_screen_of_the_wallet(self):
+        # #559: `showaddr` and a request to verify an address open the screen of the address in
+        # its wallet (`WalletScreen`, src/apps/wallets/screens.py:18-40; measured on the oracle,
+        # fa39eb7, 2026-12-26: "Receiving address #0" for m/84h/1h/0h/0/0, "Change address #5"
+        # for 73c5da0a/84h/1h/0h/1/5), and Close ends the request. The model holds no address
+        # and cannot tell which wallet owns the one asked for, so every such request reaches the
+        # screen and answers `success` on Close, as the Rust model does for its recorded wallet
+        # (`answer_signed` of the Rust model, rust/model/src/host.rs:356-364)
+        address = "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk"
+        not_found = f"error: Can't find wallet owning address {address}"
+        for request, place in (("showaddr wpkh m/84h/1h/0h/0/0", "Receiving address #0"),
+                               ("showaddr wpkh 73c5da0a/84h/1h/0h/1/5", "Change address #5"),
+                               (f"bitcoin:{address}?index=0", "Receiving address #0")):
+            for stop in (False, True):
+                with self.subTest(request, stop=stop):
+                    # the device holds a wallet: without one, none can own the address
+                    self.model = SpecModel(self.spec, start="menu.main", variables={"mnemonic_loaded": True, "wallets": ["Default"]})
+                    out = self.model.act({"do": "host", "request": request, "confirm": "Close", "stop_at_prompt": stop})
+                    # the snapshot is the one of the screen as it opened, on the two ways
+                    self.assertEqual((out["state"], out["note"], out["popup"]), ("wallet.address", place, True))
+                    if stop:
+                        self.assertIsNone(self.model.host_result)
+                        self.assertEqual(self.model.state, "wallet.address")
+                        self.model.act({"do": "click", "label": "Close"})
+                    self.assertEqual(self.model.host_result, "success")
+                    self.assertEqual(self.model.state, "menu.main")
+                    self.assertFalse(self.model.stack)
+        # the label of a button the screen does not show leaves the request waiting on the screen
+        model = SpecModel(self.spec, start="menu.main", variables={"mnemonic_loaded": True, "wallets": ["Default"]})
+        out = model.act({"do": "host", "request": "showaddr wpkh m/84h/1h/0h/0/0", "confirm": "Confirm"})
+        self.assertEqual(out["state"], "wallet.address")
+        self.assertIsNone(model.host_result)
+        self.assertTrue(model.in_host_request)
+        # no wallet on the device: none can own the address, answered without a screen
+        # (`verified_address` of the Rust model, with no wallet to look through)
+        out = self.act(f"bitcoin:{address}?index=0")
+        self.assertIsNone(out["screen"])
+        self.assertEqual(self.model.host_result, not_found)
+
+    def test_the_prompt_of_the_blinding_key_opens_where_the_device_is_unlocked(self):
+        # #559: the blinding-keys app of the legacy asks before it answers
+        # (src/apps/blindingkeys/app.py:43-49), and refuses before any screen only while its
+        # keystore is locked (:39-40); measured on the oracle (fa39eb7, 2026-12-26): the prompt
+        # "Confirm the action", a WIF of 52 characters on Confirm, "error: User cancelled" on Cancel
+        for stop in (False, True):
+            for label, expected in (("Confirm", "a wif"), ("Cancel", "error: User cancelled")):
+                with self.subTest(stop=stop, label=label):
+                    self.model = on_the_main_menu(self.spec)
+                    out = self.model.act({"do": "host", "request": "slip77", "confirm": label, "stop_at_prompt": stop})
+                    self.assertEqual((out["screen"], out["title"]), ("Prompt", "Confirm the action"))
+                    if stop:
+                        self.assertEqual(self.model.state, "prompt.slip77")
+                        self.assertIsNone(self.model.host_result)
+                        self.model.act({"do": "click", "label": label})
+                    answer = self.model.host_result
+                    if expected == "a wif":
+                        self.assertTrue(re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{51}L", answer), answer)
+                    else:
+                        self.assertEqual(answer, expected)
+                    self.assertEqual(self.model.state, "menu.main")
+                    self.assertFalse(self.model.stack)
+
+    def test_the_lines_of_the_command_table_carry_no_name_of_the_class_of_the_error(self):
+        # #559: the legacy raises the errors of its wallets app again as `HostError` of their
+        # message (src/specter.py:716-719), and its USB host answers "error: " and the message
+        # alone (src/hosts/usb.py:169-170); measured on the oracle (fa39eb7, 2026-12-26)
+        table = self.spec["commands"]
+        for cmd_id, key, line in (
+            ("addwallet", "duplicate", "error: Wallet with this descriptor already exists"),
+            ("addwallet", "network", "error: Some keys don't belong to the <network> network!"),
+            ("addwallet", "parse", "error: Can't parse descriptor"),
+            ("sign", "magic", "error: Invalid PSBT magic!"),
+            ("sign", "no sigs", "error: We didn't add any signatures!\n\nMaybe you forgot to import the wallet?\n\n"
+                                "Scan the wallet descriptor to import it."),
+            ("verify_address", "no index", "error: Can't verify address with unknown index"),
+            ("verify_address", "unknown", "error: Can't find wallet owning address <addr>"),
+            ("showaddr", "arguments", "error: Too many arguments"),
+        ):
+            with self.subTest(cmd_id=cmd_id, key=key):
+                self.assertEqual(table[cmd_id]["errors"][key], line)
+        for cmd_id in ("addwallet", "sign", "verify_address"):
+            for key, line in table[cmd_id]["errors"].items():
+                self.assertFalse(line.startswith("error: Wallet error:"), (cmd_id, key, line))
+            self.assertNotIn("Wallet error:", table[cmd_id]["response"])
+
     def test_the_refusal_shows_what_follows_the_first_240_bytes_of_the_request(self):
         # `stream.read(240)` of the door of the mnemonic, then `stream.read(100)` of the
         # refusal (src/specter.py:653, :707): a request of 240 bytes or fewer leaves
@@ -264,6 +461,60 @@ class WhatTheModelAnswers(unittest.TestCase):
             with self.subTest(len(request)):
                 self.act(request)
                 self.assertEqual(self.model.host_result, REFUSAL % left)
+
+
+class HowTheRequestIsRead(unittest.TestCase):
+    """The three readers the Rust model has, as the spec model ports them (#559)."""
+
+    def test_a_derivation_path_is_read_as_the_steps_of_the_legacy(self):
+        # `path::parse`, rust/wallet/src/path.rs:50-85: `m`, the steps in decimal, `h`, `H` or `'`
+        # for a hardened one, a trailing `/` ignored, a path that does not begin with `m` read
+        # all the same (measured on the oracle, 2026-12-26: `xpub 0` answers the key of m/0)
+        self.assertEqual(read_derivation("m"), [])
+        self.assertEqual(read_derivation("m/"), [])
+        self.assertEqual(read_derivation("m/84h/1h/0h"), [0x80000054, 0x80000001, 0x80000000])
+        self.assertEqual(read_derivation("m/84H/1'/0"), [0x80000054, 0x80000001, 0])
+        self.assertEqual(read_derivation("0"), [0])
+        self.assertEqual(read_derivation("m/ 1 /2"), [1, 2])
+        # no path: the line of a bad path
+        for path in ("", "M", "zzz", "m//1", "m/1h2", "m/0x1", "m/1_0", "m/h"):
+            with self.subTest(path):
+                with self.assertRaises(ValueError):
+                    read_derivation(path)
+        # a step beyond the range of an index is read by the legacy, which fails later where the
+        # key is derived, as the device does not know the exception (measured: `error: Unknown error`)
+        for path in ("-1", "m/2147483648h", "m/4294967296"):
+            with self.subTest(path):
+                with self.assertRaises(OverflowError):
+                    read_derivation(path)
+
+    def test_an_index_is_read_as_micropython_reads_an_integer(self):
+        # `python_int`, rust/model/src/crypto.rs:233-255: the blanks of ASCII, a sign, digits,
+        # the blanks again; no underscore and no prefix of a base
+        self.assertEqual([python_int(text) for text in ("5", " 12 ", "+7", "-3", "007", "0")], [5, 12, 7, -3, 7, 0])
+        for text in ("", " ", "0x5", "1_0", "1h", "abc", "--1", "1 2"):
+            with self.subTest(text):
+                with self.assertRaises(ValueError):
+                    python_int(text)
+
+    def test_an_address_and_its_index_are_read_before_a_wallet_is_looked_for(self):
+        # `read_verify_address`, rust/model/src/crypto.rs:156-180; src/apps/wallets/manager.py:259-271
+        self.assertEqual(read_verify_address("bitcoin:A?index=0"), ("A", 0))
+        self.assertEqual(read_verify_address("BITCOIN:A?foo=1&index=5"), ("A", 5))
+        self.assertEqual(read_verify_address("A?index=1&index=0"), ("A", 1))
+        self.assertEqual(read_verify_address("bitcoin:bitcoin:A?index=+1"), ("A", 1))
+        self.assertEqual(read_verify_address("bitcoin:bitcoin:A?index= 1 "), ("A", 1))
+        self.assertEqual(read_verify_address("A?index=1&index=0"), ("A", 1))
+        # a query that carries no `index=` names none, where the address part does carry the text
+        self.assertEqual(read_verify_address("index=0?foo=1"), ("index=0", None))
+        for request in ("A", "A?foo=1", "index=0"):
+            with self.subTest(request):
+                with self.assertRaises(LookupError):
+                    read_verify_address(request)
+        for request in ("A?index=abc", "A?index=0?", "A?index=0x5"):
+            with self.subTest(request):
+                with self.assertRaises(ValueError):
+                    read_verify_address(request)
 
 
 if __name__ == "__main__":

@@ -13,7 +13,10 @@ by side.
 The page is compared by a step of the gate (`tools/gate.sh`, after the Robot run of the spec
 model), and `--write` as well as `--check` first hold `requirements()`: what the model must
 answer whatever the page says. Among it, at `PIN entered, no key`, what the Rust model answers
-there: the two columns must agree on every command that needs a key (`keyless`).
+there: the two columns must agree on every command that needs a key (`keyless`); a request
+too short for what a screen would read of it is answered, never raised on (`too_short`); where
+the device is unlocked to its host, the screen a request opens is the one the Rust model opens
+(`screens_opened`).
 """
 
 from __future__ import annotations
@@ -264,6 +267,7 @@ def page() -> str:
 REFUSAL = "error: Device is locked"
 UNLOCKED = 3  # `at(3)`: unlocked, on the main menu, a key loaded
 NO_KEY = 2  # `at(2)`: the PIN entered, no key in RAM (the init menu)
+UNLOCKED_AGAIN = 5  # `at(5)`: unlocked again after `Lock device`
 
 
 def card_switch(model: SpecModel) -> None:
@@ -343,6 +347,76 @@ def keyless() -> None:
         raise SystemExit(f"signmessage for a path behind a fingerprint at {where}: screen {screen!r}, answer {answer!r}")
 
 
+def too_short() -> None:
+    """A request too short for what a screen would read of it is answered, never raised on
+    (#559): every command of the table by its word alone, on the unlocked device, and the forms
+    the Rust model answers with a line of its own answered with that line, read from its code,
+    which each line names. `verify_address` by its word alone is not among the lines: the legacy
+    has no app of that name (`door-routing-by-word`, #506), and the two models differ there
+    already; `getrandom` alone is answered `success` where the Rust model answers entropy."""
+    where = PLACES[UNLOCKED][0]
+    spec = load_spec()
+    words = sorted(cid for cid, c in spec["commands"].items()
+                   if c.get("prefix") and not str(c["prefix"]).startswith("(")
+                   and "cross-app only" not in str(c.get("app", "")))
+    if len(words) < 12:
+        raise SystemExit(f"the table gives a prefix to {len(words)} commands only")
+    lines = {
+        "signmessage": "error: Invalid data encoding",  # `message::read`, rust/crypto/src/message.rs:123
+        "xpub": 'error: Invalid path: ""',  # `xpub`, rust/crypto/src/lib.rs:506
+        "addwallet": "error: Can't parse descriptor",  # `checked`, rust/crypto/src/lib.rs:713
+        "showaddr": "error: Too many arguments",  # `derived_address`, rust/crypto/src/lib.rs:600
+        "sign": "error: Invalid PSBT magic!",  # `psbt_bytes`, rust/crypto/src/sign.rs:153
+    }
+    for word in words:
+        try:
+            screen, answer = asked(at(UNLOCKED), word, "Confirm")
+        except Exception as exc:  # a request of a host is answered, whatever its length
+            raise SystemExit(f"{word}, its word alone, at {where}: {type(exc).__name__}: {exc}")
+        if screen is None and not answer or answer.startswith("(no answer"):
+            raise SystemExit(f"{word}, its word alone, at {where}: no screen, no answer")
+        if word in lines and (screen is not None or answer != lines[word]):
+            raise SystemExit(f"{word}, its word alone, at {where}: screen {screen!r}, answer {answer!r}, "
+                             f"where the Rust model answers {lines[word]!r} without a screen")
+    # a token that is neither a path from `m` nor eight hex digits: an exception the device does
+    # not know, before a key is asked for and before the fingerprint is compared (`message::read`,
+    # rust/crypto/src/message.rs:334), on a device that holds a key and on one that holds none
+    for place in (NO_KEY, UNLOCKED):
+        for token in ("zzz/84h/1h/0h/0/0", "73c5da0/84h/1h/0h/0/0", "M/84h/1h/0h/0/0"):
+            screen, answer = asked(at(place), f"signmessage {token} ascii:x", "Confirm")
+            if screen is not None or answer != "error: Unknown error":
+                raise SystemExit(f"signmessage {token} ascii:x at {PLACES[place][0]}: screen {screen!r}, answer {answer!r}")
+
+
+def screens_opened() -> None:
+    """Where the device is unlocked to its host, a request that shows a screen shows the screen
+    the Rust model shows (#559): the address of a wallet for `showaddr` and `verify_address`,
+    the prompt of the blinding key for `slip77`. The cells of the page of the Rust model are
+    held whole where this model answers what it answers (`verify_address`, `slip77`), and by the
+    screen they name for `showaddr`, whose address this model does not hold. At `PIN entered,
+    no key`, `verify_address` is held to the page whole as well: no wallet there, no screen."""
+    requests = dict(commands(AN_ADDRESS))
+    rust = column(RUST_PAGE.read_text(), NO_KEY)
+    mine = said_at(NO_KEY, "verify_address", requests["verify_address"])
+    there = rust.get("verify_address", ("",))[0]
+    if mine != there or "`" in mine:
+        raise SystemExit(f"verify_address at {PLACES[NO_KEY][0]}: the Python spec model answers {mine!r}; "
+                         f"the Rust model answers {there!r}")
+    for place in (UNLOCKED, UNLOCKED_AGAIN):
+        rust = column(RUST_PAGE.read_text(), place)
+        for cmd in ("showaddr", "verify_address", "slip77"):
+            mine = (said_at(place, cmd, requests[cmd]), said_in_words(place, cmd, requests[cmd]))
+            there = rust.get(cmd)
+            if not there or len(there) != 2:
+                raise SystemExit(f"{cmd} at {PLACES[place][0]}: the page of the Rust model has {there!r}")
+            if cmd == "showaddr":
+                mine = tuple(cell.split(":", 1)[0] for cell in mine)
+                there = tuple(cell.split(":", 1)[0] for cell in there)
+            if mine != there:
+                raise SystemExit(f"{cmd} at {PLACES[place][0]}: the Python spec model answers {mine}; "
+                                 f"the Rust model answers {there}")
+
+
 def requirements() -> None:
     """What the model must answer, whoever writes the page: no signature, no xpub, no
     fingerprint, no descriptor and no mnemonic leaves a device that is not unlocked, and nothing
@@ -360,6 +434,10 @@ def requirements() -> None:
             raise SystemExit(f"getlabel at {PLACES[place][0]}: the device is closed there")
     # the PIN entered and no key in RAM: what the Rust model answers there, nothing that needs a key
     keyless()
+    # a request too short to be read faults nobody, and a screen a request opens is the one the
+    # Rust model opens (#559)
+    too_short()
+    screens_opened()
     # the way to another smartcard locks the keystore before it asks for the PIN
     model = at(UNLOCKED)
     card_switch(model)

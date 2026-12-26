@@ -53,9 +53,10 @@
       "gui": [],
       "errors": {
         "bad path": "error: Invalid path: \"...\"",
+        "unknown": "error: Unknown error",
         "no key": "error: Device is locked"
       },
-      "note": "a device that holds no key answers `error: Device is locked` first, before the path is read, with the PIN entered and no key in RAM (`mnemonic_loaded` false) as well as where the device is closed to its host (#507); the legacy with no key answers \"error: Keystore is not ready\" for a path that parses (src/keystore/ram.py:114-116, answered src/hosts/usb.py:169-170) and the line of a bad path otherwise (src/apps/xpubs/xpubs.py:268-273), and nothing at all on the wire in the menu of that place, its USB host being off (src/specter.py:243-247)",
+      "note": "a path that is no path is refused with its line before anything is shown, the path as the device read it between the quotes, nothing included (src/apps/xpubs/xpubs.py:267-273); a step beyond the range of an index is not refused there, where the path is only split and read, but where the key is derived, by an exception the device does not know (measured on the oracle, fa39eb7, 2026-12-26: `xpub` answers \"error: Invalid path: \\\"\\\"\", `xpub M` \"error: Invalid path: \\\"M\\\"\", `xpub m/4294967296` \"error: Unknown error\"; the Rust wallet answers its bad-path line for that step too, `path::parse`, rust/wallet); a device that holds no key answers `error: Device is locked` first, before the path is read, with the PIN entered and no key in RAM (`mnemonic_loaded` false) as well as where the device is closed to its host (#507); the legacy with no key answers \"error: Keystore is not ready\" for a path that parses (src/keystore/ram.py:114-116, answered src/hosts/usb.py:169-170) and the line of a bad path otherwise (src/apps/xpubs/xpubs.py:268-273), and nothing at all on the wire in the menu of that place, its USB host being off (src/specter.py:243-247)",
       "example": {
         "request": "xpub m/44h/1h/0h",
         "response": "tpubDC5FSnBiZDMmhiuCmWAYsLwgLYrrT9rAqvTySfuCCrgsWz8wxMXUS9Tb9iVMvcRbvFcAHGkMD5Kx8koh4GquNGNTfohfk7pgjhaPCdXpoba"
@@ -80,18 +81,18 @@
       "app": "wallets",
       "prefix": "addwallet",
       "request": "addwallet <name>&<descriptor>  (also detected without prefix: payload containing & tr( wsh( sh( and no ?)",
-      "response": "success | error: User cancelled | error: Wallet error: ...",
+      "response": "success | error: User cancelled | error: ...",
       "gui": [
         "wallet.confirm",
         "prompt.wallet_nokey (only when no key is ours)"
       ],
       "errors": {
         "no key": "error: Device is locked",
-        "duplicate": "error: Wallet error: Wallet with this descriptor already exists",
-        "network": "error: Wallet error: Some keys don't belong to the <network> network!",
-        "parse": "error: Wallet error: Can't parse descriptor"
+        "duplicate": "error: Wallet with this descriptor already exists",
+        "network": "error: Some keys don't belong to the <network> network!",
+        "parse": "error: Can't parse descriptor"
       },
-      "note": "a device that holds no key answers `error: Device is locked` before any screen, with the PIN entered and no key in RAM (`mnemonic_loaded` false) as well as where the device is closed to its host, where every command answers it (#553): whether one of the keys of the descriptor is the device's is asked of the wallet, which asks for the fingerprint of the key (`RealCrypto::check_wallet`, `RealCrypto::owns`, rust/crypto), and a wallet that refuses is answered with its refusal; the legacy has no line of the kind at that place: its USB host is off in the menu of that place (src/specter.py:243-247)",
+      "note": "the lines of the errors of the wallets app carry no name of the class of the error: the legacy raises them again as `HostError` of their message (src/specter.py:716-719) and its USB host answers \"error: \" and the message alone (src/hosts/usb.py:169-170); measured on the oracle (fa39eb7, 2026-12-26): `error: Wallet with this descriptor already exists`, `error: Some keys don't belong to the Regtest network!`, and for a descriptor it cannot read `error: Can't parse descriptor`, two newlines and the text of its descriptor library (src/apps/wallets/manager.py:772: \"Invalid descriptor (starts with 'foo')\" for `addwallet foo`), where the Rust wallet answers the class alone (`check_wallet`, rust/crypto); a device that holds no key answers `error: Device is locked` before any screen, with the PIN entered and no key in RAM (`mnemonic_loaded` false) as well as where the device is closed to its host, where every command answers it (#553): whether one of the keys of the descriptor is the device's is asked of the wallet, which asks for the fingerprint of the key (`RealCrypto::check_wallet`, `RealCrypto::owns`, rust/crypto), and a wallet that refuses is answered with its refusal; the legacy has no line of the kind at that place: its USB host is off in the menu of that place (src/specter.py:243-247)",
       "source": "src/apps/wallets/manager.py:252"
     },
     {
@@ -109,10 +110,11 @@
       ],
       "errors": {
         "no key": "error: Device is locked",
-        "invalid": "error: Wallet error: Invalid PSBT:",
-        "no sigs": "error: Wallet error: We didn't add any signatures!"
+        "magic": "error: Invalid PSBT magic!",
+        "invalid": "error: Invalid PSBT:\n\n<message of the parser of the device>",
+        "no sigs": "error: We didn't add any signatures!\n\nMaybe you forgot to import the wallet?\n\nScan the wallet descriptor to import it."
       },
-      "note": "a device that holds no key answers `error: Device is locked` before any screen and before the PSBT is read, with the PIN entered and no key in RAM (`mnemonic_loaded` false) as well as where the device is closed to its host, where every command answers it (#553): the review asks the wallet for the fingerprint of the key first (`RealCrypto::review`, `RealCrypto::active_fingerprint`, rust/crypto), and a request the wallet refuses gets no screen; the legacy has no line of the kind at that place: its USB host is off in the menu of that place (src/specter.py:243-247)",
+      "note": "the lines of the errors of the wallets app carry no name of the class of the error (src/specter.py:716-719, src/hosts/usb.py:169-170); measured on the oracle (fa39eb7, 2026-12-26): `error: Invalid PSBT magic!` for a payload that is no PSBT; `error: Invalid PSBT:`, two newlines and the text of the PSBT parser of the legacy for bytes under its magic that make no PSBT (\"Invalid PSBT:\\n\\nGlobal TX field is required in PSBTv0\" for the five magic bytes and three separators, src/apps/wallets/manager.py:314-315), where the Rust wallet answers the class alone (`Invalid PSBT:\\n\\nthe bytes are not a PSBT`, rust/crypto/src/sign.rs); `error: We didn't add any signatures!` and its two lines for a transaction whose inputs belong to no wallet of the device (src/apps/wallets/manager.py:1033-1034); a device that holds no key answers `error: Device is locked` before any screen and before the PSBT is read, with the PIN entered and no key in RAM (`mnemonic_loaded` false) as well as where the device is closed to its host, where every command answers it (#553): the review asks the wallet for the fingerprint of the key first (`RealCrypto::review`, `RealCrypto::active_fingerprint`, rust/crypto), and a request the wallet refuses gets no screen; the legacy has no line of the kind at that place: its USB host is off in the menu of that place (src/specter.py:243-247)",
       "source": "src/apps/wallets/manager.py:209",
       "example": {
         "request": "sign cHNidP8BAHECAAAAAQWaIPxj7qSA0cbaKKz5Lk43V/8/FZeQw+IQ2tV6eJnbAAAAAAD9////AgfVTQUAAAAAFgAUUzfXvW1SC/+493dPMkR+9Ua1+7mAlpgAAAAAABYAFCwSoUTerJLG437IpfbWF8DgWx6kAAAAAAABAR8Kl+YFAAAAABYAFC80qhzwClOwVaKRoDp9RfCmmItSIgYDXUnszVTQCZ5DZ2J3x6bUYl1hHaiKXfSb+VF6d5Gnd6UYc8XaClQAAIABAACAAAAAgAEAAAAAAAAAACICAzra7/AYOHv1KHXP0Kgv8paA8ELhUBDLW3FrKXZzZpg2GHPF2gpUAACAAQAAgAAAAIABAAAAAgAAAAAA",
@@ -130,9 +132,10 @@
         "wallet.address (popup, Close returns the address)"
       ],
       "errors": {
+        "arguments": "error: Too many arguments",
         "no key": "error: Device is locked"
       },
-      "note": "a device that holds no key answers `error: Device is locked` before any screen, with the PIN entered and no key in RAM (`mnemonic_loaded` false) as well as where the device is closed to its host, where every command answers it (#553): the address is derived from the key of the device at the path before a wallet is looked for (`RealCrypto::show_address`, `RealCrypto::derived_address`, rust/crypto); the legacy has no line of the kind at that place: its USB host is off in the menu of that place (src/specter.py:243-247), and its wallets app, given a keystore that holds no key, asks the keystore for the key at the path before any screen (src/apps/wallets/manager.py:707-708) and is refused \"Keystore is not ready\" (src/keystore/ram.py:114-116), which the USB host answers \"error: Keystore is not ready\" (src/hosts/usb.py:169-170)",
+      "note": "the command is read as the script type, the path and, for a script of several keys, the redeem script: fewer than two parts, or more than three, are refused with `error: Too many arguments` before anything else (src/apps/wallets/manager.py:276-283; measured on the oracle, 2026-12-26: `showaddr`, `showaddr wpkh` and a fourth part answer it), the line the Rust wallet answers too (`derived_address`, rust/crypto); where the path names a step no wallet of the device owns, the legacy answers `error: Can't find wallet owning address <address>` without a screen (measured: `showaddr wpkh m/84h/1h/0h/5/0`), which the models do not: the spec model holds no wallet that owns an address and opens its screen; a device that holds no key answers `error: Device is locked` before any screen, with the PIN entered and no key in RAM (`mnemonic_loaded` false) as well as where the device is closed to its host, where every command answers it (#553): the address is derived from the key of the device at the path before a wallet is looked for (`RealCrypto::show_address`, `RealCrypto::derived_address`, rust/crypto); the legacy has no line of the kind at that place: its USB host is off in the menu of that place (src/specter.py:243-247), and its wallets app, given a keystore that holds no key, asks the keystore for the key at the path before any screen (src/apps/wallets/manager.py:706-707) and is refused \"Keystore is not ready\" (src/keystore/ram.py:114-116), which the USB host answers \"error: Keystore is not ready\" (src/hosts/usb.py:169-170)",
       "source": "src/apps/wallets/manager.py:275"
     },
     {
@@ -145,9 +148,12 @@
         "wallet.address (popup)"
       ],
       "errors": {
-        "no index": "error: Wallet error: Can't verify address with unknown index",
-        "unknown": "error: Wallet error: Can't find wallet owning address <addr>"
+        "no index": "error: Can't verify address with unknown index",
+        "unknown": "error: Can't find wallet owning address <addr>",
+        "malformed": "error: Unknown error",
+        "no key": "error: Can't find wallet owning address <addr>"
       },
+      "note": "the address and the index are read from the request before any screen: the scheme `bitcoin:` taken off (the legacy takes it anywhere in the request, src/apps/wallets/manager.py:259-260), no `index=` or no `?` answers `error: Can't verify address with unknown index`, an index that is no number is an exception the device does not know (`error: Unknown error`), and both are answered before a wallet is looked for (measured on the oracle, fa39eb7, 2026-12-26: `bitcoin:<address>` and `bitcoin:<address>?foo=1` answer the first; `bitcoin:<address>?index=abc` the second, on its simulator with the text of the exception); the lines carry no name of the class of the error (src/specter.py:716-719, src/hosts/usb.py:169-170); where no wallet of the device owns the address at that index, `error: Can't find wallet owning address <addr>` is answered without a screen (measured: `index=1`, and the address of another wallet), as the Rust wallet answers (`verified_address`, rust/crypto); a device that holds the PIN entered and no key holds no wallet either, so it answers that same line there, where the Rust model answers it (`RealCrypto::verified_address`), the legacy having its USB host off in the menu of that place (src/specter.py:243-247); otherwise the screen of the address opens (measured: WalletScreen, \"Receiving address #0\", Close: `success`)",
       "source": "src/apps/wallets/manager.py:260"
     },
     {
@@ -160,11 +166,13 @@
         "prompt.signmessage"
       ],
       "errors": {
+        "short": "error: Invalid data encoding",
+        "malformed path": "error: Unknown error",
         "fingerprint": "error: Not my fingerprint",
         "encoding": "error: Invalid message encoding!",
         "no key": "error: Device is locked"
       },
-      "note": "the app reads the path and message after the prefix: a path that does not begin with `m` must begin with the device's fingerprint (src/apps/signmessage/signmessage.py:46-49), checked before the message, and a message that begins with neither `ascii:` nor `base64:` is refused before any screen (src/apps/signmessage/signmessage.py:54-59); the USB host answers \"error: \" and the message of the error alone (src/hosts/usb.py:169-170: the error has no way to print its name, src/errors.py); a device that holds no key answers `error: Device is locked`, with the PIN entered and no key in RAM (`mnemonic_loaded` false) as well as where the device is closed to its host, where every command answers it (#553): before any screen for a path behind a fingerprint, the device having no fingerprint of its own to recognise it (`message::read`, rust/crypto), and where the signature is made for a path that begins with `m`: the wallet reads the request and the prompt opens, the device needing no key to show it (`RealCrypto::show_message`), Confirm asks the wallet for the signature and answers the refusal (`RealCrypto::sign_message`), Cancel answers \"error: User cancelled\"; the legacy has no line of the kind at that place: its USB host is off in the menu of that place (src/specter.py:243-247), and its app, given a keystore that holds no key, refuses a path behind a fingerprint with \"Not my fingerprint\" (src/apps/signmessage/signmessage.py:46-49) and for a path that begins with `m` opens its prompt and asks the keystore to sign (src/apps/signmessage/signmessage.py:69-76)",
+      "note": "the app reads the path and message after the prefix: a request that has no blank after it carries one word, and is refused with `error: Invalid data encoding` before anything else (src/apps/signmessage/signmessage.py:39-41; measured on the oracle, fa39eb7, 2026-12-26: `signmessage`, `signmessage ` and `signmessage m/84h/1h/0h/0/0` answer it); a token that is neither a path from `m` nor eight hex digits is an exception the device does not know, answered `error: Unknown error` before a key is asked for and before the fingerprint is compared (measured: `signmessage zzz/84h/1h/0h/0/0 ascii:x`, on its simulator with the text of the exception; the Rust wallet reads it the same way, `message::read`, rust/crypto), as is a path it cannot read (`bip32.parse_path` of its embit, measured: `signmessage m/zz/1h/0h/0/0 ascii:x`); a path that does not begin with `m` must begin with the device's fingerprint (src/apps/signmessage/signmessage.py:46-49), checked before the message, and a message that begins with neither `ascii:` nor `base64:` is refused before any screen (src/apps/signmessage/signmessage.py:54-59); the USB host answers \"error: \" and the message of the error alone (src/hosts/usb.py:169-170: the error has no way to print its name, src/errors.py); a device that holds no key answers `error: Device is locked`, with the PIN entered and no key in RAM (`mnemonic_loaded` false) as well as where the device is closed to its host, where every command answers it (#553): before any screen for a path behind a fingerprint, the device having no fingerprint of its own to recognise it (`message::read`, rust/crypto), and where the signature is made for a path that begins with `m`: the wallet reads the request and the prompt opens, the device needing no key to show it (`RealCrypto::show_message`), Confirm asks the wallet for the signature and answers the refusal (`RealCrypto::sign_message`), Cancel answers \"error: User cancelled\"; the legacy has no line of the kind at that place: its USB host is off in the menu of that place (src/specter.py:243-247), and its app, given a keystore that holds no key, refuses a path behind a fingerprint with \"Not my fingerprint\" (src/apps/signmessage/signmessage.py:46-49) and for a path that begins with `m` opens its prompt and asks the keystore to sign (src/apps/signmessage/signmessage.py:69-76)",
       "source": "src/apps/signmessage/signmessage.py:23"
     },
     {
