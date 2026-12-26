@@ -306,13 +306,129 @@ class WhatTheModelAnswers(unittest.TestCase):
                 self.assertEqual(self.model.host_result, line)
                 self.assertEqual(self.model.state, "menu.main")
 
+    def test_a_short_request_is_read_before_the_key_is_asked_for(self):
+        # the review of #561: at the PIN entered and no key, the Rust model answers the line of
+        # what it cannot read where it reads the request before it asks for the key:
+        # `check_wallet` parses the descriptor before `owns` asks for the key
+        # (rust/crypto/src/seam.rs:75-79; `checked`, rust/crypto/src/lib.rs:709-714),
+        # `derived_address` counts the parts before :624 asks for it (lib.rs:596-601), and
+        # `message::read` reads before the fingerprint. The legacy reads the request first as
+        # well (src/apps/wallets/manager.py:254-255, :276-283), but has its host off there
+        # (src/specter.py:243-247): nothing was measured
+        for request, line in (("addwallet", "error: Can't parse descriptor"),
+                              ("addwallet ", "error: Can't parse descriptor"),
+                              ("showaddr", "error: Too many arguments"),
+                              ("showaddr wpkh", "error: Too many arguments"),
+                              ("showaddr wpkh m/84h/1h/0h/0/0 x y", "error: Too many arguments"),
+                              ("signmessage", "error: Invalid data encoding"),
+                              ("signmessage m/84h/1h/0h/0/0", "error: Invalid data encoding")):
+            with self.subTest(request):
+                self.model = SpecModel(self.spec, start="menu.init")
+                out = self.model.act({"do": "host", "request": request})
+                self.assertIsNone(out["screen"])
+                self.assertEqual(self.model.host_result, line)
+                self.assertEqual(self.model.state, "menu.init")
+                self.assertFalse(self.model.stack)
+
+    def test_a_path_the_port_refuses_as_it_reads_it_answers_the_bad_path_line(self):
+        # the review of #561: a step beyond the range of an index, or a negative one, is refused
+        # by the Rust wallet as it reads the path (`parse_item`, rust/wallet/src/path.rs:60-77),
+        # and `xpub` answers its bad-path line (rust/crypto/src/lib.rs:502-506). The legacy
+        # reads the step and fails where the key is derived, by an exception it does not know
+        # (`xpub m/4294967296`: "error: Unknown error", measured on the oracle, fa39eb7,
+        # 2026-12-26, on its simulator: "Index should be less than 2^32"), or answers a key
+        # (`xpub m/-1`: "a key on the device, and a signature; the port refuses",
+        # docs/research/experiments/2026-12-17-differential-fuzz/README.md:74; not measured by
+        # the lane of #559): a divergence the ledger of the port accepts (entry 14,
+        # rust/wallet/README.md; D16, docs/playbook/reasoning.md;
+        # tools/differential/known_divergences.json, `path-negative-index`), and the model
+        # follows the port
+        for path in ("m/4294967296", "m/-1", "m/2147483648h", "m/0h/-2147483648", "m/1h2147483648"):
+            with self.subTest(path):
+                out = self.act(f"xpub {path}")
+                self.assertIsNone(out["screen"])
+                self.assertEqual(self.model.host_result, f'error: Invalid path: "{path}"')
+                self.assertEqual(self.model.state, "menu.main")
+        # the row of the command table has no line for the exception the legacy answers
+        self.assertNotIn("unknown", self.spec["commands"]["xpub"]["errors"])
+
+    def test_a_fingerprint_of_fewer_bytes_is_not_the_fingerprint_of_the_device(self):
+        # the review of #561: the token is read as the first eight characters of it as hex, the
+        # whole of it where it is shorter, so an even count of hex digits is a fingerprint and
+        # fewer than four bytes are not the device's (rust/crypto/src/message.rs:131-136;
+        # src/apps/signmessage/signmessage.py:47-49, where `unhexlify` of four characters
+        # succeeds): `error: Not my fingerprint`, and on a device that holds no key the refusal
+        # of the key. Read from the two sources; not measured on the oracle
+        for token in ("abcd", "aaaaaa", "ABCDEF01/84h/1h/0h/0/0"):
+            with self.subTest(token):
+                out = self.act(f"signmessage {token} ascii:x")
+                self.assertIsNone(out["screen"])
+                self.assertEqual(self.model.host_result, "error: Not my fingerprint")
+                self.assertEqual(self.model.state, "menu.main")
+                self.assertFalse(self.model.stack)
+        self.model = SpecModel(self.spec, start="menu.init")
+        out = self.model.act({"do": "host", "request": "signmessage abcd ascii:x"})
+        self.assertIsNone(out["screen"])
+        self.assertEqual(self.model.host_result, "error: Device is locked")
+        self.assertEqual(self.model.state, "menu.init")
+
+    def test_the_parts_of_showaddr_are_refused_before_any_screen(self):
+        # the review of #561: `derived_address` (rust/crypto/src/lib.rs:595-637) and `showaddr` of
+        # the legacy (src/apps/wallets/manager.py:683-716) refuse, before any screen, what cannot
+        # be read: for a script of several keys the redeem script, then the script type; otherwise
+        # the count of the paths, then the path, behind a fingerprint that loses its eight
+        # characters; then the key of the device, then the script type of the path, then the first
+        # eight characters of a path behind a fingerprint, which must be hex (`owner_of`,
+        # lib.rs:567-568; src/apps/wallets/manager.py:810-811). Measured on the oracle (fa39eb7,
+        # 2026-12-26; `error: Unknown error` on its simulator, with the text of the exception):
+        # two paths, `zzz/84h/1h/0h/0/0`, `wpkh` with a redeem script, `foo` with a path, and
+        # `M/84h/1h/0h/0/0`; the rest by the two sources. The model holds no address, so where the
+        # Rust model looks for the wallet that owns it, this model opens its screen
+        path = "m/84h/1h/0h/0/0"
+        before_the_key = (
+            (f"showaddr wpkh {path},m", "error: Invalid number of paths, expected 1"),
+            ("showaddr wpkh zzz/84h/1h/0h/0/0", "error: Unknown error"),
+            ("showaddr wpkh m/zz/1h/0h/0/0", "error: Unknown error"),
+            ("showaddr wpkh 73c5da0/84h/1h/0h/0/0", "error: Unknown error"),
+            (f"showaddr foo {path} 00112233", "error: Unsupported script type: b'foo'"),
+            (f"showaddr wpkh {path} 00112233", "error: Unsupported script type: b'wpkh'"),
+            (f"showaddr wsh {path} zzz", "error: Unknown error"),
+        )
+        after_the_key = (
+            (f"showaddr foo {path}", "error: Unsupported script type: b'foo'"),
+            ("showaddr wpkh M/84h/1h/0h/0/0", "error: Unknown error"),
+        )
+        for start, loaded in (("menu.main", True), ("menu.init", False)):
+            for request, line in before_the_key:
+                with self.subTest(start=start, request=request):
+                    self.model = SpecModel(self.spec, start=start, variables={"mnemonic_loaded": loaded})
+                    out = self.model.act({"do": "host", "request": request, "confirm": "Close"})
+                    self.assertIsNone(out["screen"])
+                    self.assertEqual(self.model.host_result, line)
+                    self.assertEqual(self.model.state, start)
+        for request, line in after_the_key:
+            with self.subTest(request=request):
+                out = self.act(request)
+                self.assertIsNone(out["screen"])
+                self.assertEqual(self.model.host_result, line)
+                self.assertEqual(self.model.state, "menu.main")
+        # where the Rust model asks for the key, before the script type of the path, a device
+        # that holds none answers the refusal of the key
+        for request in (f"showaddr foo {path}", "showaddr wpkh M/84h/1h/0h/0/0"):
+            with self.subTest(request=request):
+                self.model = SpecModel(self.spec, start="menu.init")
+                out = self.model.act({"do": "host", "request": request})
+                self.assertIsNone(out["screen"])
+                self.assertEqual(self.model.host_result, "error: Device is locked")
+                self.assertEqual(self.model.state, "menu.init")
+
     def test_a_token_that_is_no_path_and_no_fingerprint_is_an_unknown_error(self):
         # #559: `unhexlify(path[:8])` of the legacy raises for a token that is neither a path
-        # from `m` nor eight hex digits (src/apps/signmessage/signmessage.py:46-47), before the
-        # keystore is asked for its fingerprint, and its USB host answers an exception it does
-        # not know as "error: Unknown error" (src/hosts/usb.py:176-178; measured on the oracle,
-        # fa39eb7, 2026-12-26). The Rust model reads it the same way (`message::read`,
-        # rust/crypto/src/message.rs:334-336), on a device that holds a key and on one that holds
+        # from `m` nor an even count of hex digits (src/apps/signmessage/signmessage.py:46-47),
+        # before the keystore is asked for its fingerprint, and its USB host answers an exception
+        # it does not know as "error: Unknown error" (src/hosts/usb.py:176-178; measured on the
+        # oracle, fa39eb7, 2026-12-26). The Rust model reads it the same way (`message::read`,
+        # rust/crypto/src/message.rs:118-151), on a device that holds a key and on one that holds
         # none; a path it cannot read is answered the same line
         for start, loaded in (("menu.main", True), ("menu.init", False)):
             for token in ("zzz/84h/1h/0h/0/0", "73c5da0/84h/1h/0h/0/0", "M/84h/1h/0h/0/0",
@@ -364,7 +480,27 @@ class WhatTheModelAnswers(unittest.TestCase):
         errors = self.spec["commands"]["verify_address"]["errors"]
         self.assertEqual(errors, {"no index": no_index, "unknown": "error: Can't find wallet owning address <addr>",
                                   "malformed": "error: Unknown error",
-                                  "no key": "error: Can't find wallet owning address <addr>"})
+                                  "no key": "error: Can't find wallet owning address <addr>",
+                                  "index out of range": "error: Invalid index <index>"})
+        # the review of #561: an index that is negative, or of the hardened range or more, is
+        # refused with its number before any screen: the first wallet is asked for the address at
+        # it, and `get_descriptor` refuses it (src/apps/wallets/wallet.py:154-155; measured on
+        # the oracle, fa39eb7, 2026-12-26: `index=-1` answers "error: Invalid index -1"), as the
+        # Rust model does (`verified_address`, rust/crypto/src/lib.rs:649-656; its test:
+        # rust/crypto/src/tests/addresses.rs:328-345)
+        for index in ("-1", "2147483648", "4294967296", "99999999999999999999"):
+            with self.subTest(index):
+                self.model = SpecModel(self.spec, start="menu.main", variables={"mnemonic_loaded": True, "wallets": ["Default"]})
+                out = self.model.act({"do": "host", "request": f"bitcoin:{address}?index={index}", "confirm": "Close"})
+                self.assertIsNone(out["screen"])
+                self.assertEqual(self.model.host_result, f"error: Invalid index {int(index)}")
+                self.assertEqual(self.model.state, "menu.main")
+                self.assertFalse(self.model.stack)
+        # with no wallet on the device none is asked: the line of a wallet that is not found
+        self.model = SpecModel(self.spec, start="menu.init")
+        out = self.model.act({"do": "host", "request": f"bitcoin:{address}?index=-1", "confirm": "Close"})
+        self.assertIsNone(out["screen"])
+        self.assertEqual(self.model.host_result, not_found)
 
     def test_a_request_for_an_address_opens_the_screen_of_the_wallet(self):
         # #559: `showaddr` and a request to verify an address open the screen of the address in
@@ -467,7 +603,7 @@ class HowTheRequestIsRead(unittest.TestCase):
     """The three readers the Rust model has, as the spec model ports them (#559)."""
 
     def test_a_derivation_path_is_read_as_the_steps_of_the_legacy(self):
-        # `path::parse`, rust/wallet/src/path.rs:50-85: `m`, the steps in decimal, `h`, `H` or `'`
+        # `path::parse`, rust/wallet/src/path.rs:51-77: `m`, the steps in decimal, `h`, `H` or `'`
         # for a hardened one, a trailing `/` ignored, a path that does not begin with `m` read
         # all the same (measured on the oracle, 2026-12-26: `xpub 0` answers the key of m/0)
         self.assertEqual(read_derivation("m"), [])
@@ -481,8 +617,14 @@ class HowTheRequestIsRead(unittest.TestCase):
             with self.subTest(path):
                 with self.assertRaises(ValueError):
                     read_derivation(path)
-        # a step beyond the range of an index is read by the legacy, which fails later where the
-        # key is derived, as the device does not know the exception (measured: `error: Unknown error`)
+        # a step beyond the range of an index, or a negative one, is what the Rust wallet refuses
+        # as it reads it (`Error::HDError`, path.rs:72-76), and `xpub` answers its bad-path line
+        # for. The legacy reads the step: `m/4294967296` fails where the key is derived, and the
+        # device answers "error: Unknown error" (measured on the oracle, fa39eb7, 2026-12-26, on
+        # its simulator: "Index should be less than 2^32"), and `-1` answers a key on the device
+        # (docs/research/experiments/2026-12-17-differential-fuzz/README.md:74, "a key on the
+        # device, and a signature; the port refuses"; the ledger of the port, entry 14,
+        # rust/wallet/README.md): the lane of #559 measured no `xpub m/-1`
         for path in ("-1", "m/2147483648h", "m/4294967296"):
             with self.subTest(path):
                 with self.assertRaises(OverflowError):

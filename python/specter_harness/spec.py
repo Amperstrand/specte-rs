@@ -119,6 +119,12 @@ SIGNED_ANSWERS = ("sign", "showaddr", "verify_address")
 NO_KEY_REFUSED = (
     "fingerprint", "xpub", "addwallet", "sign", "showaddr", "signmessage", "slip77",
 )
+# of those, the ones the Rust model reads before it asks for the key, so that a request it
+# cannot read is refused with its line on a device that holds no key as well: `message::read`
+# (rust/crypto/src/message.rs:118-151), `check_wallet`, which parses the descriptor before
+# `owns` asks for the key (rust/crypto/src/seam.rs:75-79), and `derived_address`, which counts
+# the parts and reads the path before :624 asks for it (rust/crypto/src/lib.rs:595-624)
+READ_BEFORE_KEY = ("signmessage", "addwallet", "showaddr")
 CARD_EXTENSIONS = (".psbt", ".txt", ".json")
 CARD_MOUNT = "/sd"
 CARD_HAS_FILE = "the SD card has a file with an allowed extension"
@@ -317,9 +323,12 @@ def read_derivation(text: str) -> list[int]:
     (`path::parse`, rust/wallet/src/path.rs:51-77; `parse_path` of its embit): `m`, `m/84h/0'/1`,
     `84H/0`, a trailing `/` ignored; a step is read in decimal, with a sign, and a hardened one
     ends in `h`, `H` or `'`. Raises ValueError for a step that is empty or no number, and
-    OverflowError for one beyond the range of an index, which the legacy only reads: it fails
-    later, where the key is derived, as the device does not know the exception (`xpub
-    m/4294967296`, measured on the oracle, fa39eb7, 2026-12-26: `error: Unknown error`)."""
+    OverflowError for one beyond the range of an index, a negative one too. The legacy reads
+    such a step and fails later, where the key is derived, as the device does not know the
+    exception (`xpub m/4294967296`, measured on the oracle, fa39eb7, 2026-12-26: `error: Unknown
+    error`; `xpub m/-1`: a key, by the ledger of the port): a divergence that ledger accepts
+    (entry 14, rust/wallet/README.md; D16, docs/playbook/reasoning.md). The Rust model refuses
+    both with the line of the command, and so does this model (`_host`)."""
     steps = text.rstrip("/").split("/")
     out = []
     for step in steps[1:] if steps[0] == "m" else steps:
@@ -1233,9 +1242,11 @@ class SpecModel:
             self.host_result = line
             return {"event": "host", "screen": None, "host_result": self.host_result}
 
-        if cmd_id in NO_KEY_REFUSED and cmd_id != "signmessage" and not self.vars.get("mnemonic_loaded"):
-            # `signmessage` is asked below, in the order of the wallet: a path that begins with
-            # `m` opens its prompt without a key, and the refusal is the answer on Confirm
+        if cmd_id in NO_KEY_REFUSED and cmd_id not in READ_BEFORE_KEY and not self.vars.get("mnemonic_loaded"):
+            # `signmessage`, `addwallet` and `showaddr` are asked below, in the order of the Rust
+            # model, which reads them before it asks for the key (`READ_BEFORE_KEY`): a path that
+            # begins with `m` opens its prompt without a key and the refusal is the answer on
+            # Confirm, and a request that cannot be read is refused with its line first
             self.as_popup = False
             self.host_result = self.spec["commands"][cmd_id]["errors"]["no key"]
             return {"event": "host", "screen": None, "host_result": self.host_result}
@@ -1283,9 +1294,11 @@ class SpecModel:
             # the path and the message, read before any screen as the Rust model reads them
             # (`message::read`, rust/crypto/src/message.rs:118-151), in the order of the legacy
             # (src/apps/signmessage/signmessage.py:39-59): one word is no data; a token that is
-            # neither a path from `m` nor eight hex digits is an exception the device does not
-            # know, asked of nothing else; the fingerprint of the device knows the path, and a
-            # device that holds no key has none; the path is read; then the encoding of the message
+            # neither a path from `m` nor an even count of hex digits, eight at most read, is an
+            # exception the device does not know, asked of nothing else; then the device has no
+            # fingerprint to know the path by where it holds no key, and a token that is not the
+            # fingerprint of the device is refused with its line; the path is read; then the
+            # encoding of the message
             data = args.strip(ASCII_BLANKS)
             if " " not in data:
                 return refused(errors["short"])
@@ -1293,11 +1306,17 @@ class SpecModel:
             fp = (self.spec["story_meta"]["test_mnemonic"]["fingerprint"]
                   if self.vars.get("test_mnemonic") else "73c5da0a").lower()
             if not path.startswith("m"):
-                if not re.fullmatch(r"[0-9a-fA-F]{8}", path[:8]):
+                # the first eight characters of the token as hex, the whole of it where it is
+                # shorter (rust/crypto/src/message.rs:131-132; `unhexlify`,
+                # src/apps/signmessage/signmessage.py:47): what is not hex, or of an odd length,
+                # is the exception; fewer than four bytes are not the fingerprint of the device
+                # (message.rs:133-136; signmessage.py:48-49)
+                head = path[:8]
+                if not re.fullmatch(r"(?:[0-9a-fA-F]{2})+", head):
                     return refused(errors["malformed path"])
                 if not self.vars.get("mnemonic_loaded"):
                     return refused(errors["no key"])
-                if path[:8].lower() != fp:
+                if head.lower() != fp:
                     return refused(errors["fingerprint"])
                 path = "m" + path[8:]
             try:
@@ -1311,20 +1330,28 @@ class SpecModel:
                 return refused(errors["encoding"])
         if cmd_id == "xpub":
             # src/apps/xpubs/xpubs.py:267-273: the path is read to the end of the request, stripped,
-            # and one that is no path is refused with its line before anything is shown; a step
-            # beyond the range of an index fails only where the key is derived (read_derivation)
+            # and one that is no path is refused with its line before anything is shown, as the Rust
+            # wallet refuses it (`xpub`, rust/crypto/src/lib.rs:502-506): a step that is no number,
+            # and a step the Rust wallet refuses as it reads it, beyond the range of an index or
+            # negative, answer the same line. The legacy reads such a step and fails where the key
+            # is derived, by an exception it does not know (`xpub m/4294967296`, measured on the
+            # oracle, fa39eb7, 2026-12-26: `error: Unknown error`; `xpub m/-1`: a key): a
+            # divergence of the port its ledger accepts (entry 14, rust/wallet/README.md; D16,
+            # docs/playbook/reasoning.md), and the model follows the port (read_derivation)
             requested = args.strip(ASCII_BLANKS)
             try:
                 read_derivation(requested)
-            except OverflowError:
-                return refused(errors["unknown"])
-            except ValueError:
+            except (ValueError, OverflowError):
                 return refused(errors["bad path"].replace("...", requested, 1))
-        if cmd_id == "addwallet" and not args.strip():
+        if cmd_id == "addwallet":
             # src/apps/wallets/manager.py:252-253, :768-772: a descriptor that is nothing cannot
             # be read, and is refused with the line of the parser before any screen, as the Rust
-            # wallet refuses it (`checked`, rust/crypto/src/lib.rs:709-714)
-            return refused(errors["parse"])
+            # wallet refuses it (`checked`, rust/crypto/src/lib.rs:709-714) before it asks for the
+            # key (`check_wallet`, rust/crypto/src/seam.rs:75-79): where the device holds none
+            if not args.strip():
+                return refused(errors["parse"])
+            if not self.vars.get("mnemonic_loaded"):
+                return refused(errors["no key"])
         if cmd_id == "sign":
             # rust/crypto/src/sign.rs, `psbt_bytes`: what is neither a PSBT in BC-UR nor base64
             # under `cHNi` is refused with the line of the legacy (src/apps/wallets/manager.py:209-216).
@@ -1332,27 +1359,63 @@ class SpecModel:
             payload = args.strip(ASCII_BLANKS)
             if not payload.startswith(("UR:BYTES/", "cHNi")):
                 return refused(errors["magic"])
-        if cmd_id == "showaddr" and not 2 <= len(args.split(" ")) <= 3:
-            # src/apps/wallets/manager.py:276-283: the script type, the path, and for a script of
-            # several keys the redeem script; fewer than two parts, or more than three, are
-            # refused before anything else, as the Rust wallet refuses them (`derived_address`)
-            return refused(errors["arguments"])
+        if cmd_id == "showaddr":
+            # read as the Rust wallet reads it (`derived_address`, rust/crypto/src/lib.rs:595-637;
+            # the legacy, src/apps/wallets/manager.py:276-283 and :683-716): the parts first, then
+            # the redeem script the host sends, as hex, and the script type it is for, or the
+            # count of the paths and the path itself; the key of the device is asked for before
+            # the script type of a path is read (lib.rs:624)
+            parts = args.split(" ")
+            if len(parts) not in (2, 3):
+                return refused(errors["arguments"])
+            script_type, shown_path = parts[0], parts[1]
+            if len(parts) == 3:
+                if not re.fullmatch(r"(?:[0-9a-fA-F]{2})*", parts[2]):
+                    return refused(errors["malformed path"])
+                if script_type not in ("wsh", "sh-wsh", "sh"):
+                    return refused(errors["unsupported script"].replace("<script>", script_type))
+            else:
+                if "," in shown_path:
+                    return refused(errors["paths"])
+                try:
+                    # a path behind a fingerprint loses the eight characters of it
+                    read_derivation(shown_path if shown_path.startswith("m/") else "m" + shown_path[8:])
+                except (ValueError, OverflowError):
+                    return refused(errors["malformed path"])
+                if not self.vars.get("mnemonic_loaded"):
+                    return refused(errors["no key"])
+                if script_type not in ("wpkh", "sh-wpkh", "pkh"):
+                    return refused(errors["unsupported script"].replace("<script>", script_type))
+            if not shown_path.startswith("m") and not re.fullmatch(r"(?:[0-9a-fA-F]{2})*", shown_path[:8]):
+                # the wallet that owns the address is looked for from the first eight characters
+                # of the path as the fingerprint of the key (`owner_of`, lib.rs:567-568;
+                # `find_wallet_from_address`, src/apps/wallets/manager.py:810-811)
+                return refused(errors["malformed path"])
+            if not self.vars.get("mnemonic_loaded"):
+                return refused(errors["no key"])
         if cmd_id == "verify_address":
-            # read before a wallet is looked for (`read_verify_address`; src/apps/wallets/manager.py:259-271)
+            # read before a wallet is looked for (`read_verify_address`, rust/model/src/crypto.rs:156-180;
+            # src/apps/wallets/manager.py:259-271), in the order of the Rust model
+            # (`verified_address`, rust/crypto/src/lib.rs:645-665)
             try:
                 address, index = read_verify_address(request)
             except LookupError:
                 return refused(errors["no index"])
             except ValueError:
                 return refused(errors["malformed"])
-            if not self.vars.get("mnemonic_loaded"):
-                # a device that holds the PIN entered and no key holds no wallet either: the line
-                # of a wallet that is not found, which the Rust model answers there (#559)
-                return refused(errors["no key"].replace("<addr>", address))
             if index is None or not self.vars.get("wallets"):
                 # no index named, or no wallet on the device: none can own the address
                 # (find_wallet_from_address, src/apps/wallets/manager.py:801-824)
                 return refused(errors["unknown"].replace("<addr>", address))
+            if not 0 <= index < 1 << 31:
+                # the index reaches the first wallet as it is, which asks for the address at it:
+                # one that is negative, or of the hardened range or more, is refused with its
+                # number before any screen (lib.rs:649-656; src/apps/wallets/wallet.py:154-155)
+                return refused(errors["index out of range"].replace("<index>", str(index)))
+            if not self.vars.get("mnemonic_loaded"):
+                # a device that holds the PIN entered and no key holds no wallet either: the line
+                # of a wallet that is not found, which the Rust model answers there (#559)
+                return refused(errors["no key"].replace("<addr>", address))
         gui = cmd.get("gui", [])
         first_screen = None
         for g in gui:
