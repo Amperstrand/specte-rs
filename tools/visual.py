@@ -441,7 +441,6 @@ def causes_of(out: Path, results: str, records: list[dict], clusters: list[dict]
 
 def cmd_causes(args) -> int:
     """Every cluster under a cause: what in the two implementations makes it (visual/causes.py)."""
-    from visual.causes import Inventories, attribute
     from visual.cluster import priorities
 
     out = Path(args.out)
@@ -521,7 +520,6 @@ def cmd_repro(args) -> int:
 def cmd_history(args) -> int:
     """What this comparison came to, kept beside the others (visual/history.py), and what moved."""
     from visual import history as vh
-    from visual.causes import Inventories, attribute
     from visual.cache import tool_digest
     from visual.scorecard import revisions
 
@@ -547,7 +545,6 @@ def cmd_history(args) -> int:
 def cmd_calibrate(args) -> int:
     """The classifier held against the known (visual/calibrate.py): read after causes."""
     from visual import calibrate as vc
-    from visual.causes import Inventories, attribute
 
     out = Path(args.out)
     records = load_records(out, args.kind, args.a, args.b)
