@@ -1,0 +1,50 @@
+{
+ "photo": "docs/research/experiments/2026-12-09-touch-on-the-panel/01-panel-before-960.jpg",
+ "quad_TL_TR_BR_BL": [
+  [
+   108,
+   500
+  ],
+  [
+   33,
+   150
+  ],
+  [
+   635,
+   -25
+  ],
+  [
+   710,
+   400
+  ]
+ ],
+ "note": "the panel's rims read on a grid by eye; the top right corner lies outside the photograph",
+ "agreement_reach1": {
+  "right": 0.879,
+  "mirrored": 0.862,
+  "upside_down": 0.22
+ },
+ "agreement_reach0": {
+  "right": 0.629,
+  "mirrored": 0.614,
+  "upside_down": 0.196
+ },
+ "shift_render_on_photo": [
+  2,
+  9,
+  4.23
+ ],
+ "shift_mirrored_on_photo": [
+  9,
+  8,
+  1.95
+ ],
+ "cells_2px_reach0": {
+  "right": 0.09,
+  "mirrored": 0.043
+ },
+ "lit_region_finder": {
+  "default_threshold": "the wrap's highlight, 0.7 per cent of the frame",
+  "0.9 and 0.8 of the top brightness": "the whole frame: the room is lit"
+ }
+}
