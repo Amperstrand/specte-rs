@@ -18,6 +18,7 @@ the record."""
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 import time
 from concurrent.futures import ProcessPoolExecutor
@@ -32,8 +33,10 @@ if str(ROOT / "python") not in sys.path:
     sys.path.insert(0, str(ROOT / "python"))
 
 from visual import metrics as M  # noqa: E402
+from visual.cache import FactsCache, thresholds  # noqa: E402
 from visual.classify import PRIORITIES, classify, findings as findings_of  # noqa: E402
 from visual.policy import Policy, load_accepted, load_policy  # noqa: E402
+from visual.tree import diff as tree_diff, unsaid  # noqa: E402
 from visual.semantics import (button_texts, critical, field_diff, field_unreported, moved_between,  # noqa: E402
                               qr_disagrees, semantic_diff)
 
@@ -123,12 +126,37 @@ class Comparer:
     """Everything a worker needs, set once."""
 
     def __init__(self, out: Path, a: str, b: str, repeat: str | None, policy: Policy, kind: str,
-                 triplets: bool, steps_of: dict | None = None):
+                 triplets: bool, steps_of: dict | None = None, cache: bool = True):
         self.out, self.a, self.b, self.repeat, self.policy, self.kind, self.triplets_on = \
             out, a, b, repeat, policy, kind, triplets
         self.steps_of = steps_of
         self.accepted = load_accepted()
+        self.cache = FactsCache(out / "cache" / "facts" if cache else None)
         (out / "triplets").mkdir(parents=True, exist_ok=True)
+
+    def facts_key(self, sa, sb, phase, k, ref_a, ref_b, rsa, rsb, ra, rb, ma, mb, aborted) -> str:
+        """What the facts of the screen are computed from: the content of the four images, what the
+        devices said of the screens, the kinds of comparison, the policy's thresholds."""
+        def side(step, ref, run):
+            if step is None:
+                return None
+            snap = step.get("snapshot")
+            if phase != "stable" and (ref or {}).get("snapshot") is not None:
+                snap = ref["snapshot"]
+            return {"png": (ref or {}).get("sha256_file"), "pixels": (ref or {}).get("pixels_sha256"),
+                    "snapshot": snap, "screen": step.get("screen"), "expect_ok": step.get("expect_ok"),
+                    "expect_errors": step.get("expect_errors"), "transition": step.get("transition") is not None,
+                    "probe_changed": (ref or {}).get("probe_changed")}
+
+        def again(step, run):
+            if step is None or run is None:
+                return None
+            ref = _ref(step, phase, k) or {}
+            return {"png": ref.get("sha256_file"), "snapshot": step.get("snapshot")}
+
+        return self.cache.key(self.kind, self.a, self.b, thresholds(self.policy.doc), phase, k,
+                              side(sa, ref_a, ma), side(sb, ref_b, mb), again(rsa, ra), again(rsb, rb),
+                              [ma.get("panel"), mb.get("panel")], aborted)
 
     def _manifest(self, side: str, story: str) -> dict | None:
         m = load_manifest(self.out, side, story)
@@ -187,6 +215,20 @@ class Comparer:
             facts["pixel"] = {"changed_ratio": 0.0, "changed": 0, "ssim": 1.0, "max_channel_diff": 0, "excluded_ratio": 0.0}
             verdict = classify(facts, self.policy, self.kind, self.accepted)
             return self.record(meta, i, sa, sb, phase, k, ref_a, ref_b, facts, verdict, None)
+        key = self.facts_key(sa, sb, phase, k, ref_a, ref_b, rsa, rsb, ra, rb, ma, mb, aborted)
+        kept = self.cache.get(key)
+        if kept is not None and (not self.triplets_on or (kept["_triplet"] and (self.out / kept["_triplet"]).is_file())):
+            self.cache.hits += 1
+            facts = {k_: v for k_, v in kept.items() if not k_.startswith("_")}
+            if facts.get("repeat"):
+                facts["repeat"]["runs"] = [ra.get("run") if ra else None, rb.get("run") if rb else None]
+            facts["tree"] = self.tree_fact(sa, sb, phase, k, facts)
+            verdict = classify(facts, self.policy, self.kind, self.accepted)
+            rec = self.record(meta, i, sa, sb, phase, k, ref_a, ref_b, facts, verdict,
+                              self.triplet_file(meta, i, phase, k, kept["_triplet"]))
+            rec["_cache"] = key
+            return rec
+        self.cache.misses += 1
         pol = self.policy
         # what moves between two captures of one implementation
         ignore: set[str] = set()
@@ -306,24 +348,53 @@ class Comparer:
             facts["unreported"] = field_unreported(snap_a, snap_b)
         if phase == "stable" and ((sa.get("transition") is None) != (sb.get("transition") is None)):
             facts["transition_only"] = "a" if sa.get("transition") is not None else "b"
+        facts["tree"] = self.tree_fact(sa, sb, phase, k, facts)
         verdict = classify(facts, self.policy, self.kind, self.accepted)
         triplet = None
         if self.triplets_on:
             marks = facts["layout"]["items"]
-            name = f"{phase}{i:03d}" + (f"_{k}" if phase == "host" else "")
-            if not (self.kind == "legacy_vs_port" and self.repeat):
-                # another comparison than the one of the two implementations is another image: it does
-                # not take the place of the one the comparison of the run names
-                name += f"__{self.kind}__{self.a.replace('@', '_')}-{self.b.replace('@', '_')}"
-            name += ".png"
-            rel = Path("triplets") / meta["id"] / name
+            rel = self.triplet_rel(meta, i, phase, k)
             path = self.out / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             labels = (f"{parse_side(self.a)[0]} {parse_side(self.a)[1]}", f"{parse_side(self.b)[0]} {parse_side(self.b)[1]}")
             M.triplet(img_a, img_b, changed if verdict["class"] not in ("EXACT_MATCH",) else None,
                       aa if changed.any() else None, excluded=noise, marks=marks, labels=labels).save(path)
             triplet = str(rel)
-        return self.record(meta, i, sa, sb, phase, k, ref_a, ref_b, facts, verdict, triplet)
+        facts.pop("codes", None)
+        self.cache.put(key, {**facts, "_triplet": triplet})
+        rec = self.record(meta, i, sa, sb, phase, k, ref_a, ref_b, facts, verdict, triplet)
+        rec["_cache"] = key
+        return rec
+
+    def triplet_rel(self, meta, i: int, phase: str, k: int) -> Path:
+        name = f"{phase}{i:03d}" + (f"_{k}" if phase == "host" else "")
+        if not (self.kind == "legacy_vs_port" and self.repeat):
+            # another comparison than the one of the two implementations is another image: it does
+            # not take the place of the one the comparison of the run names
+            name += f"__{self.kind}__{self.a.replace('@', '_')}-{self.b.replace('@', '_')}"
+        return Path("triplets") / meta["id"] / f"{name}.png"
+
+    def triplet_file(self, meta, i: int, phase: str, k: int, kept: str) -> str:
+        """The image of the facts as they were measured: under the name of this screen (the same
+        screen at two steps has one image; each step names its own copy of it)."""
+        rel = self.triplet_rel(meta, i, phase, k)
+        if kept != str(rel):
+            path = self.out / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(self.out / kept, path)
+        return str(rel)
+
+    def tree_fact(self, sa, sb, phase: str, k: int, facts: dict) -> dict | None:
+        """The elements of the screen on both sides matched (tree.py), with the texts drawn that
+        the snapshots do not say. Computed from the captures' words, never cached with the
+        measures: it costs nothing, and the code that says it changes apart."""
+        ra, rb = _ref(sa, phase, k) or {}, _ref(sb, phase, k) or {}
+        fact = tree_diff(ra.get("tree"), rb.get("tree"), facts.get("template"))
+        if fact is None:
+            return None
+        snaps = [sa.get("snapshot"), sb.get("snapshot")] if phase == "stable" else [ra.get("snapshot"), rb.get("snapshot")]
+        fact["unsaid"] = unsaid(fact, snaps)
+        return fact
 
     def record(self, meta, i, sa, sb, phase, k, ref_a, ref_b, facts, verdict, triplet) -> dict:
         step = sa or sb or {}
@@ -344,7 +415,8 @@ class Comparer:
                "left_out": facts.get("left_out", []), "unreported": facts.get("unreported"),
                "alignment": facts.get("alignment"),
                "qr_disagrees": facts.get("qr_disagrees"),
-               "pixel": facts.get("pixel"), "color": facts.get("color"), "legibility": facts.get("legibility")}
+               "pixel": facts.get("pixel"), "color": facts.get("color"), "legibility": facts.get("legibility"),
+               "tree": facts.get("tree")}
         layout = facts.get("layout")
         rec["layout"] = ({"a": layout["a"], "b": layout["b"], "counts": layout["counts"],
                           "items": layout["items"]} if layout else None)
@@ -395,10 +467,10 @@ def _items(pairs: list[dict], ea: list[dict], eb: list[dict]) -> list[dict]:
 _C: Comparer | None = None
 
 
-def _init(out, a, b, repeat, policy_doc, policy_path, kind, triplets, steps_of):
+def _init(out, a, b, repeat, policy_doc, policy_path, kind, triplets, steps_of, cache):
     global _C
     from visual.policy import Policy
-    _C = Comparer(Path(out), a, b, repeat, Policy(policy_doc, Path(policy_path)), kind, triplets, steps_of)
+    _C = Comparer(Path(out), a, b, repeat, Policy(policy_doc, Path(policy_path)), kind, triplets, steps_of, cache)
 
 
 def _job(meta: dict) -> list[dict]:
@@ -413,7 +485,7 @@ def _job(meta: dict) -> list[dict]:
 
 def compare(out: Path, a: str, b: str, stories: list[dict], repeat: str | None = "r2", policy: Policy | None = None,
             kind: str = "legacy_vs_port", workers: int = 6, triplets: bool = True, log=print,
-            steps_of: dict | None = None, name_suffix: str = "") -> list[dict]:
+            steps_of: dict | None = None, name_suffix: str = "", cache: bool = True) -> list[dict]:
     policy = policy or load_policy()
     out.mkdir(parents=True, exist_ok=True)
     todo = []
@@ -427,17 +499,25 @@ def compare(out: Path, a: str, b: str, stories: list[dict], repeat: str | None =
     workers = max(1, min(workers, len(todo) or 1))
     with ProcessPoolExecutor(max_workers=workers, initializer=_init,
                              initargs=(str(out), a, b, repeat, policy.doc, str(policy.path), kind, triplets,
-                                       steps_of)) as pool:
+                                       steps_of, cache)) as pool:
         for recs in pool.map(_job, todo, chunksize=4):
             records.extend(recs)
     records.sort(key=lambda r: (r["story"], r["step"], r["phase"], r.get("k", 0)))
+    keys = [key for key in (r.pop("_cache", None) for r in records) if key]
+    seconds = round(time.time() - began, 1)
     name = f"results-{kind}-{a.replace('@', '_')}-{b.replace('@', '_')}{name_suffix}.jsonl"
     path = out / name
     with path.open("w") as f:
         for r in records:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
-    log(f"visual: compared {len(records)} screens of {len(todo)} stories in {time.time() - began:.0f}s "
-        f"with {workers} workers; {path}")
+    run = {"schema": "specte-visual-run/1", "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+           "seconds": seconds, "screens": len(records), "stories": len(todo), "workers": workers, "kind": kind,
+           "a": a, "b": b, "repeat": repeat, "policy": policy.id, "triplets": triplets, "cache": cache,
+           "cached": len(keys), "computed": len(records) - len(keys), "partial": bool(name_suffix)}
+    (out / "runs").mkdir(exist_ok=True)
+    (out / "runs" / f"{path.name[:-6]}.json").write_text(json.dumps(run, indent=1) + "\n")
+    (out / "runs" / f"{path.name[:-6]}.keys").write_text("".join(k + "\n" for k in keys))
+    log(f"visual: compared {len(records)} screens of {len(todo)} stories in {seconds:.0f}s with {workers} workers; {path}")
     return records
 
 

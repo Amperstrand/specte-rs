@@ -75,7 +75,9 @@ def time_of(build: Path, results: Path) -> dict:
         out["capture_runs"] = int(m.group(1))
     side = _j(build / "runs" / f"{results.name[:-6]}.json")
     if side:
-        out.update({k: side[k] for k in ("compare_s", "compare_cached", "compare_computed", "incremental_s") if k in side})
+        out.update({"compare_s": side.get("seconds"), "compare_cached": side.get("cached"), "compare_computed": side.get("computed")})
+        if side.get("seconds") and not side.get("computed"):
+            out["incremental_s"] = side["seconds"]
     else:
         cmp_ = next((l for l in _lines(build / "compare-all.log") if "compared" in l), "")
         m = re.search(r"in (\d+) ?s", cmp_)

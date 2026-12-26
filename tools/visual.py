@@ -300,7 +300,7 @@ def cmd_compare(args) -> int:
     partial = not args.all and bool(args.stories or args.file or args.representatives)
     records = vc.compare(Path(args.out), args.a, args.b, selected(args), args.repeat_run or None,
                          load_policy(args.policy), args.kind, args.workers, not args.no_triplets,
-                         name_suffix="-partial" if partial else "")
+                         name_suffix="-partial" if partial else "", cache=not args.no_cache)
     count = Counter(r["class"] for r in records)
     for cls, n in sorted(count.items(), key=lambda kv: -kv[1]):
         say(f"  {n:5d}  {cls}")
@@ -513,6 +513,7 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("--workers", type=int, default=6)
     c.add_argument("--out", default=str(BUILD))
     c.add_argument("--no-triplets", action="store_true", help="no image per screen, only the records")
+    c.add_argument("--no-cache", action="store_true", help="measure every screen again; read nothing of the cache")
     c.set_defaults(fn=cmd_compare)
 
     for name, fn, help_text in (("atlas", cmd_atlas, "the browsable atlas over the results"),

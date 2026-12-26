@@ -24,6 +24,9 @@ sys.path.insert(0, str(ROOT / "python"))
 
 from visual import metrics as M  # noqa: E402
 from visual import mutate  # noqa: E402
+from visual import capture as C  # noqa: E402
+from visual import tree as T  # noqa: E402
+from visual.cache import FactsCache, thresholds, tool_digest  # noqa: E402
 from visual.classify import classify, findings  # noqa: E402
 from visual.cluster import cluster, priorities, reconcile  # noqa: E402
 from visual.compare import Comparer, phases, template_of  # noqa: E402
@@ -523,6 +526,150 @@ class TheSecondReader(unittest.TestCase):
                 vc.cluster(records + [other], accepted=[])
         finally:
             vc.cluster_id = original
+
+class TheElements(unittest.TestCase):
+    """The widgets the two sides instantiate, said in the words of the spec (tree.py)."""
+    LEGACY_ALERT = [{"kind": "label", "role": "label", "box": [20, 20, 440, 31], "text": "Error!", "font": "roboto_28", "style": "title"},
+                    {"kind": "page", "box": [0, 0, 480, 800]},
+                    {"kind": "btn", "role": "button", "box": [20, 700, 440, 70]},
+                    {"kind": "label", "role": "close_label", "box": [60, 722, 360, 24], "text": "Close", "font": "roboto_22"}]
+    PORT_ALERT = [{"kind": "label", "box": [20, 20, 440, 31], "text": "Error!", "size": 28},
+                  {"kind": "button", "box": [20, 700, 440, 70], "text": "OK", "enabled": True}]
+
+    def test_the_elements_are_said_in_the_words_of_the_spec(self):
+        described = C.legacy_tree({"screen": "alert", "widgets": [
+            {"t": n["kind"], "role": n.get("role", ""), **{k: v for k, v in zip("xywh", n["box"])}, "text": n.get("text"),
+             "font": n.get("font")} for n in self.LEGACY_ALERT]})
+        a = T.normalize(described, "a", "alert")
+        self.assertEqual([(n["type"], n["role"], n.get("size")) for n in a], [("label", "title", 28), ("btn", "close", 22)])
+        b = T.normalize(self.PORT_ALERT, "b", "alert")
+        self.assertEqual([(n["type"], n["role"], n.get("text")) for n in b], [("label", "title", "Error!"), ("btn", "close", "OK")])
+        d = T.diff(self.LEGACY_ALERT, self.PORT_ALERT, "alert")
+        self.assertEqual((d["only_a"], d["only_b"]), ([], []))
+        close = next(m for m in d["matched"] if m["role"] == "close")
+        self.assertEqual((close["text"], close["text_b"]), ("Close", "OK"))
+
+    def test_a_text_drawn_by_a_widget_the_model_does_not_say(self):
+        rows = [{"kind": "label", "box": [120, 560, 135, 24], "text": "Use 24 words", "font": "roboto_22"}]
+        d = T.diff(rows, [], "mnemonic_new")
+        said = T.unsaid(d, [{"title": "x", "labels": []}, {"title": "x", "labels": []}])
+        self.assertEqual([(u["side"], u["text"]) for u in said], [("a", "Use 24 words")])
+        self.assertEqual(T.unsaid(d, [{"title": "x", "labels": ["Use 24 words"]}, {"title": "x", "labels": []}]), [])
+        keypad = T.diff([], [{"kind": "key", "box": [0, 220, 160, 120], "text": "5"}], "pin")
+        self.assertEqual(T.unsaid(keypad, [{}, {}]), [])            # a keypad is not a text
+
+    def test_a_table_on_one_side_and_its_rows_on_the_other_are_one_thing(self):
+        table = [{"kind": "MnemonicTable", "box": [15, 101, 451, 419]}]
+        rows = [{"kind": "label", "box": [20, 101 + 26 * i, 180, 26], "text": w} for i, w in enumerate(("glide", "category"))]
+        d = T.diff(table, rows, "mnemonic_new")
+        self.assertEqual((d["only_a"], d["only_b"], d["held"]), ([], [], 2))
+
+    def test_an_element_at_two_places_is_said_and_a_word_twice_is_not(self):
+        spec = {"a": T.spec_rows("wallet_address")}
+        buttons = [{"kind": "button", "box": [20, 610, 440, 70], "text": "Settings"}, {"kind": "button", "box": [20, 700, 440, 70], "text": "Settings"}]
+        self.assertEqual([p["text"] for p in T.diff([], buttons, "wallet_address")["twice_b"]], ["Settings"])
+        words = [{"kind": "label", "box": [60, 283, 180, 26], "text": "exile"}, {"kind": "label", "box": [60, 309, 180, 26], "text": "exile"}]
+        self.assertEqual(T.diff([], words, "mnemonic_new")["twice_b"], [])
+        self.assertTrue(spec)
+
+    def test_what_the_class_makes_of_the_elements(self):
+        policy = load_policy()
+        unsaid = [{"side": "a", "role": None, "type": "label", "box": [120, 560, 135, 24], "text": "Use 24 words", "field": None}]
+        self.assertEqual(classify(facts(tree={"unsaid": unsaid}), policy, "legacy_vs_port")["class"], "SEMANTIC_DIFFERENCE")
+        address = [dict(unsaid[0], text=f"pay to {ADDRESS}", field="address")]
+        self.assertEqual(classify(facts(tree={"unsaid": address}), policy, "legacy_vs_port")["class"], "SECURITY_CRITICAL_DIFFERENCE")
+        twice = {"matched": [], "only_a": [], "only_b": [], "twice_a": [], "unsaid": [],
+                 "twice_b": [{"type": "btn", "text": "Settings", "boxes": [[20, 610, 440, 70], [20, 700, 440, 70]]}]}
+        verdict = classify(facts(tree=twice), policy, "legacy_vs_port")
+        self.assertEqual((verdict["class"], verdict["codes"]), ("FUNCTIONAL_DIFFERENCE", ["tree_drawn_twice"]))
+        self.assertEqual(classify(facts(tree=None), policy, "legacy_vs_port")["class"], "EXACT_MATCH")
+        found = [f["measure"] for f in findings(dict(facts(tree=twice), codes=verdict["codes"]), policy, "legacy_vs_port")]
+        self.assertEqual(found.count("tree"), 1)
+
+
+class TheCache(unittest.TestCase):
+    def test_the_key_names_the_inputs_and_nothing_volatile(self):
+        cache = FactsCache(None)
+        side = {"png": "a" * 64, "snapshot": {"title": "x"}, "screen": "alert"}
+        one = cache.key("legacy_vs_port", "legacy_sim@r1", "rust_renderer@r1", thresholds({"a": 1, "why": "words"}), "stable", 0, side, side, None, None, [None, None], {})
+        self.assertEqual(one, cache.key("legacy_vs_port", "legacy_sim@r1", "rust_renderer@r1", thresholds({"a": 1, "why": "other words"}), "stable", 0, side, side, None, None, [None, None], {}))
+        self.assertNotEqual(one, cache.key("legacy_vs_port", "legacy_sim@r1", "rust_renderer@r1", thresholds({"a": 2}), "stable", 0, side, side, None, None, [None, None], {}))
+        self.assertNotEqual(one, cache.key("legacy_vs_port", "legacy_sim@r1", "rust_renderer@r1", thresholds({"a": 1}), "stable", 0, dict(side, png="b" * 64), side, None, None, [None, None], {}))
+        self.assertIsNone(cache.get(one))
+        self.assertEqual(len(tool_digest()), 64)
+
+    def test_an_image_of_the_cache_is_named_after_the_screen_that_reads_it(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            (out / "triplets" / "t.1").mkdir(parents=True)
+            (out / "triplets" / "t.1" / "stable005.png").write_bytes(b"png")
+            comparer = Comparer(out, "legacy_sim@r1", "rust_renderer@r1", "r2", load_policy(), "legacy_vs_port", True)
+            named = comparer.triplet_file({"id": "t.1"}, 8, "stable", 0, "triplets/t.1/stable005.png")
+            self.assertEqual(named, "triplets/t.1/stable008.png")
+            self.assertEqual((out / named).read_bytes(), b"png")
+            self.assertEqual(comparer.triplet_file({"id": "t.1"}, 5, "stable", 0, "triplets/t.1/stable005.png"),
+                             "triplets/t.1/stable005.png")
+            other = Comparer(out, "legacy_sim@r1", "rust_renderer@r1", "r2", load_policy(), "port_vs_candidate", True)
+            self.assertEqual(other.triplet_rel({"id": "t.1"}, 5, "stable", 0).name,
+                             "stable005__port_vs_candidate__legacy_sim_r1-rust_renderer_r1.png")
+
+
+class TheSelection(unittest.TestCase):
+    """What a later capture takes again (tools/visual.py)."""
+
+    @staticmethod
+    def cli():
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("visual_cli", ROOT / "tools" / "visual.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def manifest(self, out: Path, inputs: dict | None) -> None:
+        path = out / "captures" / "legacy_sim" / "r9" / "t.1"
+        path.mkdir(parents=True, exist_ok=True)
+        body = {"executor": "legacy_sim", "error": None, "steps": []}
+        if inputs is not None:
+            body["inputs"] = inputs
+        (path / "manifest.json").write_text(json.dumps(body))
+
+    def test_a_capture_stays_while_its_inputs_stand_and_a_kept_run_is_never_written(self):
+        import tempfile
+
+        cli = self.cli()
+        story = {"id": "t.1", "fixture_sha256": "f" * 64}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            self.assertTrue(cli.needs_capture(out, "r9", "t.1", "legacy_sim"))            # never captured
+            self.manifest(out, None)
+            self.assertFalse(cli.needs_capture(out, "r9", "t.1", "legacy_sim", story))     # of before the inputs: read by its being whole
+            self.manifest(out, dict(cli.capture_inputs("legacy_sim", story, None, None), simulator="gone"))
+            self.assertFalse(cli.needs_capture(out, "r9", "t.1", "legacy_sim", story, None, None))   # the simulator is not known here
+            self.manifest(out, {"driver": "another code", "story": story["fixture_sha256"]})
+            self.assertTrue(cli.needs_capture(out, "r9", "t.1", "legacy_sim", story, None, None))    # the code that captures changed
+            cli.keep_file(out, "legacy_sim", "r9").write_text("kept\n")
+            self.assertFalse(cli.needs_capture(out, "r9", "t.1", "legacy_sim", story, None, None))   # kept
+            with self.assertRaises(SystemExit):
+                cli.needs_capture(out, "r9", "t.1", "legacy_sim", story, None, None, force=True)
+            cli.keep_file(out, "legacy_sim", "r9").unlink()
+            self.assertTrue(cli.needs_capture(out, "r9", "t.1", "legacy_sim", story, None, None, force=True))
+
+    def test_the_impact_is_named_by_kinds_of_screen(self):
+        import tempfile
+
+        cli = self.cli()
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            path = out / "captures" / "legacy_sim" / "r9" / "t.1"
+            path.mkdir(parents=True)
+            (path / "manifest.json").write_text(json.dumps({"steps": [{"screen": "alert"}, {"screen": "menu"}]}))
+            self.assertEqual(cli.templates_of(out, "r9", "t.1", ["legacy_sim"]), {"alert", "menu"})
+            with self.assertRaises(SystemExit):                       # the only impact named is by kinds of screen
+                cli.parser().parse_args(["capture", "--impact", "states=x"])
+
 
 if __name__ == "__main__":
     unittest.main()

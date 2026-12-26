@@ -74,7 +74,7 @@ fn widgets_line(session: &Session) -> String {
         );
     }
     for v in &s.switches {
-        widgets.push(serde_json::json!({"kind": "switch", "box": box_(v.x, v.y, v.w, v.h), "text": v.action, "on": v.on}));
+        widgets.push(serde_json::json!({"kind": "switch", "box": box_(v.x, v.y, v.w, v.h), "action": v.action, "on": v.on}));
     }
     for v in &s.areas {
         widgets.push(

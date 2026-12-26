@@ -193,6 +193,29 @@ def classify(facts: dict, policy: Policy, kind: str, accepted: list[dict] | None
         codes.append("security_layout")
         return result("SECURITY_CRITICAL_DIFFERENCE")
 
+    # 5b. Does an element of one side draw a text the device did not say of its screen, or do two
+    # elements stand over one box? The model said the same; the elements do not (tree.py).
+    tree = facts.get("tree") or {}
+    unsaid = tree.get("unsaid") or []
+    if unsaid:
+        for u in unsaid:
+            reasons.append(f"{u['side']}: a {u['type']} ({u['role'] or 'no role of the spec'}) draws a text the device "
+                           f"does not say of its screen: {u['text'][:70]!r} at {u['box']}")
+            codes.append(f"tree_text_{u['side']}")
+        fields = sorted({u["field"] for u in unsaid if u.get("field")})
+        if security or fields:
+            reasons.append((f"on {template}, a screen where a difference is security-critical") if security
+                           else "a security-critical figure: " + ", ".join(fields))
+            return result("SECURITY_CRITICAL_DIFFERENCE")
+        return result("SEMANTIC_DIFFERENCE")
+    twice = [dict(t, side=side) for side in ("a", "b") for t in tree.get(f"twice_{side}") or []]
+    if twice:
+        for t in twice:
+            reasons.append(f"{t['side']}: {t['type']} {t['text']!r} drawn at {t['boxes'][0]} and again at {t['boxes'][1]}: "
+                           "one of the two hides something")
+            codes.append("tree_drawn_twice")
+        return result("FUNCTIONAL_DIFFERENCE")
+
     # 6. Did one side fail the story's own expectation of this screen?
     expect = facts.get("expect_errors") or {}
     if bool(expect.get("a")) != bool(expect.get("b")):
@@ -284,6 +307,13 @@ def findings(facts: dict, policy: Policy, kind: str) -> list[dict]:
     qr = facts.get("qr") or {}
     if qr and not qr.get("same", True):
         out.append({"measure": "security", "code": "qr", "detail": "the code on the screen does not say the same"})
+    for u in (facts.get("tree") or {}).get("unsaid") or []:
+        out.append({"measure": "tree", "code": f"text_only_on_{u['side']}", "role": u.get("role"), "text": u["text"][:80],
+                    "detail": f"{u['side']}: a {u['type']} ({u['role'] or 'no role of the spec'}) draws {u['text'][:60]!r}, "
+                              f"which the device does not say of its screen"})
+    for side in ("a", "b"):
+        for t in (facts.get("tree") or {}).get(f"twice_{side}") or []:
+            out.append({"measure": "tree", "code": "drawn_twice", "detail": f"{side}: {t['type']} {t['text']!r} drawn twice"})
     if "security_layout" in (facts.get("codes") or []):
         out.append({"measure": "security", "code": "security_layout",
                     "detail": "a line of text changed on a screen where a difference is security-critical"})
