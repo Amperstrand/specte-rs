@@ -90,9 +90,10 @@ impl Session {
                 // keystore at rest is asked to take everything off its medium and to erase it
                 // (`Model::wipe_keystore`); a device that keeps no keystore has nothing to
                 // erase. Either way it answers `wiping` as the legacy board does, so that a
-                // fresh start is the same line for both, and it starts over. Where the
-                // keystore could not be erased the acknowledgement says so, and the device
-                // starts over all the same
+                // fresh start is the same line for both, and it starts over. Where the erase
+                // failed, the acknowledgement says `ok` false and why, and the device starts
+                // over all the same; a medium that has no erase keeps the bytes of the files
+                // it took off, and the acknowledgement does not say so
                 let wiped = self.model.wipe_keystore();
                 out.push(
                     json!({

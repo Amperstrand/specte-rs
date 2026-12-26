@@ -616,8 +616,9 @@ firmware the device keeps no keystore, so there is nothing to erase: it is answe
 fresh as a wipe would. On the loopback with `--flash=<image>` (slice S6-a, Refs #338) the
 session asks the keystore to erase its medium first (`Model::wipe_keystore`): the image is
 left erased, as a chip never written, and the start after is that of a device without a PIN;
-where it could not be erased, the acknowledgement says `ok` false and why, and the device
-starts over all the same. Before the reset the session
+where the erase failed, the acknowledgement says `ok` false and why, and the device starts
+over all the same; a medium that has no erase (a stand-in, a card image) keeps the bytes of
+the files it took off, and the acknowledgement does not say so. Before the reset the session
 is let go of (`specte_device::session::reset`, which the tests of the host read at the
 moment of the reset), so that the key of the session wipes itself: the SDRAM keeps its bytes
 over a reset of the chip.

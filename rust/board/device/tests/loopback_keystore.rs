@@ -1527,7 +1527,7 @@ fn wipe_on_the_console_erases_the_flash_and_the_start_after_is_a_new_chip() {
 }
 
 /// S6-a: the power lost at each of the three erases of `!wipe`. The line is answered as
-/// always (the device starts over) and says that the keystore could not be erased. What the
+/// always (the device starts over) and says that the erase failed. What the
 /// cut left is the device as it was, where the erase had not begun: its PIN is asked for
 /// again; or a flash the start after makes anew: no PIN, and a new one taken in that run.
 /// Never a device without its PIN beside the bytes of the keystore that was there.
@@ -1546,7 +1546,7 @@ fn a_power_cut_inside_the_erase_of_wipe_on_the_console_leaves_the_device_closed_
         assert_eq!(ack["wiping"], true, "stop {cut}");
         assert_eq!(
             ack["ok"], false,
-            "stop {cut}: the keystore could not be erased, and the acknowledgement says so"
+            "stop {cut}: the erase failed, and the acknowledgement says so"
         );
         assert!(
             ack["error"]
