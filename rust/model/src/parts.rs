@@ -188,6 +188,36 @@ impl Model {
         )
     }
 
+    /// The model with the keystore at rest and a source of random bytes for its shuffled
+    /// keypads (see [`KeyStore`] and [`RandomBytes`]): what a board has, where the generator
+    /// of the chip draws for both. The keystore is read before the first screen is entered,
+    /// as in [`Model::with_keystore`], and the source is installed before the first keypad
+    /// is shown, as in [`Model::with_random_bytes`]; where the start makes a keystore, its
+    /// draws come first, and the pad's after them.
+    #[allow(clippy::too_many_arguments)]
+    pub fn with_keystore_and_random_bytes(
+        spec: Spec,
+        start: &str,
+        variables: BTreeMap<String, Var>,
+        clock: Box<dyn Clock>,
+        crypto: Box<dyn Crypto>,
+        storage: Box<dyn Storage>,
+        keystore: Box<dyn KeyStore>,
+        random: Box<dyn RandomBytes>,
+    ) -> Model {
+        Model::with_every_part(
+            spec,
+            start,
+            variables,
+            clock,
+            crypto,
+            storage,
+            Box::new(AbsentSmartcard::new()),
+            Some(random),
+            Some(keystore),
+        )
+    }
+
     #[allow(clippy::too_many_arguments)]
     fn with_every_part(
         spec: Spec,

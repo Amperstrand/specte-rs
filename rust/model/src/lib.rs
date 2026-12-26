@@ -112,7 +112,7 @@ pub use smartcard::{AbsentSmartcard, Smartcard, SmartcardError};
 pub use smartcard::{RecordedApplet, RecordedSmartcard, J3R180, J3R180_HEXID};
 pub use snapshot::{Action, Button, Confirmation, Snapshot};
 use specte_qr_encode::{PsbtQr, PsbtQrDecoder, QrFormat, DEFAULT_RATE_MS};
-pub use storage::{AbsentCard, Entry, MemoryCard, Storage, StorageError};
+pub use storage::{AbsentCard, Entry, Erased, MemoryCard, Storage, StorageError};
 pub use text::{json_string, json_string_list, plain, plain_lines};
 
 /// The transaction a review showed, and what it showed of it.

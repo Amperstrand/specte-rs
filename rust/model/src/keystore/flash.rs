@@ -139,8 +139,44 @@ impl<S: Storage, R: RandomBytes> FlashKeyStore<S, R> {
         Ok(Opened::Fresh)
     }
 
+    /// What a wipe leaves on the medium. The folder, and everything beside it in the
+    /// filesystem, is taken off first; then the storage is erased and an empty volume is made
+    /// in its place ([`Erased::Volume`]): `Ok(true)`, and nothing of the keystore stays in the
+    /// flash (#338, slice S6-a). The files go first and the erase follows, so that a storage
+    /// that cannot be erased is what it was before the erase was asked, the files off and the
+    /// bytes where they were: `Ok(false)`. An erase that was attempted and failed is the
+    /// error of the storage.
+    ///
+    /// A loss of power between the two is the window of the wipe: a volume with some of its
+    /// files gone and nothing erased yet. It is never one that opens by the old PIN: a start
+    /// that finds a `pin` or a key file without its `secret` wipes again, and erases where it
+    /// can (`fail_corrupt_and_wipe`); one that finds the files all gone makes a keystore on
+    /// the volume as it is, and the bytes of the files taken off are then still in the
+    /// clusters the volume does not use. That last window is the time between the last file
+    /// taken off and the erase of the sector those bytes lie in: one erase where the keystore
+    /// is small, since its files are all in the first sector; three at most.
+    fn wipe_media(&mut self) -> Result<bool, KeystoreError> {
+        let files = remove_tree(&mut self.storage, "");
+        match self.storage.erase_media(Erased::Volume) {
+            Ok(()) => Ok(true),
+            Err(refused) if refused.is_cannot_erase() => match files {
+                Ok(()) | Err(StorageError::NotFound) => Ok(false),
+                Err(err) => Err(KeystoreError::Storage(err)),
+            },
+            Err(failed) => Err(KeystoreError::Storage(failed)),
+        }
+    }
+
+    /// The keystore does not hold together: it is wiped, and where the medium could be erased
+    /// a keystore without a PIN is made on the empty volume, so that the device starts as new
+    /// and a PIN can be chosen in the same run. It is what the boot of the legacy does where
+    /// its flash does not mount: it makes a filesystem without a word
+    /// (`factory_reset_create_filesystem`, ports/stm32/main.c:235-242). Where the medium
+    /// cannot be erased, or the erase failed, the keystore stays wiped and closed.
     fn fail_corrupt_and_wipe(&mut self) -> Opened {
-        let _ = self.wipe();
+        if matches!(self.wipe_media(), Ok(true)) && self.create_fresh_keystore().is_err() {
+            self.clear_memory();
+        }
         Opened::Corrupt
     }
 
@@ -523,9 +559,16 @@ impl<S: Storage, R: RandomBytes> KeyStore for FlashKeyStore<S, R> {
 
     fn wipe(&mut self) -> Result<(), KeystoreError> {
         self.clear_memory();
-        match remove_tree(&mut self.storage, "") {
-            Ok(()) | Err(StorageError::NotFound) => Ok(()),
-            Err(err) => Err(KeystoreError::Storage(err)),
+        self.wipe_media().map(|_| ())
+    }
+
+    fn erase_media(&mut self) -> Result<(), KeystoreError> {
+        self.clear_memory();
+        match self.storage.erase_media(Erased::Blank) {
+            Ok(()) => Ok(()),
+            // a storage that cannot be erased, or whose erase failed: what a wipe can take
+            // off is taken off
+            Err(_) => self.wipe(),
         }
     }
 

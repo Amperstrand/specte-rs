@@ -30,9 +30,12 @@
 //!   the keystore and returns `Attempt::Corrupt` (Q5).
 //! - Secret material (`secret`, `enc_secret`, derived keys, decrypted words) is wrapped in
 //!   [`Zeroizing`] and redacted from `Debug` and stand-in journals.
-//! - `wipe` takes every file off the filesystem; the bytes stay in the flash until the board
-//!   erases its sectors (`specte_card::nor::NorCache::erase_all`, the step of the board,
-//!   slice S6). Nothing here claims T9.
+//! - `wipe` takes every file off the filesystem and then, where the storage can be erased
+//!   ([`Storage::erase_media`]: the NOR flash of the board, `specte_card::nor::NorCache`),
+//!   erases its sectors and makes an empty volume in their place, so that nothing of what was
+//!   there stays in the flash (T9, #338 slice S6-a). A storage that cannot be erased keeps
+//!   the files off only, and the bytes where they were. `erase_media` is the factory reset of
+//!   the console (`!wipe`): the same, and the medium left blank.
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -43,9 +46,9 @@ use serde::Deserialize;
 use zeroize::{Zeroize, Zeroizing};
 
 use crate::seal::{self, SealError, AES_BLOCK, IV_SIZE, MAC_SIZE};
+use crate::{Erased, Storage, StorageError};
 #[cfg(feature = "std")]
 use crate::{Fallback, FallbackKind};
-use crate::{Storage, StorageError};
 
 mod absent;
 mod flash;
@@ -87,8 +90,11 @@ pub enum Opened {
         max: u8,
         files: Vec<String>,
     },
-    /// The keystore state is invalid or tampered. The keystore has been wiped and the caller
-    /// must surface the legacy critical wipe alert.
+    /// The keystore was invalid or tampered, and has been wiped: the files are off and,
+    /// where the storage can be erased, its medium is erased with an empty volume in its
+    /// place, on which a new keystore without a PIN was made, so that one can be chosen in
+    /// the same run. Where it cannot be erased, none can be set before the next start
+    /// ([`KeystoreError::NotOpened`]). The device starts as new.
     Corrupt,
 }
 
@@ -181,9 +187,22 @@ pub trait KeyStore: Send {
     fn save_words(&mut self, name: &str, words: &str) -> Result<(), KeystoreError>;
     fn files(&mut self) -> Result<Vec<String>, KeystoreError>;
     fn remove(&mut self, name: &str) -> Result<(), KeystoreError>;
-    /// Takes the folder, and everything beside it in the filesystem, off. The bytes stay in
-    /// the flash until the board erases its sectors (slice S6): T9 is not claimed here.
+    /// Takes the folder, and everything beside it in the filesystem, off; and where the
+    /// medium behind the storage can be erased ([`Storage::erase_media`]), erases it and
+    /// makes an empty volume in its place: nothing of the keystore stays in the flash. A
+    /// storage that cannot be erased keeps what this was before: the files off, the bytes
+    /// where they were.
     fn wipe(&mut self) -> Result<(), KeystoreError>;
+    /// The factory reset of the console (`!wipe`): as [`wipe`](Self::wipe), and where the
+    /// medium can be erased it is left blank, with no volume: the next start makes one, as on
+    /// a chip that never was written. It is `platform.wipe` of the legacy (src/platform.py:360-387):
+    /// the files of its filesystems deleted, the internal flash written over with random
+    /// bytes, and the board restarted, where what does not mount is made anew
+    /// (ports/stm32/main.c:235-242); here the erase stands for the random bytes. A keystore
+    /// that keeps nothing has nothing to erase.
+    fn erase_media(&mut self) -> Result<(), KeystoreError> {
+        self.wipe()
+    }
     /// Locks the keystore in memory and wipes `enc_secret` from RAM.
     fn lock(&mut self) {}
     /// Whether this keystore keeps nothing from one start to the next ([`AbsentKeyStore`],

@@ -247,7 +247,7 @@ The rules are in the module docs of `specte_device::session` and in `rust/board/
 | `{"cmd":"card","apdu":"00 A4 .."}` (or `"reset":true`, or `"present":true`) | the card in the slot to a host: the line of the bench, in an image with `card-relay` (`rust/board/README.md`, "The console line") |
 | `!status`, `!identity` | what the device has (a card or not) and what it is (wallet, entropy, storage, clock) |
 | `!fb` | the pixels of the panel |
-| `!reset`, `!wipe` | the device starts over, as `quit` does, and `!wipe` says `wiping` as the legacy board does. On the loopback with `--flash`, `!wipe` does not yet erase the internal flash keystore (erasing the sectors at wipe is the `Board` hook of slice S6; user-initiated wipe from the screens removes the keystore files). What the card keeps (since #345/#374: the wallets and the label) it leaves, as the legacy's wipe leaves the files of its card |
+| `!reset`, `!wipe` | the device starts over, as `quit` does, and `!wipe` says `wiping` as the legacy board does. On the loopback with `--flash` (slice S6-a, #338) `!wipe` asks the keystore to erase its medium before the reset (`Model::wipe_keystore`): the internal flash image is left erased, as a chip never written, and the start after asks for a PIN to be chosen; a wipe from the screens erases the sectors under the keystore files too, and leaves an empty volume. On the board the firmware keeps no keystore at rest, so there is nothing to erase yet (slices S6-b and S6-c). What the card keeps (since #345/#374: the wallets and the label) it leaves, as the legacy's wipe leaves the files of its card |
 
 A command answers with the screen it led to (`{"event":"screen",..}`) and then
 `{"event":"ack","cmd":..,"ok":true}`; one the model refuses answers with the

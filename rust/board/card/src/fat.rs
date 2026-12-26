@@ -6,7 +6,7 @@ use alloc::string::{String, ToString};
 use alloc::vec::Vec;
 
 use fatfs::{FileSystem, FsOptions, IoError as _, Read as _, Write as _};
-use specte_model::{Entry, Storage, StorageError};
+use specte_model::{Entry, Erased, Storage, StorageError};
 
 use crate::blocks::{BlockDevice, Stream, StreamError};
 
@@ -66,6 +66,11 @@ impl<B: BlockDevice> BlockDevice for Tracked<'_, B> {
         }
         Ok(())
     }
+
+    fn erase_media(&mut self, erased: Erased) -> Option<Result<(), Self::Error>> {
+        // no block of a stream: the answer goes to the call that asked, as it is
+        self.device.erase_media(erased)
+    }
 }
 
 /// A card with a FAT volume on it, the filesystem the legacy mounts (`pyb.SDCard()` at
@@ -116,6 +121,14 @@ impl<B: BlockDevice> BlockDevice for Tracked<'_, B> {
 /// directory has fewer free entries than the name needs, `fatfs` may have written part of
 /// the long name when it stops: an entry that belongs to no file, which `fsck` reports and
 /// takes back, and no file is touched.
+///
+/// **An erase of the card.** [`Storage::erase_media`] is asked of the device itself, with no
+/// volume mounted. Where the device has an erase (the NOR flash of the board,
+/// `crate::nor::NorCache`) nothing of any file stays in the medium, and the card is what
+/// [`Erased`] says. Where it has none (a file image of a card on a host) the call is refused
+/// with [`StorageError::cannot_erase`] and the card is not changed. A file removed is only
+/// unlisted: its bytes stay in the medium until the card is erased, which is what the wipe of
+/// a keystore asks for where it can (#338, slice S6-a).
 ///
 /// A temporary file that a loss of power left is removed before the next write of that
 /// name; nothing else touches it.
@@ -406,5 +419,19 @@ impl<B: BlockDevice + Send> Storage for Fat<B> {
 
     fn remove(&mut self, name: &str) -> Result<(), StorageError> {
         self.mounted(|fs| fs.root_dir().remove(name))
+    }
+
+    /// Asked of the device as it is, with no volume mounted: an erase is what the device
+    /// has or has not, and a card that is not a volume can be erased all the same.
+    fn erase_media(&mut self, erased: Erased) -> Result<(), StorageError> {
+        // as for every call: a card that is not there says so before anything is asked
+        if !self.device.present() {
+            return Err(StorageError::Absent);
+        }
+        match self.device.erase_media(erased) {
+            Some(Ok(())) => Ok(()),
+            Some(Err(error)) => Err(StorageError::Failed(format!("{error:?}"))),
+            None => Err(StorageError::cannot_erase()),
+        }
     }
 }

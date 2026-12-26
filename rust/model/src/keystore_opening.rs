@@ -1,7 +1,8 @@
 //! What the model asks of the keystore at rest: how it is read as at a boot, who says
 //! whether a PIN entry is the right one, what a row asks of it before anything of the row
-//! is set (a wipe, a PIN set or changed, a key saved under a name, a file removed), and
-//! the screens where the device waits for the PIN that opens it to its host.
+//! is set (a wipe, a PIN set or changed, a key saved under a name, a file removed), what the
+//! factory reset of the console asks of it (`Model::wipe_keystore`), and the screens where
+//! the device waits for the PIN that opens it to its host.
 
 use super::*;
 
@@ -41,6 +42,21 @@ impl Model {
         // src/keystore/flash.py:246-250)
         self.set("key_saved", Var::Bool(!files.is_empty()));
         self.set("key files", Var::List(files));
+    }
+
+    /// `!wipe` on the console: the factory reset of the legacy board (`platform.wipe`,
+    /// src/platform.py:360-387: the files deleted, the internal flash written over, and the
+    /// board restarted). The keystore at rest is asked to take everything off its medium and
+    /// to erase it ([`KeyStore::erase_media`]) before the session is let go of and the chip
+    /// resets. A keystore that keeps nothing ([`KeyStore::keeps_nothing`]) is asked nothing,
+    /// as everywhere: there is nothing to erase, and the start over leaves the device as
+    /// fresh. Why the keystore could not, where it could not; the device starts over either
+    /// way, as the legacy's does.
+    pub fn wipe_keystore(&mut self) -> Result<(), KeystoreError> {
+        if self.keystore.keeps_nothing() {
+            return Ok(());
+        }
+        self.keystore.erase_media()
     }
 
     /// Who says whether a PIN entry is the right one: the variables, where the keystore keeps

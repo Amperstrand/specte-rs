@@ -219,9 +219,10 @@ driver**.
   kept on the card; the PIN and attempt count are kept on the internal flash image (#384, S5),
   and the journey `power-cycle` passes whole; and a key saved from the screens (`Settings`,
   storage, `Save key`, `Internal flash`) is sealed on the flash image and loads back via
-  `Load key` without typing words (#391, S7). **On the board, none of this runs yet**:
-  internal flash persistence and sector erase at wipe (`CAP.storage`, #338 slice S6) are not
-  wired into the firmware yet.
+  `Load key` without typing words (#391, S7); and a wipe erases the flash image under the
+  keystore, `!wipe` leaving it erased (#338, S6-a). **On the board, none of this runs yet**:
+  internal flash persistence and sector erase at wipe (`CAP.storage`, #338 slices S6-b and
+  S6-c) are not wired into the firmware yet.
 - On the board: the card and the camera have no run recorded, and no hand has tapped the
   panel since 2026-12-10. See `docs/capabilities.md` for every row.
 - Not in this build: taproot, Liquid, `set_mnemonic` (D14).

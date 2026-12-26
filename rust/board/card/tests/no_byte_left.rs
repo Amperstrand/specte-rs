@@ -13,7 +13,7 @@
 //! The dump of the memory is `rust/crypto/tests/support/freed.rs`, as the tests of the
 //! device and of the wallet have it (`rust/board/device/tests/no_byte_left.rs`): what this
 //! thread let go, as it was at that moment. What is not read here: the stack, and the bytes
-//! that stay in the image of the flash (the erase of the sectors is the step of the board).
+//! of a medium that has no erase (an erasable one is erased at a wipe, since S6-a).
 
 mod freed {
     include!("../../../crypto/tests/support/freed.rs");

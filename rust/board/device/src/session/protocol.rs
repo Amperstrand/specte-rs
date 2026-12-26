@@ -86,15 +86,21 @@ impl Session {
                 return Flow::Reset;
             }
             b"!wipe" => {
-                // nothing is stored, so there is nothing to erase: the device forgets this
-                // session the one way it can, by starting over, and says `wiping` as the
-                // legacy board does, so that a fresh start is the same line for both
+                // the factory reset of the legacy board: before the session is let go of, the
+                // keystore at rest is asked to take everything off its medium and to erase it
+                // (`Model::wipe_keystore`); a device that keeps no keystore has nothing to
+                // erase. Either way it answers `wiping` as the legacy board does, so that a
+                // fresh start is the same line for both, and it starts over. Where the erase
+                // failed, the acknowledgement says `ok` false and why, and the device starts
+                // over all the same; a medium that has no erase keeps the bytes of the files
+                // it took off, and the acknowledgement does not say so
+                let wiped = self.model.wipe_keystore();
                 out.push(
                     json!({
                         "event": "ack",
                         "cmd": "!wipe",
-                        "ok": true,
-                        "error": null,
+                        "ok": wiped.is_ok(),
+                        "error": wiped.err().map(|refused| refused.to_string()),
                         "seq": self.seq,
                         "wiping": true,
                     })
