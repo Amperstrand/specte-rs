@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 VERSION = "facts/1"
-CODE = ("metrics.py", "semantics.py", "compare.py")
+CODE = ("metrics.py", "semantics.py", "compare.py", "tree.py")     # what makes the facts a cache entry holds
 LIBRARIES = ("numpy", "pixelmatch", "scikit-image", "scipy", "Pillow")
 _DIGEST: dict = {}
 
@@ -66,6 +66,7 @@ class FactsCache:
 
     def __init__(self, root: Path | None):
         self.root = Path(root) if root else None
+        self.reads = True                                   # a run that trusts nothing of it reads nothing (and still writes)
         self.hits = 0
         self.misses = 0
 
@@ -73,7 +74,7 @@ class FactsCache:
         return digest([VERSION, tool_digest(), *parts])
 
     def get(self, key: str) -> dict | None:
-        if self.root is None:
+        if self.root is None or not self.reads:
             return None
         path = self.root / key[:2] / f"{key}.json"
         if not path.is_file():

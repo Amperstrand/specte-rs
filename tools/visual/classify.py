@@ -205,7 +205,7 @@ def classify(facts: dict, policy: Policy, kind: str, accepted: list[dict] | None
         for u in unsaid:
             reasons.append(f"{u['side']}: a {u['type']} ({u['role'] or 'no role of the spec'}) draws a text the device "
                            f"does not say of its screen: {u['text'][:70]!r} at {u['box']}")
-            codes.append(f"tree_text_{u['side']}")
+            codes.append(f"text_only_on_{u['side']}")          # the finding's own code: what decides a class is a cluster's priority
         fields = sorted({u["field"] for u in unsaid if u.get("field")})
         if security or fields:
             reasons.append((f"on {template}, a screen where a difference is security-critical") if security
@@ -217,7 +217,7 @@ def classify(facts: dict, policy: Policy, kind: str, accepted: list[dict] | None
         for t in twice:
             reasons.append(f"{t['side']}: {t['type']} {t['text']!r} drawn at {t['boxes'][0]} and again at {t['boxes'][1]}: "
                            "one of the two hides something")
-            codes.append("tree_drawn_twice")
+            codes.append("drawn_twice")
         return result("FUNCTIONAL_DIFFERENCE")
 
     # 6. Did one side fail the story's own expectation of this screen?

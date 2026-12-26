@@ -342,6 +342,15 @@ class TheClusters(unittest.TestCase):
         many = [self.rec("a.1", 1, "LAYOUT_DIFFERENCE", [font] * 40, ["font_size"])]
         self.assertEqual(cluster(many, accepted=[])[0]["screens"], 1)
 
+    def test_a_text_the_legacy_draws_and_the_port_does_not_is_of_priority_0_on_a_pin_screen(self):
+        # 2026-12-26: the class said `tree_text_a` and the finding `text_only_on_a`; the finding
+        # decided nothing as far as the cluster could tell, and 373 screens of PIN came out P3
+        unsaid = {"measure": "tree", "code": "text_only_on_a", "role": "words", "text": "chuckle", "decides": True,
+                  "detail": "a: a label (words) draws 'chuckle', which no element of the port draws"}
+        records = [self.rec("a.1", 1, "SECURITY_CRITICAL_DIFFERENCE", [unsaid], ["text_only_on_a"], "pin")]
+        top = cluster(records, accepted=[])[0]
+        self.assertEqual((top["priority"], top["decided"]), (0, 1))
+
     def test_what_names_a_cluster_and_what_only_relates_to_it(self):
         font = {"measure": "layout", "code": "font_size", "detail": "x"}
         records = [self.rec("a.1", 1, "LAYOUT_DIFFERENCE", [font], ["font_size"]),
@@ -600,7 +609,7 @@ class TheElements(unittest.TestCase):
         twice = {"matched": [], "only_a": [], "only_b": [], "twice_a": [], "unsaid": [],
                  "twice_b": [{"type": "btn", "text": "Settings", "boxes": [[20, 610, 440, 70], [20, 700, 440, 70]]}]}
         verdict = classify(facts(tree=twice), policy, "legacy_vs_port")
-        self.assertEqual((verdict["class"], verdict["codes"]), ("FUNCTIONAL_DIFFERENCE", ["tree_drawn_twice"]))
+        self.assertEqual((verdict["class"], verdict["codes"]), ("FUNCTIONAL_DIFFERENCE", ["drawn_twice"]))
         self.assertEqual(classify(facts(tree=None), policy, "legacy_vs_port")["class"], "EXACT_MATCH")
         found = [f["measure"] for f in findings(dict(facts(tree=twice), codes=verdict["codes"]), policy, "legacy_vs_port")]
         self.assertEqual(found.count("tree"), 1)
@@ -661,6 +670,11 @@ class TheElements(unittest.TestCase):
         self.assertEqual(len(d["matched"]), 3)
 
 class TheCache(unittest.TestCase):
+    def test_the_digest_of_the_tool_covers_every_module_that_makes_a_fact(self):
+        # 2026-12-26: tree.py made the elements and was not in the digest; a change to it left the old facts in place
+        from visual import cache as vc
+        self.assertEqual(vc.CODE, ("metrics.py", "semantics.py", "compare.py", "tree.py"))
+
     def test_the_key_names_the_inputs_and_nothing_volatile(self):
         cache = FactsCache(None)
         side = {"png": "a" * 64, "snapshot": {"title": "x"}, "screen": "alert"}

@@ -131,7 +131,8 @@ class Comparer:
             out, a, b, repeat, policy, kind, triplets
         self.steps_of = steps_of
         self.accepted = load_accepted()
-        self.cache = FactsCache(out / "cache" / "facts" if cache else None)
+        self.cache = FactsCache(out / "cache" / "facts")     # written always: a run that read nothing refreshes what it holds
+        self.cache.reads = cache                               # `--no-cache`: nothing is read, everything is computed again
         (out / "triplets").mkdir(parents=True, exist_ok=True)
 
     def facts_key(self, sa, sb, phase, k, ref_a, ref_b, rsa, rsb, ra, rb, ma, mb, aborted) -> str:
