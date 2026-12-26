@@ -1,0 +1,404 @@
+"""Two implementations of one story, screen by screen: what was measured and what class it is.
+
+A side is an executor and a run of it (`legacy_sim@r1`). For every step of a story that both
+sides reached, the image of the one is paired with the image of the other: the screen at rest
+(`stable`), the screens a request of the host opened (`host`), the first screen after an action
+when it is not the one at rest (`transition`). Each pair is measured (metrics.py), asked what
+the screens say (semantics.py) and classified (classify.py) under a policy (policy.py). A
+record is written for every pair, and one image to look at: the two screens and, under them,
+what was found different.
+
+What moves between two captures of one implementation is left out first. The run named by
+`repeat` (the second capture of each side) says, per screen, whether the screen repeats
+itself: when it does not, the screen is NONDETERMINISTIC_CAPTURE and nothing on it is judged;
+when only pixels move (a keypad shuffled, a word drawn at random), they are painted over with
+the background on both sides before anything is measured, and how much was painted over is in
+the record."""
+
+from __future__ import annotations
+
+import json
+import sys
+import time
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+if str(ROOT / "python") not in sys.path:
+    sys.path.insert(0, str(ROOT / "python"))
+
+from visual import metrics as M  # noqa: E402
+from visual.classify import PRIORITIES, classify, findings as findings_of  # noqa: E402
+from visual.policy import Policy, load_accepted, load_policy  # noqa: E402
+from visual.semantics import (button_texts, critical, field_diff, field_unreported, moved_between,  # noqa: E402
+                              qr_disagrees, semantic_diff)
+from visual.stories import all_stories  # noqa: E402
+
+RESULT_SCHEMA = "specte-visual-result/1"
+BUILD = ROOT / "build" / "visual"
+
+
+def parse_side(side: str) -> tuple[str, str]:
+    executor, _, run = side.partition("@")
+    return executor, run or "r1"
+
+
+def manifest_path(out: Path, side: str, story: str) -> Path:
+    executor, run = parse_side(side)
+    return out / "captures" / executor / run / story / "manifest.json"
+
+
+def load_manifest(out: Path, side: str, story: str) -> dict | None:
+    path = manifest_path(out, side, story)
+    if not path.is_file():
+        return None
+    return json.loads(path.read_text())
+
+
+def image_ref(manifest: dict | None, step: dict | None, phase: str, k: int = 0) -> Path | None:
+    if not manifest or not step:
+        return None
+    if phase == "stable":
+        ref = step.get("stable")
+    elif phase == "transition":
+        ref = step.get("transition")
+    else:
+        screens = step.get("host_screens") or []
+        ref = screens[k] if k < len(screens) else None
+    return (Path(manifest["_dir"]) / ref["png"]) if ref else None
+
+
+def image_summary(ref: dict | None) -> dict | None:
+    if not ref:
+        return None
+    return {key: ref.get(key) for key in ("png", "sha256_file", "pixels_sha256", "colors", "frame_sha256", "screen")}
+
+
+def slim(snapshot: dict | None) -> dict | None:
+    """The snapshot as the atlas shows it: the texts and the buttons' texts, not their values."""
+    if not snapshot:
+        return snapshot
+    out = {k: snapshot.get(k) for k in ("template", "screen", "title", "note", "message", "labels", "popup")}
+    out["buttons"] = [{"text": b.get("text"), **({"g": b["g"]} if b.get("g") else {})} for b in snapshot.get("buttons") or []]
+    return out
+
+
+def phases(sa: dict | None, sb: dict | None) -> list[tuple[str, int]]:
+    out = [("stable", 0)]
+    n = max(len((sa or {}).get("host_screens") or []), len((sb or {}).get("host_screens") or []))
+    out.extend(("host", k) for k in range(n))
+    if (sa or {}).get("transition") or (sb or {}).get("transition"):
+        out.append(("transition", 0))
+    return out
+
+
+def template_of(step: dict | None) -> str | None:
+    if not step:
+        return None
+    if step.get("screen"):
+        return step["screen"]
+    expect = step.get("expect") or {}
+    return expect.get("screen")
+
+
+class Comparer:
+    """Everything a worker needs, set once."""
+
+    def __init__(self, out: Path, a: str, b: str, repeat: str | None, policy: Policy, kind: str,
+                 triplets: bool, steps_of: dict | None = None):
+        self.out, self.a, self.b, self.repeat, self.policy, self.kind, self.triplets_on = \
+            out, a, b, repeat, policy, kind, triplets
+        self.steps_of = steps_of
+        self.accepted = load_accepted()
+        (out / "triplets").mkdir(parents=True, exist_ok=True)
+
+    def _manifest(self, side: str, story: str) -> dict | None:
+        m = load_manifest(self.out, side, story)
+        if m is not None:
+            m["_dir"] = str(manifest_path(self.out, side, story).parent)
+        return m
+
+    def story(self, meta: dict) -> list[dict]:
+        sid = meta["id"]
+        ma, mb = self._manifest(self.a, sid), self._manifest(self.b, sid)
+        if ma is None or mb is None:
+            return []
+        steps_a = {s["i"]: s for s in ma["steps"]}
+        steps_b = {s["i"]: s for s in mb["steps"]}
+        ea_, eb_ = parse_side(self.a)[0], parse_side(self.b)[0]
+        ra = self._manifest(f"{ea_}@{self.repeat}", sid) if self.repeat else None
+        rb = self._manifest(f"{eb_}@{self.repeat}", sid) if self.repeat else None
+        rep_a = {s["i"]: s for s in (ra or {}).get("steps", [])}
+        rep_b = {s["i"]: s for s in (rb or {}).get("steps", [])}
+        records = []
+        for i in sorted(set(steps_a) | set(steps_b)):
+            if self.steps_of and sid in self.steps_of and i not in self.steps_of[sid]:
+                continue
+            sa, sb = steps_a.get(i), steps_b.get(i)
+            aborted = {"a": ma.get("error") if sa is None else None, "b": mb.get("error") if sb is None else None}
+            for phase, k in phases(sa, sb):
+                rec = self.one(meta, i, sa, sb, phase, k, ma, mb, rep_a.get(i), rep_b.get(i), ra, rb, aborted)
+                if rec is not None:
+                    records.append(rec)
+        return records
+
+    def one(self, meta, i, sa, sb, phase, k, ma, mb, rsa, rsb, ra, rb, aborted) -> dict | None:
+        ref_a, ref_b = _ref(sa, phase, k), _ref(sb, phase, k)
+        if ref_a is None and ref_b is None:
+            return None
+        pa, pb = image_ref(ma, sa, phase, k), image_ref(mb, sb, phase, k)
+        template_a, template_b = template_of(sa), template_of(sb)
+        facts = {"story": meta["id"], "template": template_a or template_b,
+                 "template_a": template_a if sa else None, "template_b": template_b if sb else None,
+                 "capture_problems": {}, "missing": "a" if pa is None else "b" if pb is None else None,
+                 "action_error": {"a": (sa or {}).get("error"), "b": (sb or {}).get("error")},
+                 "repeat": {"available": False}}
+        img_a = img_b = None
+        noise = None
+        if pa is not None:
+            img_a = M.load(pa)
+            facts["capture_problems"]["a"] = M.capture_problems(img_a, tuple(ma.get("panel") or M.PANEL))
+        if pb is not None:
+            img_b = M.load(pb)
+            facts["capture_problems"]["b"] = M.capture_problems(img_b, tuple(mb.get("panel") or M.PANEL))
+        if facts["missing"] and not any(facts["action_error"].values()):
+            side = facts["missing"]
+            if aborted.get(side):
+                facts["aborted"] = f"the story stopped on {side} earlier: {aborted[side]}"
+        if img_a is None or img_b is None or facts["capture_problems"]["a"] or facts["capture_problems"]["b"]:
+            facts["pixel"] = {"changed_ratio": 0.0, "changed": 0, "ssim": 1.0, "max_channel_diff": 0, "excluded_ratio": 0.0}
+            verdict = classify(facts, self.policy, self.kind, self.accepted)
+            return self.record(meta, i, sa, sb, phase, k, ref_a, ref_b, facts, verdict, None)
+        pol = self.policy
+        # what moves between two captures of one implementation
+        ignore: set[str] = set()
+        random = {"a": [], "b": []}
+        order_matters = True
+        if ra is not None and rb is not None and self.kind != "same_implementation":
+            masks, moved, shuffle = [], {"a": 0.0, "b": 0.0}, {"a": False, "b": False}
+            for side, img, rstep, step, run in (("a", img_a, rsa, sa, ra), ("b", img_b, rsb, sb, rb)):
+                rpath = image_ref(run, rstep, phase, k)
+                if rpath is None:
+                    continue
+                other = M.load(rpath)
+                if other.shape != img.shape:
+                    continue
+                mask = M.changed_mask(img, other, pol.get("repeatability.changed_channel_threshold", 1))
+                masks.append(mask)
+                moved[side] = M.mask_fraction(mask)
+                if phase == "stable" and rstep is not None:
+                    random[side] = sorted(moved_between(step.get("snapshot"), rstep.get("snapshot")))
+                    shuffle[side] = button_texts(step.get("snapshot")) != button_texts(rstep.get("snapshot"))
+            noise = M.union_mask(masks, pol.get("repeatability.dilate_px", 3)) if masks else None
+            ignore = set(random["a"]) | set(random["b"])
+            order_matters = not (shuffle["a"] or shuffle["b"])
+            facts["repeat"] = {"available": bool(masks), "a_changed": moved["a"], "b_changed": moved["b"],
+                               "random_texts_a": random["a"], "random_texts_b": random["b"],
+                               "runs": [ra.get("run"), rb.get("run")]}
+            self_moving = [(ref or {}).get("probe_changed") or 0 for ref in (ref_a, ref_b)]
+            facts["repeat"]["probe_changed"] = {"a": self_moving[0], "b": self_moving[1]}
+        if noise is not None and noise.any():
+            img_a = img_a.copy()
+            img_b = img_b.copy()
+            img_a[noise] = M.background(img_a)
+            img_b[noise] = M.background(img_b)
+        if self.kind == "optical":        # what rectifying left: found and undone, and said
+            dx, dy = M.shift_between(img_a, img_b)
+            img_b = M.shifted(img_b, dy, dx)
+            facts["alignment"] = {"dx": dx, "dy": dy}
+            # both as through the lens (the render has sharp edges the photograph cannot have),
+            # and the codes left out: their pixels are not what is judged
+            blur = float(pol.get("capture.match_blur_px", 0) or 0)
+            img_a, img_b = M.soften(img_a, blur), M.soften(img_b, blur)
+            codes = [m for m in (M.qr_mask(img_a), M.qr_mask(img_b)) if m is not None]
+            if codes:
+                mask = M.union_mask(codes, 2)
+                img_a, img_b = img_a.copy(), img_b.copy()
+                img_a[mask] = M.background(img_a)
+                img_b[mask] = M.background(img_b)
+                if noise is None:
+                    noise = np.zeros(mask.shape, dtype=bool)
+                noise = noise | mask
+            img_a, img_b = M.flatten(img_a), M.flatten(img_b)
+            facts["optical"] = {"match_blur_px": blur, "codes_left_out": len(codes)}
+        # the measures
+        thr = pol.get("pixel.perceptual_threshold")
+        changed, count, drawn = M.perceptual_diff(img_a, img_b, thr, pol.get("pixel.include_anti_aliasing", True))
+        aa = (drawn[..., 0] == 255) & (drawn[..., 1] == 255)
+        score, _ = M.ssim(img_a, img_b)
+        pixels = img_a.shape[0] * img_a.shape[1]
+        facts["pixel"] = {"changed_ratio": count / pixels, "changed": int(count), "ssim": round(score, 4),
+                          "max_channel_diff": M.max_channel_diff(img_a, img_b),
+                          "excluded_ratio": round(M.mask_fraction(noise), 4)}
+        bg_a, bg_b = M.background(img_a), M.background(img_b)
+        ea, eb = M.elements(img_a, bg_a), M.elements(img_b, bg_b)
+        matched = M.match_elements(ea, eb, pol.get("layout.position_px"), pol.get("layout.dimension"),
+                                   pol.get("layout.font_size"), judge_text_width=self.kind != "legacy_vs_port")
+        from collections import Counter
+        counts = dict(Counter(p["status"] for p in matched["pairs"]))
+        facts["layout"] = {"a": len(ea), "b": len(eb), "counts": counts,
+                          "items": _items(matched["pairs"], ea, eb)}
+        # both ways round: a colour of one side with the nearest of the other, so that a colour
+        # that is new on b is seen too (a button of another colour where the others are as before)
+        pal_a, pal_b = M.palette(img_a, 0.0, 200), M.palette(img_b, 0.0, 200)
+        compared = [{**c, "side": "a"} for c in M.palette_compare(pal_a, pal_b)] + \
+                   [{**c, "side": "b"} for c in M.palette_compare(pal_b, pal_a)]
+        significant = pol.get("color.palette_min_fraction")
+        facts["color"] = {"max_de": round(max((c["de"] for c in compared if c["fraction"] >= significant), default=0.0), 2),
+                          "over": [c for c in compared if c["de"] > pol.get("color.delta_e_2000")
+                                   and (c["fraction"] >= significant or c["pixels"] >= 1500)]}
+        facts["legibility"] = {"a": M.legibility(img_a, bg_a, ea), "b": M.legibility(img_b, bg_b, eb)}
+        if phase == "stable":
+            facts["semantic"] = semantic_diff(sa.get("snapshot"), sb.get("snapshot"), ignore, order_matters)
+            facts["field_diff"] = field_diff(sa.get("snapshot"), sb.get("snapshot"), ignore)
+            facts["field_diff_raw"] = field_diff(sa.get("snapshot"), sb.get("snapshot"))
+            facts["critical"] = critical(sa.get("snapshot"), sb.get("snapshot"), ignore, order_matters,
+                                         any_text=pol.security_text(template_a or template_b))
+            facts["expect_errors"] = {"a": sa.get("expect_errors") or [], "b": sb.get("expect_errors") or []}
+        else:
+            summary_a, summary_b = (ref_a or {}).get("screen"), (ref_b or {}).get("screen")
+            facts["semantic"] = [] if summary_a == summary_b else [{"field": "screen", "a": summary_a, "b": summary_b}]
+        facts["left_out"] = sorted(ignore)
+        qa, qb = M.qr_payloads(img_a), M.qr_payloads(img_b)
+        same_qr = [q["text"] for q in qa] == [q["text"] for q in qb]
+        facts["qr"] = {"a": [q["text"][:160] for q in qa], "b": [q["text"][:160] for q in qb], "same": same_qr}
+        if phase == "stable":
+            facts["qr_disagrees"] = {"a": qr_disagrees(sa.get("snapshot"), qa), "b": qr_disagrees(sb.get("snapshot"), qb)}
+            facts["unreported"] = field_unreported(sa.get("snapshot"), sb.get("snapshot"))
+        verdict = classify(facts, self.policy, self.kind, self.accepted)
+        triplet = None
+        if self.triplets_on:
+            marks = facts["layout"]["items"]
+            name = f"{phase}{i:03d}" + (f"_{k}" if phase == "host" else "") + ".png"
+            rel = Path("triplets") / meta["id"] / name
+            path = self.out / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            labels = (f"{parse_side(self.a)[0]} {parse_side(self.a)[1]}", f"{parse_side(self.b)[0]} {parse_side(self.b)[1]}")
+            M.triplet(img_a, img_b, changed if verdict["class"] not in ("EXACT_MATCH",) else None,
+                      aa if changed.any() else None, excluded=noise, marks=marks, labels=labels).save(path)
+            triplet = str(rel)
+        return self.record(meta, i, sa, sb, phase, k, ref_a, ref_b, facts, verdict, triplet)
+
+    def record(self, meta, i, sa, sb, phase, k, ref_a, ref_b, facts, verdict, triplet) -> dict:
+        step = sa or sb or {}
+        facts["codes"] = verdict.get("codes", [])
+        rec = {"schema": RESULT_SCHEMA, "kind": self.kind, "policy": self.policy.id,
+               "story": meta["id"], "title": meta.get("title", ""), "tags": meta.get("tags", []),
+               "step": i, "action": step.get("action"), "arg": str(step.get("arg") or "")[:80], "phase": phase, "k": k,
+               "template": facts.get("template"),
+               "a": {"side": self.a, "image": image_summary(ref_a),
+                     "snapshot": slim(sa.get("snapshot")) if (sa and phase == "stable") else None},
+               "b": {"side": self.b, "image": image_summary(ref_b),
+                     "snapshot": slim(sb.get("snapshot")) if (sb and phase == "stable") else None},
+               "expect_ok": {"a": (sa or {}).get("expect_ok"), "b": (sb or {}).get("expect_ok")},
+               "repeat": facts.get("repeat"),
+               "semantic": facts.get("semantic"), "field_diff": facts.get("field_diff"), "qr": facts.get("qr"),
+               "left_out": facts.get("left_out", []), "unreported": facts.get("unreported"),
+               "alignment": facts.get("alignment"),
+               "qr_disagrees": facts.get("qr_disagrees"),
+               "pixel": facts.get("pixel"), "color": facts.get("color"), "legibility": facts.get("legibility")}
+        layout = facts.get("layout")
+        rec["layout"] = ({"a": layout["a"], "b": layout["b"], "counts": layout["counts"],
+                          "items": layout["items"]} if layout else None)
+        if phase == "stable" and step.get("action") == "host":
+            rec["host_response"] = {"a": ((sa or {}).get("response") or "")[:400], "b": ((sb or {}).get("response") or "")[:400],
+                                    "same": (sa or {}).get("response") == (sb or {}).get("response")}
+        if facts.get("aborted"):
+            verdict["reasons"].insert(0, facts["aborted"])
+        rec.update(verdict)
+        rec["findings"] = findings_of(facts, self.policy, self.kind) if facts.get("template") else []
+        rec["priority"] = PRIORITIES[verdict["class"]]
+        rec["triplet"] = triplet
+        return rec
+
+
+def _ref(step: dict | None, phase: str, k: int) -> dict | None:
+    """The capture's own account of one image (its path, its digests, what the device said of the screen)."""
+    if not step:
+        return None
+    if phase == "stable":
+        return step.get("stable")
+    if phase == "transition":
+        return step.get("transition")
+    screens = step.get("host_screens") or []
+    return screens[k] if k < len(screens) else None
+
+
+def _items(pairs: list[dict], ea: list[dict], eb: list[dict]) -> list[dict]:
+    """The elements that are not the same thing drawn twice, with their boxes: what the atlas
+    marks and a cluster is made of."""
+    out = []
+    for p in pairs:
+        if p["status"] == "same":
+            continue
+        item = {"status": p["status"]}
+        for side, elements in (("a", ea), ("b", eb)):
+            if p[side] is not None:
+                e = elements[p[side]]
+                item[side] = {"bbox": e["bbox"], "kind": e["kind"], "h": e["h"]}
+        item.update({key: p[key] for key in ("dx", "dy", "dh_rel") if p.get(key) is not None})
+        out.append(item)
+    return out
+
+
+_C: Comparer | None = None
+
+
+def _init(out, a, b, repeat, policy_doc, policy_path, kind, triplets, steps_of):
+    global _C
+    from visual.policy import Policy
+    _C = Comparer(Path(out), a, b, repeat, Policy(policy_doc, Path(policy_path)), kind, triplets, steps_of)
+
+
+def _job(meta: dict) -> list[dict]:
+    try:
+        return _C.story(meta)
+    except Exception as e:  # a worker's failure is reported, not lost
+        import traceback
+        return [{"schema": RESULT_SCHEMA, "kind": _C.kind, "story": meta["id"], "title": meta.get("title", ""),
+                 "step": -1, "phase": "error", "class": "INVALID_CAPTURE", "reasons": [f"{type(e).__name__}: {e}", traceback.format_exc()[-800:]],
+                 "codes": ["worker_error"], "priority": 1, "accepted": None, "triplet": None}]
+
+
+def compare(out: Path, a: str, b: str, stories: list[dict], repeat: str | None = "r2", policy: Policy | None = None,
+            kind: str = "legacy_vs_port", workers: int = 6, triplets: bool = True, log=print,
+            steps_of: dict | None = None) -> list[dict]:
+    policy = policy or load_policy()
+    out.mkdir(parents=True, exist_ok=True)
+    todo = []
+    for meta in stories:
+        if manifest_path(out, a, meta["id"]).is_file() and manifest_path(out, b, meta["id"]).is_file():
+            todo.append(meta)
+        else:
+            log(f"visual: {meta['id']}: no captures on both sides, not compared")
+    began = time.time()
+    records: list[dict] = []
+    workers = max(1, min(workers, len(todo) or 1))
+    with ProcessPoolExecutor(max_workers=workers, initializer=_init,
+                             initargs=(str(out), a, b, repeat, policy.doc, str(policy.path), kind, triplets,
+                                       steps_of)) as pool:
+        for recs in pool.map(_job, todo, chunksize=4):
+            records.extend(recs)
+    records.sort(key=lambda r: (r["story"], r["step"], r["phase"], r.get("k", 0)))
+    name = f"results-{kind}-{a.replace('@', '_')}-{b.replace('@', '_')}.jsonl"
+    path = out / name
+    with path.open("w") as f:
+        for r in records:
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
+    log(f"visual: compared {len(records)} screens of {len(todo)} stories in {time.time() - began:.0f}s "
+        f"with {workers} workers; {path}")
+    return records
+
+
+def latest_results(out: Path = BUILD) -> Path | None:
+    files = sorted(out.glob("results-*.jsonl"), key=lambda p: p.stat().st_mtime)
+    return files[-1] if files else None
+
+
+def load_results(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]

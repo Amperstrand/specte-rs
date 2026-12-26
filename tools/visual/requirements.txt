@@ -1,0 +1,7 @@
+# What the visual differential testing needs beyond requirements.txt (research: docs/research/visual-diff-tooling.md).
+# An extra of its own: the gate's virtual environment is made from requirements.txt, and nothing in
+# the gate or on the board imports these. Install into the lane's environment when the tooling runs:
+#   uv pip install --python .venv/bin/python -r tools/visual/requirements.txt
+scikit-image==0.26.0     # SSIM (RGB), CIEDE2000, Lab: BSD-3-Clause
+pixelmatch==0.4.0        # the perceptual pixel comparison of mapbox/pixelmatch, in Python: ISC
+scipy==1.18.1            # connected regions, dilation, gaussian blur: BSD-3-Clause

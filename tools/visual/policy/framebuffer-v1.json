@@ -1,0 +1,117 @@
+{
+  "$comment": "The visual policy for two images of the panel read as pixels. A number here is a decision someone made: change it in a commit that says what was measured (the `why` lines say what was measured for the numbers here). Nothing relaxes itself at run time: a threshold that every screen fails is a finding, reported as such.",
+  "schema": "specte-visual-policy/1",
+  "id": "framebuffer-v1",
+  "mode": "framebuffer",
+  "about": "Two images of the panel read as pixels: the grab of the legacy simulator's window and the `!fb` of the port's loopback, or two `!fb`. No camera, no blur: what differs is drawn differently.",
+  "capture": {
+    "panel": [
+      480,
+      800
+    ],
+    "why": "the panel both firmwares drive (spec/theme.json)"
+  },
+  "kinds": {
+    "legacy_vs_port": "the oracle of the legacy against the port. The fonts are free (docs/parity.md: rendering is the port's), so where the things are, what they say and of what colour they are decide, and the pixels are reported.",
+    "port_vs_candidate": "the port against a candidate of it: one renderer on both sides, so every differing pixel is a change, and the pixels decide.",
+    "same_implementation": "two captures of one implementation: the calibration of repeatability, and the control of the mutations."
+  },
+  "pixel": {
+    "perceptual_threshold": 0.1,
+    "include_anti_aliasing": true,
+    "changed_ratio_budget": 0.03,
+    "ssim_min": 0.95,
+    "max_channel_diff_exact": 0,
+    "decides": {
+      "legacy_vs_port": false,
+      "port_vs_candidate": true,
+      "same_implementation": true
+    },
+    "why": "Measured 2026-12-26 on the 15 representative stories (tools/visual.py compare, build/visual): with the fonts free every line of text differs pixel by pixel, and a menu whose five buttons are at the same place to the pixel reads SSIM 0.93 and 3.2% changed against budgets of 0.95 and 3%. The budgets do not separate a difference from the font there, so in legacy_vs_port the pixels are measured and reported and decide nothing. Between two captures of one implementation the same pair of screens reads 1.0 and 0% (zero screens move between two captures, of 229), so there the budgets decide. The numbers are the ones the parity doctrine starts with (docs/parity.md); none was moved."
+  },
+  "layout": {
+    "position_px": 8,
+    "dimension": 0.1,
+    "font_size": 0.15,
+    "ink_distance": 28,
+    "word_gap": 24,
+    "decides": {
+      "legacy_vs_port": true,
+      "port_vs_candidate": true,
+      "same_implementation": true
+    },
+    "why": "8 px is a touch target's slack at this panel's scale and 10% a control's; 15% is what a point size of font is. An element is a block (a button with its label, a bar) or a line of text; where its box is decides, how wide a line of text came out does not (the font's). The legacy's own widget boxes agree with the boxes read from its pixels to the pixel on the buttons checked (menu [20,105,440,70] and its like)."
+  },
+  "color": {
+    "delta_e_2000": 5.0,
+    "palette_min_fraction": 0.005,
+    "decides": {
+      "legacy_vs_port": true,
+      "port_vs_candidate": true,
+      "same_implementation": true
+    },
+    "why": "A colour that covers half a percent of the panel or more and has no counterpart within CIEDE2000 5 (a difference a person sees side by side) is a different colour. Measured 2026-12-26: the background (25,36,50) and the button grey (80,96,114) of the theme are the same to the port to the channel; the bar of the network differs (legacy (5,165,199), port (0,202,431-family (0,202,241)): dE 10.1)."
+  },
+  "legibility": {
+    "contrast_min": 4.5,
+    "line_height_min_px": 9,
+    "decides": {
+      "legacy_vs_port": true,
+      "port_vs_candidate": true,
+      "same_implementation": true
+    },
+    "why": "4.5:1 is WCAG 2.2's contrast for text (AA). Asked of each image on its own: text that does not stand out from its background is a finding on whichever implementation draws it. The height is the smallest thing a person is asked to read."
+  },
+  "repeatability": {
+    "changed_channel_threshold": 1,
+    "dilate_px": 3,
+    "self_moving_max_px": 200,
+    "why_self_moving_max_px": "a part of the screen that moves by itself over 200 px between two captures a moment apart is an animation or a progress bar: the screen is not one thing to compare (NONDETERMINISTIC_CAPTURE); under it, it is a caret, and the screen is compared with that said (measured: the carets of the port's input screens are 62 px, its progress screens 1073-1182 px)",
+    "why": "Between two captures of one implementation any channel that differs at all is content that moved; the union, grown by 3 px, is left out of the comparison and reported as what was left out."
+  },
+  "security_critical_templates": [
+    "pin",
+    "transaction",
+    "wallet_address",
+    "xpub",
+    "wallet_info",
+    "wallet_confirm",
+    "derivation_input",
+    "mnemonic",
+    "mnemonic_new",
+    "mnemonic_recover",
+    "mnemonic_export",
+    "mnemonic_prompt",
+    "bip85_mnemonic",
+    "qr_alert",
+    "qr_with_sd",
+    "alert",
+    "prompt",
+    "host_settings",
+    "exit_dialog"
+  ],
+  "security_text_templates": [
+    "alert",
+    "qr_alert",
+    "qr_with_sd",
+    "transaction",
+    "wallet_confirm",
+    "wallet_info",
+    "wallet_address",
+    "xpub",
+    "mnemonic_export",
+    "mnemonic_prompt",
+    "bip85_mnemonic",
+    "prompt"
+  ],
+  "why_security_text_templates": "of the security-critical screens, those whose content is text: an alert or a warning, what a wallet is, an address, a code's caption, an exported key. There a text that is not the same is what the screen says, and is security-critical; on the others (a PIN, an input, a menu) a text beside the content is a semantic difference with the screen's flag on it",
+  "security_critical_fields": [
+    "address",
+    "amount",
+    "fee",
+    "xpub",
+    "path",
+    "fingerprint"
+  ],
+  "why_security_critical": "A difference on one of these screens, or in one of these fields wherever it is shown, is classed SECURITY_CRITICAL_DIFFERENCE whatever it looks like: a warning, a PIN, a destination, an amount, a key or the words of a key."
+}
