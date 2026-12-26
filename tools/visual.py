@@ -423,6 +423,22 @@ def cmd_status(args) -> int:
 
 
 # ------------------------------------------------------------------ causes, repro, history
+def causes_of(out: Path, results: str, records: list[dict], clusters: list[dict], fresh: bool = False) -> dict:
+    """The causes of one comparison: read from causes.json when that file is this comparison's
+    (it says which), made from the records else. A file of another comparison is never taken."""
+    from visual.causes import Inventories, attribute
+
+    path, doc = out / "causes.json", None
+    if path.is_file() and not fresh:
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError:
+            doc = None
+    if not doc or doc.get("results") != results:
+        doc = attribute(records, clusters, Inventories())
+    return {**doc, "results": results}
+
+
 def cmd_causes(args) -> int:
     """Every cluster under a cause: what in the two implementations makes it (visual/causes.py)."""
     from visual.causes import Inventories, attribute
@@ -431,7 +447,7 @@ def cmd_causes(args) -> int:
     out = Path(args.out)
     records = load_records(out, args.kind, args.a, args.b)
     clusters = cluster_records(records)
-    doc = attribute(records, clusters, Inventories())
+    doc = causes_of(out, results_path(out, args.kind, args.a, args.b).name, records, clusters, fresh=True)
     (out / "causes.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
     total = doc["summary"]
     say(f"visual: {len(clusters)} clusters stand under {total['causes']} causes ({total['roots']} roots): {total['fix']} to fix, "
@@ -462,17 +478,16 @@ def cmd_repro(args) -> int:
     from visual.policy import load_policy
 
     out = Path(args.out)
+    records = load_records(out, args.kind, args.a, args.b)
+    clusters = cluster_records(records)
+    doc = causes_of(out, results_path(out, args.kind, args.a, args.b).name, records, clusters)
     path = out / "causes.json"
-    if not path.is_file():
-        raise SystemExit(f"visual: no causes at {path}: run causes first")
-    doc = json.loads(path.read_text(encoding="utf-8"))
     wanted = [c for c in doc["causes"] if args.id in ("all", c["id"]) or c["id"].startswith(args.id) or args.id in c["clusters"]]
     if args.id == "all":
         wanted = [c for c in doc["causes"] if c["triage"] in ("fix", "review") and c["priority"] in priorities(args.priority)]
     if not wanted:
-        raise SystemExit(f"visual: no cause {args.id!r} in {path}")
-    records = load_records(out, args.kind, args.a, args.b)
-    by_id = {c["id"]: c for c in cluster_records(records)}
+        raise SystemExit(f"visual: no cause {args.id!r} in {path}: run causes first")
+    by_id = {c["id"]: c for c in clusters}
     inv, policy = Inventories(), load_policy(args.policy)
     runs = {"legacy_sim": args.a.split("@")[-1], "rust_renderer": args.b.split("@")[-1]}
     card = default_card(out)
@@ -508,10 +523,10 @@ def cmd_history(args) -> int:
     records = load_records(out, args.kind, args.a, args.b)
     clusters = cluster_records(records)
     path = out / "causes.json"
-    doc = json.loads(path.read_text(encoding="utf-8")) if path.is_file() and not args.fresh else attribute(records, clusters, Inventories())
+    results = results_path(out, args.kind, args.a, args.b).name
+    doc = causes_of(out, results, records, clusters, fresh=args.fresh)
     if args.fresh or not path.is_file():
         path.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
-    results = results_path(out, args.kind, args.a, args.b).name
     name = args.name or results[len("results-"):-len(".jsonl")]
     one = vh.entry(records, doc, clusters, results, {"a": args.a, "b": args.b}, revisions(out, args.a, args.b),
                    {"digest": tool_digest()})
@@ -531,9 +546,8 @@ def cmd_calibrate(args) -> int:
     out = Path(args.out)
     records = load_records(out, args.kind, args.a, args.b)
     clusters = cluster_records(records)
-    causes = json.loads((out / "causes.json").read_text(encoding="utf-8")) if (out / "causes.json").is_file() \
-        else attribute(records, clusters, Inventories())
-    report = vc.calibrate(out, results_path(out, args.kind, args.a, args.b).name, records, causes, clusters)
+    results = results_path(out, args.kind, args.a, args.b).name
+    report = vc.calibrate(out, results, records, causes_of(out, results, records, clusters), clusters)
     target = out / "calibration.json"
     target.write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n")
     say(vc.said(report))

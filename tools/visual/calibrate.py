@@ -61,6 +61,8 @@ def judge(case: dict, records: list[dict], causes: list[dict], members: dict, by
     rs: list[dict] = []
     if e.get("finding"):
         rs = [r for r in records if any(all(f.get(k) == v for k, v in e["finding"].items()) for f in r.get("findings") or [])]
+    if e.get("codes_only"):                 # the screens where nothing but these codes is said
+        rs = [r for r in records if r.get("codes") and set(r["codes"]) <= set(e["codes_only"])]
     if want:
         if not matched:
             if want.get("kind") in OF_THE_ELEMENTS and not any(r.get("tree") for r in records):

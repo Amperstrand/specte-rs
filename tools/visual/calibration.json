@@ -1,40 +1,199 @@
 {
-  "$comment": "What the classifier is held against (tools/visual/calibrate.py): a real screen of the comparison with the group of class it must get, and where its cause is to be looked at. The cases name causes by their kind and their templates, not by story and step, so that they hold from one capture to the next; a case whose causes the comparison does not have (the elements, before a capture kept them) is said skipped, not passed.",
-  "schema": "specte-visual-calibration/1",
-  "cases": [
-    {"id": "port-control-not-there", "category": "port-defect",
-     "expect": {"group": ["security", "functional"], "cause": {"kind": "controls", "where": "port", "triage": "fix"}},
-     "why": "derivation_input: the legacy has a Back control the port has not (UI.derivation_input.row.prefix)"},
-    {"id": "port-text-not-there", "category": "port-defect",
-     "expect": {"group": ["security", "semantic"], "cause": {"kind": "text_missing", "templates": ["wallet_address"], "where": "port", "triage": "fix"}},
-     "why": "wallet_address: the legacy says which receiving address it shows; the port does not"},
-    {"id": "port-value-not-put-in-text", "category": "port-defect",
-     "expect": {"group": ["security", "semantic"], "cause": {"kind": "placeholder", "where": "port", "triage": "fix"}},
-     "why": "an alert of a key stored says {{name}} where the key's name is to be"},
-    {"id": "legacy-own-failure", "category": "legacy-own",
-     "expect": {"group": ["security", "semantic"], "cause": {"kind": "legacy_failure", "where": "legacy", "triage": "record"}},
-     "why": "the legacy's simulator fails (a traceback on its alert): not the port's, and not laid at its door"},
-    {"id": "legacy-own-environment", "category": "legacy-own",
-     "expect": {"group": ["security", "semantic"], "cause": {"kind": "legacy_environment", "where": "legacy", "triage": "record"}},
-     "why": "the legacy's simulator reports a commit the device does not know: its environment"},
-    {"id": "same-words-another-way", "category": "harmless",
-     "expect": {"finding": {"measure": "semantic", "code": "wording"}, "group": ["cosmetic"], "not_group": ["security", "semantic", "functional"]},
-     "why": "a policy on two lines and the same policy with a comma: the same words; not a difference in what is said"},
-    {"id": "letters-of-another-size", "category": "harmless",
-     "expect": {"cause": {"kind": "font"}, "only_cause": true, "kinds": ["font", "layout", "theme_color", "contrast", "wording", "icon"],
-                "group": ["cosmetic", "same"], "not_group": ["security", "semantic", "functional"]},
-     "why": "where what there is to look at is only where things are and of what colour (the letters of another size, and what follows from it), the screen is cosmetic: never security-critical, semantic or functional"},
-    {"id": "port-text-drawn-by-the-legacy-only", "category": "port-defect",
-     "expect": {"group": ["security", "semantic"], "cause": {"kind": "text_only_a", "templates": ["wallet_address"], "where": "port", "triage": "fix"}},
-     "why": "the elements: the legacy draws the address under its code; no element of the port does, and the model says it on both"},
-    {"id": "port-control-drawn-twice", "category": "port-defect",
-     "expect": {"group": ["security", "semantic", "functional"], "cause": {"kind": "drawn_twice", "where": "port", "triage": "fix"}},
-     "why": "the elements: wallet_address draws Settings and Close each at two places, one over the other"},
-    {"id": "port-row-not-drawn", "category": "port-defect", "needs": "elements",
-     "expect": {"group": ["security", "semantic", "functional", "cosmetic"], "cause": {"kind": "row_not_drawn", "templates": ["pin"], "where": "port", "triage": "fix"}},
-     "why": "the port does not draw the words row of the PIN screen (its anti-phishing words); said with where it is to be looked at"},
-    {"id": "same-implementation-twice", "category": "control",
-     "expect": {"kind": "same_implementation", "group": ["same", "nondeterministic"], "fraction": 0.98},
-     "why": "the port captured twice: what is found there is noise, not a defect; at most a screen in fifty is allowed to say otherwise"}
-  ]
+ "$comment": "What the classifier is held against (tools/visual/calibrate.py): a real screen of the comparison with the group of class it must get, and where its cause is to be looked at. The cases name causes by their kind and their templates, not by story and step, so that they hold from one capture to the next; a case whose causes the comparison does not have (the elements, before a capture kept them) is said skipped, not passed.",
+ "schema": "specte-visual-calibration/1",
+ "cases": [
+  {
+   "id": "port-control-not-there",
+   "category": "port-defect",
+   "expect": {
+    "group": [
+     "security",
+     "functional"
+    ],
+    "cause": {
+     "kind": "controls",
+     "where": "port",
+     "triage": "fix"
+    }
+   },
+   "why": "derivation_input: the legacy has a Back control the port has not (UI.derivation_input.row.prefix)"
+  },
+  {
+   "id": "port-text-not-there",
+   "category": "port-defect",
+   "expect": {
+    "group": [
+     "security",
+     "semantic"
+    ],
+    "cause": {
+     "kind": "text_missing",
+     "templates": [
+      "wallet_address"
+     ],
+     "where": "port",
+     "triage": "fix"
+    }
+   },
+   "why": "wallet_address: the legacy says which receiving address it shows; the port does not"
+  },
+  {
+   "id": "port-value-not-put-in-text",
+   "category": "port-defect",
+   "expect": {
+    "group": [
+     "security",
+     "semantic"
+    ],
+    "cause": {
+     "kind": "placeholder",
+     "where": "port",
+     "triage": "fix"
+    }
+   },
+   "why": "an alert of a key stored says {{name}} where the key's name is to be"
+  },
+  {
+   "id": "legacy-own-failure",
+   "category": "legacy-own",
+   "expect": {
+    "group": [
+     "security",
+     "semantic"
+    ],
+    "cause": {
+     "kind": "legacy_failure",
+     "where": "legacy",
+     "triage": "record"
+    }
+   },
+   "why": "the legacy's simulator fails (a traceback on its alert): not the port's, and not laid at its door"
+  },
+  {
+   "id": "legacy-own-environment",
+   "category": "legacy-own",
+   "expect": {
+    "group": [
+     "security",
+     "semantic"
+    ],
+    "cause": {
+     "kind": "legacy_environment",
+     "where": "legacy",
+     "triage": "record"
+    }
+   },
+   "why": "the legacy's simulator reports a commit the device does not know: its environment"
+  },
+  {
+   "id": "same-words-another-way",
+   "category": "harmless",
+   "expect": {
+    "finding": {
+     "measure": "semantic",
+     "code": "wording"
+    },
+    "group": [
+     "cosmetic"
+    ],
+    "not_group": [
+     "security",
+     "semantic",
+     "functional"
+    ]
+   },
+   "why": "a policy on two lines and the same policy with a comma: the same words; not a difference in what is said"
+  },
+  {
+   "id": "letters-of-another-size",
+   "category": "harmless",
+   "expect": {
+    "codes_only": [
+     "font_size"
+    ],
+    "group": [
+     "cosmetic"
+    ],
+    "not_group": [
+     "security",
+     "semantic",
+     "functional"
+    ]
+   },
+   "why": "where nothing is said but the letters being of another size at the same nominal size (588 screens of t1), the class is a layout difference and never more: the floor does not decide a class it must not"
+  },
+  {
+   "id": "port-text-drawn-by-the-legacy-only",
+   "category": "port-defect",
+   "expect": {
+    "group": [
+     "security",
+     "semantic"
+    ],
+    "cause": {
+     "kind": "row_unreached",
+     "templates": [
+      "wallet_address"
+     ],
+     "where": "port",
+     "triage": "fix"
+    }
+   },
+   "why": "the elements: the legacy draws the address under its code in groups; no element of the port does, and the port's own inventory says the row `message` is unreached, which no obligation tracks",
+   "needs": "elements"
+  },
+  {
+   "id": "port-control-drawn-twice",
+   "category": "port-defect",
+   "expect": {
+    "group": [
+     "security",
+     "semantic",
+     "functional"
+    ],
+    "cause": {
+     "kind": "drawn_twice",
+     "where": "port",
+     "triage": "fix"
+    }
+   },
+   "why": "the elements: wallet_address draws Settings and Close each at two places, one over the other",
+   "needs": "elements"
+  },
+  {
+   "id": "port-row-not-drawn",
+   "category": "port-defect",
+   "needs": "elements",
+   "expect": {
+    "group": [
+     "security",
+     "semantic",
+     "functional",
+     "cosmetic"
+    ],
+    "cause": {
+     "kind": "row_not_drawn",
+     "templates": [
+      "pin"
+     ],
+     "where": "port",
+     "triage": "fix"
+    }
+   },
+   "why": "the port does not draw the words row of the PIN screen (its anti-phishing words); said with where it is to be looked at"
+  },
+  {
+   "id": "same-implementation-twice",
+   "category": "control",
+   "expect": {
+    "kind": "same_implementation",
+    "group": [
+     "same",
+     "nondeterministic"
+    ],
+    "fraction": 0.98
+   },
+   "why": "the port captured twice: what is found there is noise, not a defect; at most a screen in fifty is allowed to say otherwise"
+  }
+ ]
 }
