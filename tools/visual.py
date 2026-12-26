@@ -160,13 +160,8 @@ def cmd_capture(args) -> int:
         todo = touch
         say(f"visual: --impact {kinds and ','.join(sorted(kinds))}: {len(todo)} of {len(todo) + len(left)} show these screens; "
             f"{len(left)} stay as captured, with the binary their manifest names")
-    if args.lock:
-        for run in runs:
-            for e in executors:
-                path = keep_file(out, e, run)
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {args.lock}\n")
     if not todo:
+        lock_runs(out, runs, executors, args.lock)
         return 0
     began = time.time()
     card = default_card(out)
@@ -174,7 +169,21 @@ def cmd_capture(args) -> int:
     if args.verify and left:
         failed += verify_capture(out, left, executors, args, card)
     say(f"visual: captured in {time.time() - began:.0f} s in all; logs under {out}/shard-*.log")
+    lock_runs(out, runs, executors, args.lock) if not failed else say("visual: the runs are not locked: a shard failed")
     return 1 if failed else 0
+
+
+def lock_runs(out: Path, runs: list[str], executors: list[str], note: str | None) -> None:
+    """A run kept as it is (`--lock`): no later capture writes over it, whatever changed, until
+    the file is removed by hand. Written once the capture is whole, never before it."""
+    if not note:
+        return
+    for run in runs:
+        for e in executors:
+            path = keep_file(out, e, run)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {note}\n")
+    say(f"visual: runs {', '.join(runs)} of {', '.join(executors)} kept as they are ({note})")
 
 
 def capture_shards(out: Path, todo: list, executors: list[str], args, card: Path) -> int:
@@ -413,6 +422,107 @@ def cmd_status(args) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ causes, repro, history
+def cmd_causes(args) -> int:
+    """Every cluster under a cause: what in the two implementations makes it (visual/causes.py)."""
+    from visual.causes import Inventories, attribute
+    from visual.cluster import priorities
+
+    out = Path(args.out)
+    records = load_records(out, args.kind, args.a, args.b)
+    clusters = cluster_records(records)
+    doc = attribute(records, clusters, Inventories())
+    (out / "causes.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
+    total = doc["summary"]
+    say(f"visual: {len(clusters)} clusters stand under {total['causes']} causes ({total['roots']} roots): {total['fix']} to fix, "
+        f"{total['review']} to review, {total['record']} the legacy's own, {total['note']} reported only; "
+        f"{total['screens_to_fix']} screens on the causes to fix")
+    shown = 0
+    for c in doc["causes"]:
+        if args.priority and c["priority"] not in priorities(args.priority):
+            continue
+        if args.triage and c["triage"] not in args.triage.split(","):
+            continue
+        shown += 1
+        if shown > args.limit:
+            break
+        say(f"  {c['priority']} {c['triage']:6} {c['where']:7} {c['screens']:4} scr {len(c['clusters']):3} cl {len(c['templates']):2}t  "
+            f"{c['kind']:18} {c['title'][:100]}  {c['id']}")
+    say(f"causes: {out / 'causes.json'}")
+    return 0
+
+
+def cmd_repro(args) -> int:
+    """A repro package per cause (visual/repro.py); `--check` takes the port's capture again."""
+    import argparse
+
+    from visual import repro as vr
+    from visual.causes import Inventories
+    from visual.cluster import priorities
+    from visual.policy import load_policy
+
+    out = Path(args.out)
+    path = out / "causes.json"
+    if not path.is_file():
+        raise SystemExit(f"visual: no causes at {path}: run causes first")
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    wanted = [c for c in doc["causes"] if args.id in ("all", c["id"]) or c["id"].startswith(args.id) or args.id in c["clusters"]]
+    if args.id == "all":
+        wanted = [c for c in doc["causes"] if c["triage"] in ("fix", "review") and c["priority"] in priorities(args.priority)]
+    if not wanted:
+        raise SystemExit(f"visual: no cause {args.id!r} in {path}")
+    records = load_records(out, args.kind, args.a, args.b)
+    by_id = {c["id"]: c for c in cluster_records(records)}
+    inv, policy = Inventories(), load_policy(args.policy)
+    runs = {"legacy_sim": args.a.split("@")[-1], "rust_renderer": args.b.split("@")[-1]}
+    card = default_card(out)
+    for cause in wanted:
+        keys = {(m["story"], m["step"], m["phase"], m.get("k", 0)) for cid in cause["clusters"] for m in by_id.get(cid, {}).get("members", [])}
+        members = [r for r in records if (r["story"], r["step"], r["phase"], r.get("k", 0)) in keys]
+        pkg = vr.package(cause, members, out, policy, inv, runs)
+        target = out / "repro" / f"{pkg['id']}.json"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(pkg, ensure_ascii=False, indent=1) + "\n")
+        say(f"repro {pkg['id']}: {pkg['title'][:92]}")
+        say(f"  {len(pkg['steps'])} steps of {pkg['example']['story']} to step {pkg['example']['step']} ({pkg['example']['class']}); "
+            f"image {pkg['image']}; {len(pkg['symbols'])} symbols; {target.stat().st_size} B")
+        if args.check:
+            sid = vr.candidate(pkg, out)
+            shard = argparse.Namespace(**{**vars(args), "force": True, "workers": 1, "quiet": True})
+            capture_shards(out, [("repro", sid)], ["rust_renderer"], shard, card)
+            verdict = vr.judge(pkg, out, sid)
+            pkg["regression"]["last"] = verdict
+            target.write_text(json.dumps(pkg, ensure_ascii=False, indent=1) + "\n")
+            say(f"  check: {verdict['status']} ({verdict.get('template')}): {verdict['said']}")
+    return 0
+
+
+def cmd_history(args) -> int:
+    """What this comparison came to, kept beside the others (visual/history.py), and what moved."""
+    from visual import history as vh
+    from visual.causes import Inventories, attribute
+    from visual.cache import tool_digest
+    from visual.scorecard import revisions
+
+    out = Path(args.out)
+    records = load_records(out, args.kind, args.a, args.b)
+    clusters = cluster_records(records)
+    path = out / "causes.json"
+    doc = json.loads(path.read_text(encoding="utf-8")) if path.is_file() and not args.fresh else attribute(records, clusters, Inventories())
+    if args.fresh or not path.is_file():
+        path.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n")
+    results = results_path(out, args.kind, args.a, args.b).name
+    name = args.name or results[len("results-"):-len(".jsonl")]
+    one = vh.entry(records, doc, clusters, results, {"a": args.a, "b": args.b}, revisions(out, args.a, args.b),
+                   {"digest": tool_digest()})
+    saved = vh.save(out, one, name)
+    before = [e for e in vh.entries(out) if e is not one and e.get("results") != results and e.get("at", "") <= one["at"]]
+    said = vh.said(vh.delta(before[-1] if before else None, one), one)
+    say(said)
+    say(f"history: {saved}")
+    return 0
+
+
 def cmd_scorecard(args) -> int:
     from visual.scorecard import scorecard, table
 
@@ -519,6 +629,8 @@ def parser() -> argparse.ArgumentParser:
     for name, fn, help_text in (("atlas", cmd_atlas, "the browsable atlas over the results"),
                                 ("clusters", cmd_clusters, "the differences not accepted, clustered by likely cause"),
                                 ("status", cmd_status, "the checkpoint: what is captured, compared, clustered, next"),
+                                ("causes", cmd_causes, "the clusters under their causes: what in the two implementations makes them"),
+                                ("history", cmd_history, "what the comparison came to, beside the runs before it"),
                                 ("validate-policy", cmd_validate_policy, "the policies and the accepted divergences are well formed")):
         c = sub.add_parser(name, help=help_text)
         c.add_argument("--out", default=str(BUILD))
@@ -530,7 +642,26 @@ def parser() -> argparse.ArgumentParser:
         if name == "clusters":
             c.add_argument("--measure", help="only clusters of these measures (security,layout,color,...)")
             c.add_argument("--priority", help="only these priorities: 0, 0,2 or 0-2")
+        if name == "causes":
+            c.add_argument("--priority", help="only these priorities: 0, 0,2 or 0-2")
+            c.add_argument("--triage", help="only causes to fix, to review, to record (comma separated)")
+        if name == "history":
+            c.add_argument("--name", help="the entry's name (default: the results file's)")
+            c.add_argument("--fresh", action="store_true", help="read the causes again before writing the entry")
         c.set_defaults(fn=fn)
+    c = sub.add_parser("repro", help="a repro package for a cause (K-...), a cluster's cause (C-...), or every cause (all)")
+    c.add_argument("id", help="K-... (a prefix does), C-..., or all")
+    c.add_argument("--check", action="store_true", help="take the steps again on the port only and say whether the cause still shows")
+    c.add_argument("--priority", default="0-3", help="with `all`: the causes of these priorities")
+    c.add_argument("--out", default=str(BUILD))
+    c.add_argument("--a", default="legacy_sim@r1")
+    c.add_argument("--b", default="rust_renderer@r1")
+    c.add_argument("--kind", default="legacy_vs_port")
+    c.add_argument("--policy", default="framebuffer-v1")
+    c.add_argument("--network", default="regtest")
+    c.add_argument("--legacy-root")
+    c.add_argument("--loopback")
+    c.set_defaults(fn=cmd_repro)
     c = sub.add_parser("photo", help="a run of synthetic photographs of a run of captures (optical)")
     c.add_argument("--run", default="r1", help="the run of captures photographed")
     c.add_argument("--name", help="the run written (default: photo-<run>-<profile>)")

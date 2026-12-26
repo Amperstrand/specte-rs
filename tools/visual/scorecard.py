@@ -68,7 +68,8 @@ def revisions(build: Path, a: str, b: str) -> dict:
 
 def time_of(build: Path, results: Path) -> dict:
     out = {}
-    cap = next((l for l in _lines(build / "capture-all.log") if "story-runs in" in l), "")
+    logs = sorted(build.glob("capture*.log"), key=lambda q: q.stat().st_mtime) if build.is_dir() else []
+    cap = next((l for q in reversed(logs) for l in _lines(q) if "story-runs in" in l), "")
     m = re.search(r"captured (\d+) story-runs in (\d+) s", cap)
     if m:
         out["capture_wall_s"] = int(m.group(2))
@@ -95,13 +96,16 @@ def inspection_of(build: Path, clusters: list[dict]) -> dict:
 
     p0 = [c for c in clusters if c["priority"] == 0]
     p2 = [c for c in clusters if c["priority"] == 2]
-    causes = _j(build / "causes.json")
+    doc = _j(build / "causes.json")
+    every = (doc.get("causes") if isinstance(doc, dict) else None) or (list(doc.values()) if isinstance(doc, dict) and doc else doc) or []
+    causes = [c for c in every if isinstance(c, dict) and c.get("triage") in ("fix", "review")]
     return {"clusters": len(clusters),
             "clusters_by_priority": dict(sorted(Counter(c["priority"] for c in clusters).items())),
             "clusters_by_status": dict(sorted(Counter(c["status"] for c in clusters).items())),
             "clusters_to_read_p0_p2": len(p0) + len(p2), "screens_p0": len(screens(p0)),
-            "causes": len(causes) if causes is not None else None,
-            "causes_p0_p2": sum(1 for c in (causes or {}).values() if c.get("priority", 3) <= 2) if causes else None}
+            "causes": len(causes) if doc else None, "roots": ((doc or {}).get("summary") or {}).get("roots") if isinstance(doc, dict) else None,
+            "causes_p0_p1": sum(1 for c in causes if c.get("priority", 3) <= 1) if doc else None,
+            "causes_p0_p2": sum(1 for c in causes if c.get("priority", 3) <= 2) if doc else None}
 
 
 def context_of(build: Path, clusters: list[dict], tool: Path) -> dict:
@@ -178,7 +182,8 @@ def table(card: dict) -> str:
         row("compare cached / computed", f"{t.get('compare_cached', 'n/a')} / {t.get('compare_computed', 'n/a')}"),
         row("clusters (p0/p2/p3)", f"{ins['clusters']} ({ins['clusters_by_priority'].get(0, 0)}/{ins['clusters_by_priority'].get(2, 0)}/"
                                    f"{ins['clusters_by_priority'].get(3, 0)})"),
-        row("root causes", ins.get("causes") if ins.get("causes") is not None else "n/a: clusters only"),
+        row("root causes (to fix or review)", f"{ins['causes']} ({ins.get('roots')} roots)" if ins.get("causes") is not None else "n/a: clusters only"),
+        row("causes of priority 0+1", ins.get("causes_p0_p1") if ins.get("causes") is not None else "n/a"),
         row("clusters to read, p0+p2", ins["clusters_to_read_p0_p2"]),
         row("screens to inspect (security/semantic)", f"{card['screens_to_inspect']} ({ins['screens_p0']} of priority 0)"),
         row("packet bytes, p0 total / mean", f"{ctx['packet_bytes_p0_total']} / {ctx['packet_bytes_p0_mean']}"),

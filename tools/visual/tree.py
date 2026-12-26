@@ -17,6 +17,8 @@ lower on the legacy.
 """
 from __future__ import annotations
 
+import numpy as np
+
 import json
 import re
 from pathlib import Path
@@ -198,19 +200,41 @@ def duplicates(nodes: list[dict]) -> tuple[list[dict], set[int]]:
     return out, taken
 
 
-def unsaid(fact: dict, snapshots: list) -> list[dict]:
-    """Of the elements one side has and the other has not, those that draw a text the device did
-    not say of its screen: what the comparison of the snapshots could not see. A keypad is drawn
-    by one object on the legacy and key by key on the port: not a text. A field of the policy's
-    security-critical kinds is named."""
-    from visual.semantics import FIELD_PATTERNS, key, texts
+INK = 48                                                # a channel's distance from the box's own ground
 
-    said = [set(texts(s)) for s in snapshots]
+
+def shows_ink(img, box: list) -> bool:
+    """Is anything drawn in this box of the screen? An element may be instantiated and not seen
+    (the words of a PIN screen before a digit is typed): what is not seen is not said."""
+    if img is None:
+        return False
+    x, y, w, h = [int(round(v)) for v in box]
+    x0, y0, x1, y1 = max(0, x), max(0, y), min(img.shape[1], x + w), min(img.shape[0], y + h)
+    if x1 <= x0 or y1 <= y0:
+        return False
+    crop = img[y0:y1, x0:x1].reshape(-1, img.shape[-1]).astype("int16")
+    far = (abs(crop - np.median(crop, axis=0)).max(axis=1) > INK)
+    return bool(far.any())
+
+
+def unsaid(fact: dict, semantic: list[dict] | None) -> list[dict]:
+    """Of the elements one side has and the other has not, those that draw a text no other
+    element draws on the other side: the model may say the same on both (the port says of its
+    screen an address it does not draw), so the comparison of the snapshots could not see it.
+    What that comparison already says of the texts (`semantic`) is not said twice. A keypad is
+    drawn by one object on the legacy and key by key on the port: not a text. A field of the
+    policy's security-critical kinds is named."""
+    from visual.semantics import FIELD_PATTERNS, key
+
+    said = {"a": set(), "b": set()}
+    for d in semantic or []:
+        said["a"].update(key(t) for t in d.get("missing_on_b") or [])
+        said["b"].update(key(t) for t in d.get("extra_on_b") or [])
     out = []
-    for i, side in enumerate(("a", "b")):
+    for side in ("a", "b"):
         for n in fact[f"only_{side}"]:
             text = n.get("text") or ""
-            if not key(text) or n["type"] in NOT_TEXT or key(text) in said[i]:
+            if not key(text) or n["type"] in NOT_TEXT or key(text) in said[side]:
                 continue
             out.append({"side": side, "role": n.get("role"), "type": n["type"], "box": n["box"], "text": text,
                         "field": next((name for name, pattern in FIELD_PATTERNS.items() if pattern.search(text)), None)})

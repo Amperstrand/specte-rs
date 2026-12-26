@@ -193,10 +193,14 @@ def classify(facts: dict, policy: Policy, kind: str, accepted: list[dict] | None
         codes.append("security_layout")
         return result("SECURITY_CRITICAL_DIFFERENCE")
 
-    # 5b. Does an element of one side draw a text the device did not say of its screen, or do two
-    # elements stand over one box? The model said the same; the elements do not (tree.py).
+    # 5b. Does an element of the legacy draw a text that no element of the port draws, or does
+    # the port draw a control at two places? The model said the same; the elements do not
+    # (tree.py). Said of the legacy's side and of the port's doubles only: the legacy's trace
+    # tells what its simulator registered, not all that it draws (2026-12-26: the captions of
+    # two switches, drawn and not told), so what the port draws and the legacy did not tell is
+    # reported for a look, and decides nothing.
     tree = facts.get("tree") or {}
-    unsaid = tree.get("unsaid") or []
+    unsaid = [u for u in tree.get("unsaid") or [] if u["side"] == "a"]
     if unsaid:
         for u in unsaid:
             reasons.append(f"{u['side']}: a {u['type']} ({u['role'] or 'no role of the spec'}) draws a text the device "
@@ -208,7 +212,7 @@ def classify(facts: dict, policy: Policy, kind: str, accepted: list[dict] | None
                            else "a security-critical figure: " + ", ".join(fields))
             return result("SECURITY_CRITICAL_DIFFERENCE")
         return result("SEMANTIC_DIFFERENCE")
-    twice = [dict(t, side=side) for side in ("a", "b") for t in tree.get(f"twice_{side}") or []]
+    twice = [dict(t, side="b") for t in tree.get("twice_b") or []]
     if twice:
         for t in twice:
             reasons.append(f"{t['side']}: {t['type']} {t['text']!r} drawn at {t['boxes'][0]} and again at {t['boxes'][1]}: "
@@ -308,12 +312,14 @@ def findings(facts: dict, policy: Policy, kind: str) -> list[dict]:
     if qr and not qr.get("same", True):
         out.append({"measure": "security", "code": "qr", "detail": "the code on the screen does not say the same"})
     for u in (facts.get("tree") or {}).get("unsaid") or []:
+        who = "which no element of the port draws" if u["side"] == "a" else "which the legacy did not tell of its own (a look, not a finding)"
         out.append({"measure": "tree", "code": f"text_only_on_{u['side']}", "role": u.get("role"), "text": u["text"][:80],
-                    "detail": f"{u['side']}: a {u['type']} ({u['role'] or 'no role of the spec'}) draws {u['text'][:60]!r}, "
-                              f"which the device does not say of its screen"})
+                    "decides": u["side"] == "a",
+                    "detail": f"{u['side']}: a {u['type']} ({u['role'] or 'no role of the spec'}) draws {u['text'][:60]!r}, {who}"})
     for side in ("a", "b"):
         for t in (facts.get("tree") or {}).get(f"twice_{side}") or []:
-            out.append({"measure": "tree", "code": "drawn_twice", "detail": f"{side}: {t['type']} {t['text']!r} drawn twice"})
+            out.append({"measure": "tree", "code": "drawn_twice", "decides": side == "b",
+                        "detail": f"{side}: {t['type']} {t['text']!r} drawn at two places"})
     if "security_layout" in (facts.get("codes") or []):
         out.append({"measure": "security", "code": "security_layout",
                     "detail": "a line of text changed on a screen where a difference is security-critical"})

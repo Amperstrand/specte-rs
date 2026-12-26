@@ -36,7 +36,7 @@ from visual import metrics as M  # noqa: E402
 from visual.cache import FactsCache, thresholds  # noqa: E402
 from visual.classify import PRIORITIES, classify, findings as findings_of  # noqa: E402
 from visual.policy import Policy, load_accepted, load_policy  # noqa: E402
-from visual.tree import diff as tree_diff, unsaid  # noqa: E402
+from visual.tree import diff as tree_diff, shows_ink, unsaid  # noqa: E402
 from visual.semantics import (button_texts, critical, field_diff, field_unreported, moved_between,  # noqa: E402
                               qr_disagrees, semantic_diff)
 
@@ -222,7 +222,7 @@ class Comparer:
             facts = {k_: v for k_, v in kept.items() if not k_.startswith("_")}
             if facts.get("repeat"):
                 facts["repeat"]["runs"] = [ra.get("run") if ra else None, rb.get("run") if rb else None]
-            facts["tree"] = self.tree_fact(sa, sb, phase, k, facts)
+            facts["tree"] = self.tree_fact(sa, sb, phase, k, facts, M.load(pa) if (pa and self._needs_ink(sa, phase, k)) else None)
             verdict = classify(facts, self.policy, self.kind, self.accepted)
             rec = self.record(meta, i, sa, sb, phase, k, ref_a, ref_b, facts, verdict,
                               self.triplet_file(meta, i, phase, k, kept["_triplet"]))
@@ -348,7 +348,7 @@ class Comparer:
             facts["unreported"] = field_unreported(snap_a, snap_b)
         if phase == "stable" and ((sa.get("transition") is None) != (sb.get("transition") is None)):
             facts["transition_only"] = "a" if sa.get("transition") is not None else "b"
-        facts["tree"] = self.tree_fact(sa, sb, phase, k, facts)
+        facts["tree"] = self.tree_fact(sa, sb, phase, k, facts, img_a)
         verdict = classify(facts, self.policy, self.kind, self.accepted)
         triplet = None
         if self.triplets_on:
@@ -384,17 +384,34 @@ class Comparer:
             shutil.copyfile(self.out / kept, path)
         return str(rel)
 
-    def tree_fact(self, sa, sb, phase: str, k: int, facts: dict) -> dict | None:
+    def tree_fact(self, sa, sb, phase: str, k: int, facts: dict, img_a=None) -> dict | None:
         """The elements of the screen on both sides matched (tree.py), with the texts drawn that
-        the snapshots do not say. Computed from the captures' words, never cached with the
-        measures: it costs nothing, and the code that says it changes apart."""
+        no element draws on the other side. Computed from the captures' words, never cached
+        with the measures: it costs nothing, and the code that says it changes apart."""
         ra, rb = _ref(sa, phase, k) or {}, _ref(sb, phase, k) or {}
         fact = tree_diff(ra.get("tree"), rb.get("tree"), facts.get("template"))
         if fact is None:
             return None
-        snaps = [sa.get("snapshot"), sb.get("snapshot")] if phase == "stable" else [ra.get("snapshot"), rb.get("snapshot")]
-        fact["unsaid"] = unsaid(fact, snaps)
+        # said of a screen at rest only: of a transition the elements are those of a frame between two
+        # screens, and of a popup the port's are read once the popup is gone
+        if phase != "stable":
+            fact.update({"unsaid": [], "twice_a": [], "twice_b": []})
+            return fact
+        # said of the legacy's elements only what its screen shows: instantiated is not drawn
+        kept = [n for n in fact["only_a"] if n.get("text") is None or shows_ink(img_a, n["box"])]
+        fact["not_shown_a"] = len(fact["only_a"]) - len(kept)
+        fact["only_a"] = kept
+        fact["unsaid"] = unsaid(fact, facts.get("semantic"))
         return fact
+
+    @staticmethod
+    def _needs_ink(step: dict | None, phase: str, k: int) -> bool:
+        """The legacy's image is opened for a cached screen when its elements hold a text that
+        may be said; else nothing is opened."""
+        try:
+            return phase == "stable" and any(n.get("text") for n in (_ref(step, phase, k) or {}).get("tree") or [])
+        except Exception:
+            return True
 
     def record(self, meta, i, sa, sb, phase, k, ref_a, ref_b, facts, verdict, triplet) -> dict:
         step = sa or sb or {}

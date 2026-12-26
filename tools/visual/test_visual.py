@@ -552,11 +552,19 @@ class TheElements(unittest.TestCase):
     def test_a_text_drawn_by_a_widget_the_model_does_not_say(self):
         rows = [{"kind": "label", "box": [120, 560, 135, 24], "text": "Use 24 words", "font": "roboto_22"}]
         d = T.diff(rows, [], "mnemonic_new")
-        said = T.unsaid(d, [{"title": "x", "labels": []}, {"title": "x", "labels": []}])
+        said = T.unsaid(d, [])
         self.assertEqual([(u["side"], u["text"]) for u in said], [("a", "Use 24 words")])
-        self.assertEqual(T.unsaid(d, [{"title": "x", "labels": ["Use 24 words"]}, {"title": "x", "labels": []}]), [])
+        self.assertEqual(T.unsaid(d, [{"missing_on_b": ["Use 24 words"], "extra_on_b": []}]), [])   # the snapshots said it already
         keypad = T.diff([], [{"kind": "key", "box": [0, 220, 160, 120], "text": "5"}], "pin")
-        self.assertEqual(T.unsaid(keypad, [{}, {}]), [])            # a keypad is not a text
+        self.assertEqual(T.unsaid(keypad, []), [])                 # a keypad is not a text
+
+    def test_an_element_instantiated_and_not_seen_is_not_said(self):
+        img = np.full((800, 480, 3), BG, dtype=np.uint8)
+        self.assertFalse(T.shows_ink(img, [20, 215, 440, 30]))               # the words of a PIN screen before a digit
+        self.assertFalse(T.shows_ink(None, [20, 215, 440, 30]))
+        img[225:235, 100:200] = WHITE
+        self.assertTrue(T.shows_ink(img, [20, 215, 440, 30]))
+        self.assertFalse(T.shows_ink(img, [20, 215, 440, 10]))               # the line stands outside this box
 
     def test_a_table_on_one_side_and_its_rows_on_the_other_are_one_thing(self):
         table = [{"kind": "MnemonicTable", "box": [15, 101, 451, 419]}]
