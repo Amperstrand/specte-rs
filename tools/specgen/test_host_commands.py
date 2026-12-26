@@ -24,12 +24,20 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "python"))
 
-from specter_harness.spec import SpecModel, load_spec  # noqa: E402
+from specter_harness.spec import NO_KEY_REFUSED, SpecModel, load_spec  # noqa: E402
 
 GOOD = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
 WRONG_CHECKSUM = "abandon " * 11 + "abandon"
 REFUSAL = "error: Can't find matching app for this request:\n\n %r"
 PSBT = "cHNidP8B" + "A" * 40
+NO_KEY_LINE = "error: Device is locked"
+
+
+def on_the_main_menu(spec):
+    """A device on the main menu. Every way to that menu loads a key (spec/flows), so the model
+    started there is told the key is loaded: asked without one, it answers a device that holds
+    none (`NO_KEY_REFUSED`)."""
+    return SpecModel(spec, start="menu.main", variables={"mnemonic_loaded": True})
 
 
 def cross_app_only(spec):
@@ -104,7 +112,7 @@ class WhatTheModelAnswers(unittest.TestCase):
         self.spec = load_spec()
 
     def act(self, request):
-        self.model = SpecModel(self.spec, start="menu.main")
+        self.model = on_the_main_menu(self.spec)
         return self.model.act({"do": "host", "request": request})
 
     def test_a_request_no_app_knows_is_refused_and_no_screen_opens(self):
@@ -184,6 +192,7 @@ class WhatTheModelAnswers(unittest.TestCase):
                 self.assertFalse((self.model.host_result or "").startswith("error:"))
 
     def test_a_message_request_the_app_refuses_is_refused_before_any_screen(self):
+        # the app judges the request on a device that holds the key (the fixture of `act`)
         refused = (
             ("signmessage 00000000/84h/1h/0h/0/0 ascii:hello specter", "error: Not my fingerprint"),
             ("signmessage 00000000/84h/1h/0h/0/0 hello specter", "error: Not my fingerprint"),
@@ -193,7 +202,7 @@ class WhatTheModelAnswers(unittest.TestCase):
         for request, line in refused:
             for stop in (False, True):
                 with self.subTest(request=request, stop=stop):
-                    self.model = SpecModel(self.spec, start="menu.main")
+                    self.model = on_the_main_menu(self.spec)
                     out = self.model.act({"do": "host", "request": request, "stop_at_prompt": stop})
                     self.assertIsNone(out["screen"])
                     self.assertEqual(self.model.host_result, line)
@@ -212,6 +221,38 @@ class WhatTheModelAnswers(unittest.TestCase):
                 out = self.act(request)
                 self.assertEqual(out["screen"], "Prompt")
                 self.assertFalse((self.model.host_result or "").startswith("error:"))
+
+    def test_a_device_that_holds_no_key_answers_nothing_that_needs_one(self):
+        # the PIN entered, the host heard, no key in RAM (the init menu): the port answers its
+        # own line to a request that needs a key, before any screen, as the wallet of the Rust
+        # model refuses when it is asked for the key (#507, #553). The legacy has no line of the
+        # kind there: its USB host is off in that menu (src/specter.py:243-247)
+        for request in ("fingerprint", "xpub m/44h/1h/0h", "addwallet Imported&wpkh([73c5da0a/44h/1h/0h]tpub/0/*)",
+                        PSBT, "showaddr wpkh m/84h/1h/0h/0/0", "slip77",
+                        "signmessage 73c5da0a/84h/1h/0h/0/0 ascii:hello specter"):
+            with self.subTest(request[:24]):
+                self.model = SpecModel(self.spec, start="menu.init")
+                out = self.model.act({"do": "host", "request": request})
+                self.assertIsNone(out["screen"])
+                self.assertEqual(self.model.host_result, NO_KEY_LINE)
+                self.assertEqual(self.model.state, "menu.init")
+                self.assertFalse(self.model.stack)
+        # the rows of the command table state the line, one for each command the model refuses
+        for cmd_id in NO_KEY_REFUSED:
+            with self.subTest(cmd_id):
+                self.assertEqual(self.spec["commands"][cmd_id]["errors"]["no key"], NO_KEY_LINE)
+        # `signmessage` for a path that begins with `m` is the one that reaches its screen: the
+        # device needs no key to show the request; the wallet is asked for the signature when the
+        # user takes it on, and refuses; one who backs out is answered as a user who did
+        request = "signmessage m/84h/1h/0h/0/0 ascii:hello specter"
+        for confirm, line in (("Confirm", NO_KEY_LINE), ("Cancel", "error: User cancelled")):
+            with self.subTest(confirm):
+                self.model = SpecModel(self.spec, start="menu.init")
+                out = self.model.act({"do": "host", "request": request, "confirm": confirm})
+                self.assertEqual(out["screen"], "Prompt")
+                self.assertEqual(self.model.host_result, line)
+                self.assertEqual(self.model.state, "menu.init")
+                self.assertFalse(self.model.stack)
 
     def test_the_refusal_shows_what_follows_the_first_240_bytes_of_the_request(self):
         # `stream.read(240)` of the door of the mnemonic, then `stream.read(100)` of the

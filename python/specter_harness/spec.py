@@ -110,7 +110,15 @@ WALLET_VARS = ("wallet.name", "index", "branch", "address", "policy")
 # requests the Rust model answers with what the wallet signed or computed (`answer_signed`,
 # rust/model/src/host.rs:338-343, rust/model/src/lib.rs:2717), which this model does not hold
 SIGNED_ANSWERS = ("sign", "showaddr", "verify_address")
-NO_KEY_REFUSED = ("fingerprint", "xpub")
+# requests a device that holds no key refuses, each with the line its row of the command table
+# states (`errors`, `no key`), the PIN entered and no key in RAM (`mnemonic_loaded` false): the
+# wallet of the Rust model is asked for the key first, and answers `Device is locked`
+# (`RealCrypto::active_fingerprint`, `RealCrypto::review`, `RealCrypto::derived_address`,
+# `RealCrypto::slip77`, rust/crypto; #507, #553). All before any screen but `signmessage`, whose
+# prompt opens for a path that begins with `m` and answers the refusal on Confirm (`_host`)
+NO_KEY_REFUSED = (
+    "fingerprint", "xpub", "addwallet", "sign", "showaddr", "signmessage", "slip77",
+)
 CARD_EXTENSIONS = (".psbt", ".txt", ".json")
 CARD_MOUNT = "/sd"
 CARD_HAS_FILE = "the SD card has a file with an allowed extension"
@@ -851,6 +859,10 @@ class SpecModel:
     def _host_result_from(self, result: Any) -> Any:
         """Map the placeholder answers of the flow tables to concrete strings."""
         if result == "<base64 signature>":
+            if not self.vars.get("mnemonic_loaded"):
+                # the wallet is asked for the signature when the user confirms, and holds no key:
+                # the line the row of the command states (`errors`, `no key`)
+                return self.spec["commands"]["signmessage"]["errors"]["no key"]
             # the model cannot sign: 65 recoverable-signature bytes -> 88 base64 chars
             return "A" * 87 + "="
         if result == "<wif>":
@@ -1147,7 +1159,9 @@ class SpecModel:
             return {"event": "host", "screen": None, "host_result": self.host_result}
         self.vars["mnemonic"] = self.vars.get("mnemonic")
         cmd_id = self._host_command(request)
-        if cmd_id in NO_KEY_REFUSED and not self.vars.get("mnemonic_loaded"):
+        if cmd_id in NO_KEY_REFUSED and cmd_id != "signmessage" and not self.vars.get("mnemonic_loaded"):
+            # `signmessage` is asked below, in the order of the wallet: a path that begins with
+            # `m` opens its prompt without a key, and the refusal is the answer on Confirm
             self.as_popup = False
             self.host_result = self.spec["commands"][cmd_id]["errors"]["no key"]
             return {"event": "host", "screen": None, "host_result": self.host_result}
@@ -1196,6 +1210,12 @@ class SpecModel:
                 path, message = data.split(" ", 1)
                 fp = (self.spec["story_meta"]["test_mnemonic"]["fingerprint"]
                       if self.vars.get("test_mnemonic") else "73c5da0a").lower()
+                if not path.startswith("m") and not self.vars.get("mnemonic_loaded"):
+                    # a path behind a fingerprint is known by the fingerprint of the device, which
+                    # the wallet is asked for first and holds no key: refused before any screen
+                    self.as_popup = False
+                    self.host_result = self.spec["commands"]["signmessage"]["errors"]["no key"]
+                    return {"event": "host", "screen": None, "host_result": self.host_result}
                 if not path.startswith("m") and path[:8].lower() != fp:
                     self.as_popup = False
                     self.host_result = self.spec["commands"]["signmessage"]["errors"]["fingerprint"]

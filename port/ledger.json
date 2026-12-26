@@ -2162,7 +2162,7 @@
     },
     {
       "id": "keyless-answer",
-      "what": "The answer of a device that holds no key, its PIN entered (the init menu), to `fingerprint` and to `xpub`: the Rust model answers `error: Device is locked` for both (the real wallet without a key, rust/crypto/src/tests/keys.rs), the Python spec model answered the fingerprint and the xpub of the test mnemonic there until #507, and the two rows of the spec said nothing. The legacy has no line of the kind: on the wire it answers nothing at all in that menu, its USB host being off there (`hosts-before-pin`; measured 2026-12-25 on its simulator: the port of the USB host is not open), and its xpubs app asked on a keystore that holds no key (the oracle of the differential run) fails on `fingerprint` — `hexlify` of a fingerprint that is `None` raises, and the USB host answers `error: Unknown error` (src/apps/xpubs/xpubs.py:263-264, src/hosts/usb.py:173-178) — and refuses `xpub` with `error: Keystore is not ready` (src/keystore/ram.py:114-116, src/hosts/usb.py:169-170); both measured on the oracle the same day.",
+      "what": "The answer of a device that holds no key, its PIN entered (the init menu), to `fingerprint` and to `xpub`: the Rust model answers `error: Device is locked` for both (the real wallet without a key, rust/crypto/src/tests/keys.rs), the Python spec model answered the fingerprint and the xpub of the test mnemonic there until #507, and the two rows of the spec said nothing. The legacy has no line of the kind: on the wire it answers nothing at all in that menu, its USB host being off there (`hosts-before-pin`; measured 2026-12-25 on its simulator: the port of the USB host is not open), and its xpubs app asked on a keystore that holds no key (the oracle of the differential run) fails on `fingerprint` — `hexlify` of a fingerprint that is `None` raises, and the USB host answers `error: Unknown error` (src/apps/xpubs/xpubs.py:263-264, src/hosts/usb.py:173-178) — and refuses `xpub` with `error: Keystore is not ready` (src/keystore/ram.py:114-116, src/hosts/usb.py:169-170); both measured on the oracle the same day. To `addwallet`, `sign`, `showaddr`, `signmessage` and `slip77` the Rust model answers the same line there (its table under docs/research/experiments/2026-12-10-host-session-matrix, held by a test of the wallet): before any screen for four of them, and for `signmessage` on Confirm of its prompt, which opens for a path that begins with `m`, or before any screen for a path behind a fingerprint; the Python spec model answered there as a device that holds the key of the test mnemonic until #553 (a wallet added, the PSBT of the example, `success`, a signature, `success`), and the five rows of the spec said nothing. What the apps of the legacy would say there was read from its sources at fa39eb7, not measured: its wallets app asks the keystore for the key at the path before any screen and is refused `Keystore is not ready` for `showaddr` (src/apps/wallets/manager.py:707-708, src/keystore/ram.py:114-116); its message app refuses a path behind a fingerprint with `Not my fingerprint`, and for any other opens its prompt and asks the keystore to sign (src/apps/signmessage/signmessage.py:46-49, :69-76); its blinding-keys app has the line `Device is locked` for a locked keystore alone (src/apps/blindingkeys/app.py:39-40).",
       "between": [
         "the host session of the port",
         "the legacy"
@@ -2170,7 +2170,7 @@
       "status": "closed",
       "registry": "",
       "kind": "decision",
-      "closes_when": "Closed as accepted (2026-12-25, the lane of #507 under the owner's word of that day, quoted on the issue): a device that holds no key gives nothing that needs one — it answers `error: Device is locked` to `fingerprint` and to `xpub` where its host is open and no key is in RAM (the PIN entered), as it already did where it is closed to its host, and no screen opens. The two rows of the spec state it (`errors`, `no key`, spec/flows/host.json), the Python model reads it there, and the Rust model stays as it was. The difference with the legacy is kept: one line that says the device is locked tells a host where it stands and gives nothing of a key, where the legacy has an exception it does not know for one command, a keystore that is not ready for the other, and silence on the wire.",
+      "closes_when": "Closed as accepted (2026-12-25, the lane of #507 under the owner's word of that day, quoted on the issue): a device that holds no key gives nothing that needs one — it answers `error: Device is locked` to `fingerprint` and to `xpub` where its host is open and no key is in RAM (the PIN entered), as it already did where it is closed to its host, and no screen opens. The two rows of the spec state it (`errors`, `no key`, spec/flows/host.json), the Python model reads it there, and the Rust model stays as it was. The difference with the legacy is kept: one line that says the device is locked tells a host where it stands and gives nothing of a key, where the legacy has an exception it does not know for one command, a keystore that is not ready for the other, and silence on the wire. The five join (2026-12-26, the lane of #553, under the same word): the five rows state the line, the Python model reads it there — before any screen for `addwallet`, `sign`, `showaddr` and `slip77`; for `signmessage` in the order of the Rust model, before any screen for a path behind a fingerprint, and on Confirm of the prompt that opens for a path that begins with `m` — and the column of the Python model at that place is held to the column of the Rust model for every command the Rust model refuses there (`keyless`, tools/host_session_matrix.py); a known-answer test of the model states the seven lines and the order of `signmessage` (tools/specgen/test_host_commands.py). The Rust model stays as it was.",
       "evidence": [
         {
           "file": "spec/flows/host.json",
@@ -2183,11 +2183,39 @@
         {
           "file": "rust/crypto/src/tests/keys.rs",
           "test": "without_a_key_nothing_of_the_key_is_answered"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-10-host-session-matrix/rust-model.md",
+          "find": "| slip77 |"
+        },
+        {
+          "file": "docs/research/experiments/2026-12-10-host-session-matrix/rust-model.md",
+          "find": "| signmessage |"
+        },
+        {
+          "file": "rust/crypto/tests/session_authz.rs",
+          "test": "the_page_in_the_tree_is_what_the_model_answers"
+        },
+        {
+          "file": "rust/model/src/host.rs",
+          "find": "Some(\"prompt.signmessage\") =>"
+        },
+        {
+          "file": "rust/crypto/src/message.rs",
+          "find": "fingerprint.ok_or_else"
+        },
+        {
+          "file": "tools/host_session_matrix.py",
+          "find": "def keyless()"
+        },
+        {
+          "file": "tools/specgen/test_host_commands.py",
+          "test": "test_a_device_that_holds_no_key_answers_nothing_that_needs_one"
         }
       ],
-      "issue": "#507",
+      "issue": "#507, #553",
       "tier": "A",
-      "closed_by": "lane ledger-507 (2026-12-25, #507: the decision of the coordinator's lane in comment 8051774202, corrected in 8052715132, under the owner's word quoted there: \"i will leave the decisions up to you if you think you know whats best\")"
+      "closed_by": "lane ledger-507 (2026-12-25, #507: the decision of the coordinator's lane in comment 8051774202, corrected in 8052715132, under the owner's word quoted there: \"i will leave the decisions up to you if you think you know whats best\"); carried to five more commands by the lane of #553 (2026-12-26, under the same word: nothing new is decided there)"
     }
   ],
   "runs": [
