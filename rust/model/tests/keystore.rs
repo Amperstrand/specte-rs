@@ -11,7 +11,7 @@ use std::process::Command;
 use serde_json::Value;
 use specte_model::seal::{aead_decrypt, aead_encrypt, sha256, SealError};
 use specte_model::{
-    AbsentKeyStore, Attempt, Entry, FallbackKind, FlashKeyStore, KeyStore, KeystoreError,
+    AbsentKeyStore, Attempt, Entry, Erased, FallbackKind, FlashKeyStore, KeyStore, KeystoreError,
     MemoryCard, MemoryKeyStore, Opened, RandomBytes, Storage, StorageError,
 };
 
@@ -749,6 +749,46 @@ fn a_fresh_or_erased_flash_is_a_fresh_device() {
     let mut after_wipe = FlashKeyStore::new(wiped_storage, FixedSeq::from(0x40));
     assert_eq!(after_wipe.open(), Ok(Opened::Fresh));
     assert_eq!(after_wipe.files(), Ok(vec![]));
+}
+
+/// Slice S6-a of #338, the storage that cannot be erased: the card in RAM of these tests, as
+/// a card or a file of a host behind a volume on the board (`Storage::erase_media` is
+/// refused there, and the refusal says what it is). Nothing changes in what the wipe does on
+/// it: the files are taken off (`wipe`), and the factory reset of the console
+/// (`KeyStore::erase_media`) is the same, the wipe standing for the erase. A keystore found
+/// corrupt is wiped as before and is not opened: a PIN cannot be set before the next start,
+/// where the device is new (slice S3, tests F and G; the limitation of S4 for these
+/// stand-ins, unchanged).
+#[test]
+fn a_storage_that_cannot_be_erased_refuses_and_the_wipe_stands_for_the_erase() {
+    let mut card = MemoryCard::new();
+    let refused = card.erase_media(Erased::Volume);
+    assert!(
+        matches!(&refused, Err(StorageError::Failed(_))) && refused.unwrap_err().is_cannot_erase(),
+        "a card in RAM cannot be erased, and says so"
+    );
+    assert!(card
+        .erase_media(Erased::Blank)
+        .unwrap_err()
+        .is_cannot_erase());
+
+    // the factory reset of the console: the files off, and nothing refused
+    let mut ks = FlashKeyStore::new(golden_card(), FixedSeq::from(0xD0));
+    assert!(matches!(ks.open(), Ok(Opened::Locked { left: 10, .. })));
+    assert_eq!(ks.erase_media(), Ok(()));
+    let mut storage = ks.into_storage();
+    assert_keystore_wiped(&mut storage);
+
+    // a keystore found corrupt on a storage that cannot be erased: wiped, and not opened
+    let mut card = golden_card();
+    card.write("keystore/secret", &LEGACY_SECRET[..31]).unwrap();
+    let mut ks = FlashKeyStore::new(card, FixedSeq::from(0xE0));
+    assert_eq!(ks.open(), Ok(Opened::Corrupt));
+    assert_eq!(ks.set_pin(TEST_PIN), Err(KeystoreError::NotOpened));
+    let mut storage = ks.into_storage();
+    assert_keystore_wiped(&mut storage);
+    let mut next = FlashKeyStore::new(storage, FixedSeq::from(0xF0));
+    assert_eq!(next.open(), Ok(Opened::Fresh));
 }
 
 /// Storage wrapper that fails on the Nth write call (1-based) to prove attempt count is

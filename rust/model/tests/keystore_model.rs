@@ -1,7 +1,9 @@
 //! The model asks the seam of the keystore (`docs/research/2026-12-13-keystore-at-rest.md`,
 //! section 4, the row S4): tests O and P of its section 3.2, the part of C, E and M that is
 //! the model's, and the rules of the seam that no story reaches. Each test names the line of
-//! the legacy it holds to (fa39eb7, the read-only oracle).
+//! the legacy it holds to (fa39eb7, the read-only oracle). Since slice S6-a of #338, the two
+//! the erase adds at the level of the model: `!wipe` asks the keystore to erase its medium,
+//! and the constructor of a board with a keystore and a source of random bytes.
 //!
 //! The keystores are `MemoryKeyStore`, the full logic of the flash over files in RAM on the
 //! fixed bytes of the tests of #376, behind `Logged`, a stand-in of these tests alone that
@@ -16,8 +18,8 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 
 use specte_model::{
-    AbsentCard, Action, Attempt, Clock, Fallback, KeyStore, KeystoreError, MemoryKeyStore, Model,
-    Opened, RandomBytes, Spec, StorageError, Var, VectorCrypto,
+    AbsentCard, AbsentKeyStore, Action, Attempt, Clock, Fallback, KeyStore, KeystoreError,
+    MemoryKeyStore, Model, Opened, RandomBytes, Spec, StorageError, Var, VectorCrypto,
 };
 
 /// The test mnemonic of the repository.
@@ -49,7 +51,9 @@ impl RandomBytes for FixedSeq {
 }
 
 /// A stand-in of these tests alone: the keystore it wraps, asked as it is asked, and what it
-/// was asked, in order. It writes the answer of each call and never its argument.
+/// was asked, in order. It writes the answer of each call and never its argument. Whether it
+/// keeps nothing is what the one it wraps says (`keeps_nothing`): the model asks of it what it
+/// would ask of that one.
 struct Logged {
     inner: Box<dyn KeyStore>,
     said: Arc<Mutex<Vec<String>>>,
@@ -118,6 +122,17 @@ impl KeyStore for Logged {
             .unwrap()
             .push(format!("wipe -> {answer:?}"));
         answer
+    }
+    fn erase_media(&mut self) -> Result<(), KeystoreError> {
+        let answer = self.inner.erase_media();
+        self.said
+            .lock()
+            .unwrap()
+            .push(format!("erase_media -> {answer:?}"));
+        answer
+    }
+    fn keeps_nothing(&self) -> bool {
+        self.inner.keeps_nothing()
     }
     fn lock(&mut self) {
         self.said.lock().unwrap().push("lock".into());
@@ -500,6 +515,108 @@ fn the_tenth_wrong_pin_erases_the_keystore_and_the_device_starts_as_new() {
     assert_eq!(
         *said.lock().unwrap(),
         ["wipe -> Ok(())", "open -> Ok(Fresh)", "set_pin -> Ok(())"]
+    );
+}
+
+/// **S6-a of #338, `!wipe` reaches the keystore.** `Model::wipe_keystore` asks the keystore at
+/// rest to erase its medium, and nothing else: `erase_media`, the factory reset of the console
+/// (`platform.wipe`, src/platform.py:360-387: the files deleted, the internal flash written
+/// over, and the board restarted; the session starts the device over after it). A keystore
+/// that keeps nothing is asked nothing: there is nothing to erase, and the model answers `Ok`.
+#[test]
+fn the_wipe_of_the_console_asks_the_keystore_to_erase_and_nothing_else() {
+    let (keystore, said) = logged(locked_with("1234", 0));
+    let mut model = model_at("boot", booted_vars(), keystore);
+    said.lock().unwrap().clear();
+    assert_eq!(model.wipe_keystore(), Ok(()));
+    assert_eq!(*said.lock().unwrap(), ["erase_media -> Ok(())"]);
+
+    let (keystore, said) = logged(Box::new(AbsentKeyStore::new()));
+    let mut model = model_at("boot", booted_vars(), keystore);
+    said.lock().unwrap().clear();
+    assert_eq!(model.wipe_keystore(), Ok(()));
+    assert!(
+        said.lock().unwrap().is_empty(),
+        "a keystore that keeps nothing is asked nothing: {:?}",
+        said.lock().unwrap()
+    );
+}
+
+/// **S6-a of #338, the constructor of a board that has both.**
+/// `Model::with_keystore_and_random_bytes` gives the model a keystore at rest and a source of
+/// random bytes, each as the constructor of it alone does: the pad is shuffled from the
+/// source, in the order `Model::with_random_bytes` gives with the same bytes; and the
+/// keystore is read before the first screen is entered, as with `Model::with_keystore`: a
+/// start on a keystore with a PIN comes up on `pin.enter`.
+#[test]
+fn a_model_with_a_keystore_and_a_source_of_random_bytes_shows_what_both_give() {
+    let vars = booted_vars();
+    let keys = |model: &Model| {
+        model
+            .snapshot()
+            .buttons
+            .into_iter()
+            .map(|button| button.text)
+            .collect::<Vec<String>>()
+    };
+
+    let with_the_source_alone = {
+        let spec = Spec::load();
+        let crypto = Box::new(VectorCrypto::new(&spec));
+        Model::with_random_bytes(
+            spec,
+            "pin.setup.choose",
+            vars.clone(),
+            Box::new(FixedClock(0)),
+            crypto,
+            Box::new(AbsentCard::new()),
+            Box::new(FixedSeq { offset: 0 }),
+        )
+    };
+    let with_both = {
+        let spec = Spec::load();
+        let crypto = Box::new(VectorCrypto::new(&spec));
+        Model::with_keystore_and_random_bytes(
+            spec,
+            "pin.setup.choose",
+            vars.clone(),
+            Box::new(FixedClock(0)),
+            crypto,
+            Box::new(AbsentCard::new()),
+            Box::new(AbsentKeyStore::new()),
+            Box::new(FixedSeq { offset: 0 }),
+        )
+    };
+    assert_eq!(with_both.state, "pin.setup.choose");
+    assert_eq!(
+        keys(&with_both),
+        keys(&with_the_source_alone),
+        "the pad comes from the source given"
+    );
+
+    let with_a_keystore = {
+        let spec = Spec::load();
+        let crypto = Box::new(VectorCrypto::new(&spec));
+        Model::with_keystore_and_random_bytes(
+            spec,
+            "boot",
+            vars,
+            Box::new(FixedClock(0)),
+            crypto,
+            Box::new(AbsentCard::new()),
+            locked_with("1234", 0),
+            Box::new(FixedSeq { offset: 0 }),
+        )
+    };
+    assert_eq!(with_a_keystore.state, "pin.enter");
+    assert_eq!(
+        with_a_keystore.vars.get("pin_set"),
+        Some(&Var::Bool(true)),
+        "the keystore was read before the first screen"
+    );
+    assert!(
+        with_a_keystore.host_closed(),
+        "closed to its host until the PIN"
     );
 }
 

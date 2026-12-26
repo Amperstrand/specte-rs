@@ -146,8 +146,16 @@ PIN, a first PIN, a change of PIN, the wipe of the user, a save of a key) and ho
 cut leaves.
 Without the image the device keeps no PIN from one start to the next, as before; the journeys
 of `journey.py` give every loopback a flash of the run, so that their power cycle passes
-(`docs/research/experiments/2026-12-14-keystore-flash-loopback/`). The erase of the sectors
-at a wipe, and the firmware's keystore, are S6.
+(`docs/research/experiments/2026-12-14-keystore-flash-loopback/`).
+Since slice S6-a (Refs #338) a wipe erases the medium under the keystore on the loopback:
+after the tenth wrong PIN, after the wipe of the user and after `!wipe`, nothing of what the
+keystore held is on the image. A wipe takes the files off and then erases the three sectors,
+making an empty volume in their place, so that a new PIN is chosen in the same run; `!wipe`
+leaves the image erased, as a chip never written. An image that is not a volume (a fill of
+bytes without order, a damaged boot sector) is erased and made anew at the start, which
+comes up as a device without a PIN. `loopback_keystore.rs` judges all of it byte for byte
+and with the DOS tools, at a loss of power in each erase too. The keystore of the firmware
+and the erase read on the bench are S6-b and S6-c.
 
 The firmware reads codes through the scanner of the camera host (#57, the half that is
 software): a GM65 on USART6 (PG14 sends, PG9 receives, 115200 8N1) through `gm65-scanner`
@@ -360,7 +368,7 @@ slice S7), built from `4d4371f` on top of `00b46fb` on 2026-12-14: without the w
 15,252; 1,505,552, 140 and 15,844; 1,428,788 and 591,460 left), that is 1,920 bytes of text
 more in each and 0 bytes of static memory more. What the firmware links of it is the model's
 way to the seam, as before: nothing in the firmware gives the model another keystore than
-`AbsentKeyStore`, so no key is saved on a board until S6.
+`AbsentKeyStore`, so no key is saved on a board until S6-b.
 With the wallet a default feature and the generator of the chip wired whatever the features
 (D18, #50 `7680190870`), built from `23cd910` on top of `fced898` on 2026-12-14, the one
 after the other in the same checkout, a plain build: the default image, with the wallet,
@@ -602,9 +610,14 @@ since #345 the card keeps the wallets the host brought and the label, and they a
 the words are given again (#338). A key made on the device ("Generate new key") comes from
 the generator of the chip in the default image, with the wallet; on the recorded answers
 (`--no-default-features`) the screen shows the recorded words. `!wipe` is the legacy
-board's factory reset, which the harness asks for to start from a fresh device: with
-nothing to erase it is answered with `wiping` true, as the legacy board answers it, and the
-board starts over, which leaves it as fresh as a wipe would. Before the reset the session
+board's factory reset, which the harness asks for to start from a fresh device. On the
+firmware the device keeps no keystore, so there is nothing to erase: it is answered with
+`wiping` true, as the legacy board answers it, and the board starts over, which leaves it as
+fresh as a wipe would. On the loopback with `--flash=<image>` (slice S6-a, Refs #338) the
+session asks the keystore to erase its medium first (`Model::wipe_keystore`): the image is
+left erased, as a chip never written, and the start after is that of a device without a PIN;
+where it could not be erased, the acknowledgement says `ok` false and why, and the device
+starts over all the same. Before the reset the session
 is let go of (`specte_device::session::reset`, which the tests of the host read at the
 moment of the reset), so that the key of the session wipes itself: the SDRAM keeps its bytes
 over a reset of the chip.

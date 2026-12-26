@@ -7,7 +7,7 @@
 
 use fatfs::{FatType, FileSystem, FormatVolumeOptions, FsOptions};
 use specte_card::{BlockDevice, Fat, Stream};
-use specte_model::{Storage, StorageError};
+use specte_model::{Erased, Storage, StorageError};
 use std::io::Seek;
 
 const BLOCK: usize = 512;
@@ -737,6 +737,11 @@ fn a_slot_without_a_card_is_absent() {
     assert_eq!(card.read("Default.json"), Err(StorageError::Absent));
     assert_eq!(card.write("Default.json", b"x"), Err(StorageError::Absent));
     assert_eq!(card.remove("Default.json"), Err(StorageError::Absent));
+    assert_eq!(
+        card.erase_media(Erased::Volume),
+        Err(StorageError::Absent),
+        "the erase of a card that is not there"
+    );
     let mut tray = card.into_device();
     assert_eq!(
         (tray.taken, tray.let_go, tray.reads, tray.writes),
@@ -947,4 +952,38 @@ fn the_dos_tools_and_the_card_read_each_other_s_files() {
         Some(of_the_host.len() as u32)
     );
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A card has no erase (S6-a of #338): the device answers `None` to `erase_media`, and the
+/// seam refuses it with `Failed`, in words that say what it is
+/// (`StorageError::is_cannot_erase`). The card is not touched: a file removed is only
+/// unlisted, and its bytes are still in the medium, as they are on a card of the host.
+#[test]
+fn a_card_without_an_erase_refuses_to_be_erased_and_keeps_what_it_holds() {
+    let mut card = small();
+    card.write("specte-rs/label", b"Power cycle")
+        .expect("written");
+    card.remove("specte-rs/label").expect("removed");
+    let mut ram = card.into_device();
+    assert_eq!(
+        ram.erase_media(Erased::Volume),
+        None,
+        "the device of a card has no erase"
+    );
+    let before = ram.data.clone();
+    let kept = b"Power cycle";
+    assert!(
+        before.windows(kept.len()).any(|at| at == kept),
+        "the bytes of the file removed are still in the medium"
+    );
+    let mut card = Fat::new(ram);
+    for erased in [Erased::Blank, Erased::Volume] {
+        let refused = card.erase_media(erased);
+        assert!(
+            matches!(&refused, Err(StorageError::Failed(_)))
+                && refused.unwrap_err().is_cannot_erase(),
+            "{erased:?}: refused, and said to be what it is"
+        );
+    }
+    assert_eq!(card.into_device().data, before, "the card is not touched");
 }

@@ -271,9 +271,10 @@ firmware check PASS, 110 of 110 stories on each of `spec`, `legacy_sim` and `loo
   label survive a power cycle on the card; the PIN-protected keystore at rest (#384, S5) keeps
   the PIN and attempt count on the flash image, so `journey.py --card` passes all 15 journeys
   including `power-cycle` (`KNOWN` is empty); and a key saved from the screens is sealed on the
-  flash image and loads back via `Load key` without re-typing words (#391, S7). **On the
+  flash image and loads back via `Load key` without re-typing words (#391, S7); and a wipe
+  erases the flash image under the keystore, `!wipe` leaving it erased (#338, S6-a). **On the
   board, none of this runs yet**: internal flash persistence in the firmware (`CAP.storage`,
-  slice S6) is still open.
+  slices S6-b and S6-c) is still open.
 - **Not done.** On the board, internal flash persistence (S6), the card, and the camera
   have no run: the firmware has the SD slot driver (#258) and reads codes through the scanner
   of the rig (#57, software half tested on the host), and it has no driver for USB (milestone

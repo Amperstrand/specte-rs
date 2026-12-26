@@ -31,7 +31,9 @@
 //! save. [`nor`] is the internal flash of the board as that device too: [`NorCache`] keeps
 //! one sector of a [`Sectors`] peripheral in RAM, and [`open_flash`] opens the FAT12 volume
 //! of the keystore on sectors 2 to 4 behind [`Fat`]; `ImageSectors` (host-only) is a file of
-//! the host as that peripheral. What reads an image in the tests is never this crate: the
+//! the host as that peripheral. It is the one device here with an erase
+//! ([`BlockDevice::erase_media`]): behind it a wipe of the keystore leaves nothing of its
+//! files in the medium. What reads an image in the tests is never this crate: the
 //! DOS tools of the host read it (`rust/board/tools/sdcard.py`).
 //!
 //! A card that fails between the question and the write is a device told to fail: the

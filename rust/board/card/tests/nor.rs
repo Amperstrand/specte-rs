@@ -12,7 +12,8 @@ use specte_card::{
     FLASH_FS_BLOCKS, FLASH_FS_END, FLASH_FS_SIZE, SECTORS,
 };
 use specte_model::{
-    Attempt, FlashKeyStore, KeyStore, KeystoreError, Opened, RandomBytes, Storage, StorageError,
+    Attempt, Erased, FlashKeyStore, KeyStore, KeystoreError, Opened, RandomBytes, Storage,
+    StorageError,
 };
 
 const BLOCK: usize = 512;
@@ -22,6 +23,18 @@ fn scratch(name: &str) -> PathBuf {
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(&dir).expect("scratch dir");
     dir
+}
+
+/// Where the files of a volume begin, as its boot sector says: after the reserved sectors,
+/// the copies of its table and the entries of its root.
+fn files_begin_at(raw: &[u8]) -> usize {
+    let word = |at: usize| u16::from_le_bytes([raw[at], raw[at + 1]]) as usize;
+    let sector = word(11);
+    let reserved = word(14);
+    let fats = usize::from(raw[16]);
+    let table_sectors = word(22);
+    let root_entries = word(17);
+    (reserved + fats * table_sectors) * sector + root_entries * 32
 }
 
 fn dos(args: &[&str]) -> std::process::Output {
@@ -655,7 +668,8 @@ const TEST_MNEMONIC: &str =
 /// S2+S3 integration: `FlashKeyStore` over `Fat<NorCache<ImageSectors>>` on a 96 KiB NOR image
 /// formats an all-`0xFF` chip as FAT12, writes the four legacy golden files byte for byte,
 /// passes `fsck.fat`, persists PIN attempts across reopen (also behind `Box<dyn KeyStore>`),
-/// and is blank again after `wipe()` and the erasing of the three sectors.
+/// and after `wipe()` is an empty volume with no byte of them left (S6-a), and blank again
+/// after `erase_media()`, the factory reset of the console.
 #[test]
 fn flash_keystore_over_nor_flash_writes_golden_files_and_survives_reopen() {
     const GOLDEN_SECRET: &[u8] =
@@ -735,24 +749,33 @@ fn flash_keystore_over_nor_flash_writes_golden_files_and_survives_reopen() {
     assert_eq!(ks3.verify("1234"), Ok(Attempt::Verified));
     assert_eq!(ks3.load_words("abandon").unwrap().as_str(), TEST_MNEMONIC);
 
-    // 4. `wipe()` takes every file off the volume; `erase_all` (the step of the board, S6)
-    //    blanks the three sectors: no byte of the PIN or of the words is left in the image,
-    //    and the next start is a device without a PIN.
+    // 4. `wipe()` takes every file off the volume, erases the three sectors and makes an
+    //    empty volume in their place (S6-a): no byte of the PIN or of the words is left in the
+    //    image, the volume is whole for the DOS tools, and the next start is a device without
+    //    a PIN.
     assert_eq!(ks3.wipe(), Ok(()));
-    let mut cache = ks3.into_storage().into_device();
-    cache.erase_all().expect("erase_all");
-    drop(cache);
-
-    let raw = fs::read(&img).expect("read erased image");
-    assert!(raw.iter().all(|&b| b == 0xFF));
+    let raw = fs::read(&img).expect("read the image after the wipe");
     assert!(!raw.windows(7).any(|w| w == b"abandon"));
     assert!(!raw.windows(4).any(|w| w == b"1234"));
+    assert!(
+        raw[files_begin_at(&raw)..].iter().all(|&b| b == 0xFF),
+        "every cluster of the volume after the wipe is the erased byte"
+    );
+    let checked = dos(&["fsck", img.to_str().unwrap()]);
+    assert!(checked.status.success(), "{}", said(&checked));
 
     let mut ks4 = FlashKeyStore::new(
         open_flash(ImageSectors::open(&img).expect("reopen3")).expect("open3"),
         FixedSeq(0xC0),
     );
     assert_eq!(ks4.open(), Ok(Opened::Fresh));
+
+    // 5. The factory reset of the console (`erase_media`) blanks the three sectors and writes
+    //    nothing after them: the chip as never written.
+    assert_eq!(ks4.erase_media(), Ok(()));
+    drop(ks4);
+    let raw = fs::read(&img).expect("read erased image");
+    assert!(raw.iter().all(|&b| b == 0xFF));
 
     let _ = fs::remove_dir_all(&dir);
 }
@@ -973,6 +996,174 @@ fn flash_keystore_over_nor_flash_survives_power_cut_during_writes() {
         saw_corrupt,
         "expected at least one power cut to land after sector erase and produce Opened::Corrupt"
     );
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+/// S6-a of #338, the erase of the device: behind `Fat`, `Storage::erase_media` reaches the
+/// NOR flash (`BlockDevice::erase_media`), asked of the device itself with no volume mounted.
+/// `Erased::Blank` erases the three sectors and writes nothing after: the image is as a chip
+/// never written. `Erased::Volume` erases them and makes an empty FAT12 volume in their place
+/// in the same call: whole for the DOS tools, with the erased byte in every cluster. Both take
+/// every byte of what was on the image off, and the start after each is a device without a
+/// PIN, which takes a new one in the same run.
+#[test]
+fn erase_media_blanks_the_sectors_or_makes_an_empty_volume_in_their_place() {
+    let dir = scratch("erase_media");
+    let img = dir.join("flash.bin");
+    let mut ks = FlashKeyStore::new(
+        open_flash(ImageSectors::create_erased(&img).expect("create erased")).expect("open"),
+        FixedSeq(0),
+    );
+    assert_eq!(ks.open(), Ok(Opened::Fresh));
+    assert_eq!(ks.set_pin("1234"), Ok(()));
+    assert_eq!(ks.save_words("abandon", TEST_MNEMONIC), Ok(()));
+    let mut fat = ks.into_storage();
+    let secret = fat.read("keystore/secret").expect("the secret");
+    let pin = fat.read("keystore/pin").expect("the file of the PIN");
+    let words = fat
+        .read("keystore/reckless.abandon")
+        .expect("the file of the key");
+    drop(fat);
+    let before = fs::read(&img).expect("the image");
+
+    for erased in [Erased::Blank, Erased::Volume] {
+        fs::write(&img, &before).expect("the image as it was");
+        let mut card = Fat::new(NorCache::new(ImageSectors::open(&img).expect("open")));
+        assert_eq!(card.erase_media(erased), Ok(()), "{erased:?}");
+        let ops = card.into_device().sectors().ops();
+        let raw = fs::read(&img).expect("the image after the erase");
+        for (name, gone) in [
+            ("the secret", &secret),
+            ("the PIN file", &pin),
+            ("the key file", &words),
+        ] {
+            assert!(
+                !raw.windows(16).any(|at| at == &gone[..16]),
+                "{erased:?}: the image holds {name} of before"
+            );
+        }
+        match erased {
+            Erased::Blank => {
+                assert_eq!(
+                    ops, 3,
+                    "the three sectors erased, and nothing written after"
+                );
+                assert!(raw.iter().all(|&b| b == 0xFF), "a chip never written");
+            }
+            Erased::Volume => {
+                assert_eq!(
+                    ops, 5,
+                    "the three sectors erased, the volume made after them"
+                );
+                let checked = dos(&["fsck", img.to_str().unwrap()]);
+                assert!(checked.status.success(), "{}", said(&checked));
+                assert!(
+                    raw[files_begin_at(&raw)..].iter().all(|&b| b == 0xFF),
+                    "every cluster of the volume is the erased byte"
+                );
+            }
+        }
+
+        // the start after each: a device without a PIN, and a new one set in the same run
+        let mut next = FlashKeyStore::new(
+            open_flash(ImageSectors::open(&img).expect("open again")).expect("the volume"),
+            FixedSeq(0x40),
+        );
+        assert_eq!(next.open(), Ok(Opened::Fresh), "{erased:?}");
+        assert_eq!(next.files(), Ok(vec![]), "{erased:?}: no key of before");
+        assert_eq!(
+            next.set_pin("4321"),
+            Ok(()),
+            "{erased:?}: a PIN is set in the same run"
+        );
+    }
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+/// S6-a of #338, the power lost in the erase of the device: at each of the three erases, and
+/// at the two operations of the volume made after them, the image is as it was (nothing had
+/// begun), or a flash without a volume (a sector erased, the next not: the padding of before
+/// still in the other sectors), or a chip never written. Never a volume with less on it than
+/// before. What is not a volume, the next start erases and makes anew (`Opened::Corrupt`),
+/// and the bytes of before are gone; blank, it is a device without a PIN.
+#[test]
+fn a_power_cut_in_the_erase_leaves_the_flash_as_it_was_without_a_volume_or_blank() {
+    let dir = scratch("erase_cuts");
+    let base = dir.join("base.bin");
+    let mut ks = FlashKeyStore::new(
+        open_flash(ImageSectors::create_erased(&base).expect("create erased")).expect("open"),
+        FixedSeq(0),
+    );
+    assert_eq!(ks.open(), Ok(Opened::Fresh));
+    assert_eq!(ks.set_pin("1234"), Ok(()));
+    // a padding of 48 KiB: bytes of before in each of the three sectors
+    let mut fat = ks.into_storage();
+    fat.write("padding.bin", &vec![0x5Au8; 48 * 1024])
+        .expect("the padding");
+    drop(fat);
+    let before = fs::read(&base).expect("the image");
+    let padding = |raw: &[u8]| raw.windows(64).any(|at| at.iter().all(|&b| b == 0x5A));
+    assert!(padding(&before), "the padding is on the image");
+
+    for erased in [Erased::Blank, Erased::Volume] {
+        let ops = if erased == Erased::Blank { 3 } else { 5 };
+        for cut in 1..=ops {
+            let img = dir.join(format!("cut-{}-{cut}.bin", erased == Erased::Volume));
+            fs::copy(&base, &img).expect("copy");
+            let sectors = ImageSectors::open(&img)
+                .expect("open")
+                .with_fail_from(Some(cut));
+            let mut card = Fat::new(NorCache::new(sectors));
+            assert!(
+                matches!(card.erase_media(erased), Err(StorageError::Failed(_))),
+                "{erased:?}, stop {cut}"
+            );
+            drop(card);
+
+            let raw = fs::read(&img).expect("the image the cut left");
+            if cut == 1 {
+                assert_eq!(raw, before, "{erased:?}, stop {cut}: nothing had begun");
+                continue;
+            }
+            if raw.iter().all(|&b| b == 0xFF) {
+                // a chip never written: the start after makes a volume and a keystore
+                let mut next = FlashKeyStore::new(
+                    open_flash(ImageSectors::open(&img).expect("open")).expect("open"),
+                    FixedSeq(0x40),
+                );
+                assert_eq!(
+                    next.open(),
+                    Ok(Opened::Fresh),
+                    "{erased:?}, stop {cut}: blank"
+                );
+                continue;
+            }
+            // a sector erased and the next not: no volume, and the start after erases what is
+            // left and makes it anew
+            let mut card = Fat::new(NorCache::new(ImageSectors::open(&img).expect("open")));
+            assert_eq!(
+                card.list(),
+                Err(StorageError::Corrupt),
+                "{erased:?}, stop {cut}"
+            );
+            drop(card);
+            let mut next = FlashKeyStore::new(
+                Fat::new(NorCache::new(ImageSectors::open(&img).expect("open"))),
+                FixedSeq(0x40),
+            );
+            assert_eq!(next.open(), Ok(Opened::Corrupt), "{erased:?}, stop {cut}");
+            drop(next);
+            let after = fs::read(&img).expect("the image after the start");
+            assert!(
+                !padding(&after),
+                "{erased:?}, stop {cut}: the padding of before is still on the image after the start"
+            );
+            let checked = dos(&["fsck", img.to_str().unwrap()]);
+            assert!(checked.status.success(), "{}", said(&checked));
+        }
+    }
 
     let _ = fs::remove_dir_all(&dir);
 }

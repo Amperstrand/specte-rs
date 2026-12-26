@@ -38,7 +38,22 @@ pub enum StorageError {
     Failed(String),
 }
 
+/// The text of [`StorageError::cannot_erase`], in one place for the two that answer it.
+const CANNOT_ERASE: &str = "this card cannot be erased";
+
 impl StorageError {
+    /// The refusal of a card that has no erase to give: a file image of a card on a host, or
+    /// a stand-in. Nothing was changed by the call that is answered so. An erase that was
+    /// attempted and failed is [`StorageError::Failed`] with another text.
+    pub fn cannot_erase() -> StorageError {
+        StorageError::Failed(String::from(CANNOT_ERASE))
+    }
+
+    /// Whether this says that the card cannot be erased ([`StorageError::cannot_erase`]).
+    pub fn is_cannot_erase(&self) -> bool {
+        matches!(self, StorageError::Failed(text) if text == CANNOT_ERASE)
+    }
+
     /// The name of the kind, as the journal and the tests print it.
     pub fn name(&self) -> &'static str {
         match self {
@@ -83,6 +98,20 @@ pub struct Entry {
     pub directory: bool,
     /// The file in bytes; 0 for a directory.
     pub size: u32,
+}
+
+/// What the erase of a card leaves ([`Storage::erase_media`]): the same erased byte in
+/// every place a file was, so that nothing stays in the medium behind a file taken off it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Erased {
+    /// Every byte is the erased byte and there is no filesystem: a chip as it comes from
+    /// the factory, or one after the factory reset. The next start makes the volume on it.
+    /// What `!wipe` leaves.
+    Blank,
+    /// The same, with an empty volume made in the same call, so that what runs after the
+    /// erase finds a volume that holds nothing. What a wipe in the course of a run leaves:
+    /// the device goes on against that volume in the same run.
+    Volume,
 }
 
 /// The card of the device: there or not, listed, read, written, removed.
@@ -143,6 +172,19 @@ pub trait Storage: Send {
     /// one that is not answers [`StorageError::Failed`]. [`StorageError::NotFound`] where
     /// there is none.
     fn remove(&mut self, name: &str) -> Result<(), StorageError>;
+    /// The card erased everywhere at once: nothing of any file stays in it, and what
+    /// [`Erased`] says is in its place. A file taken off is only unlisted, and its bytes stay
+    /// in the medium; a wipe that leaves nothing to read back needs this. It answers `Ok`
+    /// once the medium is as asked, so that the next call finds a volume ([`Erased::Volume`])
+    /// or no filesystem at all ([`Erased::Blank`], which the next start formats). Only a
+    /// device with an erase behind the card answers `Ok`: every other card answers
+    /// [`StorageError::cannot_erase`] and is not changed; a card that is not there answers
+    /// [`StorageError::Absent`]; and an erase that failed answers [`StorageError::Failed`]
+    /// with how, the medium then being between its two states.
+    fn erase_media(&mut self, erased: Erased) -> Result<(), StorageError> {
+        let _ = erased;
+        Err(StorageError::cannot_erase())
+    }
     /// The answers so far that no filesystem took, one line each (see [`Fallback`]);
     /// empty behind a card that is a filesystem. `std` only: a device does not carry the
     /// journal.

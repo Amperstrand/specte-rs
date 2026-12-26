@@ -21,6 +21,12 @@
 //!   [`BlockDevice::release`] erases the dirty sector and programs the updated buffer back;
 //! - [`BlockDevice::release`] also frees the RAM buffer once flushed. A buffer is wiped
 //!   before it is let go: the files of the keystore are in it in clear.
+//! - [`BlockDevice::erase_media`] drops the buffer without writing it and erases the three
+//!   sectors ([`NorCache::erase_all`]); for [`Erased::Volume`] a fresh FAT12 volume is made
+//!   on them in the same call ([`format_fat12`]), so that what runs after the erase finds a
+//!   volume that holds nothing. It is what a wipe of the keystore asks for where the medium
+//!   is this one (#338, slice S6-a), and what the factory reset asks for with
+//!   [`Erased::Blank`].
 //!
 //! Physical NOR power-cut window: erasing a sector resets every byte of that 16 KiB or
 //! 64 KiB sector to `0xFF` before anything is programmed back. A loss of power after an
@@ -39,6 +45,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::fmt::{self, Display};
 
+use specte_model::Erased;
 use zeroize::Zeroizing;
 
 use crate::blocks::{BlockDevice, Stream};
@@ -347,6 +354,14 @@ impl<E: Sectors> BlockDevice for NorCache<E> {
         let _ = self.flush();
         self.cache = None;
     }
+
+    fn erase_media(&mut self, erased: Erased) -> Option<Result<(), Self::Error>> {
+        // the buffer goes without being written: the sector under it is erased
+        Some(self.erase_all().and_then(|()| match erased {
+            Erased::Blank => Ok(()),
+            Erased::Volume => format_fat12(self),
+        }))
+    }
 }
 
 /// Formats sectors 2, 3, and 4 (192 blocks of 512 bytes = 96 KiB) with a fresh FAT12 volume
@@ -375,12 +390,15 @@ pub fn format_fat12<E: Sectors>(cache: &mut NorCache<E>) -> Result<(), NorError>
 
 /// Opens the 96 KiB NOR flash behind [`Fat<NorCache<E>>`].
 ///
-/// When all 96 KiB are `0xFF` (a brand new chip, or one erased after a wipe), formats a
+/// When all 96 KiB are `0xFF` (a brand new chip, or one erased by a factory reset), formats a
 /// fresh FAT12 volume first. When any byte is not `0xFF`, leaves the flash untouched:
 /// [`Fat`] mounts the volume it finds, or answers [`specte_model::StorageError::Corrupt`] to
 /// everything. The legacy differs there: what does not mount, it formats without a word
-/// (`ports/stm32/main.c:235-242`). The port keeps what is there and says `Corrupt`; erasing
-/// the sectors is the step of the board (slice S6).
+/// (`ports/stm32/main.c:235-242`). The port keeps what is there and says `Corrupt`; the
+/// keystore that is answered so on a device with an erase erases the sectors and makes the
+/// volume anew itself (`FlashKeyStore::open` in `specte-model`, through
+/// [`BlockDevice::erase_media`]: #338, slice S6-a), and starts as the legacy's does, without
+/// a PIN.
 pub fn open_flash<E: Sectors>(sectors: E) -> Result<Fat<NorCache<E>>, NorError> {
     let mut cache = NorCache::new(sectors);
     if cache.is_erased()? {

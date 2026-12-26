@@ -138,7 +138,7 @@ before is asked for; `"keystore":"absent"` without one, and no PIN is kept. The 
 |---|---|
 | `--sd=<image>` | a card: a raw FAT image in a file (`sdcard.py make`); what the device saves is written into the image |
 | `--sd-fail=<n>` | a card that fails from its n-th write on, for the screens of an error |
-| `--flash=<image>` | the internal flash of the board (sectors 2 to 4, 96 KiB): a file made erased where there is none, refused where it is not that size; on it the device keeps its keystore at rest under its PIN, so the first start asks for a PIN to be chosen and the next for the one set before (#384), and a key saved from its screens comes back by `Load key` with no word typed (#391, `ba51bb2`) |
+| `--flash=<image>` | the internal flash of the board (sectors 2 to 4, 96 KiB): a file made erased where there is none, refused where it is not that size; on it the device keeps its keystore at rest under its PIN, so the first start asks for a PIN to be chosen and the next for the one set before (#384), and a key saved from its screens comes back by `Load key` with no word typed (#391, `ba51bb2`). A wipe erases the image under the keystore and leaves an empty volume, and `!wipe` leaves it erased: the start after either asks for a PIN to be chosen (#338, S6-a). An image that is not a volume is erased and made anew at the start, which comes up as a device without a PIN |
 | `--flash-fail=<n>` | a power lost at the n-th erase or program of the flash, after which nothing more is written: what a cut in a write leaves |
 | `--clock=step` | a clock that stands still until `{"cmd":"tick","ms":N}`: the frame of an animated code on demand |
 | `--usb=<host:port>` | the wire of Specter-DIY on this address, as the legacy simulator has it on `127.0.0.1:8789` |

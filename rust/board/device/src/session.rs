@@ -30,11 +30,17 @@
 //! - `!fb` is the legacy console's framebuffer dump: what the panel shows, run-length coded
 //!   in base64 parts between a header and an acknowledgement (`crate::frame`), decoded by the
 //!   harness with the same code for both firmwares.
-//! - `!wipe` is the legacy board's factory reset. This device stores nothing, so there is
-//!   nothing to erase: it answers `wiping` as the legacy board does and starts over, which
-//!   leaves it as fresh as a wipe would. Before the reset the session is let go of
-//!   ([`Session::start_over`]), so that the key of the session wipes itself: the memory
-//!   keeps its bytes over a reset of the chip.
+//! - `!wipe` is the legacy board's factory reset. Before the device starts over, the keystore
+//!   at rest is asked to take everything off its medium and to erase it
+//!   ([`Model::wipe_keystore`], #338): behind the internal flash of the loopback
+//!   (`--flash=<image>`) the image is left as a chip never written, and the start after it is
+//!   that of a new chip. A device that keeps no keystore, as the firmware of the board does
+//!   today, has nothing to erase.
+//!   Either way it answers `wiping` as the legacy board does and starts over. Before the reset
+//!   the session is let go of ([`Session::start_over`]), so that the key of the session wipes
+//!   itself: the memory keeps its bytes over a reset of the chip. Where the keystore could not
+//!   be erased, the acknowledgement says `ok` false and why, and the device starts over all
+//!   the same.
 //!
 //! The panel draws a screen when the device's loop takes it ([`Session::take_screen`]): once
 //! each time one was shown, and again each time the clock has moved an animated code on

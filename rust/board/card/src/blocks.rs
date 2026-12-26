@@ -2,7 +2,10 @@
 //!
 //! [`BlockDevice`] is what a card is to this crate: whole blocks, read and written in
 //! place. One stands behind it on the host: a file image (`FileBlocks`). The slot of a
-//! board is the other; its SDMMC adapter lives in a follow-up PR behind this trait.
+//! board is the other; its SDMMC adapter lives in a follow-up PR behind this trait. A third
+//! has an erase, the NOR flash of the board ([`crate::nor::NorCache`]): only a device with
+//! one answers [`BlockDevice::erase_media`], and so only behind it does a wipe leave nothing
+//! of a file in the medium.
 //! Nothing here knows FAT: the filesystem is `fatfs`, and it reads the device through
 //! [`Stream`], which turns its reads, writes and seeks into calls on the blocks.
 
@@ -11,6 +14,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 use core::fmt::{self, Debug, Display};
 
+use specte_model::Erased;
 use zeroize::Zeroizing;
 
 /// A card as a device: whole blocks, read and written in place.
@@ -46,6 +50,17 @@ pub trait BlockDevice {
     fn read(&mut self, block: u64, into: &mut [u8]) -> Result<(), Self::Error>;
     /// Writes the block `block` from `from`, which is one block long.
     fn write(&mut self, block: u64, from: &[u8]) -> Result<(), Self::Error>;
+    /// Erases the whole medium, whatever its blocks hold, and for
+    /// [`Erased::Volume`] puts an empty volume on it in the same call. Only a device with an
+    /// erase answers `Some`: every block of every file is the erased byte once it answers
+    /// `Ok`, so that nothing of a file taken off the volume stays in the medium. A device
+    /// without one answers `None` and changes nothing: [`crate::Fat`] answers
+    /// [`specte_model::StorageError::cannot_erase`] for it. A block the device held in a
+    /// cache is let go first, since the medium is erased under it.
+    fn erase_media(&mut self, erased: Erased) -> Option<Result<(), Self::Error>> {
+        let _ = erased;
+        None
+    }
 }
 
 impl<B: BlockDevice + ?Sized> BlockDevice for &mut B {
@@ -81,6 +96,10 @@ impl<B: BlockDevice + ?Sized> BlockDevice for &mut B {
 
     fn write(&mut self, block: u64, from: &[u8]) -> Result<(), Self::Error> {
         (**self).write(block, from)
+    }
+
+    fn erase_media(&mut self, erased: Erased) -> Option<Result<(), Self::Error>> {
+        (**self).erase_media(erased)
     }
 }
 
