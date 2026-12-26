@@ -53,7 +53,30 @@ def say(text: str) -> None:
 
 
 # ------------------------------------------------------------------ capture
-def needs_capture(out: Path, run: str, story_id: str, executor: str) -> bool:
+def capture_inputs(executor: str, story: dict, legacy_root: str | None, loopback: str | None) -> dict:
+    """What a capture of the story depends on today: the code that captures, the story, and the
+    binary that shows the screens. What is not known here is left out, and not compared."""
+    from visual.capture import digest_file, driver_digest
+
+    inputs = {"driver": driver_digest(), "story": story["fixture_sha256"]}
+    binary = {"rust_renderer": Path(loopback) if loopback else None,
+              "legacy_sim": Path(legacy_root) / "bin" / "micropython_unix" if legacy_root else None}.get(executor)
+    if binary is not None and binary.is_file():
+        inputs["loopback" if executor == "rust_renderer" else "simulator"] = digest_file(binary)
+    return inputs
+
+
+def keep_file(out: Path, executor: str, run: str) -> Path:
+    return out / "captures" / executor / run / ".keep"
+
+
+def needs_capture(out: Path, run: str, story_id: str, executor: str, story: dict | None = None,
+                  legacy_root: str | None = None, loopback: str | None = None, force: bool = False) -> bool:
+    """Whether the story is to be captured: never captured, captured with an error or without one
+    of its images; with --force, always, a kept run excepted; a capture that records its inputs,
+    again when one of them changed (the driver, the story, the binary) and its run is not kept.
+    A capture of before the inputs were recorded is read by its being whole only: nothing takes
+    its place by itself."""
     path = out / "captures" / executor / run / story_id / "manifest.json"
     if not path.is_file():
         return True
@@ -61,6 +84,9 @@ def needs_capture(out: Path, run: str, story_id: str, executor: str) -> bool:
         manifest = json.loads(path.read_text(encoding="utf-8"))
     except ValueError:
         return True
+    kept = keep_file(out, executor, run).is_file()
+    if force and kept:
+        raise SystemExit(f"visual: the run {executor}@{run} is kept ({keep_file(out, executor, run)}); nothing is captured into it again")
     if manifest.get("executor") != executor or manifest.get("error"):
         return True
     folder = path.parent
@@ -68,7 +94,26 @@ def needs_capture(out: Path, run: str, story_id: str, executor: str) -> bool:
         for shot in [step.get("stable"), *step.get("host_screens", []), step.get("transition")]:
             if shot and not (folder / shot["png"]).is_file():
                 return True
-    return False
+    if force:
+        return True
+    inputs = manifest.get("inputs")
+    if not inputs or story is None or kept:
+        return False
+    now = capture_inputs(executor, story, legacy_root, loopback)
+    return any(k in inputs and inputs[k] != v for k, v in now.items())
+
+
+def templates_of(out: Path, run: str, story_id: str, executors: list[str]) -> set:
+    """The kinds of screen a story showed in a run, read of its captures."""
+    seen = set()
+    for executor in executors:
+        path = out / "captures" / executor / run / story_id / "manifest.json"
+        if path.is_file():
+            try:
+                seen |= {st.get("screen") for st in json.loads(path.read_text(encoding="utf-8")).get("steps", [])}
+            except ValueError:
+                pass
+    return seen
 
 
 def default_card(out: Path) -> Path:
@@ -86,13 +131,6 @@ def cmd_capture(args) -> int:
     every = stories.select(args.stories, args.file, args.all, args.representatives)
     executors = [e for e in args.executors.split(",") if e]
     runs = args.run.split(",") if args.run else [f"r{n}" for n in range(1, args.repeat + 1)]
-    todo = [(run, s["id"]) for run in runs for s in every
-            if any(needs_capture(out, run, s["id"], e) for e in executors)]
-    done = len(runs) * len(every) - len({(r, i) for r, i in todo})
-    say(f"visual: {len(every)} stories, runs {', '.join(runs)}, executors {', '.join(executors)}; "
-        f"{len(todo)} to capture, {done} already captured")
-    if not todo:
-        return 0
     if not args.legacy_root:
         from specter_harness.legacy_sim import default_legacy_root
 
@@ -105,7 +143,42 @@ def cmd_capture(args) -> int:
         if not Path(args.loopback).is_file():
             raise SystemExit(f"visual: the loopback example is not built ({args.loopback or 'not found'}); "
                              f"{build_hint()}, or name it with --loopback or SPECTER_VISUAL_LOOPBACK")
+
+    def wanted(run: str, story: dict, executor: str) -> bool:
+        return needs_capture(out, run, story["id"], executor, story, args.legacy_root, args.loopback, args.force)
+
+    todo = [(run, s["id"]) for run in runs for s in every if any(wanted(run, s, e) for e in executors)]
+    done = len(runs) * len(every) - len({(r, i) for r, i in todo})
+    say(f"visual: {len(every)} stories, runs {', '.join(runs)}, executors {', '.join(executors)}; "
+        f"{len(todo)} to capture, {done} as they are (whole, their inputs unchanged or their run kept)")
+    left = []
+    if args.impact:
+        kinds = set(args.impact.get("templates", "").split(",")) - {""}
+        touch = [item for item in todo if not (out / "captures" / executors[0] / item[0] / item[1]).is_dir()
+                 or kinds & templates_of(out, item[0], item[1], executors)]
+        left = [item for item in todo if item not in touch]
+        todo = touch
+        say(f"visual: --impact {kinds and ','.join(sorted(kinds))}: {len(todo)} of {len(todo) + len(left)} show these screens; "
+            f"{len(left)} stay as captured, with the binary their manifest names")
+    if args.lock:
+        for run in runs:
+            for e in executors:
+                path = keep_file(out, e, run)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {args.lock}\n")
+    if not todo:
+        return 0
+    began = time.time()
     card = default_card(out)
+    failed = capture_shards(out, todo, executors, args, card)
+    if args.verify and left:
+        failed += verify_capture(out, left, executors, args, card)
+    say(f"visual: captured in {time.time() - began:.0f} s in all; logs under {out}/shard-*.log")
+    return 1 if failed else 0
+
+
+def capture_shards(out: Path, todo: list, executors: list[str], args, card: Path) -> int:
+    """One process per worker, each in a network namespace of its own."""
     workers = max(1, min(args.workers, len(todo)))
     shards = [todo[k::workers] for k in range(workers)]
     began = time.time()
@@ -114,6 +187,7 @@ def cmd_capture(args) -> int:
         cmd = [str(ROOT / "tools" / "netns-exec"), sys.executable, __file__, "_shard",
                "--out", str(out), "--legacy-root", args.legacy_root, "--loopback", args.loopback or "",
                "--card", str(card), "--network", args.network, "--executors", ",".join(executors),
+               *(["--force"] if args.force else []),
                "--quiet" if args.quiet else "--loud", "--items", " ".join(f"{r}:{i}" for r, i in items)]
         log = open(out / f"shard-{k:02d}.log", "w")
         procs.append((subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), log))
@@ -131,8 +205,33 @@ def cmd_capture(args) -> int:
             else:
                 errors += bool(json.loads(path.read_text(encoding="utf-8")).get("error"))
     say(f"visual: captured {len(todo)} story-runs in {time.time() - began:.0f} s with {workers} workers; "
-        f"{errors} with an error, {failed} shards failed; logs under {out}/shard-*.log")
+        f"{errors} with an error, {failed} shards failed")
     return 1 if failed else 0
+
+
+def verify_capture(out: Path, left: list, executors: list[str], args, card: Path) -> int:
+    """After a capture by --impact: stories outside the impact, captured again into a run of
+    checking, their screens compared with those that stayed. One that differs says the impact
+    was too narrow: capture everything."""
+    import random
+
+    run_of = {sid: run for run, sid in left}
+    picked = random.Random(len(left)).sample(sorted({sid for _, sid in left}), min(args.verify, len({sid for _, sid in left})))
+    say(f"visual: --verify {args.verify}: {len(picked)} stories outside the impact, captured again to see they stand")
+    capture_shards(out, [("verify", sid) for sid in picked], executors,
+                   argparse.Namespace(**{**vars(args), "force": True}), card)
+    moved = []
+    for sid in picked:
+        for e in executors:
+            old, new = (out / "captures" / e / run_of[sid] / sid / "manifest.json"), (out / "captures" / e / "verify" / sid / "manifest.json")
+            if old.is_file() and new.is_file():
+                was = [st["stable"].get("pixels_sha256") for st in json.loads(old.read_text())["steps"] if st.get("stable")]
+                now = [st["stable"].get("pixels_sha256") for st in json.loads(new.read_text())["steps"] if st.get("stable")]
+                if was != now:
+                    moved.append(f"{e}:{sid}")
+    say(f"visual: --verify: {len(moved)} of {len(picked) * len(executors)} captures differ from those that stayed"
+        + ("; the impact was too narrow: " + ", ".join(moved) if moved else "; the impact held"))
+    return 1 if moved else 0
 
 
 def cmd_shard(args) -> int:
@@ -150,7 +249,7 @@ def cmd_shard(args) -> int:
             run, sid = item.split(":", 1)
             story = by_id[sid]
             for name in args.executors.split(","):
-                if not needs_capture(out, run, sid, name):
+                if not needs_capture(out, run, sid, name, story, args.legacy_root, args.loopback, args.force):
                     continue
                 ex = next((e for e in executors if e.name == name), None)
                 if ex is None:
@@ -314,6 +413,19 @@ def cmd_status(args) -> int:
     return 0
 
 
+def cmd_scorecard(args) -> int:
+    from visual.scorecard import scorecard, table
+
+    build = Path(args.out)
+    card = scorecard(build, Path(args.results) if args.results else None, Path(__file__).resolve())
+    path = Path(args.save) if args.save else build / "scorecard.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(card, ensure_ascii=False, indent=1) + "\n")
+    say(table(card))
+    say(f"scorecard: {path}")
+    return 0
+
+
 def cmd_validate_policy(args) -> int:
     from visual.policy import ACCEPTED_FILE, all_policies, validate_accepted, validate_policy
 
@@ -353,6 +465,13 @@ def cmd_self_check(args) -> int:
 
 
 # ------------------------------------------------------------------- main
+def impact_arg(text: str) -> dict:
+    kind, _, value = text.partition("=")
+    if kind != "templates" or not value:
+        raise argparse.ArgumentTypeError("the impact is named as templates=alert,prompt")
+    return {"templates": value}
+
+
 def parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(prog="tools/visual.py", description=__doc__.split("\n\n")[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -365,6 +484,13 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("--representatives", action="store_true")
     c.add_argument("--executors", default="legacy_sim,rust_renderer")
     c.add_argument("--repeat", type=int, default=1, help="capture every story this many times (runs r1..rN)")
+    c.add_argument("--force", action="store_true", help="capture again what is there (a kept run excepted)")
+    c.add_argument("--lock", metavar="NOTE", help="keep the runs after this capture: nothing is captured into them again")
+    c.add_argument("--impact", type=impact_arg,
+                   help="capture only the stories that show these kinds of screen (templates=alert,prompt): the "
+                        "others stay as captured, with the binary their manifest names")
+    c.add_argument("--verify", type=int, default=0, metavar="N",
+                   help="after --impact: N stories outside it are captured again into the run 'verify' and compared")
     c.add_argument("--run", help="the names of the runs to fill, comma separated (default: r1..rN)")
     c.add_argument("--workers", type=int, default=4, help="stories captured at once, each in a namespace of its own")
     c.add_argument("--out", default=str(BUILD))
@@ -425,6 +551,12 @@ def parser() -> argparse.ArgumentParser:
     c.add_argument("--kind", default="legacy_vs_port")
     c.set_defaults(fn=cmd_packet)
 
+    c = sub.add_parser("scorecard", help="what a parity session pays and gets: one small JSON, before and after")
+    c.add_argument("--results", help="the results file read (default: the latest)")
+    c.add_argument("--out", default=str(BUILD))
+    c.add_argument("--save", help="also write the card here (default: <out>/scorecard.json)")
+    c.set_defaults(fn=cmd_scorecard)
+
     s = sub.add_parser("_shard", help=argparse.SUPPRESS)
     s.add_argument("--out", required=True)
     s.add_argument("--legacy-root", required=True)
@@ -433,6 +565,7 @@ def parser() -> argparse.ArgumentParser:
     s.add_argument("--network", required=True)
     s.add_argument("--executors", required=True)
     s.add_argument("--items", required=True)
+    s.add_argument("--force", action="store_true")
     s.add_argument("--quiet", action="store_true")
     s.add_argument("--loud", dest="quiet", action="store_false")
     s.set_defaults(fn=cmd_shard)
