@@ -16,9 +16,7 @@ the command moves them out when it is done, that a later `--all` does not captur
 from __future__ import annotations
 
 import json
-import shutil
 import time
-from collections import Counter
 from pathlib import Path
 
 from visual import stories as S

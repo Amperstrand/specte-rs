@@ -52,7 +52,6 @@ def sides_of(results: Path) -> tuple[str, str]:
 
 def revisions(build: Path, a: str, b: str) -> dict:
     """The commit of each implementation, read from one manifest of each side."""
-    from visual.compare import manifest_path
 
     out = {}
     for side in (a, b):

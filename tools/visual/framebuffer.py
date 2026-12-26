@@ -15,7 +15,6 @@ background colour, a pitch with a blanking), and the time the SDRAM read takes o
 from __future__ import annotations
 
 import base64
-import io
 import json
 import time
 from pathlib import Path

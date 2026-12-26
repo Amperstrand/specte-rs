@@ -1,0 +1,80 @@
+{
+ "K-row-not-drawn-pin-words-d2b9ef": {
+  "steps": 0,
+  "example": {
+   "story": "bip85.derive_mnemonic",
+   "step": 0,
+   "phase": "stable",
+   "template": "pin",
+   "class": "SECURITY_CRITICAL_DIFFERENCE"
+  },
+  "reproduce": [
+   "tools/visual.py capture --stories bip85.derive_mnemonic --run repro --repeat 1",
+   "tools/visual.py compare --a legacy_sim@t1 --b rust_renderer@t1 --stories bip85.derive_mnemonic",
+   "tools/visual.py repro K-row-not-drawn-pin-words-d2b9ef --check"
+  ],
+  "regression": {
+   "command": "tools/visual.py repro K-row-not-drawn-pin-words-d2b9ef --check",
+   "expects": "persisting until the port draws or says it as the legacy does",
+   "last": {
+    "at": "2026-12-26T16:46:39Z",
+    "template": "pin",
+    "class_before": "SECURITY_CRITICAL_DIFFERENCE",
+    "status": "persisting",
+    "said": "still: a: chuckle"
+   }
+  }
+ },
+ "K-row-not-drawn-host-settings-control-hi-6dac94": {
+  "steps": 5,
+  "example": {
+   "story": "crawl.005",
+   "step": 5,
+   "phase": "stable",
+   "template": "host_settings",
+   "class": "SECURITY_CRITICAL_DIFFERENCE"
+  },
+  "reproduce": [
+   "tools/visual.py capture --stories crawl.005 --run repro --repeat 1",
+   "tools/visual.py compare --a legacy_sim@t1 --b rust_renderer@t1 --stories crawl.005",
+   "tools/visual.py repro K-row-not-drawn-host-settings-control-hi-6dac94 --check"
+  ],
+  "regression": {
+   "command": "tools/visual.py repro K-row-not-drawn-host-settings-control-hi-6dac94 --check",
+   "expects": "persisting until the port draws or says it as the legacy does",
+   "last": {
+    "at": "2026-12-26T16:46:55Z",
+    "template": "host_settings",
+    "class_before": "SECURITY_CRITICAL_DIFFERENCE",
+    "status": "persisting",
+    "said": "still: a: This setting will completely enable or disable this communication channel and re"
+   }
+  }
+ },
+ "K-placeholder-alert-your-key-is-stored-a4a9de": {
+  "steps": 10,
+  "example": {
+   "story": "storage.flash_key_deleted",
+   "step": 10,
+   "phase": "stable",
+   "template": "alert",
+   "class": "SECURITY_CRITICAL_DIFFERENCE"
+  },
+  "reproduce": [
+   "tools/visual.py capture --stories storage.flash_key_deleted --run repro --repeat 1",
+   "tools/visual.py compare --a legacy_sim@t1 --b rust_renderer@t1 --stories storage.flash_key_deleted",
+   "tools/visual.py repro K-placeholder-alert-your-key-is-stored-a4a9de --check"
+  ],
+  "regression": {
+   "command": "tools/visual.py repro K-placeholder-alert-your-key-is-stored-a4a9de --check",
+   "expects": "persisting until the port draws or says it as the legacy does",
+   "last": {
+    "at": "2026-12-26T16:47:18Z",
+    "template": "alert",
+    "class_before": "SECURITY_CRITICAL_DIFFERENCE",
+    "status": "persisting",
+    "said": "the port draws the same screen as before"
+   }
+  }
+ }
+}

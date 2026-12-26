@@ -758,5 +758,101 @@ class TheSelection(unittest.TestCase):
                 cli.parser().parse_args(["capture", "--impact", "states=x"])
 
 
+class TheCausesAndWhatFollows(unittest.TestCase):
+    """The causes, the calibration, the history and the package, on one screen whose answer is known:
+    the PIN screen, where the legacy draws its anti-phishing word and the port does not."""
+
+    def setUp(self):
+        from visual.causes import Inventories, attribute
+
+        unsaid = {"measure": "tree", "code": "text_only_on_a", "role": "words", "text": "chuckle", "decides": True,
+                  "detail": "a: a label (words) draws 'chuckle', which no element of the port draws"}
+        self.rec = {"story": "a.1", "step": 1, "phase": "stable", "k": 0, "class": "SECURITY_CRITICAL_DIFFERENCE",
+                    "template": "pin", "findings": [unsaid], "codes": ["text_only_on_a"], "reasons": ["x"],
+                    "layout": {"items": []}, "kind": "legacy_vs_port", "tree": {"unsaid": [dict(unsaid, side="a")]}}
+        self.clusters = reconcile(cluster([self.rec]), sources=([], [], []))
+        self.causes = attribute([self.rec], self.clusters, Inventories())
+        self.by_key = {("a.1", 1, "stable", 0): self.rec}
+        self.members = {c["id"]: {(m["story"], m["step"], m["phase"], m.get("k", 0)) for m in c["members"]} for c in self.clusters}
+
+    def test_a_row_the_port_never_draws_is_one_cause_with_its_obligation_and_the_priority_of_its_class(self):
+        one, = self.causes["causes"]
+        self.assertEqual((one["kind"], one["priority"], one["triage"], one["where"]), ("row_not_drawn", 0, "fix", "port"))
+        self.assertTrue(any(o.startswith("UI.pin.row.words") for o in one["obligations"]), one["obligations"])
+        self.assertEqual(self.causes["summary"]["roots"], 1)
+
+    def test_the_calibration_says_whether_the_known_is_found(self):
+        from visual import calibrate as vc
+
+        case = {"id": "c", "category": "port-defect", "why": "w",
+                "expect": {"group": ["security"], "cause": {"kind": "row_not_drawn", "templates": ["pin"], "where": "port", "triage": "fix"}}}
+        said = vc.judge(case, [self.rec], self.causes["causes"], self.members, self.by_key, {})
+        self.assertEqual((said["status"], said["screens"]), ("passed", 1))
+        another = {**case, "expect": {**case["expect"], "cause": {**case["expect"]["cause"], "kind": "font"}}}
+        self.assertEqual(vc.judge(another, [self.rec], self.causes["causes"], self.members, self.by_key, {})["status"], "failed")
+        of_the_legacy = {**case, "expect": {**case["expect"], "cause": {**case["expect"]["cause"], "where": "legacy"}}}
+        self.assertEqual(vc.judge(of_the_legacy, [self.rec], self.causes["causes"], self.members, self.by_key, {})["status"], "failed")
+        bare = {**case, "needs": "elements"}
+        self.assertEqual(vc.judge(bare, [{k: v for k, v in self.rec.items() if k != "tree"}], [], self.members, {}, {})["status"], "skipped")
+
+    def test_the_history_says_what_is_new_what_is_gone_and_what_moved(self):
+        from visual import history as vh
+
+        def entry(cause_rows, screens):
+            causes = {"causes": cause_rows, "summary": {"roots": len(cause_rows)}}
+            recs = [{**self.rec, "class": cls} for cls in (["SECURITY_CRITICAL_DIFFERENCE"] * screens + ["LAYOUT_DIFFERENCE"] * (10 - screens))]
+            clusters = [dict(id=f"C-{c['id']}", measure="tree", code="text_only_on_a", title="pin: x", priority=0, members=[]) for c in cause_rows]
+            return vh.entry(recs, causes, clusters, "results-x.jsonl", {"a": "legacy_sim@r1", "b": "rust_renderer@r1"}, {}, {"digest": "d"})
+
+        def row(cid, n):
+            return {"id": cid, "kind": "row_not_drawn", "title": f"pin {cid}", "priority": 0, "triage": "fix", "where": "port", "screens": n, "parent": None}
+
+        before, now = entry([row("K-1", 5)], 5), entry([row("K-1", 3), row("K-2", 2)], 5)
+        moved = vh.delta(before, now)
+        self.assertEqual((moved["fixed_or_gone"], [c["id"] for c in moved["new"]], moved["persisting"], moved["persisting_smaller"]),
+                         ([], ["K-2"], 1, ["K-1"]))
+        self.assertEqual(moved["groups_moved"], {})
+        again = vh.delta(before, entry([row("K-1", 5)], 9))
+        self.assertEqual([k for k in again["groups_moved"]], ["security", "cosmetic"])
+        self.assertTrue(vh.delta(None, before)["first"])
+
+    def test_a_package_names_the_screen_the_rule_and_the_way_to_run_it_again(self):
+        from visual import repro as vr
+        from visual.causes import Inventories, attribute
+        from visual.policy import load_policy
+
+        rec = {**self.rec, "story": "crawl.009", "step": 2, "triplet": "nothing/here.png"}
+        clusters = reconcile(cluster([rec]), sources=([], [], []))
+        causes = attribute([rec], clusters, Inventories())
+        pkg = vr.package(causes["causes"][0], [rec], Path("build/visual"), load_policy("framebuffer-v1"), Inventories(),
+                         {"legacy_sim": "r1", "rust_renderer": "r1"})
+        self.assertEqual((pkg["kind"], pkg["where"], pkg["priority"]), ("row_not_drawn", "port", 0))
+        self.assertEqual((pkg["example"]["story"], pkg["example"]["step"]), ("crawl.009", 2))
+        self.assertEqual(len(pkg["steps"]), 2)                           # the steps to the screen, and no more
+        self.assertTrue(any(s["id"].startswith("UI.pin.row.words") for s in pkg["symbols"]))
+        self.assertTrue(all("repro" in line for line in pkg["reproduce"][:1]))
+        self.assertEqual(pkg["condition"]["role"], "words")
+
+    def test_a_frame_sent_as_the_firmware_sends_it_comes_back_whole(self):
+        import tempfile
+
+        from PIL import Image
+
+        from visual import framebuffer as vf
+        from specter_harness.serial_board import decode_frame, frame_to_image
+
+        with tempfile.TemporaryDirectory() as tmp:
+            png = Path(tmp) / "s001.png"
+            im = Image.new("RGB", (480, 800), (25, 36, 50))
+            for y in range(100, 140):                                    # a bar, as a line of text would be
+                for x in range(20, 460, 2):
+                    im.putpixel((x, y), (229, 236, 242))
+            im.save(png)
+            header, frame = vf.as_frame(png)
+            parts = vf.encode(frame)
+            back = frame_to_image(header, decode_frame(header, parts)).convert("RGB")
+            self.assertEqual(list(back.getdata()), list(im.getdata()))
+
+
 if __name__ == "__main__":
     unittest.main()

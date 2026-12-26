@@ -478,6 +478,9 @@ def cmd_repro(args) -> int:
     from visual.policy import load_policy
 
     out = Path(args.out)
+    if not args.legacy_root:                         # as capture does: the harness's tree of the legacy
+        from specter_harness.legacy_sim import default_legacy_root
+        args.legacy_root = str(default_legacy_root())
     records = load_records(out, args.kind, args.a, args.b)
     clusters = cluster_records(records)
     doc = causes_of(out, results_path(out, args.kind, args.a, args.b).name, records, clusters)
@@ -506,6 +509,9 @@ def cmd_repro(args) -> int:
             shard = argparse.Namespace(**{**vars(args), "force": True, "workers": 1, "quiet": True})
             capture_shards(out, [("repro", sid)], ["rust_renderer"], shard, card)
             verdict = vr.judge(pkg, out, sid)
+            kept = out / "candidates"                         # out of the stories: a later --all does not take it
+            kept.mkdir(exist_ok=True)
+            (out / "stories" / f"{sid}.json").replace(kept / f"{sid}.json")
             pkg["regression"]["last"] = verdict
             target.write_text(json.dumps(pkg, ensure_ascii=False, indent=1) + "\n")
             say(f"  check: {verdict['status']} ({verdict.get('template')}): {verdict['said']}")

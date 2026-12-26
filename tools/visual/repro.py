@@ -117,7 +117,12 @@ def package(cause: dict, records: list[dict], out: Path, policy, inv, runs: dict
     from visual.stories import by_id
 
     story = by_id().get(rec["story"])
-    steps = [{k: v for k, v in st.items() if k in ("action", "label", "value", "request", "confirm", "arg")} for st in story["steps"][:rec["step"] + 1]] if story else []
+    # the steps up to the screen and no further: a capture's step 0 is the boot, and its step i is
+    # what the i-th step with an action of the story led to (a step that only expects is not one)
+    # (2026-12-26: one step too many led past the screen)
+    steps = [{k: v for k, v in st.items() if k in ("action", "label", "value", "request", "confirm", "arg")}
+             for st in (s for s in story["steps"] if "action" in s)] if story else []
+    steps = steps[:rec["step"]]
     name = cause["id"]
     image = crop(rec, out, name)
     return {"schema": SCHEMA, "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "id": name, "kind": cause["kind"],
@@ -148,10 +153,15 @@ def condition(cause: dict, rec: dict) -> dict:
 def candidate(pkg: dict, out: Path) -> str:
     """The package's steps as a story a capture can take: a candidate under
     build/visual/stories (read with the stories of the spec, not one of them)."""
+    from visual.stories import by_id
+
     sid = f"repro-{_slug(pkg['id'])}"
     extra = out / "stories"
     extra.mkdir(parents=True, exist_ok=True)
-    story = {"id": sid, "title": f"repro of {pkg['id']}: {pkg['title'][:80]}", "tags": ["repro"], "steps": pkg["steps"]}
+    # with the setup of the story the screen was met in: without it the steps lead to another screen
+    # (2026-12-26: host_settings came out as an alert, and the alert of a key stored as the menu)
+    story = {"id": sid, "title": f"repro of {pkg['id']}: {pkg['title'][:80]}", "tags": ["repro"],
+             "setup": (by_id().get(pkg["example"]["story"]) or {}).get("setup"), "steps": pkg["steps"]}
     (extra / f"{sid}.json").write_text(json.dumps({"stories": [story]}, indent=1, ensure_ascii=False) + "\n")
     return sid
 
@@ -168,7 +178,8 @@ def judge(pkg: dict, out: Path, sid: str | None = None) -> dict:
     if new.get("error"):
         return {"status": "error", "said": new["error"]}
     steps = [st for st in new["steps"] if "action" in st]
-    last = (steps[-1].get("stable") or {}) if steps else {}
+    at = next((st for st in new["steps"] if st.get("i") == before["step"]), steps[-1] if steps else {})
+    last = at.get("stable") or {}
     said = {"at": new.get("captured_at"), "template": last.get("template"), "class_before": before["class"]}
     if last.get("template") != before["template"]:
         return {**said, "status": "changed", "said": f"the port now shows {last.get('template')} where it showed {before['template']}"}
