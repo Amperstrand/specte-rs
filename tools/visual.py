@@ -554,9 +554,10 @@ def cmd_explore(args) -> int:
     began = time.time()
     known = ve.walked(out, args.known_run, "rust_renderer")
     unclicked = sum(1 for n in known.values() for b in n["buttons"] if ("click", b) not in n["tried"])
-    picks = ve.candidates(known, args.limit)
+    edges = ve.spec_edges()
+    picks = ve.candidates(known, edges, args.limit)
     say(f"visual: the stories of {args.known_run} reached {len(known)} screens; {unclicked} controls were never clicked; "
-        f"{len(picks)} candidates taken (limit {args.limit})")
+        f"the spec has {len(edges)} transitions into states no story exercises; {len(picks)} candidates taken (limit {args.limit})")
     if not picks:
         return 0
     cands = ve.candidate_stories(picks, {s["id"]: s for s in stories.all_stories()})
@@ -568,10 +569,12 @@ def cmd_explore(args) -> int:
                                  run=args.run, workers=args.workers, network=args.network, legacy_root=args.legacy_root,
                                  loopback=args.loopback, quiet=True)
     cmd_capture(capture)
+    with_errors = sum(1 for n in range(1, len(picks) + 1) for ex in ("legacy_sim", "rust_renderer")
+                      if (_m := ve._manifest(out, ex, args.run, f"explore-{n:03d}")) and _m.get("error"))
     chosen = [s for s in stories.all_stories() if s["file"] == "extra:explore.json"]
     run_compare(out, f"legacy_sim@{args.run}", f"rust_renderer@{args.run}", chosen, None, load_policy(args.policy),
                 "legacy_vs_port", args.workers, True, say, None, "-explore")
-    rep = ve.report(out, args.run, args.known_run, picks, time.time() - began)
+    rep = ve.report(out, args.run, args.known_run, picks, time.time() - began, with_errors)
     (out / "explore.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1) + "\n")
     say(ve.said(rep))
     say(f"exploration: {out / 'explore.json'}")

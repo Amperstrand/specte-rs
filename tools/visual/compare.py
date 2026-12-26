@@ -261,6 +261,8 @@ class Comparer:
             # here the two runs are the two sides: what differs between them is what does not repeat
             mask = M.changed_mask(img_a, img_b, pol.get("repeatability.changed_channel_threshold", 1))
             moved_content = sorted(moved_between(sa.get("snapshot"), sb.get("snapshot")))
+            ignore = set(moved_content)                     # what the two runs draw at random is nobody's difference here either
+            order_matters = button_texts(sa.get("snapshot")) == button_texts(sb.get("snapshot"))
             frac = M.mask_fraction(mask)
             facts["repeat"] = {"available": True, "a_changed": frac, "b_changed": frac,
                                "a_content_differs": bool(moved_content), "b_content_differs": bool(moved_content),
@@ -519,9 +521,8 @@ def compare(out: Path, a: str, b: str, stories: list[dict], repeat: str | None =
         for recs in pool.map(_job, todo, chunksize=4):
             records.extend(recs)
     records.sort(key=lambda r: (r["story"], r["step"], r["phase"], r.get("k", 0)))
-    cached = sum(1 for r in records if r.pop("_cache", None) and not r.pop("_computed", False))
-    for r in records:
-        r.pop("_computed", None)
+    keys = [key for key in (r.pop("_cache", None) for r in records) if key]
+    cached = len(keys) - sum(1 for r in records if r.pop("_computed", False))     # what was read, not what is in the cache after
     seconds = round(time.time() - began, 1)
     name = f"results-{kind}-{a.replace('@', '_')}-{b.replace('@', '_')}{name_suffix}.jsonl"
     path = out / name

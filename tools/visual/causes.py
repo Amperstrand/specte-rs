@@ -63,6 +63,11 @@ class Inventories:
     def rows_not_drawn(self, template: str) -> dict:
         return {r.get("role"): r.get("text") for r in (self.rendered.get(template) or {}).get("rows_not_drawn") or []}
 
+    def rows_unreached(self, template: str) -> dict:
+        """The rows of the template that no path of the port reaches where the stories go (its
+        inventory says `unreached`): rows_not_drawn are tracked by an obligation, these are not."""
+        return {str(u).split(":")[-1]: str(u) for u in (self.rendered.get(template) or {}).get("unreached") or []}
+
     def row_text(self, template: str, role: str) -> str | None:
         for row in (self.screens.get(template) or {}).get("widgets") or []:
             if row.get("role") == role:
@@ -167,6 +172,25 @@ def causes_of(cluster: dict, members: list[dict], inv: Inventories) -> list[dict
     if template and len(roles) == 1 and roles[0] in inv.rows_not_drawn(template):
         role = roles[0]
         return [one("row_not_drawn", f"{template}.{role}", f"port: {template} does not draw its row `{role}` ({inv.rows_not_drawn(template)[role]})",
+                    symbols=rust_sym + spec_sym + [f"spec#screen.{template}.row.{role}"], obligations=ui(role))]
+    if code == "does_not_repeat":
+        by_design = {"pin": "the keypad is shuffled at every screen (src/gui/screens/input.py: a shuffled keypad)",
+                     "mnemonic_new": "the story makes a new key at each run: the words are new at each capture",
+                     "mnemonic_export": "the story makes a new key at each run: the words are new at each capture",
+                     "xpub": "the story derives a key from a secret made at each run",
+                     "wallet_address": "the wallet's keys are made at each run: the address is new at each capture",
+                     "bip85_mnemonic": "the words derived are new at each run"}
+        if template in by_design:
+            return [one("random_by_design", f"{template}:shuffle-or-fresh-secret", f"{template}: two captures of one implementation "
+                        f"that differ, by design: {by_design[template]}", "tooling", "record",
+                        symbols=[f"spec#screen.{template}"])]
+        return [one("does_not_repeat", f"{template}:{(texts[0] if texts else '')[:30]}", f"{template}: two captures of one implementation "
+                    f"that differ, and nothing in the story says why: to look at", "tooling", "review")]
+    if template and len(roles) == 1 and roles[0] in inv.rows_unreached(template):
+        role = roles[0]
+        return [one("row_unreached", f"{template}.{role}",
+                    f"port: {template}'s row `{role}` is unreached in the port's inventory ({inv.rows_unreached(template)[role]}): "
+                    "nothing draws it where the stories go, and no obligation tracks it",
                     symbols=rust_sym + spec_sym + [f"spec#screen.{template}.row.{role}"], obligations=ui(role))]
     if measure == "tree" and code.startswith("text_only_on_"):
         side = code[-1]
