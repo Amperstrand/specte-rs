@@ -156,10 +156,16 @@ touch (the panel's controller is the only source of input), so an executor of th
 compare what a story makes the real device show, as frames, against the same story's captures.
 `tools/visual.py framebuffer --run t1 --stories crawl.009` says it again.
 
-## 7. Not done
+## 7. The gate, and what is not done
 
-- A gate run on this branch: `docs/verification.md` says a lane does not run the gate on its own
-  work; the evidence here is the unit tests, the self-check, the calibration and the runs above.
+The gate was run by the lane that built this, for the evidence (`tools/land.sh gate 565`, on the
+union of the head and `main`, 18:14 CET, 6.5 minutes): PASS — cargo test 3002 of 3002, the board
+host tests 359 of 360 (1 skipped), the three Robot suites 110 each, the tools tests 69 files (916
+tests: 914 passed, 2 skipped). Two runs before it are told on the pull request: one without a
+`.venv` in the worktree made for the gate (59 tools tests could not start), one that stopped
+without a word at the board host tests. `docs/verification.md` says a lane does not run the gate
+on its own work: whether this run counts is for the owner and the coordinator.
+
 - A fix of the port's 10 causes: this session changed the tool only. The causes, their screens,
   the rows and the obligations are in `p0-causes.json`.
 - The walk as a proof of coverage (section 5), and the executor of the board (section 6).
@@ -192,7 +198,10 @@ inputs of a capture, which was not attempted.
 ## 9. Evidence
 
 On `tools/visual-parity-gen2`: `8f202b10`, `2bc0398f`, `14de7d83`, `3f181e18`, `0282b0ec`,
-`2b038337`, `e91a04fb`, `43f71ce9` and the commits that carry this report.
+`2b038337`, `e91a04fb`, `43f71ce9`, `374f7be3` (the tool) and the commits that carry this report.
+The gate's record: `build/gate-565.union`, `gate.log` and `manifest-565.json` in the worktree made
+for the gate (`/root/src/worktrees/specte-rs-gate-565/build/`, not committed), and the evidence
+comment of pull request #565.
 
 In this folder: `scorecards.json` (before and after), `p0-causes.json`, `calibration.json`,
 `history.json` (`r1` and `t1`), `exploration.json`, `framebuffer.json`, `self-check.json`.
