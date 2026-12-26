@@ -50,7 +50,7 @@ use bitcoin::{
     Amount, OutPoint, PublicKey, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid, Witness,
 };
 use serde_json::{json, Value as J};
-use specte_card::{open_flash, Fat, FileBlocks, ImageSectors};
+use specte_card::{open_flash, Fat, FileBlocks, ImageSectors, SECTORS};
 use specte_crypto::{Network, RealCrypto};
 use specte_device::{Flow, Session};
 use specte_model::seal;
@@ -664,6 +664,11 @@ fn table_entry(raw: &[u8], cluster: usize) -> u16 {
     } else {
         (u16::from(table[at]) >> 4) | (u16::from(table[at + 1]) << 4)
     }
+}
+
+/// Whether the image begins with a volume: the signature at the end of a boot sector.
+fn is_a_volume(raw: &[u8]) -> bool {
+    &raw[510..512] == b"\x55\xaa"
 }
 
 /// An empty volume, and nothing in its clusters: every byte after the tables of the volume
@@ -1350,7 +1355,8 @@ fn the_wipe_of_the_user_takes_the_keystore_off_and_leaves_the_card() {
     let before = fs::read(&card).expect("the card");
 
     // what the wipe of the keystore leaves, read on a copy where nothing is written after
-    // it: the files off, the sectors erased and an empty volume in their place
+    // it: the sectors erased and an empty volume in their place, and no file taken off one
+    // by one before them (S6-a2 of #338)
     let by_the_seam = a_copy(&flash, &scratch, "by_the_seam.img");
     let mut keystore = FlashKeyStore::new(
         open_flash(ImageSectors::open(&by_the_seam).expect("the copy of the image opens"))
@@ -1365,7 +1371,15 @@ fn the_wipe_of_the_user_takes_the_keystore_off_and_leaves_the_card() {
         "a keystore with its PIN"
     );
     assert_eq!(keystore.wipe(), Ok(()));
-    drop(keystore);
+    let ops = keystore
+        .into_storage()
+        .into_device()
+        .into_inner()
+        .ops();
+    assert_eq!(
+        ops, 5,
+        "the three sectors erased, and the empty volume made in the first: five erases and programs"
+    );
     let raw = the(&by_the_seam);
     assert!(
         still_on(&raw, &held).is_none(),
@@ -1696,9 +1710,11 @@ fn an_image_that_is_not_a_volume_comes_up_as_a_device_without_a_pin() {
 
 /// L: the injector stops after each erase and program of a write. The keystore is whole as
 /// before, or whole as new, or fails closed; and the PIN that works is the old one or the
-/// new one. In the wipe (S6-a), the bytes of the keystore that was there are on the flash a
-/// stop left only while its folder is on the volume too, but at one stop: between the
-/// folder taken off and the first sector erased.
+/// new one. In the wipe (S6-a, made right by the review of #560: the erase is asked first
+/// and no file is taken off one by one), the bytes of the keystore that was there are on
+/// the flash a stop left only where the wipe had not begun, its folder on the volume and
+/// its PIN asked for: the window of before, a volume without the folder and with the bytes,
+/// is no more.
 #[test]
 fn a_power_cut_in_the_middle_of_a_write_leaves_the_keystore_whole() {
     let scratch = Scratch::new("cuts");
@@ -1763,7 +1779,9 @@ fn a_power_cut_in_the_middle_of_a_write_leaves_the_keystore_whole() {
         no_pin_beside_a_key(image, &scratch, &format!("a change of PIN, stop {cut}"));
     }
 
-    // the wipe
+    // the wipe: the unlock, then the three sectors erased and an empty volume made in the
+    // first, and the keystore made anew (S6-a2 of #338: the erase is asked first, and no
+    // file is taken off one by one)
     let (total, cuts) = every_cut(
         &with_pin,
         &scratch,
@@ -1777,31 +1795,50 @@ fn a_power_cut_in_the_middle_of_a_write_leaves_the_keystore_whole() {
         },
     );
     let seen = classes(&cuts);
-    eprintln!("the wipe, the power lost at each of its {total} erases and programs: {seen:?}");
+    eprintln!(
+        "the wipe, the power lost at each of its {total} erases and programs: {seen:?}"
+    );
+    assert_eq!(
+        total, 13,
+        "the unlock (4), the three sectors erased, the empty volume made (2), and the keystore made anew (4)"
+    );
+    assert_eq!(seen.get(&Kept::Erased), Some(&8), "{seen:?}");
+    assert_eq!(seen.get(&Kept::Fresh), Some(&2), "{seen:?}");
+    assert_eq!(seen.get(&Kept::Locked { left: 10 }), Some(&2), "{seen:?}");
+    assert_eq!(seen.get(&Kept::Locked { left: 9 }), Some(&1), "{seen:?}");
+    assert!(
+        !seen.contains_key(&Kept::Corrupt),
+        "{seen:?}: a keystore small enough to lie in the first sector leaves no bytes beside a volume gone"
+    );
 
-    // S6-a, what a stop leaves of the keystore that was there, read before the device is
-    // started again on it. The wipe takes its folder off the volume, then erases: where the
-    // bytes of it are still on the image, its folder is on the volume too (the wipe under
-    // way), but at one stop, between the folder taken off and the first sector erased: the
-    // window of the wipe. The start after that stop makes a keystore on the volume as it is.
+    // what a stop leaves of the keystore that was there, read before the device is started
+    // again on it: the bytes of it are on the image only where the wipe had not begun, with
+    // the folder on the volume and the PIN asked for. Never a volume that holds the bytes
+    // and does not know the folder: that was the window of the wipe, one stop wide.
     let held = what_the_keystore_holds(&with_pin, &scratch, PIN);
     let mut windows = 0;
-    for (cut, image, _) in &cuts {
-        let on = still_on(&the(image), &held);
-        if on.is_none() || files(image, &scratch) != Err(StorageError::NotFound) {
+    for (cut, image, found) in &cuts {
+        let Some(what) = still_on(&the(image), &held) else {
+            continue;
+        };
+        if matches!(found, Kept::Locked { .. }) {
             continue;
         }
         windows += 1;
-        assert_eq!(
-            windows, 1,
-            "the wipe, stop {cut}: the folder of the keystore that was there is off, and the image still holds {}",
-            on.unwrap_or_default()
-        );
+        eprintln!("the wipe, stop {cut}: the image holds {what}, and the seam finds {found:?}");
     }
-    assert_eq!(windows, 1, "the window of the wipe is one stop wide");
+    assert_eq!(
+        windows, 0,
+        "the wipe has no window: the bytes of the keystore that was there are never left on an image that asks for no PIN"
+    );
 
     let tried = started_again(&cuts, &[PIN], "the wipe");
     eprintln!("the wipe, the starts with a PIN: {tried:?}");
+    assert_eq!(
+        tried.get(&Tried::First),
+        Some(&3),
+        "{tried:?}: the stops before the wipe began"
+    );
     assert!(
         seen.contains_key(&Kept::Fresh),
         "a stop after the wipe leaves no PIN: {seen:?}"
@@ -1820,6 +1857,247 @@ fn a_power_cut_in_the_middle_of_a_write_leaves_the_keystore_whole() {
                 "the wipe, stop {cut}: after the start the image holds {what} and no keystore with a PIN"
             );
         }
+    }
+}
+
+/// The keys a keystore keeps to lie in the three sectors: with the folder, the three files
+/// of a keystore and the key of `with_a_key`, more than the 21 clusters of the first sector
+/// and the 32 of the second.
+const WIDE_KEYS: usize = 64;
+
+/// A flash image as a device leaves it that started on an erased chip, chose its PIN,
+/// recovered the test mnemonic, saved the key under `KEY`, and kept `WIDE_KEYS` keys more,
+/// written by the seam alone as `save_words` writes them from the screens. The folder of
+/// the keystore lies in the three sectors, so that the erase of the first leaves the bytes
+/// of the others on the flash.
+fn with_keys_in_the_three_sectors(scratch: &Scratch) -> PathBuf {
+    let flash = with_a_key(scratch);
+    let mut keystore = FlashKeyStore::new(
+        open_flash(ImageSectors::open(&flash).expect("the image opens")).expect("the volume"),
+        Counted(0x40),
+    );
+    assert!(
+        matches!(
+            keystore.open().expect("the keystore opens"),
+            Opened::Locked { .. }
+        ),
+        "a keystore behind its PIN"
+    );
+    assert!(
+        matches!(keystore.verify(PIN), Ok(Attempt::Verified)),
+        "the PIN opens it"
+    );
+    for at in 0..WIDE_KEYS {
+        keystore
+            .save_words(&format!("k{at:02}"), WORDS)
+            .expect("saved");
+    }
+    let mut kept = vec![String::from(KEY)];
+    kept.extend((0..WIDE_KEYS).map(|at| format!("k{at:02}")));
+    kept.sort();
+    assert_eq!(keystore.files().expect("the keys"), kept, "the keys kept");
+    flash
+}
+
+/// S6-a2 of #338 (the review of #560, N2): the wipe erases first and takes no file off one
+/// by one, and the power is lost at each of its nine erases and programs, on a keystore whose
+/// files lie in the three sectors: the erase of the first leaves the bytes of the others on
+/// the flash. Read before the device is started again on what a stop of the wipe left, the
+/// bytes of the keystore that was there are on the image only where the wipe had not touched
+/// the flash (the folder is on the volume, and its PIN is asked for) or where the sector
+/// that holds the boot sector is erased, and no volume is left to hold them (the seam wipes
+/// what it finds there, as the legacy does): never on a volume. And once the device is
+/// started again: either the old PIN opens it, or nothing of the keystore that was there is
+/// on the flash.
+///
+/// The unlock before the wipe writes on the flash too, on so large a keystore. A stop in one
+/// of its writes is a stop in a write and not in the wipe, and is held to the last property
+/// alone.
+#[test]
+fn a_power_cut_inside_the_wipe_leaves_the_keystore_whole_or_the_flash_without_a_volume() {
+    let scratch = Scratch::new("wipe-wide");
+    let wide = with_keys_in_the_three_sectors(&scratch);
+
+    // what the unlock alone costs on a keystore of so many files: a stop in one of its
+    // writes is not a stop in the wipe
+    let mut device = Device::start(&wide, None);
+    unlock(&mut device);
+    assert_eq!(device.state(), "menu.init", "{}", device.where_is());
+    let unlock_ops = device.flash_ops();
+    drop(device);
+    eprintln!("the unlock of a keystore in the three sectors: {unlock_ops} erases and programs");
+    let held = what_the_keystore_holds(&wide, &scratch, PIN);
+
+    let (total, cuts) = every_cut(
+        &wide,
+        &scratch,
+        "wide-wipe",
+        wipe_by_the_user,
+        |device| {
+            device.enter(PIN);
+            device.press("Device settings");
+            device.press("Wipe the device");
+            device.press("Confirm");
+        },
+    );
+    let seen = classes(&cuts);
+    eprintln!(
+        "the wipe of a keystore in the three sectors, the power lost at each of its {total} erases and programs ({} of the unlock, {} of the wipe): {seen:?}",
+        unlock_ops,
+        total - unlock_ops
+    );
+    assert_eq!(
+        total - unlock_ops,
+        9,
+        "the three sectors erased, the empty volume made (2), and the keystore made anew (4)"
+    );
+
+    // the nine stops of the wipe, in order: its first erase is lost, and the flash is as it
+    // was; its second and its third, and the bytes of the sectors not yet erased are on a
+    // flash without a volume; then, of the six erases and programs that make the volume and
+    // the keystore anew, each erase that is lost leaves the flash as the one before it left
+    // it, and each program that is lost leaves its sector erased: blank, blank, the empty
+    // volume, blank, the empty volume with the secret of the new keystore alone, blank
+    let wipe: Vec<Kept> = cuts
+        .iter()
+        .filter(|(cut, _, _)| *cut > unlock_ops)
+        .map(|(_, _, found)| *found)
+        .collect();
+    assert_eq!(
+        wipe,
+        [
+            Kept::Locked { left: 10 },
+            Kept::Corrupt,
+            Kept::Corrupt,
+            Kept::Erased,
+            Kept::Erased,
+            Kept::Fresh,
+            Kept::Erased,
+            Kept::Fresh,
+            Kept::Erased,
+        ],
+        "the nine stops of the wipe, in order"
+    );
+
+    // what each of the nine leaves, read before the device is started again on it
+    let folder = files(&wide, &scratch).expect("the folder of the keystore");
+    let whole = names(&folder);
+    for (cut, image, found) in cuts.iter().filter(|(cut, _, _)| *cut > unlock_ops) {
+        let at = cut - unlock_ops;
+        let said = format!("the wipe of a keystore in the three sectors, stop {at} of the wipe");
+        let raw = the(image);
+        let on = still_on(&raw, &held);
+        let off = || on.unwrap_or_default();
+        match at {
+            // whole: its bytes on the flash, its folder on the volume, and its PIN asked for
+            1 => {
+                assert!(on.is_some() && is_a_volume(&raw), "{said}: {on:?}");
+                assert_eq!(
+                    names(&files(image, &scratch).expect("the folder of the keystore")),
+                    whole,
+                    "{said}"
+                );
+            }
+            // the sector that holds the boot sector erased: no volume, and the bytes of the
+            // sectors the erases had not reached still on the flash
+            2 | 3 => {
+                assert_eq!(*found, Kept::Corrupt, "{said}");
+                assert!(
+                    on.is_some()
+                        && all_erased(&raw[..SECTORS[0].size])
+                        && !all_erased(&raw)
+                        && !is_a_volume(&raw),
+                    "{said}"
+                );
+            }
+            // blank
+            4 | 5 | 7 | 9 => {
+                assert_eq!(*found, Kept::Erased, "{said}");
+                assert!(
+                    on.is_none() && all_erased(&raw) && !is_a_volume(&raw),
+                    "{said}: {}",
+                    off()
+                );
+            }
+            // the empty volume made
+            6 => {
+                assert_eq!(*found, Kept::Fresh, "{said}");
+                assert!(on.is_none() && is_a_volume(&raw), "{said}: {}", off());
+                fsck_is_clean(image);
+                let listed = root(image);
+                assert!(listed.is_empty(), "{said}: {listed:?}");
+                assert_eq!(
+                    files(image, &scratch),
+                    Err(StorageError::NotFound),
+                    "{said}"
+                );
+            }
+            // the empty volume, and the secret of the new keystore alone on it
+            8 => {
+                assert_eq!(*found, Kept::Fresh, "{said}");
+                assert!(on.is_none() && is_a_volume(&raw), "{said}: {}", off());
+                fsck_is_clean(image);
+                assert_eq!(
+                    root(image),
+                    [(String::from("keystore"), true)],
+                    "{said}"
+                );
+                assert_eq!(
+                    names(&files(image, &scratch).expect("the folder of the new keystore")),
+                    ["keystore/secret"],
+                    "{said}"
+                );
+            }
+            _ => unreachable!("nine stops"),
+        }
+    }
+
+    // the starts after: every stop that left the keystore whole, those of the unlock included,
+    // asks for the PIN of before
+    let tried = started_again(&cuts, &[PIN], "the wipe of a keystore in the three sectors");
+    eprintln!("the wipe of a keystore in the three sectors, the starts with a PIN: {tried:?}");
+    let intact = cuts
+        .iter()
+        .filter(|(_, _, found)| matches!(found, Kept::Locked { .. }))
+        .count();
+    assert_eq!(
+        tried.get(&Tried::First),
+        Some(&intact),
+        "{tried:?}: the stops that left the keystore whole"
+    );
+
+    // and on every other, those of the unlock included: nothing of the keystore that was
+    // there is on the flash. On the stops of the wipe, moreover the volume is whole, and
+    // the PIN of before does not open the device
+    for (cut, image, found) in &cuts {
+        if matches!(found, Kept::Locked { .. }) {
+            continue;
+        }
+        let said = format!("the wipe of a keystore in the three sectors, stop {cut} of the run");
+        let raw = the(image);
+        assert!(
+            still_on(&raw, &held).is_none(),
+            "{said}: after the start the image holds {}",
+            still_on(&raw, &held).unwrap_or_default()
+        );
+        if *cut <= unlock_ops {
+            continue;
+        }
+        fsck_is_clean(image);
+        assert_eq!(root(image), [(String::from("keystore"), true)], "{said}");
+        // a PIN is chosen on it, and the PIN of before does not open the device
+        let mut next = Device::start(image, None);
+        at_the_first_screen(&next, "Choose your PIN code");
+        next.pin(NEW);
+        next.pin(NEW);
+        assert_eq!(next.state(), "menu.init", "{}", next.where_is());
+        drop(next);
+        let mut next = Device::start(image, None);
+        assert_eq!(
+            the_pin_that_opens(&mut next, &[PIN, NEW], &said),
+            Tried::Another,
+            "{said}: the PIN of the keystore that was there must not open it"
+        );
     }
 }
 

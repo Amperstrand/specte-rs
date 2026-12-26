@@ -1,14 +1,16 @@
 //! Slice S2 tests for the virtual NOR flash peripheral (`specte_card::nor`):
 //! `Sectors`, `ImageSectors`, `NorCache<E>`, `format_fat12`, and `open_flash`.
 //!
-//! Each test names the legacy line(s) it holds to (`fa39eb7`, read-only oracle).
+//! Each test names the legacy line(s) it holds to (`fa39eb7`, read-only oracle). The tests
+//! of S6-a2 of #338 come last: the wipe that erases first, and the volume the legacy makes.
 
+use fatfs::{FatType, FileSystem, FsOptions};
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use specte_card::nor::{block_address, offset_for_range, sector_by_number, sector_for_block};
 use specte_card::{
-    open_flash, BlockDevice, Fat, ImageSectors, NorCache, NorError, Sectors, FLASH_FS_BASE,
+    open_flash, BlockDevice, Fat, ImageSectors, NorCache, NorError, Sectors, Stream, FLASH_FS_BASE,
     FLASH_FS_BLOCKS, FLASH_FS_END, FLASH_FS_SIZE, SECTORS,
 };
 use specte_model::{
@@ -721,7 +723,7 @@ fn flash_keystore_over_nor_flash_writes_golden_files_and_survives_reopen() {
     // 3. Reopen: Locked(10/10), wrong PIN persists 9/10, reopen sees 9/10, right PIN unlocks.
     let mut ks2 = FlashKeyStore::new(
         open_flash(ImageSectors::open(&img).expect("reopen")).expect("open"),
-        FixedSeq(0xA0),
+        Noise(0xA0),
     );
     assert_eq!(
         ks2.open(),
@@ -1164,6 +1166,554 @@ fn a_power_cut_in_the_erase_leaves_the_flash_as_it_was_without_a_volume_or_blank
             assert!(checked.status.success(), "{}", said(&checked));
         }
     }
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+// ------------------------------------------------------------------------------------------------
+// S6-a2 of #338: the review of #560, N2 and N4, on the volume of the board.
+// ------------------------------------------------------------------------------------------------
+
+/// The files of the folder of the keystore on an image, as the card reads them.
+fn keystore_files(image: &Path) -> Vec<Vec<u8>> {
+    let mut card = Fat::new(NorCache::new(ImageSectors::open(image).expect("the image opens")));
+    let mut read = Vec::new();
+    for entry in card.list_dir("keystore").expect("the folder of the keystore") {
+        if !entry.directory {
+            let path = format!("keystore/{}", entry.name);
+            read.push(card.read(&path).expect("the file"));
+        }
+    }
+    read
+}
+
+/// The runs that say a file of the keystore is somewhere in an image: the first sixteen
+/// bytes of every block of it (a file of more than one cluster begins in one sector and
+/// goes on in another).
+fn runs_of(files: &[Vec<u8>]) -> Vec<Vec<u8>> {
+    files
+        .iter()
+        .flat_map(|file| {
+            file.chunks(BLOCK)
+                .map(|piece| piece[..piece.len().min(16)].to_vec())
+        })
+        .collect()
+}
+
+/// Whether the image holds one of the runs anywhere.
+fn holds(image: &[u8], runs: &[Vec<u8>]) -> bool {
+    runs.iter()
+        .any(|run| image.windows(run.len()).any(|at| at == run))
+}
+
+/// Bytes without order for a keystore a start makes: none of them is a run of a keystore
+/// made with [`FixedSeq`], whose bytes follow each other.
+struct Noise(u64);
+
+impl RandomBytes for Noise {
+    fn fill(&mut self, bytes: &mut [u8]) -> bool {
+        for byte in bytes.iter_mut() {
+            self.0 ^= self.0 << 13;
+            self.0 ^= self.0 >> 7;
+            self.0 ^= self.0 << 17;
+            *byte = self.0 as u8;
+        }
+        true
+    }
+}
+
+/// What `fsck.fat` says of an image, without the line that counts the files: that one
+/// changes with what was written.
+fn what_fsck_says(image: &Path) -> Vec<String> {
+    let checked = dos(&["fsck", image.to_str().unwrap()]);
+    said(&checked)
+        .lines()
+        .filter(|line| !line.contains("files,"))
+        .map(String::from)
+        .collect()
+}
+
+/// S6-a2 of #338 (the review of #560, N2): the wipe asks the erase first, and takes no
+/// file off one by one. Read on the image a loss of power left, before anything starts on
+/// it, a stop at each of the five erases and programs of the wipe leaves one of three
+/// things. The keystore whole as it was, for nothing had begun: the next start asks for its
+/// PIN and opens by it. A flash that is not a volume, with the bytes the erases had not
+/// reached: nothing finds them, and the next start erases them and makes a volume and a
+/// keystore without a PIN. A flash that is blank. **Never a volume that holds the bytes of
+/// the keystore and does not ask for its PIN**, which is what the order of before left for
+/// one stop, between the folder taken off and the first sector erased. The keystore has 64
+/// keys here, so that its files lie in the three sectors and the erase of the first does
+/// not take the bytes in the others.
+#[test]
+fn the_wipe_asks_the_erase_first_and_a_cut_in_it_leaves_the_keystore_whole_or_no_volume() {
+    const KEYS: usize = 64;
+    const PIN: &str = "1234";
+    let dir = scratch("wipe_cuts");
+    let base = dir.join("base.bin");
+
+    // a keystore under a PIN, with a key file in each of the three sectors
+    let mut ks = FlashKeyStore::new(
+        open_flash(ImageSectors::create_erased(&base).expect("create erased")).expect("format"),
+        FixedSeq(0),
+    );
+    assert_eq!(ks.open(), Ok(Opened::Fresh));
+    assert_eq!(ks.set_pin(PIN), Ok(()));
+    for at in 0..KEYS {
+        assert_eq!(
+            ks.save_words(&format!("k{at:02}"), TEST_MNEMONIC),
+            Ok(()),
+            "key {at}"
+        );
+    }
+    drop(ks);
+    let before = fs::read(&base).expect("the image");
+    let runs = runs_of(&keystore_files(&base));
+    assert_eq!(
+        runs.len(),
+        KEYS + 3,
+        "a run for each key file, for the secret, for the file of the PIN and for `enc_secret`"
+    );
+    for sector in SECTORS {
+        let from = sector.first_block as usize * BLOCK;
+        assert!(
+            holds(&before[from..from + sector.size], &runs),
+            "the keystore has its bytes in sector {}",
+            sector.number
+        );
+    }
+
+    // 1. The wipe whole, on a flash that says each operation it is asked: five, and the
+    //    first is the erase of the first sector; no file is taken off before them. Asked of
+    //    a keystore behind its PIN, which is asked for nothing.
+    let whole = dir.join("whole.bin");
+    fs::copy(&base, &whole).expect("copy");
+    let mut ks = FlashKeyStore::new(
+        Fat::new(NorCache::new(RecordingSectors::new(
+            ImageSectors::open(&whole).expect("open"),
+        ))),
+        FixedSeq(0x40),
+    );
+    assert!(
+        matches!(ks.open(), Ok(Opened::Locked { left: 10, .. })),
+        "a keystore behind its PIN"
+    );
+    assert_eq!(ks.wipe(), Ok(()));
+    assert_eq!(
+        ks.files(),
+        Err(KeystoreError::NotOpened),
+        "closed by the wipe"
+    );
+    let asked: Vec<Op> = ks
+        .into_storage()
+        .into_device()
+        .into_inner()
+        .log
+        .iter()
+        .filter(|op| !matches!(op, Op::Read(..)))
+        .cloned()
+        .collect();
+    assert_eq!(
+        asked,
+        [
+            Op::Erase(2),
+            Op::Erase(3),
+            Op::Erase(4),
+            Op::Erase(2),
+            Op::Program(FLASH_FS_BASE, 16 * 1024),
+        ],
+        "the three sectors erased, then the volume made in the first: nothing before the first erase"
+    );
+    let raw = fs::read(&whole).expect("the image after the wipe");
+    assert!(
+        !holds(&raw, &runs),
+        "nothing of the keystore stays in the flash"
+    );
+    let checked = dos(&["fsck", whole.to_str().unwrap()]);
+    assert!(checked.status.success(), "{}", said(&checked));
+
+    // 2. The power lost at each of the five.
+    let mut whole_stops = Vec::new();
+    let mut unlisted_stops = Vec::new();
+    let mut blank_stops = Vec::new();
+    for stop in 1..=5u64 {
+        let img = dir.join(format!("cut-{stop}.bin"));
+        fs::copy(&base, &img).expect("copy");
+        let sectors = ImageSectors::open(&img)
+            .expect("open")
+            .with_fail_from(Some(stop));
+        let mut ks = FlashKeyStore::new(Fat::new(NorCache::new(sectors)), FixedSeq(0x80));
+        if stop % 2 == 1 {
+            // the wipe of a keystore behind its PIN, which is asked for nothing
+            assert!(matches!(ks.open(), Ok(Opened::Locked { left: 10, .. })));
+        }
+        assert!(
+            matches!(
+                ks.wipe(),
+                Err(KeystoreError::Storage(StorageError::Failed(_)))
+            ),
+            "stop {stop}: the power is lost in the wipe"
+        );
+        assert_eq!(
+            ks.files(),
+            Err(KeystoreError::NotOpened),
+            "stop {stop}: closed"
+        );
+        drop(ks);
+
+        let raw = fs::read(&img).expect("the image the cut left");
+        let on = holds(&raw, &runs);
+        if raw == before {
+            // nothing had begun: the keystore is whole, and opens by its PIN
+            assert!(on, "stop {stop}: the keystore is whole on the image");
+            let mut next = FlashKeyStore::new(
+                open_flash(ImageSectors::open(&img).expect("open")).expect("the volume"),
+                Noise(0xA0),
+            );
+            assert!(
+                matches!(next.open(), Ok(Opened::Locked { left: 10, files, .. }) if files.len() == KEYS),
+                "stop {stop}: the next start asks for the PIN of before"
+            );
+            assert_eq!(next.verify(PIN), Ok(Attempt::Verified), "stop {stop}");
+            assert_eq!(
+                next.load_words("k63").expect("stop {stop}: the key").as_str(),
+                TEST_MNEMONIC
+            );
+            whole_stops.push(stop);
+            continue;
+        }
+
+        // the erase under way: the volume gone with its boot sector, or the flash blank.
+        // The bytes that are still there are found by nothing
+        let mut card = Fat::new(NorCache::new(ImageSectors::open(&img).expect("open")));
+        assert_eq!(
+            card.list(),
+            Err(StorageError::Corrupt),
+            "stop {stop}: no volume on the flash"
+        );
+        drop(card);
+        if raw.iter().all(|&byte| byte == 0xFF) {
+            assert!(!on, "stop {stop}: a blank flash holds no byte of the keystore");
+            blank_stops.push(stop);
+        } else {
+            assert!(
+                on,
+                "stop {stop}: the erases had not reached the bytes that are on the flash"
+            );
+            unlisted_stops.push(stop);
+        }
+
+        // the start after erases what is there and makes a volume and a keystore without a
+        // PIN
+        let mut next = FlashKeyStore::new(
+            Fat::new(NorCache::new(ImageSectors::open(&img).expect("open"))),
+            Noise(0xA0),
+        );
+        assert_eq!(
+            next.open(),
+            Ok(Opened::Corrupt),
+            "stop {stop}: the start after erases and makes anew"
+        );
+        assert_eq!(next.files(), Ok(vec![]), "stop {stop}: a device without a key");
+        drop(next);
+        let after = fs::read(&img).expect("the image after the start");
+        assert!(
+            !holds(&after, &runs),
+            "stop {stop}: no byte of the keystore of before is on the flash after the start"
+        );
+        let checked = dos(&["fsck", img.to_str().unwrap()]);
+        assert!(checked.status.success(), "{}", said(&checked));
+    }
+    assert_eq!(
+        whole_stops,
+        [1],
+        "only the stop before anything began leaves the keystore whole"
+    );
+    assert_eq!(
+        unlisted_stops,
+        [2, 3],
+        "the bytes of the sectors the erase had not reached are on a flash that is no volume"
+    );
+    assert_eq!(blank_stops, [4, 5], "the three sectors erased, and the first erase of the volume");
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+/// The files the factory reset of the legacy writes on the new volume, as it writes them
+/// (`ports/stm32/factoryreset.c:37-53` and `:60-73`; the board has USB,
+/// `boards/STM32F469DISC/mpconfigboard.h:16`, so all four). The file of the driver,
+/// `pybcdc.inf`, is made at the build (`genhdr/pybcdc_inf.h`) and is not in the tree: it is
+/// not here.
+const LEGACY_BOOT_PY: &[u8] = b"# boot.py -- run on boot-up\r\n\
+# can run arbitrary Python, but best to keep it minimal\r\n\
+\r\n\
+import machine\r\n\
+import pyb\r\n\
+pyb.country('US') # ISO 3166-1 Alpha-2 code, eg US, GB, DE, AU\r\n\
+#pyb.main('main.py') # main script to run after this one\r\n\
+#pyb.usb_mode('VCP+MSC') # act as a serial and a storage device\r\n\
+#pyb.usb_mode('VCP+HID') # act as a serial device and a mouse\r\n";
+const LEGACY_MAIN_PY: &[u8] = b"# main.py -- put your code here!\r\n";
+const LEGACY_README_TXT: &[u8] = b"This is a MicroPython board\r\n\
+\r\n\
+You can get started right away by writing your Python code in 'main.py'.\r\n\
+\r\n\
+For a serial prompt:\r\n\
+ - Windows: you need to go to 'Device manager', right click on the unknown device,\r\n\
+   then update the driver software, using the 'pybcdc.inf' file found on this drive.\r\n\
+   Then use a terminal program like Hyperterminal or putty.\r\n\
+ - Mac OS X: use the command: screen /dev/tty.usbmodem*\r\n\
+ - Linux: use the command: screen /dev/ttyACM0\r\n\
+\r\n\
+Please visit http://micropython.org/help/ for further help.\r\n";
+
+const LEGACY_SECRET: &[u8] =
+    include_bytes!("../../../model/tests/keystore-of-the-legacy/keystore/secret");
+const LEGACY_PIN_FILE: &[u8] =
+    include_bytes!("../../../model/tests/keystore-of-the-legacy/keystore/pin");
+const LEGACY_ENC_SECRET: &[u8] =
+    include_bytes!("../../../model/tests/keystore-of-the-legacy/keystore/enc_secret");
+const LEGACY_KEY_FILE: &[u8] =
+    include_bytes!("../../../model/tests/keystore-of-the-legacy/keystore/reckless.abandon");
+
+/// The volume `f_mkfs` of the legacy makes on sectors 2 to 4 of a chip never written, at
+/// the first start of a device (`factory_reset_create_filesystem`,
+/// `ports/stm32/factoryreset.c:104-122`). The board has `MICROPY_HW_BDEV2_IOCTL`
+/// (`boards/STM32F469DISC/mpconfigboard.h:47`), so the start goes through
+/// `init_flash_fs_part` (`ports/stm32/main.c:253-287`), which reformats what does not mount
+/// (`:270-278`). Byte for byte as `lib/oofatfs/ff.c` writes it: one FAT and 512 root
+/// entries (`:5391-5392`), sectors of 512 bytes (`ffconf.h:248-252`: `FF_MAX_SS` is 512
+/// where `MICROPY_FATFS_MAX_SS` is not given), a sector to a cluster (`:5654-5655`, for the
+/// volume is 192 sectors), one reserved sector and one for the table (`:5664-5667`), 32 for
+/// the root directory, and so 34 before the first cluster and 158 clusters (`:5681`); no
+/// alignment of the data area, the erase block being one sector
+/// (`extmod/vfs_fat_diskio.c:149-151`). The partition is the one the legacy pretends on its
+/// flash: 256 blocks in, of 192 (`ports/stm32/storage.c:140-165`). The boot sector is
+/// `:5714-5748`, the table's first entries `F8 FF FF 00` (`:5763-5772`), the root directory
+/// zeros (`:5783-5785`), with the name of the volume in its first entry, which `f_setlabel`
+/// adds (`:5186-5201`) with the label the board keeps, `pybflash`
+/// (`ports/stm32/mpconfigboard_common.h:126-127`). The 158 clusters after them are as the
+/// chip was, erased: `f_mkfs` writes nothing there.
+///
+/// A stand-in made of the code of the legacy, not a dump of a device: the dump of the three
+/// sectors is for the bench (slice S6-c).
+fn the_volume_the_legacy_makes() -> Vec<u8> {
+    fn word(raw: &mut [u8], at: usize, of: u16) {
+        raw[at..at + 2].copy_from_slice(&of.to_le_bytes());
+    }
+    fn dword(raw: &mut [u8], at: usize, of: u32) {
+        raw[at..at + 4].copy_from_slice(&of.to_le_bytes());
+    }
+    // a chip never written
+    let mut raw = vec![0xFFu8; FLASH_FS_SIZE];
+    // the boot sector, the table and the root directory: written over
+    raw[..34 * BLOCK].fill(0);
+    raw[..11].copy_from_slice(b"\xEB\xFE\x90MSDOS5.0");
+    word(&mut raw, 11, 512); // BPB_BytsPerSec
+    raw[13] = 1; // BPB_SecPerClus
+    word(&mut raw, 14, 1); // BPB_RsvdSecCnt
+    raw[16] = 1; // BPB_NumFATs
+    word(&mut raw, 17, 512); // BPB_RootEntCnt
+    word(&mut raw, 19, 192); // BPB_TotSec16
+    raw[21] = 0xF8; // BPB_Media
+    word(&mut raw, 22, 1); // BPB_FATSz16
+    word(&mut raw, 24, 63); // BPB_SecPerTrk
+    word(&mut raw, 26, 255); // BPB_NumHeads
+    dword(&mut raw, 28, 256); // BPB_HiddSec
+    raw[36] = 0x80; // BS_DrvNum
+    raw[38] = 0x29; // BS_BootSig
+    dword(&mut raw, 39, 0x5D9A_6000); // BS_VolID: the clock of the board, 2026-12-26 12:00:00
+    raw[43..54].copy_from_slice(b"NO NAME    "); // BS_VolLab
+    raw[54..62].copy_from_slice(b"FAT     "); // BS_FilSysType
+    raw[510..512].copy_from_slice(&[0x55, 0xAA]); // BS_55AA
+    raw[512..516].copy_from_slice(&[0xF8, 0xFF, 0xFF, 0x00]); // the table: entries 0 and 1
+    raw[1024..1035].copy_from_slice(b"PYBFLASH   "); // the entry of the name of the volume
+    raw[1035] = 0x08; // DIR_Attr: AM_VOL
+    raw
+}
+
+/// A word of two bytes of an image, little as the volumes hold them.
+fn word(raw: &[u8], at: usize) -> usize {
+    u16::from_le_bytes([raw[at], raw[at + 1]]) as usize
+}
+
+/// What the DOS tools list on the root of an image, in the order of the names: the name,
+/// whether it is a folder, and the size of a file.
+fn listed_by_the_tools(image: &Path) -> Vec<(String, bool, u32)> {
+    let read = dos(&["list", image.to_str().unwrap()]);
+    assert!(read.status.success(), "{}", said(&read));
+    let mut listed: Vec<(String, bool, u32)> = String::from_utf8_lossy(&read.stdout)
+        .lines()
+        .map(|line| {
+            let entry: serde_json::Value = serde_json::from_str(line).expect("one entry per line");
+            (
+                entry["name"].as_str().expect("a name").to_string(),
+                entry["directory"].as_bool().expect("file or directory"),
+                u32::try_from(entry["size"].as_u64().expect("a size of a file"))
+                    .expect("a size of a file"),
+            )
+        })
+        .collect();
+    listed.sort_by(|a, b| a.0.cmp(&b.0));
+    listed
+}
+
+/// S6-a2 of #338 (the review of #560, N4): the volume the port makes on the three sectors
+/// is not laid out as the one the legacy makes there (one FAT and 512 root entries against
+/// two and 128), and no test read the legacy's. Here it is, as `f_mkfs` writes it
+/// (`the_volume_the_legacy_makes`), with the files of the factory and the keystore of the
+/// legacy on it: the DOS tools read it, the port mounts it, the keystore opens by the PIN
+/// of the fixture, and nothing of it is erased. For the port's `Corrupt` is what a keystore
+/// on this medium wipes (`FlashKeyStore::open`), and it must not be said of the volume of
+/// the legacy.
+#[test]
+fn the_volume_the_legacy_makes_mounts_and_opens_the_keystore_of_the_legacy() {
+    let dir = scratch("legacy_volume");
+    let img = dir.join("legacy.bin");
+    let made = the_volume_the_legacy_makes();
+    fs::write(&img, &made).expect("the image");
+
+    // what it says of itself, and what the DOS tools make of it. `fsck.fat` has one thing to
+    // say of the volume the legacy makes, and it is the legacy's own: `f_setlabel` keeps the
+    // name of the volume in the root directory alone, where `f_mkfs` leaves `NO NAME` in the
+    // boot sector (`lib/oofatfs/ff.c:5745`, `:5191-5200`), and the tool offers to copy it
+    // there. Nothing else, here or after the port has written on it
+    assert_eq!(
+        files_begin_at(&made),
+        34 * BLOCK,
+        "34 sectors before the first cluster"
+    );
+    let fsck_first = what_fsck_says(&img);
+    assert!(
+        fsck_first.iter().any(|line| line.contains(
+            "no label in boot sector, but there is volume label 'PYBFLASH' stored in root directory"
+        )),
+        "{fsck_first:?}"
+    );
+    let mounted = FileSystem::new(
+        Stream::new(NorCache::new(ImageSectors::open(&img).expect("open"))),
+        FsOptions::new(),
+    )
+    .expect("fatfs mounts the volume of the legacy");
+    assert_eq!(mounted.fat_type(), FatType::Fat12);
+    // the name of the volume is in the root directory, where `f_setlabel` puts it: the boot
+    // sector keeps what `f_mkfs` wrote there
+    assert_eq!(mounted.volume_label(), "NO NAME");
+    assert_eq!(
+        mounted
+            .read_volume_label_from_root_dir()
+            .expect("the root directory"),
+        Some(String::from("PYBFLASH"))
+    );
+    let stats = mounted.stats().expect("the stats of the volume");
+    assert_eq!(stats.cluster_size(), 512);
+    assert_eq!(stats.total_clusters(), 158);
+
+    // the files of the factory reset, then the folder of the keystore and the four files of
+    // the fixture, written through the card: where they lie on a device, the factory files
+    // first
+    let mut card = Fat::new(NorCache::new(ImageSectors::open(&img).expect("open")));
+    card.write("boot.py", LEGACY_BOOT_PY).expect("written");
+    card.write("main.py", LEGACY_MAIN_PY).expect("written");
+    card.write("README.txt", LEGACY_README_TXT).expect("written");
+    for (name, bytes) in [
+        ("keystore/secret", LEGACY_SECRET),
+        ("keystore/pin", LEGACY_PIN_FILE),
+        ("keystore/enc_secret", LEGACY_ENC_SECRET),
+        ("keystore/reckless.abandon", LEGACY_KEY_FILE),
+    ] {
+        card.write(name, bytes).expect("written");
+    }
+    drop(card);
+
+    // the DOS tools read it all: a file of two clusters (the table has one copy), the root,
+    // and the keystore
+    let read = dos(&["cat", img.to_str().unwrap(), "README.txt"]);
+    assert!(read.status.success(), "{}", said(&read));
+    assert_eq!(read.stdout, LEGACY_README_TXT);
+    assert_eq!(
+        listed_by_the_tools(&img)
+            .into_iter()
+            .map(|(name, _, _)| name)
+            .collect::<Vec<_>>(),
+        ["README.txt", "boot.py", "keystore", "main.py"]
+    );
+    for (name, bytes) in [
+        ("keystore/secret", LEGACY_SECRET),
+        ("keystore/pin", LEGACY_PIN_FILE),
+        ("keystore/enc_secret", LEGACY_ENC_SECRET),
+        ("keystore/reckless.abandon", LEGACY_KEY_FILE),
+    ] {
+        let read = dos(&["cat", img.to_str().unwrap(), name]);
+        assert!(read.status.success(), "{}", said(&read));
+        assert_eq!(read.stdout, bytes, "{name}");
+    }
+    assert_eq!(what_fsck_says(&img), fsck_first, "after the files were written through the card");
+
+    // the keystore of the legacy opens on it, by the PIN of the fixture, and the key loads
+    let mut keystore = FlashKeyStore::new(
+        Fat::new(NorCache::new(ImageSectors::open(&img).expect("open"))),
+        FixedSeq(0x50),
+    );
+    assert_eq!(
+        keystore.open(),
+        Ok(Opened::Locked {
+            left: 10,
+            max: 10,
+            files: vec![String::from("abandon")],
+        })
+    );
+    assert_eq!(keystore.verify("1234"), Ok(Attempt::Verified));
+    assert_eq!(
+        keystore.load_words("abandon").expect("the key").as_str(),
+        TEST_MNEMONIC
+    );
+    assert_eq!(keystore.save_words("second", TEST_MNEMONIC), Ok(()));
+    let ops = keystore
+        .into_storage()
+        .into_device()
+        .into_inner()
+        .ops();
+    assert!(
+        ops > 0,
+        "the PIN and the second key were written: {ops} erases and programs"
+    );
+
+    // and the volume is still the legacy's: nothing of it was erased and made anew. The
+    // boot sector as it was written, one FAT and 512 root entries; the name of the volume
+    // in the first entry of the root; the file of the factory where the card put it
+    let after = fs::read(&img).expect("the image after");
+    assert_eq!(&after[..BLOCK], &made[..BLOCK], "the boot sector of the legacy");
+    assert_eq!(after[16], 1, "one FAT");
+    assert_eq!(word(&after, 17), 512, "512 root entries");
+    assert_eq!(files_begin_at(&after), 34 * BLOCK);
+    assert_eq!(
+        &after[2 * BLOCK..2 * BLOCK + 32],
+        &made[2 * BLOCK..2 * BLOCK + 32],
+        "the entry of the name of the volume"
+    );
+    assert!(
+        after.windows(16).any(|at| at == &LEGACY_BOOT_PY[..16]),
+        "the file of the factory is still on the image"
+    );
+    assert_eq!(what_fsck_says(&img), fsck_first, "after the keystore wrote on it");
+
+    // the volume the port makes on the same sectors, for the difference: 11 sectors before
+    // the first cluster, and 181 clusters
+    let ours = dir.join("ours.bin");
+    drop(open_flash(ImageSectors::create_erased(&ours).expect("create erased")).expect("format"));
+    let ours_raw = fs::read(&ours).expect("the image");
+    assert_eq!(files_begin_at(&ours_raw), 11 * BLOCK);
+    assert_eq!(ours_raw[16], 2, "two FATs");
+    assert_eq!(word(&ours_raw, 17), 128, "128 root entries");
+    let ours_mounted = FileSystem::new(
+        Stream::new(NorCache::new(ImageSectors::open(&ours).expect("open"))),
+        FsOptions::new(),
+    )
+    .expect("fatfs mounts the volume of the port");
+    assert_eq!(
+        ours_mounted.stats().expect("the stats").total_clusters(),
+        181
+    );
 
     let _ = fs::remove_dir_all(&dir);
 }

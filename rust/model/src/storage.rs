@@ -25,8 +25,12 @@ use crate::{Fallback, FallbackKind};
 pub enum StorageError {
     /// There is no card: the device has none, or it was pulled.
     Absent,
-    /// The card is there and cannot be used: it cannot be mounted, or its filesystem is
-    /// damaged, or what it holds cannot be read.
+    /// The card is there, and its bytes were read: they make no filesystem the device can
+    /// use, or the one they make is damaged, or what it holds cannot be read as it is.
+    /// **It is the one answer that erases**: a keystore on a medium with an erase wipes a
+    /// storage that answers it (`FlashKeyStore::open`), as the legacy makes a volume anew
+    /// for `FR_NO_FILESYSTEM`. So it is never given for a device that did not answer: that
+    /// is [`StorageError::Failed`], for nothing is known of what the card holds.
     Corrupt,
     /// The card has no room for what was asked: nothing was written.
     NoRoom,
@@ -120,7 +124,9 @@ pub enum Erased {
 /// there answers [`StorageError::Absent`] to everything but [`present`](Self::present),
 /// which answers `false`. A card whose filesystem is not FAT, or is damaged, answers
 /// [`StorageError::Corrupt`] where the legacy's `mount()` raises (`SDCard.mount`,
-/// src/platform.py:76-85).
+/// src/platform.py:76-85). A card whose device did not answer when it was read answers
+/// [`StorageError::Failed`] and not `Corrupt`: nothing is known of what it holds, and
+/// `Corrupt` is what a keystore on a medium with an erase wipes (`FlashKeyStore::open`).
 ///
 /// [`write`](Self::write) is the save of the legacy (`sd.open(fname, "w")` over a file
 /// that may be there already), and what it promises is this: **a reader of the card finds

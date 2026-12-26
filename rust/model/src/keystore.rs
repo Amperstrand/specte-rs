@@ -30,12 +30,13 @@
 //!   the keystore and returns `Attempt::Corrupt` (Q5).
 //! - Secret material (`secret`, `enc_secret`, derived keys, decrypted words) is wrapped in
 //!   [`Zeroizing`] and redacted from `Debug` and stand-in journals.
-//! - `wipe` takes every file off the filesystem and then, where the storage can be erased
-//!   ([`Storage::erase_media`]: the NOR flash of the board, `specte_card::nor::NorCache`),
-//!   erases its sectors and makes an empty volume in their place, so that nothing of what was
-//!   there stays in the flash (T9, #338 slice S6-a). A storage that cannot be erased keeps
-//!   the files off only, and the bytes where they were. `erase_media` is the factory reset of
-//!   the console (`!wipe`): the same, and the medium left blank.
+//! - `wipe`, where the storage can be erased ([`Storage::erase_media`]: the NOR flash of
+//!   the board, `specte_card::nor::NorCache`), erases its sectors first and makes an empty
+//!   volume in their place, so that nothing of what was there stays in the flash (T9, #338
+//!   slice S6-a) and no loss of power in the wipe leaves the bytes of the keystore beside a
+//!   volume that asks for no PIN (the review of #560). A storage that cannot be erased
+//!   takes every file off the filesystem, and the bytes stay where they were. `erase_media`
+//!   is the factory reset of the console (`!wipe`): as `wipe`, and the medium left blank.
 
 use alloc::format;
 use alloc::string::{String, ToString};
@@ -187,11 +188,13 @@ pub trait KeyStore: Send {
     fn save_words(&mut self, name: &str, words: &str) -> Result<(), KeystoreError>;
     fn files(&mut self) -> Result<Vec<String>, KeystoreError>;
     fn remove(&mut self, name: &str) -> Result<(), KeystoreError>;
-    /// Takes the folder, and everything beside it in the filesystem, off; and where the
-    /// medium behind the storage can be erased ([`Storage::erase_media`]), erases it and
-    /// makes an empty volume in its place: nothing of the keystore stays in the flash. A
-    /// storage that cannot be erased keeps what this was before: the files off, the bytes
-    /// where they were.
+    /// Where the medium behind the storage can be erased ([`Storage::erase_media`]), erases
+    /// it and makes an empty volume in its place: the folder, and everything beside it in
+    /// the filesystem, gone at once, and nothing of the keystore stays in the flash. The
+    /// erase is asked first and no file is taken off one by one before it, so that a loss
+    /// of power in the wipe never leaves the bytes of the keystore on a volume that does not
+    /// ask for its PIN. A storage that cannot be erased keeps what this was before: the
+    /// files taken off, the bytes where they were. Asks no PIN.
     fn wipe(&mut self) -> Result<(), KeystoreError>;
     /// The factory reset of the console (`!wipe`): as [`wipe`](Self::wipe), and where the
     /// medium can be erased it is left blank, with no volume: the next start makes one, as on

@@ -78,9 +78,13 @@ impl<B: BlockDevice> BlockDevice for Tracked<'_, B> {
 /// [`Storage`] of a model. The volume is mounted for each call and unmounted after it, as
 /// the legacy mounts the card for a save and unmounts it (`with platform.sdcard as sd:`).
 /// A device that holds no FAT volume is a card that is there and cannot be used, and every
-/// call but `present` answers [`StorageError::Corrupt`]. A device that says that no card is
-/// in it ([`BlockDevice::present`]) is a card that is not there: `Absent` to everything
-/// else, and nothing is asked of it.
+/// call but `present` answers [`StorageError::Corrupt`]. A device that does not answer when
+/// it is read is not taken for one: nothing was read of it, so nothing is said of what it
+/// holds, and the call answers [`StorageError::Failed`] ([`unmounted`]). The difference is
+/// not one of names: a keystore on a medium with an erase wipes a storage that answers
+/// `Corrupt` (`FlashKeyStore::open`), and leaves one that answers `Failed` as it is. A
+/// device that says that no card is in it ([`BlockDevice::present`]) is a card that is not
+/// there: `Absent` to everything else, and nothing is asked of it.
 ///
 /// **What a loss of power can leave** (the promise of [`Storage::write`] is kept, and this
 /// is what is beside it). A file is written under a temporary name, with its whole content,
@@ -150,6 +154,32 @@ fn failed(error: FatError, io_error: bool) -> StorageError {
     }
 }
 
+/// The error of a mount, as the error of the card. The mount reads the device and looks at
+/// no name, so its two answers mean two things, and a keystore on a medium with an erase
+/// does two things with them (`FlashKeyStore::open` wipes a storage that answers
+/// [`StorageError::Corrupt`], #338; the review of #560, N3):
+///
+/// - [`fatfs::Error::CorruptedFileSystem`]: the device answered, and what it holds is not a
+///   volume that holds together (its boot sector; on FAT32, its FSInfo sector too). That is
+///   a corrupt card. The legacy reads the same bytes as `FR_NO_FILESYSTEM` (`check_fs`,
+///   `lib/oofatfs/ff.c:3083-3100`) and makes the volume anew (`init_flash_fs_part`,
+///   `ports/stm32/main.c:271-278`). `Corrupt`.
+/// - anything else: nothing is known of what the device holds. `Io` is a read or a seek
+///   that failed under the filesystem; the legacy reads that as `FR_DISK_ERR`, says
+///   `MPY: can't mount flash` and goes on without `/flash` (`ports/stm32/main.c:280-286`),
+///   formatting nothing it could not read. No other answer is one the mount can give
+///   through [`Stream`], which fills what it is asked for or fails (`UnexpectedEof`); the
+///   mount writes nothing (`WriteZero`, `NotEnoughSpace`) and asks for no name
+///   (`InvalidInput`, `NotFound`, `AlreadyExists`, `DirectoryIsNotEmpty`,
+///   `InvalidFileNameLength`, `UnsupportedFileNameCharacter`). They go the same way, and so
+///   does a variant a later `fatfs` adds (the enum is `#[non_exhaustive]`). `Failed`.
+fn unmounted(error: FatError) -> StorageError {
+    match error {
+        fatfs::Error::CorruptedFileSystem => StorageError::Corrupt,
+        other => StorageError::Failed(other.to_string()),
+    }
+}
+
 impl<B: BlockDevice> Fat<B> {
     /// The card on a device. Nothing is read from it here: a file that is not a volume is
     /// a card that cannot be used, and the first call on it says so.
@@ -163,7 +193,8 @@ impl<B: BlockDevice> Fat<B> {
     }
 
     /// Mounts the volume for one call. A device with no medium present answers `Absent`.
-    /// A device that is not a FAT volume is `Corrupt`, and nothing was changed on it.
+    /// A device that is not a FAT volume is `Corrupt`; a device that does not answer its
+    /// first read is `Failed` ([`unmounted`]). Nothing was changed on it in either case.
     /// The filesystem does not outlive the call: the device is borrowed for the mount
     /// ([`Tracked`]) and taken back when the call ends, so `Fat<B>` is `Send` whenever
     /// `B` is.
@@ -197,7 +228,7 @@ impl<B: BlockDevice> Fat<B> {
         });
         let fs = match FileSystem::new(stream, FsOptions::new()) {
             Ok(fs) => fs,
-            Err(_) => return Err(StorageError::Corrupt),
+            Err(error) => return Err(unmounted(error)),
         };
         let out = call(&fs);
         let io_error = fs

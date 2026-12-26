@@ -149,13 +149,18 @@ of `journey.py` give every loopback a flash of the run, so that their power cycl
 (`docs/research/experiments/2026-12-14-keystore-flash-loopback/`).
 Since slice S6-a (Refs #338) a wipe erases the medium under the keystore on the loopback:
 after the tenth wrong PIN, after the wipe of the user and after `!wipe`, nothing of what the
-keystore held is on the image. A wipe takes the files off and then erases the three sectors,
-making an empty volume in their place, so that a new PIN is chosen in the same run; `!wipe`
-leaves the image erased, as a chip never written. An image that is not a volume (a fill of
-bytes without order, a damaged boot sector) is erased and made anew at the start, which
-comes up as a device without a PIN. `loopback_keystore.rs` judges all of it byte for byte
-and with the DOS tools, at a loss of power in each erase too. The keystore of the firmware
-and the erase read on the bench are S6-b and S6-c.
+keystore held is on the image. A wipe erases the three sectors first and makes an empty
+volume in their place, so that a new PIN is chosen in the same run; since the review of #560
+no file is taken off one by one before the erase, so a loss of power in the wipe never
+leaves the bytes of the keystore on a volume that asks for no PIN, on a keystore that lies
+in the three sectors too. `!wipe` leaves the image erased, as a chip never written. An image
+that is not a volume (a fill of bytes without order, a damaged boot sector) is erased and
+made anew at the start, which comes up as a device without a PIN; a volume laid out as the
+legacy's `f_mkfs` lays one (one table, 512 entries in the root) mounts as the port's own
+does; and a device that does not answer when it is read is an error, which erases nothing
+(the review of #560; `rust/board/card/tests/card.rs`, `nor.rs`). `loopback_keystore.rs`
+judges all of it byte for byte and with the DOS tools, at a loss of power in each erase
+too. The keystore of the firmware and the erase read on the bench are S6-b and S6-c.
 
 The firmware reads codes through the scanner of the camera host (#57, the half that is
 software): a GM65 on USART6 (PG14 sends, PG9 receives, 115200 8N1) through `gm65-scanner`

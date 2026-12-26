@@ -139,40 +139,44 @@ impl<S: Storage, R: RandomBytes> FlashKeyStore<S, R> {
         Ok(Opened::Fresh)
     }
 
-    /// What a wipe leaves on the medium. The folder, and everything beside it in the
-    /// filesystem, is taken off first; then the storage is erased and an empty volume is made
-    /// in its place ([`Erased::Volume`]): `Ok(true)`, and nothing of the keystore stays in the
-    /// flash (#338, slice S6-a). The files go first and the erase follows, so that a storage
-    /// that cannot be erased is what it was before the erase was asked, the files off and the
-    /// bytes where they were: `Ok(false)`. An erase that was attempted and failed is the
-    /// error of the storage.
+    /// What a wipe leaves on the medium: the storage erased, and an empty volume made in its
+    /// place ([`Erased::Volume`]): `Ok(true)`, and nothing of the keystore, nor of anything
+    /// beside it in the filesystem, stays in the flash (#338, slice S6-a). **The erase is
+    /// asked first, and no file is taken off one by one before it** (the review of #560, N2).
+    /// Taken off first, the files left their bytes in the clusters of a volume that no
+    /// longer knew them, for as long as the erase had not come; a loss of power in that
+    /// time started a device without a PIN on a volume that still held them. Asked first,
+    /// the erase leaves a loss of power two things only: the keystore whole as it was
+    /// (nothing had begun), or a flash that is blank or is not a volume, which the next
+    /// start erases and makes anew ([`Self::fail_corrupt_and_wipe`]). Never a volume with
+    /// the bytes of the keystore on it and no PIN asked for them.
     ///
-    /// A loss of power between the two is the window of the wipe: a volume with some of its
-    /// files gone and nothing erased yet. It is never one that opens by the old PIN: a start
-    /// that finds a `pin` or a key file without its `secret` wipes again, and erases where it
-    /// can (`fail_corrupt_and_wipe`); one that finds the files all gone makes a keystore on
-    /// the volume as it is, and the bytes of the files taken off are then still in the
-    /// clusters the volume does not use. That last window is the time between the last file
-    /// taken off and the erase of the sector those bytes lie in: one erase where the keystore
-    /// is small, since its files are all in the first sector; three at most.
+    /// A storage that cannot be erased refuses ([`StorageError::cannot_erase`]) and changes
+    /// nothing: there, and there only, the folder and everything beside it are taken off as
+    /// before, the bytes staying in the medium: `Ok(false)`. An erase that was attempted and
+    /// failed is the error of the storage, and nothing else is done.
     fn wipe_media(&mut self) -> Result<bool, KeystoreError> {
-        let files = remove_tree(&mut self.storage, "");
         match self.storage.erase_media(Erased::Volume) {
-            Ok(()) => Ok(true),
-            Err(refused) if refused.is_cannot_erase() => match files {
-                Ok(()) | Err(StorageError::NotFound) => Ok(false),
-                Err(err) => Err(KeystoreError::Storage(err)),
-            },
-            Err(failed) => Err(KeystoreError::Storage(failed)),
+            Ok(()) => return Ok(true),
+            Err(refused) if refused.is_cannot_erase() => {}
+            Err(failed) => return Err(KeystoreError::Storage(failed)),
+        }
+        match remove_tree(&mut self.storage, "") {
+            Ok(()) | Err(StorageError::NotFound) => Ok(false),
+            Err(err) => Err(KeystoreError::Storage(err)),
         }
     }
 
     /// The keystore does not hold together: it is wiped, and where the medium could be erased
     /// a keystore without a PIN is made on the empty volume, so that the device starts as new
     /// and a PIN can be chosen in the same run. It is what the boot of the legacy does where
-    /// its flash does not mount: it makes a filesystem without a word
-    /// (`factory_reset_create_filesystem`, ports/stm32/main.c:235-242). Where the medium
-    /// cannot be erased, or the erase failed, the keystore stays wiped and closed.
+    /// its flash holds no filesystem: it makes one without a word (`FR_NO_FILESYSTEM`,
+    /// `init_flash_fs_part`, ports/stm32/main.c:271-278). Where the medium cannot be
+    /// erased, or the erase failed, the keystore stays wiped and closed. It is asked for a
+    /// storage that answered [`StorageError::Corrupt`], which is the device answering with
+    /// bytes that are no volume; one that did not answer answers [`StorageError::Failed`]
+    /// and is left alone, as the legacy formats nothing it could not read
+    /// (`ports/stm32/main.c:280-286`; the review of #560, N3).
     fn fail_corrupt_and_wipe(&mut self) -> Opened {
         if matches!(self.wipe_media(), Ok(true)) && self.create_fresh_keystore().is_err() {
             self.clear_memory();

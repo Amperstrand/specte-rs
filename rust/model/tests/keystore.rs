@@ -1200,3 +1200,269 @@ fn temporary_files_left_by_a_cut_are_taken_off_where_the_keystore_starts_fresh()
         .exists("keystore/reckless.abandon.tmp")
         .unwrap());
 }
+
+// ------------------------------------------------------------------------------------------------
+// S6-a2 of #338: the review of #560, N3 and N2, at the seam of the storage.
+// ------------------------------------------------------------------------------------------------
+
+/// A storage that answers every call but the erase with one error, and says what it was
+/// asked: a card behind a device that did not answer (the card of the port answers `Failed`
+/// for a read the device refused), or one whose bytes were read and are no volume
+/// (`Corrupt`). The erase answers `Ok`.
+struct Answering {
+    answer: StorageError,
+    asked: Vec<&'static str>,
+}
+
+impl Storage for Answering {
+    fn present(&mut self) -> bool {
+        true
+    }
+
+    fn list(&mut self) -> Result<Vec<Entry>, StorageError> {
+        self.asked.push("list");
+        Err(self.answer.clone())
+    }
+
+    fn list_dir(&mut self, _: &str) -> Result<Vec<Entry>, StorageError> {
+        self.asked.push("list_dir");
+        Err(self.answer.clone())
+    }
+
+    fn exists(&mut self, _: &str) -> Result<bool, StorageError> {
+        self.asked.push("exists");
+        Err(self.answer.clone())
+    }
+
+    fn read(&mut self, _: &str) -> Result<Vec<u8>, StorageError> {
+        self.asked.push("read");
+        Err(self.answer.clone())
+    }
+
+    fn write(&mut self, _: &str, _: &[u8]) -> Result<(), StorageError> {
+        self.asked.push("write");
+        Err(self.answer.clone())
+    }
+
+    fn remove(&mut self, _: &str) -> Result<(), StorageError> {
+        self.asked.push("remove");
+        Err(self.answer.clone())
+    }
+
+    fn erase_media(&mut self, _: Erased) -> Result<(), StorageError> {
+        self.asked.push("erase_media");
+        Ok(())
+    }
+}
+
+/// S6-a2 of #338 (the review of #560, N3): the start asks the storage for the folder of
+/// the keystore, and what the answer is decides what follows. `Corrupt`: the bytes were
+/// read, and make no volume the device can use; the storage is erased and a keystore
+/// without a PIN is made on it (G8 of the design). Any other error, `Failed` first: the
+/// device did not answer, and nothing is known of what it holds, so nothing is wiped: to
+/// wipe there would be to erase a keystore that may be whole, for a card pulled at the
+/// wrong moment. The legacy makes the same difference at its mount: `FR_NO_FILESYSTEM`
+/// formats, `FR_DISK_ERR` does not (`init_flash_fs_part`, ports/stm32/main.c:270-286).
+#[test]
+fn a_storage_that_does_not_answer_at_the_start_is_an_error_and_nothing_is_erased() {
+    // 1. the device did not answer: the error, and the erase is not asked
+    for answer in [
+        StorageError::Failed(String::from("IO error: the card did not answer")),
+        StorageError::Busy,
+    ] {
+        let mut ks = FlashKeyStore::new(
+            Answering {
+                answer: answer.clone(),
+                asked: Vec::new(),
+            },
+            FixedSeq::from(0x10),
+        );
+        assert_eq!(ks.open(), Err(KeystoreError::Storage(answer)));
+        assert_eq!(
+            ks.into_storage().asked,
+            ["list_dir"],
+            "nothing was erased, and no file was touched"
+        );
+    }
+
+    // and the keystore stays closed: it lists nothing, and wipes nothing
+    let mut ks = FlashKeyStore::new(
+        Answering {
+            answer: StorageError::Failed(String::from("IO error: the card did not answer")),
+            asked: Vec::new(),
+        },
+        FixedSeq::from(0x20),
+    );
+    assert_eq!(
+        ks.open(),
+        Err(KeystoreError::Storage(StorageError::Failed(String::from(
+            "IO error: the card did not answer"
+        ))))
+    );
+    assert_eq!(ks.files(), Err(KeystoreError::NotOpened));
+
+    // 2. the bytes were read, and are no volume: erased first, then a keystore without a
+    //    PIN is made (the stand-in refuses the write of its secret: the keystore stays
+    //    wiped, and closed to a PIN)
+    let mut ks = FlashKeyStore::new(
+        Answering {
+            answer: StorageError::Corrupt,
+            asked: Vec::new(),
+        },
+        FixedSeq::from(0x30),
+    );
+    assert_eq!(ks.open(), Ok(Opened::Corrupt));
+    assert_eq!(
+        ks.into_storage().asked,
+        ["list_dir", "erase_media", "write"],
+        "the erase is asked before anything is written on the volume"
+    );
+}
+
+/// What the medium behind a taped card answers the erase: a medium with an erase,
+/// everything gone at once; one without, the refusal of every card of the characterization;
+/// and one whose erase was attempted and failed, the medium between its two states.
+#[derive(Clone, Copy)]
+enum Medium {
+    Erased,
+    Refused,
+    Failed,
+}
+
+/// A card in memory behind a tape that says each call the keystore made of it.
+struct Taped {
+    card: MemoryCard,
+    medium: Medium,
+    tape: Vec<String>,
+}
+
+impl Storage for Taped {
+    fn present(&mut self) -> bool {
+        true
+    }
+
+    fn list(&mut self) -> Result<Vec<Entry>, StorageError> {
+        self.tape.push(String::from("list"));
+        self.card.list()
+    }
+
+    fn list_dir(&mut self, path: &str) -> Result<Vec<Entry>, StorageError> {
+        self.tape.push(format!("list_dir {path}"));
+        self.card.list_dir(path)
+    }
+
+    fn exists(&mut self, name: &str) -> Result<bool, StorageError> {
+        self.tape.push(format!("exists {name}"));
+        self.card.exists(name)
+    }
+
+    fn read(&mut self, name: &str) -> Result<Vec<u8>, StorageError> {
+        self.tape.push(format!("read {name}"));
+        self.card.read(name)
+    }
+
+    fn write(&mut self, name: &str, data: &[u8]) -> Result<(), StorageError> {
+        self.tape.push(format!("write {name}"));
+        self.card.write(name, data)
+    }
+
+    fn remove(&mut self, name: &str) -> Result<(), StorageError> {
+        self.tape.push(format!("remove {name}"));
+        self.card.remove(name)
+    }
+
+    fn erase_media(&mut self, erased: Erased) -> Result<(), StorageError> {
+        self.tape.push(format!("erase_media {erased:?}"));
+        match self.medium {
+            Medium::Erased => {
+                self.card = MemoryCard::new();
+                Ok(())
+            }
+            Medium::Refused => Err(StorageError::cannot_erase()),
+            Medium::Failed => Err(StorageError::Failed(String::from("the erase failed"))),
+        }
+    }
+}
+
+/// A keystore of the legacy's fixture on a card that holds a file beside it, behind a tape.
+fn taped(medium: Medium) -> Taped {
+    let mut card = golden_card();
+    card.write("Default.json", b"{}").unwrap();
+    Taped {
+        card,
+        medium,
+        tape: Vec::new(),
+    }
+}
+
+fn opens(ks: &mut FlashKeyStore<Taped, FixedSeq>) -> usize {
+    assert!(
+        matches!(ks.open(), Ok(Opened::Locked { left: 10, .. })),
+        "a keystore behind its PIN"
+    );
+    ks.storage_mut().tape.len()
+}
+
+/// S6-a2 of #338 (the review of #560, N2): the wipe asks the erase first. On a medium with
+/// an erase that is the whole of it: no file is listed, taken off or written before the
+/// medium is erased, so that a loss of power in the wipe never leaves the bytes of the
+/// keystore on a volume that does not ask for their PIN. Only where the medium refuses, for
+/// it has no erase, are the folder and everything beside it taken off one by one, as the
+/// wipe did before, the bytes staying in the medium. An erase that was attempted and failed
+/// is the error of the storage, and nothing else is done.
+#[test]
+fn the_wipe_asks_the_erase_first_and_takes_no_file_off_where_the_medium_is_erased() {
+    // 1. a medium with an erase: the erase is the whole of the wipe, behind a PIN or not
+    for opened in [true, false] {
+        let mut ks = FlashKeyStore::new(taped(Medium::Erased), FixedSeq::from(0x10));
+        let at = if opened { opens(&mut ks) } else { 0 };
+        assert_eq!(ks.wipe(), Ok(()), "opened: {opened}");
+        let mut card = ks.into_storage();
+        assert_eq!(
+            card.tape[at..],
+            [String::from("erase_media Volume")],
+            "opened: {opened}: nothing is listed, taken off or written before the erase"
+        );
+        assert_eq!(card.card.list(), Ok(vec![]), "opened: {opened}: nothing stays");
+    }
+
+    // 2. a medium without an erase: the refusal, then the files taken off one by one
+    let mut ks = FlashKeyStore::new(taped(Medium::Refused), FixedSeq::from(0x20));
+    let at = opens(&mut ks);
+    assert_eq!(ks.wipe(), Ok(()));
+    let mut card = ks.into_storage();
+    assert_eq!(
+        card.tape[at..],
+        [
+            "erase_media Volume",
+            "list",
+            "remove Default.json",
+            "list_dir keystore",
+            "remove keystore/enc_secret",
+            "remove keystore/pin",
+            "remove keystore/reckless.abandon",
+            "remove keystore/secret",
+            "remove keystore",
+        ],
+        "the refusal, then everything off"
+    );
+    assert_eq!(card.card.list(), Ok(vec![]));
+
+    // 3. an erase that failed: the error of the storage, and nothing else
+    let mut ks = FlashKeyStore::new(taped(Medium::Failed), FixedSeq::from(0x30));
+    let at = opens(&mut ks);
+    assert_eq!(
+        ks.wipe(),
+        Err(KeystoreError::Storage(StorageError::Failed(String::from(
+            "the erase failed"
+        ))))
+    );
+    let mut card = ks.into_storage();
+    assert_eq!(card.tape[at..], [String::from("erase_media Volume")]);
+    assert_eq!(
+        card.card.list().unwrap().len(),
+        2,
+        "the file beside the keystore and the folder of the keystore are still there"
+    );
+    assert_eq!(card.card.list_dir("keystore").unwrap().len(), 4);
+}
