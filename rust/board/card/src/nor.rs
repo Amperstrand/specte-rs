@@ -190,16 +190,20 @@ impl Display for NorError {
 
 /// What NOR flash can do: erase one sector (2, 3, or 4), program bytes, read.
 ///
-/// **A read answers nothing: it cannot say that the flash did not answer.** A [`NorCache`]
-/// over a `Sectors` that cannot read gives the filesystem whatever the buffer holds, and a
-/// buffer of zeros where the volume was is a boot sector that does not hold together:
-/// `Corrupt`, which a keystore on this medium wipes (`FlashKeyStore::open`; the review of
-/// #560, N3). So **a `Sectors` of the board must be able to say that a read failed**
-/// (S6-b): this trait answers `Result` from `read` before any `EmbassySectors` stands
-/// behind a keystore, and [`NorCache::read`] passes the failure on, so that [`Fat`] answers
-/// `Failed` for the call and erases nothing it could not read, as it does for every other
-/// device. Until then the image of the host is the only `Sectors`, and its reads stop the
-/// program (`ImageSectors::read`).
+/// **Today `read` cannot fail: it answers nothing, so it cannot say that the flash did not
+/// answer.** A [`NorCache`] over a `Sectors` whose read did not answer gives the filesystem
+/// whatever the buffer holds, and a buffer of zeros where the volume was is a boot sector
+/// that does not hold together: `Corrupt`, which a keystore on this medium wipes
+/// (`FlashKeyStore::open`; the review of #560, N3).
+///
+/// **What S6-b owes, before any `EmbassySectors` stands behind a keystore:** that this trait
+/// answers `Result` from `read`, and that [`NorCache::read`] passes the failure on, so that
+/// [`Fat`] answers `Failed` for the call and erases nothing it could not read, as it does
+/// for every other device. Neither is done: the signature below is as it was. Taken to the
+/// board as it is, a read the flash refused would come to the mount as a boot sector
+/// without `55 AA`, be read as "no volume", and the first start would erase the keystore of
+/// the legacy. Until then the image of the host is the only `Sectors`, and its reads stop
+/// the program (`ImageSectors::read`).
 pub trait Sectors {
     fn erase(&mut self, sector: u8) -> Result<(), NorError>;
     fn program(&mut self, address: u32, bytes: &[u8]) -> Result<(), NorError>;

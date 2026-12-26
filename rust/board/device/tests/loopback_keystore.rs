@@ -1371,11 +1371,7 @@ fn the_wipe_of_the_user_takes_the_keystore_off_and_leaves_the_card() {
         "a keystore with its PIN"
     );
     assert_eq!(keystore.wipe(), Ok(()));
-    let ops = keystore
-        .into_storage()
-        .into_device()
-        .into_inner()
-        .ops();
+    let ops = keystore.into_storage().into_device().into_inner().ops();
     assert_eq!(
         ops, 5,
         "the three sectors erased, and the empty volume made in the first: five erases and programs"
@@ -1795,9 +1791,7 @@ fn a_power_cut_in_the_middle_of_a_write_leaves_the_keystore_whole() {
         },
     );
     let seen = classes(&cuts);
-    eprintln!(
-        "the wipe, the power lost at each of its {total} erases and programs: {seen:?}"
-    );
+    eprintln!("the wipe, the power lost at each of its {total} erases and programs: {seen:?}");
     assert_eq!(
         total, 13,
         "the unlock (4), the three sectors erased, the empty volume made (2), and the keystore made anew (4)"
@@ -1816,17 +1810,26 @@ fn a_power_cut_in_the_middle_of_a_write_leaves_the_keystore_whole() {
     // the folder on the volume and the PIN asked for. Never a volume that holds the bytes
     // and does not know the folder: that was the window of the wipe, one stop wide.
     let held = what_the_keystore_holds(&with_pin, &scratch, PIN);
-    let mut windows = 0;
+    assert!(
+        still_on(&the(&with_pin), &held).is_some(),
+        "the control of the search: the image the wipe begins on holds a run of what is looked for"
+    );
+    let (mut found_on, mut windows) = (0, 0);
     for (cut, image, found) in &cuts {
         let Some(what) = still_on(&the(image), &held) else {
             continue;
         };
+        found_on += 1;
         if matches!(found, Kept::Locked { .. }) {
             continue;
         }
         windows += 1;
         eprintln!("the wipe, stop {cut}: the image holds {what}, and the seam finds {found:?}");
     }
+    assert!(
+        found_on > 0,
+        "the control of the search: the bytes of the keystore are found on the image of a stop; none found at all would let the count below pass for free"
+    );
     assert_eq!(
         windows, 0,
         "the wipe has no window: the bytes of the keystore that was there are never left on an image that asks for no PIN"
@@ -1928,18 +1931,12 @@ fn a_power_cut_inside_the_wipe_leaves_the_keystore_whole_or_the_flash_without_a_
     eprintln!("the unlock of a keystore in the three sectors: {unlock_ops} erases and programs");
     let held = what_the_keystore_holds(&wide, &scratch, PIN);
 
-    let (total, cuts) = every_cut(
-        &wide,
-        &scratch,
-        "wide-wipe",
-        wipe_by_the_user,
-        |device| {
-            device.enter(PIN);
-            device.press("Device settings");
-            device.press("Wipe the device");
-            device.press("Confirm");
-        },
-    );
+    let (total, cuts) = every_cut(&wide, &scratch, "wide-wipe", wipe_by_the_user, |device| {
+        device.enter(PIN);
+        device.press("Device settings");
+        device.press("Wipe the device");
+        device.press("Confirm");
+    });
     let seen = classes(&cuts);
     eprintln!(
         "the wipe of a keystore in the three sectors, the power lost at each of its {total} erases and programs ({} of the unlock, {} of the wipe): {seen:?}",
@@ -2037,11 +2034,7 @@ fn a_power_cut_inside_the_wipe_leaves_the_keystore_whole_or_the_flash_without_a_
                 assert_eq!(*found, Kept::Fresh, "{said}");
                 assert!(on.is_none() && is_a_volume(&raw), "{said}: {}", off());
                 fsck_is_clean(image);
-                assert_eq!(
-                    root(image),
-                    [(String::from("keystore"), true)],
-                    "{said}"
-                );
+                assert_eq!(root(image), [(String::from("keystore"), true)], "{said}");
                 assert_eq!(
                     names(&files(image, &scratch).expect("the folder of the new keystore")),
                     ["keystore/secret"],

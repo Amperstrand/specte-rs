@@ -1423,7 +1423,11 @@ fn the_wipe_asks_the_erase_first_and_takes_no_file_off_where_the_medium_is_erase
             [String::from("erase_media Volume")],
             "opened: {opened}: nothing is listed, taken off or written before the erase"
         );
-        assert_eq!(card.card.list(), Ok(vec![]), "opened: {opened}: nothing stays");
+        assert_eq!(
+            card.card.list(),
+            Ok(vec![]),
+            "opened: {opened}: nothing stays"
+        );
     }
 
     // 2. a medium without an erase: the refusal, then the files taken off one by one

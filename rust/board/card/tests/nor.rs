@@ -506,7 +506,7 @@ fn fat_over_nor_cache_survives_power_cut_at_every_op_and_passes_fsck() {
 }
 
 /// Holds to `f469-disco/micropython/ports/stm32/factoryreset.c:104-119`,
-/// `ports/stm32/main.c:235-242`, and Test R / T3:
+/// `init_flash_fs_part` (`ports/stm32/main.c:270-278`), and Test R / T3:
 /// an all-`0xFF` image formats a fresh FAT12 volume with no `keystore/` folder;
 /// a non-`0xFF` corrupted image is never silently formatted over and reports `Corrupt`.
 #[test]
@@ -723,7 +723,7 @@ fn flash_keystore_over_nor_flash_writes_golden_files_and_survives_reopen() {
     // 3. Reopen: Locked(10/10), wrong PIN persists 9/10, reopen sees 9/10, right PIN unlocks.
     let mut ks2 = FlashKeyStore::new(
         open_flash(ImageSectors::open(&img).expect("reopen")).expect("open"),
-        Noise(0xA0),
+        FixedSeq(0xA0),
     );
     assert_eq!(
         ks2.open(),
@@ -1176,9 +1176,14 @@ fn a_power_cut_in_the_erase_leaves_the_flash_as_it_was_without_a_volume_or_blank
 
 /// The files of the folder of the keystore on an image, as the card reads them.
 fn keystore_files(image: &Path) -> Vec<Vec<u8>> {
-    let mut card = Fat::new(NorCache::new(ImageSectors::open(image).expect("the image opens")));
+    let mut card = Fat::new(NorCache::new(
+        ImageSectors::open(image).expect("the image opens"),
+    ));
     let mut read = Vec::new();
-    for entry in card.list_dir("keystore").expect("the folder of the keystore") {
+    for entry in card
+        .list_dir("keystore")
+        .expect("the folder of the keystore")
+    {
         if !entry.directory {
             let path = format!("keystore/{}", entry.name);
             read.push(card.read(&path).expect("the file"));
@@ -1375,7 +1380,9 @@ fn the_wipe_asks_the_erase_first_and_a_cut_in_it_leaves_the_keystore_whole_or_no
             );
             assert_eq!(next.verify(PIN), Ok(Attempt::Verified), "stop {stop}");
             assert_eq!(
-                next.load_words("k63").expect("stop {stop}: the key").as_str(),
+                next.load_words("k63")
+                    .expect("stop {stop}: the key")
+                    .as_str(),
                 TEST_MNEMONIC
             );
             whole_stops.push(stop);
@@ -1392,7 +1399,10 @@ fn the_wipe_asks_the_erase_first_and_a_cut_in_it_leaves_the_keystore_whole_or_no
         );
         drop(card);
         if raw.iter().all(|&byte| byte == 0xFF) {
-            assert!(!on, "stop {stop}: a blank flash holds no byte of the keystore");
+            assert!(
+                !on,
+                "stop {stop}: a blank flash holds no byte of the keystore"
+            );
             blank_stops.push(stop);
         } else {
             assert!(
@@ -1413,7 +1423,11 @@ fn the_wipe_asks_the_erase_first_and_a_cut_in_it_leaves_the_keystore_whole_or_no
             Ok(Opened::Corrupt),
             "stop {stop}: the start after erases and makes anew"
         );
-        assert_eq!(next.files(), Ok(vec![]), "stop {stop}: a device without a key");
+        assert_eq!(
+            next.files(),
+            Ok(vec![]),
+            "stop {stop}: a device without a key"
+        );
         drop(next);
         let after = fs::read(&img).expect("the image after the start");
         assert!(
@@ -1433,38 +1447,139 @@ fn the_wipe_asks_the_erase_first_and_a_cut_in_it_leaves_the_keystore_whole_or_no
         [2, 3],
         "the bytes of the sectors the erase had not reached are on a flash that is no volume"
     );
-    assert_eq!(blank_stops, [4, 5], "the three sectors erased, and the first erase of the volume");
+    assert_eq!(
+        blank_stops,
+        [4, 5],
+        "the three sectors erased, and the first erase of the volume"
+    );
 
     let _ = fs::remove_dir_all(&dir);
 }
 
-/// The files the factory reset of the legacy writes on the new volume, as it writes them
-/// (`ports/stm32/factoryreset.c:37-53` and `:60-73`; the board has USB,
-/// `boards/STM32F469DISC/mpconfigboard.h:16`, so all four). The file of the driver,
+/// The files the factory reset of the legacy writes on the new volume, as it writes them:
+/// the arrays `fresh_boot_py` (`ports/stm32/factoryreset.c:37-49`), `fresh_main_py`
+/// (`:51-52`) and `fresh_readme_txt` (`:60-71`), one line of the C to one line here. The
+/// board has USB (`boards/STM32F469DISC/mpconfigboard.h:16`), so the two lines of `boot.py`
+/// under `MICROPY_HW_ENABLE_USB` are in, as is `README.txt`; the fourth file, of the driver,
 /// `pybcdc.inf`, is made at the build (`genhdr/pybcdc_inf.h`) and is not in the tree: it is
 /// not here.
-const LEGACY_BOOT_PY: &[u8] = b"# boot.py -- run on boot-up\r\n\
-# can run arbitrary Python, but best to keep it minimal\r\n\
-\r\n\
-import machine\r\n\
-import pyb\r\n\
-pyb.country('US') # ISO 3166-1 Alpha-2 code, eg US, GB, DE, AU\r\n\
-#pyb.main('main.py') # main script to run after this one\r\n\
-#pyb.usb_mode('VCP+MSC') # act as a serial and a storage device\r\n\
-#pyb.usb_mode('VCP+HID') # act as a serial device and a mouse\r\n";
+///
+/// `boot.py` and `README.txt` are `concat!`, one literal to a line of the C, and not byte
+/// strings with a `\` at the end of each line: there a `\` takes with it whatever spaces
+/// begin the next line, and the first form of `README.txt` so lost the nine spaces that
+/// begin five of its lines (519 bytes for 528; the review of #562). `main.py` is one line:
+/// a byte string. The test holds the three against the source of the legacy where a
+/// checkout of it is named ([`what_the_legacy_writes_of_the_factory`]). Byte for byte on
+/// 2026-12-26 at `fa39eb7f`, the commit the spec names, with `f469-disco` at `6388913b`
+/// and its `micropython` at `6bdf1b69`; and the same file in the oracle of the gate
+/// (`ada1de27`, `728f6335`).
+const LEGACY_BOOT_PY: &[u8] = concat!(
+    "# boot.py -- run on boot-up\r\n",
+    "# can run arbitrary Python, but best to keep it minimal\r\n",
+    "\r\n",
+    "import machine\r\n",
+    "import pyb\r\n",
+    "pyb.country('US') # ISO 3166-1 Alpha-2 code, eg US, GB, DE, AU\r\n",
+    "#pyb.main('main.py') # main script to run after this one\r\n",
+    "#pyb.usb_mode('VCP+MSC') # act as a serial and a storage device\r\n",
+    "#pyb.usb_mode('VCP+HID') # act as a serial device and a mouse\r\n",
+)
+.as_bytes();
 const LEGACY_MAIN_PY: &[u8] = b"# main.py -- put your code here!\r\n";
-const LEGACY_README_TXT: &[u8] = b"This is a MicroPython board\r\n\
-\r\n\
-You can get started right away by writing your Python code in 'main.py'.\r\n\
-\r\n\
-For a serial prompt:\r\n\
- - Windows: you need to go to 'Device manager', right click on the unknown device,\r\n\
-   then update the driver software, using the 'pybcdc.inf' file found on this drive.\r\n\
-   Then use a terminal program like Hyperterminal or putty.\r\n\
- - Mac OS X: use the command: screen /dev/tty.usbmodem*\r\n\
- - Linux: use the command: screen /dev/ttyACM0\r\n\
-\r\n\
-Please visit http://micropython.org/help/ for further help.\r\n";
+const LEGACY_README_TXT: &[u8] = concat!(
+    "This is a MicroPython board\r\n",
+    "\r\n",
+    "You can get started right away by writing your Python code in 'main.py'.\r\n",
+    "\r\n",
+    "For a serial prompt:\r\n",
+    " - Windows: you need to go to 'Device manager', right click on the unknown device,\r\n",
+    "   then update the driver software, using the 'pybcdc.inf' file found on this drive.\r\n",
+    "   Then use a terminal program like Hyperterminal or putty.\r\n",
+    " - Mac OS X: use the command: screen /dev/tty.usbmodem*\r\n",
+    " - Linux: use the command: screen /dev/ttyACM0\r\n",
+    "\r\n",
+    "Please visit http://micropython.org/help/ for further help.\r\n",
+)
+.as_bytes();
+
+/// The bytes an array of strings of C holds, `static const char NAME[] = "…" "…";`: its
+/// literals as the compiler reads them, the lines of the preprocessor among them passed
+/// over. `\r`, `\n`, `\t`, `\\`, `\"` and `\'` are the escapes it reads; the test stops on
+/// any other.
+fn c_strings(source: &str, array: &str) -> Vec<u8> {
+    let head = format!("static const char {array}[] =");
+    let mut rest = source
+        .split_once(&head)
+        .unwrap_or_else(|| panic!("the legacy declares no array {array}"))
+        .1;
+    let mut bytes = Vec::new();
+    loop {
+        rest = rest.trim_start_matches([' ', '\t', '\r', '\n']);
+        let mut chars = rest.chars();
+        match chars.next() {
+            Some(';') => return bytes,
+            Some('"') => {
+                rest = chars.as_str();
+                loop {
+                    let mut chars = rest.chars();
+                    match chars.next() {
+                        Some('"') => {
+                            rest = chars.as_str();
+                            break;
+                        }
+                        Some('\\') => {
+                            let escaped = chars
+                                .next()
+                                .unwrap_or_else(|| panic!("{array} ends in an escape"));
+                            rest = chars.as_str();
+                            bytes.push(match escaped {
+                                'n' => b'\n',
+                                'r' => b'\r',
+                                't' => b'\t',
+                                '\\' => b'\\',
+                                '"' => b'"',
+                                '\'' => b'\'',
+                                other => panic!("{array}: an escape not read here, \\{other}"),
+                            });
+                        }
+                        Some(character) => {
+                            rest = chars.as_str();
+                            let mut buffer = [0u8; 4];
+                            bytes.extend_from_slice(character.encode_utf8(&mut buffer).as_bytes());
+                        }
+                        None => panic!("{array} is not closed"),
+                    }
+                }
+            }
+            // a line of the preprocessor, or the include of the file of the driver
+            Some(_) => rest = rest.split_once('\n').map_or("", |(_, after)| after),
+            None => panic!("{array} is not ended"),
+        }
+    }
+}
+
+/// What the legacy writes in the files of the factory, read from its source when
+/// `SPECTER_LEGACY_ROOT` names a checkout of it (its
+/// `f469-disco/micropython/ports/stm32/factoryreset.c`): each under the name it is written
+/// to, with its bytes ([`c_strings`]). No path of this host is written in the test; `None`
+/// where no checkout is named, or the file is not there.
+fn what_the_legacy_writes_of_the_factory() -> Option<Vec<(&'static str, Vec<u8>)>> {
+    let root = std::env::var_os("SPECTER_LEGACY_ROOT")?;
+    let source = fs::read_to_string(
+        Path::new(&root).join("f469-disco/micropython/ports/stm32/factoryreset.c"),
+    )
+    .ok()?;
+    Some(
+        [
+            ("boot.py", "fresh_boot_py"),
+            ("main.py", "fresh_main_py"),
+            ("README.txt", "fresh_readme_txt"),
+        ]
+        .into_iter()
+        .map(|(file, array)| (file, c_strings(&source, array)))
+        .collect(),
+    )
+}
 
 const LEGACY_SECRET: &[u8] =
     include_bytes!("../../../model/tests/keystore-of-the-legacy/keystore/secret");
@@ -1565,12 +1680,42 @@ fn listed_by_the_tools(image: &Path) -> Vec<(String, bool, u32)> {
 /// of the fixture, and nothing of it is erased. For the port's `Corrupt` is what a keystore
 /// on this medium wipes (`FlashKeyStore::open`), and it must not be said of the volume of
 /// the legacy.
+///
+/// The files of the factory are held against what the legacy writes before anything is put
+/// on the volume: against its source where `SPECTER_LEGACY_ROOT` names a checkout of it
+/// ([`what_the_legacy_writes_of_the_factory`]; the test says in its output where none is),
+/// and always against the sizes the C gives them.
 #[test]
 fn the_volume_the_legacy_makes_mounts_and_opens_the_keystore_of_the_legacy() {
     let dir = scratch("legacy_volume");
     let img = dir.join("legacy.bin");
     let made = the_volume_the_legacy_makes();
     fs::write(&img, &made).expect("the image");
+
+    // the files of the factory are the bytes of the legacy: `sizeof(fresh_…) - 1` each
+    assert_eq!(
+        [
+            ("boot.py", LEGACY_BOOT_PY.len()),
+            ("main.py", LEGACY_MAIN_PY.len()),
+            ("README.txt", LEGACY_README_TXT.len()),
+        ],
+        [("boot.py", 366), ("main.py", 34), ("README.txt", 528)],
+        "the sizes the arrays of ports/stm32/factoryreset.c have"
+    );
+    match what_the_legacy_writes_of_the_factory() {
+        Some(written) => assert_eq!(
+            written,
+            [
+                ("boot.py", LEGACY_BOOT_PY.to_vec()),
+                ("main.py", LEGACY_MAIN_PY.to_vec()),
+                ("README.txt", LEGACY_README_TXT.to_vec()),
+            ],
+            "the files of the factory are not the bytes the legacy writes"
+        ),
+        None => eprintln!(
+            "the files of the factory were held against nothing: SPECTER_LEGACY_ROOT names no checkout with factoryreset.c"
+        ),
+    }
 
     // what it says of itself, and what the DOS tools make of it. `fsck.fat` has one thing to
     // say of the volume the legacy makes, and it is the legacy's own: `f_setlabel` keeps the
@@ -1584,9 +1729,11 @@ fn the_volume_the_legacy_makes_mounts_and_opens_the_keystore_of_the_legacy() {
     );
     let fsck_first = what_fsck_says(&img);
     assert!(
-        fsck_first.iter().any(|line| line.contains(
+        fsck_first.iter().any(|line| {
+            line.contains(
             "no label in boot sector, but there is volume label 'PYBFLASH' stored in root directory"
-        )),
+        )
+        }),
         "{fsck_first:?}"
     );
     let mounted = FileSystem::new(
@@ -1614,7 +1761,8 @@ fn the_volume_the_legacy_makes_mounts_and_opens_the_keystore_of_the_legacy() {
     let mut card = Fat::new(NorCache::new(ImageSectors::open(&img).expect("open")));
     card.write("boot.py", LEGACY_BOOT_PY).expect("written");
     card.write("main.py", LEGACY_MAIN_PY).expect("written");
-    card.write("README.txt", LEGACY_README_TXT).expect("written");
+    card.write("README.txt", LEGACY_README_TXT)
+        .expect("written");
     for (name, bytes) in [
         ("keystore/secret", LEGACY_SECRET),
         ("keystore/pin", LEGACY_PIN_FILE),
@@ -1647,7 +1795,11 @@ fn the_volume_the_legacy_makes_mounts_and_opens_the_keystore_of_the_legacy() {
         assert!(read.status.success(), "{}", said(&read));
         assert_eq!(read.stdout, bytes, "{name}");
     }
-    assert_eq!(what_fsck_says(&img), fsck_first, "after the files were written through the card");
+    assert_eq!(
+        what_fsck_says(&img),
+        fsck_first,
+        "after the files were written through the card"
+    );
 
     // the keystore of the legacy opens on it, by the PIN of the fixture, and the key loads
     let mut keystore = FlashKeyStore::new(
@@ -1668,11 +1820,7 @@ fn the_volume_the_legacy_makes_mounts_and_opens_the_keystore_of_the_legacy() {
         TEST_MNEMONIC
     );
     assert_eq!(keystore.save_words("second", TEST_MNEMONIC), Ok(()));
-    let ops = keystore
-        .into_storage()
-        .into_device()
-        .into_inner()
-        .ops();
+    let ops = keystore.into_storage().into_device().into_inner().ops();
     assert!(
         ops > 0,
         "the PIN and the second key were written: {ops} erases and programs"
@@ -1682,7 +1830,11 @@ fn the_volume_the_legacy_makes_mounts_and_opens_the_keystore_of_the_legacy() {
     // boot sector as it was written, one FAT and 512 root entries; the name of the volume
     // in the first entry of the root; the file of the factory where the card put it
     let after = fs::read(&img).expect("the image after");
-    assert_eq!(&after[..BLOCK], &made[..BLOCK], "the boot sector of the legacy");
+    assert_eq!(
+        &after[..BLOCK],
+        &made[..BLOCK],
+        "the boot sector of the legacy"
+    );
     assert_eq!(after[16], 1, "one FAT");
     assert_eq!(word(&after, 17), 512, "512 root entries");
     assert_eq!(files_begin_at(&after), 34 * BLOCK);
@@ -1695,7 +1847,11 @@ fn the_volume_the_legacy_makes_mounts_and_opens_the_keystore_of_the_legacy() {
         after.windows(16).any(|at| at == &LEGACY_BOOT_PY[..16]),
         "the file of the factory is still on the image"
     );
-    assert_eq!(what_fsck_says(&img), fsck_first, "after the keystore wrote on it");
+    assert_eq!(
+        what_fsck_says(&img),
+        fsck_first,
+        "after the keystore wrote on it"
+    );
 
     // the volume the port makes on the same sectors, for the difference: 11 sectors before
     // the first cluster, and 181 clusters

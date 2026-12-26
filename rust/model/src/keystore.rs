@@ -201,7 +201,9 @@ pub trait KeyStore: Send {
     /// a chip that never was written. It is `platform.wipe` of the legacy (src/platform.py:360-387):
     /// the files of its filesystems deleted, the internal flash written over with random
     /// bytes, and the board restarted, where what does not mount is made anew
-    /// (ports/stm32/main.c:235-242); here the erase stands for the random bytes. A keystore
+    /// (`init_flash_fs_part`, ports/stm32/main.c:270-278, the way of the F469DISC;
+    /// `init_flash_fs`, `:235-242`, is the way of a board without
+    /// `MICROPY_HW_BDEV2_IOCTL`); here the erase stands for the random bytes. A keystore
     /// that keeps nothing has nothing to erase.
     fn erase_media(&mut self) -> Result<(), KeystoreError> {
         self.wipe()
