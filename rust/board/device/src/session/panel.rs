@@ -124,6 +124,29 @@ impl Session {
         self.screen.areas.iter().any(|a| a.masked)
     }
 
+    /// What the device says of the buttons of a screen: the buttons of the state, then the
+    /// keys of its keypad in the order they stand on it, each marked a key. The legacy's trace
+    /// lists the keys of a keyboard among the buttons the same way ("keyboard (btnm) keys
+    /// behave like buttons for the user", hil/trace_board.py:465-473): the word `Back` of
+    /// the derivation pad is a control a user has, as a button is. A key with no name is
+    /// not said. The keys are the snapshot's own ([`Snapshot::keys`]), never those of the
+    /// screen the panel holds: a screen on the way to another is told and not drawn
+    /// ([`Session::told`]).
+    fn said_buttons(snap: &Snapshot) -> Vec<serde_json::Value> {
+        let mut out: Vec<serde_json::Value> = snap
+            .buttons
+            .iter()
+            .map(|b| json!({"text": b.text, "value": b.value}))
+            .collect();
+        out.extend(
+            snap.keys
+                .iter()
+                .filter(|k| !k.is_empty())
+                .map(|k| json!({"text": k, "value": null, "key": true})),
+        );
+        out
+    }
+
     pub(super) fn screen_event(&self, snap: &Snapshot) -> String {
         json!({
             "event": "screen",
@@ -134,7 +157,7 @@ impl Session {
             "note": snap.note,
             "message": snap.message,
             "labels": snap.labels,
-            "buttons": snap.buttons.iter().map(|b| json!({"text": b.text, "value": b.value})).collect::<Vec<_>>(),
+            "buttons": Self::said_buttons(snap),
             "popup": snap.popup,
         })
         .to_string()

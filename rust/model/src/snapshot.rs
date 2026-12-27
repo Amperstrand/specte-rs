@@ -29,6 +29,10 @@ pub struct Snapshot {
     pub message: String,
     pub labels: Vec<String>,
     pub buttons: Vec<Button>,
+    /// the keys of the keypad of the screen, in the order they stand on it; nothing where the
+    /// screen has no keypad. They are not buttons ([`Snapshot::buttons`]): nothing of the
+    /// layout takes them, and what the device says of its screen marks them as keys
+    pub keys: Vec<String>,
     pub popup: bool,
     pub state: String,
 }
