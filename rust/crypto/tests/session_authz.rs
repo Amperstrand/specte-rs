@@ -759,3 +759,24 @@ fn locked_wallet_refuses_wallet_mutations_saved_export_and_sign() {
         Err(String::from("error: Nothing to sign"))
     );
 }
+
+/// The prompt of a message signature shows the text the legacy shows, and nothing else
+/// (src/apps/signmessage/signmessage.py:63-72): a message that is text, between two rules;
+/// one that is not, as `Hex message:` with its hex. The spec said both shapes in one
+/// string, and the screen showed the second as a note at the end of the first.
+#[test]
+fn the_prompt_of_a_message_signature_shows_the_text_of_the_legacy() {
+    for (request, shown) in [
+        (
+            "signmessage m/0/1 ascii:hello",
+            "Message:\n\n__________________________________\nhello\n__________________________________",
+        ),
+        ("signmessage m/0/1 base64:AP8A", "Hex message:\n\n00ff00"),
+    ] {
+        let mut model = at(Place::Unlocked, &real, clock);
+        let first = model.host_begin(request).expect("the prompt opens");
+        assert_eq!(first.state, "prompt.signmessage");
+        assert_eq!(first.message, shown, "{request}");
+        assert_eq!(model.snapshot().message, shown, "{request}");
+    }
+}

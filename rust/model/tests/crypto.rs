@@ -109,9 +109,11 @@ impl Crypto for Fake {
         if self.refuses_message {
             return Err("error: Not my fingerprint".into());
         }
+        // the text whole, between the rules of the screen, as the wallet gives it
         Ok(ShownMessage {
             path: "m/0/1".into(),
-            message: "hello".into(),
+            message: "Message:\n\n__________________________________\nhello\n__________________________________"
+                .into(),
         })
     }
     fn xpub_export(&self, derivation: &str, network: &str) -> Result<Option<ShownXpub>, String> {
@@ -1028,15 +1030,17 @@ fn the_prompt_of_a_message_signature_shows_the_message() {
         .expect("a screen");
     assert_eq!(first.state, "prompt.signmessage");
     assert_eq!(first.title, "Sign message with private key at m/0/1?");
-    assert!(
-        first.message.contains(
-            "__________________________________\nhello\n__________________________________"
-        ),
-        "{}",
-        first.message
+    // the text of the legacy and nothing else: the state shows what the wallet gives
+    assert_eq!(
+        first.message,
+        "Message:\n\n__________________________________\nhello\n__________________________________"
     );
     assert_eq!(model.str_var("path"), "m/0/1");
-    assert_eq!(model.str_var("message"), "hello");
+    // the wallet gives the text whole, between the rules of the screen, as the legacy shows it
+    assert_eq!(
+        model.str_var("message"),
+        "Message:\n\n__________________________________\nhello\n__________________________________"
+    );
     assert_eq!(
         log.so_far().last().map(String::as_str),
         Some("show 73c5da0a/0/1 ascii:hello regtest")
