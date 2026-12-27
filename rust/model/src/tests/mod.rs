@@ -21,6 +21,7 @@ mod one_request;
 #[cfg(test)]
 mod qr_codes;
 #[cfg(test)]
+mod wallet_address_line;
 mod wallet_screens;
 #[cfg(test)]
 mod widgets;

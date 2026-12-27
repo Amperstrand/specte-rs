@@ -455,10 +455,40 @@ fn lookup(key: &str, vars: &BTreeMap<String, Var>, spec: &Spec) -> String {
             "test" | "regtest" | "signet" | "liquidtestnet" | "elementsregtest" => "1".to_string(),
             _ => "0".to_string(),
         },
+        // the address of the screen of a wallet as the legacy writes it: in groups of six
+        // letters, four to a line (`format_addr(addr, words=4)`, src/apps/wallets/screens.py:20)
+        "address grouped by 6" => format_addr(
+            &vars.get("address").map(|v| v.as_str()).unwrap_or_default(),
+            6,
+            4,
+        ),
         _ => match vars.get(key) {
             Some(Var::Str(s)) => s.clone(),
             Some(v) if !v.as_str().is_empty() => v.as_str(),
             _ => format!("{{{{{}}}}}", key),
         },
     }
+}
+
+/// An address as the legacy writes it on the screen of a wallet: in groups of `letters`
+/// characters, `words` groups to a line, the last group and the last line padded with spaces to
+/// their length (`separate` and `format_addr`, src/gui/common.py:195-210). Nothing for no address.
+pub fn format_addr(addr: &str, letters: usize, words: usize) -> String {
+    fn separate(text: &str, letters: usize, separator: &str) -> String {
+        let chars: Vec<char> = text.chars().collect();
+        let mut out = chars
+            .chunks(letters.max(1))
+            .map(|group| group.iter().collect::<String>())
+            .collect::<Vec<_>>()
+            .join(separator);
+        let rest = chars.len() % letters.max(1);
+        if rest > 0 {
+            out.push_str(&" ".repeat(letters.max(1) - rest));
+        }
+        out
+    }
+    if addr.is_empty() {
+        return String::new();
+    }
+    separate(&separate(addr, letters, " "), words * (letters + 1), "\n")
 }

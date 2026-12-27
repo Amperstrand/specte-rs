@@ -26978,7 +26978,7 @@
       48
      ],
      "role": "message",
-     "style": "roboto_mono_22",
+     "style": "mono",
      "text": "{{address grouped by 6}}",
      "type": "label"
     },
@@ -27568,6 +27568,12 @@
     "align": "center",
     "color": "#8B9AA5",
     "font": "roboto_mono_16",
+    "width": 440
+   },
+   "mono": {
+    "align": "center",
+    "color": "#FFFFFF",
+    "font": "roboto_mono_22",
     "width": 440
    },
    "small": {
