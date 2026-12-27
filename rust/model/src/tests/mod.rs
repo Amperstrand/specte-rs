@@ -9,6 +9,8 @@ mod guards;
 #[cfg(test)]
 mod host_requests;
 #[cfg(test)]
+mod host_settings;
+#[cfg(test)]
 mod input_screens;
 #[cfg(test)]
 mod keypad_order;

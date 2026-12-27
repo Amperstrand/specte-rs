@@ -23,6 +23,10 @@ pub struct State {
     pub buttons: Vec<String>,
     #[serde(default)]
     pub with_cancel: bool,
+    /// The controls of a screen of settings (`HostSettings(controls)`,
+    /// src/gui/screens/settings.py:6-22): each a `label` and a `hint`, and one switch.
+    #[serde(default)]
+    pub controls: Vec<J>,
 }
 
 #[derive(Deserialize, Clone, Debug, PartialEq)]

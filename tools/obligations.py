@@ -1031,6 +1031,10 @@ def build(root: Path = ROOT) -> OrderedDict:
     switches = spec["theme"].get("layout", {}).get("switches", {})
     screens_path, view_model = root / "spec" / "screens.json", root / VIEW_MODEL
     plain_row = cite_anchor(root, VIEW_MODEL, find_line(view_model, 'let plain_row = '), 'let plain_row = ', symbols)
+    # A label row repeated over the controls of a state is drawn by the view model, once per
+    # control, with the label or the hint the state lists for it (the loop of the controls in
+    # rust/model/src/lib.rs): none is owed for it.
+    find_line(view_model, 'let control_text = ')
     templates = spec["screens"]["screens"]
     begins = sorted(find_line(screens_path, quoted(t) + ': {') for t in templates)
     for tpl, template in templates.items():
@@ -1041,7 +1045,7 @@ def build(root: Path = ROOT) -> OrderedDict:
         for i, w in enumerate(widgets):
             nxt = widgets[i + 1] if i + 1 < len(widgets) else {}
             caption = nxt.get("type") == "sw" and switches.get(tpl, {}).get(nxt.get("role"), {}).get("label")
-            if w.get("type") == "label" and w.get("role") not in DRAWN_ROLES and not caption:
+            if w.get("type") == "label" and w.get("role") not in DRAWN_ROLES and w.get("repeat") != "controls" and not caption:
                 out.append(entry("renderer", f"UI.{tpl}.row.{slug(w.get('role'))}",
                                  f"a label row the view model never draws: `{tpl}`, role `{w.get('role')}`", evidence=[at, plain_row], kind="row"))
         of_template = {s for s, st in states.items() if st.get("screen") == tpl}

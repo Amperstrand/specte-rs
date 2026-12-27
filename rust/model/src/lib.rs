@@ -1165,19 +1165,39 @@ fn widgets_of(
         );
         let [x, y, ww, h] = box_of(w);
         let pitch = w["pitch"].as_i64().unwrap_or(0);
+        // the label and the hint of a control are the ones the state lists for it
+        // (`add_label(control["label"])`, `control.get("hint")`, src/gui/screens/settings.py:15-21);
+        // the argument of the toggle is said where the state lists none
+        let control_text = |field: &str, i: usize, argued: &str| {
+            spec.states
+                .get(&snap.state)
+                .and_then(|st| st.controls.get(i))
+                .and_then(|control| control.get(field))
+                .and_then(J::as_str)
+                .filter(|text| !text.is_empty())
+                .map(|text| template(text, &model.vars, spec))
+                .unwrap_or_else(|| argued.to_string())
+        };
         for (i, (row, text)) in controls.iter().enumerate() {
             let y = y + i as i64 * pitch;
             match s(w, "type").as_str() {
-                "label" => push_label(
-                    &mut out,
-                    x,
-                    y,
-                    ww,
-                    h,
-                    text,
-                    w["style"].as_str().unwrap_or("body"),
-                    false,
-                ),
+                "label" => {
+                    let field = if role_of(w) == "control_hint" {
+                        "hint"
+                    } else {
+                        "label"
+                    };
+                    push_label(
+                        &mut out,
+                        x,
+                        y,
+                        ww,
+                        h,
+                        &control_text(field, i, text),
+                        w["style"].as_str().unwrap_or("body"),
+                        false,
+                    )
+                }
                 "sw" => out.switches.push(SwVm {
                     x,
                     y,

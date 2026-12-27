@@ -541,7 +541,10 @@
             440,
             36
           ],
-          "text": "{{hint}}"
+          "text": "{{hint}}",
+          "repeat": "controls",
+          "pitch": 140,
+          "note": "one per control, the hint under its label (add_label(control.get(\"hint\", \"\"), y + 30), src/gui/screens/settings.py:18-23); without the repeat no state met the row, and it was never drawn"
         },
         {
           "role": "switch",

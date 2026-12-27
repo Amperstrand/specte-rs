@@ -106,7 +106,7 @@ def make(root: Path) -> None:
                                "answers": {"hush: abc": {"verdict": "ok", "answer": "quiet"}}})
     put(root, "docs/research/registry.json", {"follow_up": ["EXP-ONE"]})
     put(root, "rust/board/firmware/src/main.rs", FIRMWARE)
-    put(root, "rust/model/src/lib.rs", "fn draw() {\n    let plain_row = 1;\n}\n")
+    put(root, "rust/model/src/lib.rs", "fn draw() {\n    let plain_row = 1;\n    let control_text = 1;\n}\n")
     put(root, "rust/model/src/crypto.rs", "// a command the spec gives no example for gets `success`: the rule of its table\n")
     put(root, "python/specter_harness/keywords.py", "SIGNED-PSBT-PLACEHOLDER = \"!\"\n")
     put(root, "rust/crypto/src/lib.rs", "pub fn refused(reason: &str) {}\n")
@@ -463,6 +463,21 @@ class ATreeMadeForTheTest(unittest.TestCase):
         # the view model serves a toggle by a click on `toggle` too
         flows(self.root, [{"from": "boot", "do": "click", "arg": "toggle", "to": "away"}])
         self.assertEqual([e["id"] for e in ob.build(self.root)["obligations"] if e.get("kind") == "input"], ["UI.other.input.toggle-switch"])
+
+    def test_a_label_row_repeated_over_the_controls_is_not_owed(self) -> None:
+        # the view model draws a label row repeated over the controls of a state, once per control,
+        # with the label or the hint the state lists for it: nothing is owed for it; a row of a label
+        # that is not repeated is owed still
+        put(self.root, "spec/screens.json", {"screens": {"setting": {"widgets": [
+            {"type": "label", "role": "control_label", "text": "{{label}}", "repeat": "controls"},
+            {"type": "label", "role": "control_hint", "text": "{{hint}}", "repeat": "controls"},
+            {"type": "label", "role": "alone", "text": "{{hint}}"}], "inputs": []}}})
+        owed = [e["id"] for e in ob.build(self.root)["obligations"] if e["category"] == "renderer"]
+        self.assertEqual(owed, ["UI.setting.row.alone"])
+        # the tree is asked for the line of the rule: without it nothing is taken as drawn
+        put(self.root, "rust/model/src/lib.rs", "fn draw() {\n    let plain_row = 1;\n}\n")
+        with self.assertRaises(ob.Refused):
+            ob.build(self.root)
 
     def test_the_tool_asks_itself_whether_it_can_read_back_what_it_cites(self) -> None:
         # a state with a dot of its own: the transition's key is cited as the spec writes it, not slugged
