@@ -435,3 +435,21 @@ fn a_submitted_pin_does_not_stay_in_the_entry() {
     assert_eq!(vm.areas[0].text, "");
     assert_eq!(model.str_var("pin_input"), "");
 }
+
+#[test]
+fn the_alert_of_a_stored_key_and_the_prompt_of_an_existing_file_say_the_name_of_the_seed() {
+    // the name the user typed is kept in `seed name` (the `text` transition of `storage.name`),
+    // and the two screens that show it name that variable: they named `{{name}}`, which
+    // nothing set, and the screen showed the placeholder as written
+    // (src/keystore/flash.py:77,342: `%s` of the name the user typed)
+    let (mut model, _) = vm_of("storage.name");
+    model.set("seed name", Var::Str("My key".into()));
+    let shown = model
+        .act(&Action::Click("\u{F00C} Done".into()))
+        .expect("the key is stored");
+    assert_eq!(shown.state, "alert.key_stored");
+    assert_eq!(shown.message, "Your key is stored now.\n\nName: My key");
+    let (mut model, _) = vm_of("prompt.file_exists");
+    model.set("seed name", Var::Str("My key".into()));
+    assert_eq!(model.snapshot().title, "\n\nFile already exists: My key\n");
+}
