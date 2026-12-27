@@ -150,6 +150,7 @@ fn overwrite_prompt() -> State {
         menu: None,
         buttons: vec!["Cancel".into(), "Confirm".into()],
         with_cancel: false,
+        controls: vec![],
     }
 }
 

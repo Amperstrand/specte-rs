@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py#find=SIGNED-PSBT-PLACEHOLDER",
  "counts": {
-  "not_waived": 370,
-  "open": 360,
+  "not_waived": 368,
+  "open": 358,
   "in_course": 10,
   "waived": 0,
   "by_category": {
@@ -31,8 +31,8 @@
     "waived": 0
    },
    "renderer": {
-    "total": 16,
-    "open": 15,
+    "total": 14,
+    "open": 13,
     "in_course": 1,
     "waived": 0
    },
@@ -886,13 +886,11 @@
    "n": 31
   },
   {
-   "title": "the 13 label rows the view model never draws: draw them, or take them out of the template",
+   "title": "the 11 label rows the view model never draws: draw them, or take them out of the template",
    "closes": [
     "UI.menu.row.section",
     "UI.prompt.row.icon",
     "UI.prompt.row.warning",
-    "UI.host_settings.row.control_label",
-    "UI.host_settings.row.control_hint",
     "UI.input.row.warning",
     "UI.pin.row.subtitle",
     "UI.pin.row.words",
@@ -11926,46 +11924,6 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec#screen.prompt",
-    "rust#specte-model::widgets_of"
-   ],
-   "kind": "row"
-  },
-  {
-   "id": "UI.host_settings.row.control_label",
-   "category": "renderer",
-   "title": "a label row the view model never draws: `host_settings`, role `control_label`",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "loopback",
-    "board"
-   ],
-   "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
-   "dependencies": [],
-   "source": "an interaction or a row the view model does not have",
-   "evidence": [
-    "spec#screen.host_settings",
-    "rust#specte-model::widgets_of"
-   ],
-   "kind": "row"
-  },
-  {
-   "id": "UI.host_settings.row.control_hint",
-   "category": "renderer",
-   "title": "a label row the view model never draws: `host_settings`, role `control_hint`",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "loopback",
-    "board"
-   ],
-   "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
-   "dependencies": [],
-   "source": "an interaction or a row the view model does not have",
-   "evidence": [
-    "spec#screen.host_settings",
     "rust#specte-model::widgets_of"
    ],
    "kind": "row"
