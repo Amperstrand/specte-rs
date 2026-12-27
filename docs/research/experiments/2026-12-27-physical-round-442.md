@@ -1,35 +1,36 @@
-# One physical round for the six parity fixes of #442 (runbook)
+# One physical round for the eight parity fixes of #442 (runbook)
 
-Written 2026-12-27, 14:25 CET, at `main` `00b52a6c`. Lane: parity remediation (ops #318).
-Issues: #442, #569, #570, #571, #572, #573, #574. **A plan, not a record: no hardware was taken
-for it.** It was not run when it was written.
+Written 2026-12-27, 14:25 CET, at `main` `00b52a6c`, and changed at 17:20 CET for #576 and #577.
+Lane: parity remediation (ops #318). Issues: #442, #569, #570, #571, #572, #573, #574, #576, #577.
+**A plan, not a record: no hardware was taken for it.** It was not run when it was written.
 
 ## Why one round
 
-Six pull requests close seven of the ten P0 visual causes of #442 (526 of the 660 screens the
-campaign found). Each was proven the same way: a test of the model that fails on the tree before,
-a test of the panel's pixels on the host, and the gate on its union with `main`. The six were
-merged on one branch (`parity/remediation-442`, `ceb3c395`) and proven there again; what the
-campaign's comparison said on that branch is on the session's record (ops #318).
+Eight pull requests close nine of the ten P0 visual causes of #442 (533 of the 660 screens the
+campaign found; the tenth is an artifact of the simulator of the legacy). Each was proven the same
+way: a test of the model that fails on the tree before, a test of the panel's pixels on the host,
+and the gate on its union with `main`. The eight were merged on one branch
+(`parity/remediation-442`, `98cb2416`) and proven there again; what the campaign's comparison
+said on that branch is on #442.
 
 None of that is the panel. The board is tier D (`docs/verification.md`), and the last run of the
-stories there is of 2026-12-10. One sitting on the board judges the six together, so the owner
-lands them with one round behind them instead of six.
+stories there is of 2026-12-10. One sitting on the board judges the eight together, so the owner
+lands them with one round behind them instead of eight.
 
 ## What the round is and is not
 
 - It judges. It lands nothing (D-10, ops #291): the owner decides before and after.
 - It is by hand, owner-gated, on the bench host (`ai-legion-small`), on the board of the lab
   place `f469-specter-film` (the STM32F469I-DISCO).
-- It is one image, one seat, six checks, one record. A check that cannot be reached for a reason
+- It is one image, one seat, eight checks, one record. A check that cannot be reached for a reason
   of the bench is SKIP, with the reason; SKIP is not FAIL and not PASS.
 
 ## Before the seat
 
 1. **Which commit.** The image is built of a commit, never of a working tree. Two ways:
-   - after the six land: the commit of `main` that holds them all;
-   - before they land: `parity/remediation-442` on `origin`, the six merged (the lane left it at
-     `ceb3c395`; its resolution of the conflicts is recorded on ops #318).
+   - after the eight land: the commit of `main` that holds them all;
+   - before they land: `parity/remediation-442` on `origin`, the eight merged (the lane left it at
+     `98cb2416`; its resolution of the conflicts is recorded on ops #318).
 2. **The image**, once, with the paths fixed: `python3 rust/board/tools/build_image.py
    --checkout <a tree at that commit>` gives `build/board-image/specte-board.bin`, `image.json`
    and `IMAGE <json>` on the last line. Write the SHA-256 and the commit in the record. The sizes
@@ -45,9 +46,11 @@ lands them with one round behind them instead of six.
    | #572 alone | +32 | |
    | #573 alone | -88 | |
    | #574 alone | +2,864 | |
+   | #576 alone | +760 | |
+   | #577 alone | +1,080 | |
+   | the eight merged (`98cb2416`) | 1,535,884 | +7,400 |
 
-   The image of the merged tree was not measured when this was written: measure it before the
-   round and add the line.
+   The line of the merged tree was measured at 17:08 CET on 2026-12-27, in release, the same way.
 3. **The seat**, under a signed name, with an entry on the seats board:
    `specte-rs#parity-20261227~est=1h~physical-round-442`. The worker reads the flash of the board
    whole before it writes (`/opt/bench/backups/` of the bench host): what ran before can be
@@ -137,22 +140,47 @@ no key, so the words are given again for a check that needs one. `!wipe` starts 
 - **Fails if**: a hint is missing, drawn over the switch under it, or said where the state lists
   none.
 
+### 7. The word `Back` among the keys of the derivation pad (#576, cause `K-controls-derivation-input-missing-e5c9d1`)
+
+- **Steps**: with a key loaded from the words: menu, `Master public keys`, `Enter custom
+  derivation`; then press the key `Back` of the pad.
+- **The panel**: the keypad of sixteen keys, the word `Back` the thirteenth; the press leaves the
+  screen.
+- **The console**: `{"cmd":"screen"}` lists the keys after the buttons, each `"key": true`, and
+  `{"text": "Back", "value": null, "key": true}` among them.
+- **Before**: `buttons: []` on the console; the key was drawn and worked.
+- **Fails if**: `Back` is not in the list, a key is said as a button (no `"key": true`), the keys
+  of a pad are listed on a screen that has none (the menu after a PIN), or the press does nothing.
+
+### 8. The lines of the confirmation of a signature (#577, cause `K-field-transaction-amount-562e1f`)
+
+- **Steps**: with a key loaded from the words: the host asks for the signature of a transaction
+  (the PSBT of the recorded example, `example_psbt()` of `rust/crypto/tests/recorded.rs`); on the
+  screen, the switch of the details; then Cancel.
+- **The panel**: the summary: `0.10000000 tBTC to`, the address in groups of six, `Fee: 11139
+  satoshi (0.11%)`; with the switch on, `1 INPUT`, the input, `2 OUTPUTS`, the change output, the
+  payment.
+- **The console**: `labels` carries the lines of both pages, the address as the legacy writes it
+  (`"bcrt1q 9sf2z3 x74jfv \ndcm7ez jld4sh crs9k8 \n4yew26 2e"`, padded to its lines).
+- **Before**: `labels: ["Show detailed information"]`; the lines were drawn.
+- **The wire**: as for check 5; with no way to send a request the check is SKIP, with that reason.
+- **Not a FAIL**: one amount more than the simulator of the legacy lists (the change output,
+  `0.88986887 tBTC`): the legacy device draws that line too.
+
 ## The record
 
 One note under `docs/research/experiments/`, in the form of the notes of the rounds before it
 (`2026-12-08-the-generated-tier-on-the-board.md`): the image (commit, SHA-256, `!identity`), the
-seat, and for each of the six PASS, FAIL or SKIP with the two readings and the step. A FAIL goes
+seat, and for each of the eight PASS, FAIL or SKIP with the two readings and the step. A FAIL goes
 to the pull request of its fix with the two readings; it does not close the cause. The record is
 the evidence for tier D that each PR's body says was not run.
 
 ## What the round does not cover
 
-- The five screens of the keypad's `Back` (cause `K-controls-derivation-input-missing-e5c9d1`):
-  not fixed. The spec has the key; the device does not list it among its buttons where the legacy's
-  simulator does, and a tap on it must work before it is listed.
-- The two screens of the amount on the transaction confirmation (cause
-  `K-field-transaction-amount-562e1f`): not fixed. The port draws the screen; its `labels` say
-  none of its lines where the legacy's simulator lists them all.
+- The two screens of the transaction confirmation, which the comparison still reads as critical
+  after #577: the device says one amount more than the simulator of the legacy lists (the change
+  output on the page of the details, a line the legacy device draws too). Not a difference of the
+  port; a question for the owner of the tool (#272).
 - The five screens of `Receiving address` (cause `K-text-missing-wallet-address-receiving-df22ed`):
   an artifact of the legacy simulator's label registry (it keeps the text a label was made with),
   not a difference of the port.
