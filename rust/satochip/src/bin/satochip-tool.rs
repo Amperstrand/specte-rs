@@ -2,7 +2,7 @@
 //! setting a card up, putting a seed on it, wiping it, changing and unblocking the PIN. It
 //! is also a relay (`serve`): the device on a host reaches the card through a socket.
 //!
-//!     satochip-tool [--reader NAME | --sim HOST:PORT] status
+//!     satochip-tool [--reader NAME | --sim HOST:PORT | --socket PATH] status [--json]
 //!     satochip-tool setup --pin 1234 --puk 1234567890123456 --mnemonic "abandon ... about"
 //!     satochip-tool info --pin 1234
 //!     satochip-tool xpub --pin 1234 --path m/84h/0h/0h [--testnet]
@@ -13,6 +13,11 @@
 //!     satochip-tool reset-seed --pin 1234
 //!     satochip-tool factory-reset --yes
 //!     satochip-tool serve --socket /run/satochip.sock
+//!
+//! `status --json` answers one line of JSON and nothing else: the reader and the ATR as
+//! pcscd gave them (`null` for a card reached otherwise), then what `GET STATUS` said. It
+//! is for a tool that reads the slot (`rust/board/tools/jcslot/`), and is written by hand:
+//! nine fields of numbers and two strings are less than a dependency of the tool on serde.
 
 use std::process::ExitCode;
 
@@ -20,7 +25,7 @@ use secp256k1::{ecdsa::Signature, Message, Secp256k1};
 use specte_satochip::pcsc::PcscCard;
 use specte_satochip::sim::SimCard;
 use specte_satochip::unix;
-use specte_satochip::{Error, Satochip};
+use specte_satochip::{Error, Satochip, Status};
 use specte_smartcard::CardTransport;
 use specte_wallet::{key::HdKey, mnemonic, network::Network, path, slip132};
 
@@ -74,7 +79,7 @@ struct Args {
 impl Args {
     fn parse(argv: &[String]) -> Result<(Option<String>, Option<&str>, Self), Error> {
         // the command stands anywhere among the options
-        const FLAGS: [&str; 3] = ["yes", "testnet", "slip132"];
+        const FLAGS: [&str; 4] = ["yes", "testnet", "slip132", "json"];
         let mut reader = None;
         let mut command = None;
         let mut values = Vec::new();
@@ -136,21 +141,113 @@ impl Args {
 type Card = Box<dyn CardTransport>;
 type Client = Satochip<Card, Random>;
 
-fn open(reader: Option<&str>, sim: Option<&str>, socket: Option<&str>) -> Result<Client, Error> {
+/// The card the tool took, as `open` found it: a line for the user, and for a card behind
+/// pcscd its reader and the ATR pcscd gave at the connect.
+struct Taken {
+    said: String,
+    reader: Option<String>,
+    atr: Option<Vec<u8>>,
+}
+
+impl Taken {
+    fn said(line: String) -> Self {
+        Taken {
+            said: line,
+            reader: None,
+            atr: None,
+        }
+    }
+}
+
+fn open(
+    reader: Option<&str>,
+    sim: Option<&str>,
+    socket: Option<&str>,
+) -> Result<(Client, Taken), Error> {
     if let Some(path) = socket {
         let card = unix::UnixCard::connect(path)
             .map_err(|_| specte_smartcard::TransportError::CardAbsent)?;
-        println!("socket: {path}");
-        return Ok(Satochip::new(Box::new(card), Random));
+        return Ok((
+            Satochip::new(Box::new(card), Random),
+            Taken::said(format!("socket: {path}")),
+        ));
     }
     if let Some(address) = sim {
         let card = SimCard::connect(address)?;
-        println!("simulator: {}", card.address());
-        return Ok(Satochip::new(Box::new(card), Random));
+        let taken = Taken::said(format!("simulator: {}", card.address()));
+        return Ok((Satochip::new(Box::new(card), Random), taken));
     }
     let card = PcscCard::open(reader)?;
-    println!("reader: {}", card.reader());
-    Ok(Satochip::new(Box::new(card), Random))
+    let atr = card.atr().ok();
+    let name = card.reader();
+    let taken = Taken {
+        said: format!("reader: {name}"),
+        reader: Some(name),
+        atr,
+    };
+    Ok((Satochip::new(Box::new(card), Random), taken))
+}
+
+/// A string of JSON: the two characters JSON escapes, and a control character as `uXXXX`.
+fn json_string(text: &str) -> String {
+    let mut out = String::from("\"");
+    for ch in text.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            control if (control as u32) < 0x20 => {
+                out.push_str(&format!("\\u{:04x}", control as u32))
+            }
+            other => out.push(other),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// A JSON object from its fields in order: a name as written, a value as given (a string
+/// already through [`json_string`], a number, `null`).
+fn object(fields: &[(&str, String)]) -> String {
+    let joined = fields
+        .iter()
+        .map(|(name, value)| format!("{}:{}", json_string(name), value))
+        .collect::<Vec<_>>()
+        .join(",");
+    format!("{{{joined}}}")
+}
+
+/// The line of `status --json`: the reader and the ATR, then what `GET STATUS` said.
+fn status_json(taken: &Taken, status: &Status) -> String {
+    let reader = taken
+        .reader
+        .as_deref()
+        .map(json_string)
+        .unwrap_or_else(|| "null".to_string());
+    let atr = taken
+        .atr
+        .as_deref()
+        .map(|atr| json_string(&hex(atr)))
+        .unwrap_or_else(|| "null".to_string());
+    object(&[
+        ("reader", reader),
+        ("atr", atr),
+        (
+            "protocol",
+            format!("[{},{}]", status.protocol.0, status.protocol.1),
+        ),
+        (
+            "applet",
+            format!("[{},{}]", status.applet.0, status.applet.1),
+        ),
+        ("pin_tries", status.pin_tries.to_string()),
+        ("puk_tries", status.puk_tries.to_string()),
+        ("needs_2fa", status.needs_2fa.to_string()),
+        ("seeded", status.seeded.to_string()),
+        ("setup_done", status.setup_done.to_string()),
+    ])
 }
 
 /// The key of the card at a path as an extended key in base58: the card is asked for the
@@ -288,13 +385,22 @@ fn run() -> Result<(), Error> {
             .map_err(|error| use_error(format!("the relay failed: {error}")))?;
         return Ok(());
     }
-    let mut client = open(reader.as_deref(), args.get("sim"), args.get("socket"))?;
+    let (mut client, taken) = open(reader.as_deref(), args.get("sim"), args.get("socket"))?;
+    // `status --json` is one line and nothing before it
+    let json = command == "status" && args.has("json");
+    if !json {
+        println!("{}", taken.said);
+    }
     let pin = |args: &Args| args.need("pin").map(|pin| pin.as_bytes().to_vec());
     let puk = |args: &Args| args.need("puk").map(|puk| puk.as_bytes().to_vec());
     match command {
         "status" => {
             let status = client.detect()?;
-            println!("status: {status}");
+            if json {
+                println!("{}", status_json(&taken, &status));
+            } else {
+                println!("status: {status}");
+            }
         }
         "info" => info(&mut client, &args)?,
         "setup" => {
@@ -441,5 +547,106 @@ fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => fail(error),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const CARD_OF_THE_BENCH: [u8; 12] = [
+        0x00, 0x0E, 0x00, 0x02, 0x05, 0x03, 0x05, 0x03, 0x00, 0x01, 0x01, 0x01,
+    ];
+    // a fresh install of v0.16-0.2 (the card of the F469): what `GET STATUS` answered
+    const FRESH_0_16: [u8; 12] = [
+        0x00, 0x10, 0x00, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01,
+    ];
+    // the Gemalto of the bench with the applet v0.14-0.2: what pcscd said of it
+    const ATR: [u8; 15] = [
+        0x3B, 0xD5, 0x18, 0xFF, 0x81, 0x91, 0xFE, 0x1F, 0xC3, 0x80, 0x73, 0xC8, 0x21, 0x10, 0x0A,
+    ];
+
+    #[test]
+    fn a_json_string_escapes_what_json_escapes_and_nothing_more() {
+        assert_eq!(json_string("SatochipSim 00 00"), "\"SatochipSim 00 00\"");
+        assert_eq!(
+            json_string("Gemalto PC Twin Reader (BCF852F0) 00 00"),
+            "\"Gemalto PC Twin Reader (BCF852F0) 00 00\""
+        );
+        assert_eq!(
+            json_string("a\"b\\c\n\r\t\u{1}é"),
+            "\"a\\\"b\\\\c\\n\\r\\t\\u0001é\""
+        );
+        assert_eq!(json_string(""), "\"\"");
+    }
+
+    #[test]
+    fn the_status_of_the_card_of_the_bench_is_one_line_of_json() {
+        let status = Status::parse(&CARD_OF_THE_BENCH).unwrap();
+        let taken = Taken {
+            said: String::new(),
+            reader: Some("Gemalto PC Twin Reader (BCF852F0) 00 00".to_string()),
+            atr: Some(ATR.to_vec()),
+        };
+        let line = status_json(&taken, &status);
+        assert_eq!(line.lines().count(), 1);
+        let value: serde_json::Value = serde_json::from_str(&line).unwrap();
+        assert_eq!(value["reader"], "Gemalto PC Twin Reader (BCF852F0) 00 00");
+        assert_eq!(value["atr"], "3bd518ff8191fe1fc38073c821100a");
+        assert_eq!(value["protocol"], serde_json::json!([0, 14]));
+        assert_eq!(value["applet"], serde_json::json!([0, 2]));
+        assert_eq!(value["pin_tries"], 5);
+        assert_eq!(value["puk_tries"], 3);
+        assert_eq!(value["needs_2fa"], false);
+        assert_eq!(value["seeded"], true);
+        assert_eq!(value["setup_done"], true);
+        assert_eq!(
+            line,
+            "{\"reader\":\"Gemalto PC Twin Reader (BCF852F0) 00 00\",\"atr\":\"3bd518ff8191fe1fc38073c821100a\",\
+             \"protocol\":[0,14],\"applet\":[0,2],\"pin_tries\":5,\"puk_tries\":3,\"needs_2fa\":false,\
+             \"seeded\":true,\"setup_done\":true}"
+        );
+    }
+
+    #[test]
+    fn a_card_taken_otherwise_has_no_reader_and_no_atr() {
+        let status = Status::parse(&FRESH_0_16).unwrap();
+        let line = status_json(
+            &Taken::said("socket: /tmp/satochip.sock".to_string()),
+            &status,
+        );
+        let value: serde_json::Value = serde_json::from_str(&line).unwrap();
+        assert!(value["reader"].is_null());
+        assert!(value["atr"].is_null());
+        assert_eq!(value["protocol"], serde_json::json!([0, 16]));
+        assert_eq!(value["applet"], serde_json::json!([0, 2]));
+        assert_eq!(
+            (value["pin_tries"].as_u64(), value["puk_tries"].as_u64()),
+            (Some(0), Some(0))
+        );
+        assert_eq!(value["seeded"], false);
+        assert_eq!(value["setup_done"], false);
+    }
+
+    /// The command line read, with the command owned: the words of the test live one statement.
+    fn parsed(list: &[&str]) -> (Option<String>, Option<String>, Args) {
+        let argv = list.iter().map(|word| word.to_string()).collect::<Vec<_>>();
+        let (reader, command, args) = Args::parse(&argv).unwrap();
+        (reader, command.map(str::to_string), args)
+    }
+
+    #[test]
+    fn json_is_a_flag_wherever_it_stands() {
+        let (_, command, args) = parsed(&["status", "--json"]);
+        assert_eq!(command.as_deref(), Some("status"));
+        assert!(args.has("json") && !args.has("yes"));
+        let (reader, command, args) = parsed(&["--json", "--reader", "SatochipSim", "status"]);
+        assert_eq!(reader.as_deref(), Some("SatochipSim"));
+        assert_eq!(command.as_deref(), Some("status"));
+        assert!(args.has("json"));
+        // the value of another option is not taken for the flag, as before
+        let (_, _, args) = parsed(&["xpub", "--path", "--json"]);
+        assert_eq!(args.get("path"), Some("--json"));
+        assert!(!args.has("json"));
     }
 }
