@@ -682,9 +682,14 @@ fn label_row_reads_text_from_compiled_spec_for_any_template_and_keeps_role_var_f
         ]),
     );
     let warn = warn_model.snapshot();
+    // the policy, the address in groups of six letters, and the warning
     assert_eq!(
         warn.labels,
-        ["Native Segwit, single key", "Address beyond gap limit"]
+        [
+            "Native Segwit, single key",
+            format_addr("bcrt1qexample", 6, 4).as_str(),
+            "Address beyond gap limit"
+        ]
     );
     let warn_vm = snapshot_widgets(&warn_model.spec, &warn_model, &warn);
     assert!(
