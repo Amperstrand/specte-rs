@@ -2090,9 +2090,9 @@ fn a_flash_that_does_not_answer_at_the_start_is_an_error_and_erases_no_keystore(
         );
     }
 
-    // 4. The flash answers again: the keystore of the legacy is whole on it, by its PIN
-    let img = dir.join("again.bin");
-    fs::copy(&base, &img).expect("copy");
+    // 4. The flash answers again, on the image it did not answer at the last read of the
+    //    start: the keystore of the legacy is whole on it, and opens by its PIN
+    let img = dir.join(format!("deaf-{reads}.bin"));
     let mut ks = FlashKeyStore::new(
         Fat::new(NorCache::new(ImageSectors::open(&img).expect("open"))),
         FixedSeq(0x50),
@@ -2165,15 +2165,24 @@ fn a_flash_that_does_not_answer_at_the_start_is_an_error_and_erases_no_keystore(
     fs::copy(&base, &img).expect("copy");
     let mut deaf = Deaf::new(ImageSectors::open(&img).expect("open"), 1);
     let mut cache = NorCache::new(&mut deaf);
-    let shown = cache.write(100, &[0x11u8; BLOCK]);
     assert_eq!(
-        shown,
+        cache.write(100, &[0x11u8; BLOCK]),
         Err(NorError::Io(String::from("the flash did not answer")))
     );
-    assert!(!cache.is_dirty(), "nothing is held in the cache");
+    // the cache holds nothing, clean or dirty: a read of the block asks the flash again
+    let mut block = [0xA5u8; BLOCK];
+    assert_eq!(
+        cache.read(100, &mut block),
+        Err(NorError::Io(String::from("the flash did not answer"))),
+        "nothing is held in the cache: the flash is asked again"
+    );
     cache.release();
     drop(cache);
-    assert_eq!((deaf.reads, deaf.erases, deaf.programs), (1, 0, 0));
+    assert_eq!(
+        (deaf.reads, deaf.erases, deaf.programs),
+        (2, 0, 0),
+        "two reads asked, and nothing written"
+    );
     assert_eq!(
         fs::read(&img).expect("the image after"),
         before,

@@ -160,12 +160,12 @@ legacy's `f_mkfs` lays one (one table, 512 entries in the root) mounts as the po
 does; and a device that does not answer when it is read is an error, which erases nothing
 (the review of #560; `rust/board/card/tests/card.rs`, `nor.rs`). The flash itself can say
 it since the first prerequisite of S6-b (Refs #338): `Sectors::read` answers a `Result`,
-and a start on a flash that does not answer, at any read of it, is an error that changes no
-byte, where before the unread buffer came to the mount as a boot sector of zeros and the
-start erased the keystore of the legacy (`rust/board/card/tests/nor.rs`).
-`loopback_keystore.rs` judges all of it byte for byte and with the DOS tools, at a loss of
-power in each erase too. The keystore of the firmware and the erase read on the bench are
-S6-b and S6-c.
+and a start that opens a keystore, on a flash that does not answer at any read of it, is an
+error that changes no byte: where before, a device that did not answer could only leave its
+buffer as it was, the mount read a boot sector of zeros, and the start erased the keystore
+of the legacy (`rust/board/card/tests/nor.rs`). `loopback_keystore.rs` judges all of it
+byte for byte and with the DOS tools, at a loss of power in each erase too. The keystore of
+the firmware and the erase read on the bench are S6-b and S6-c.
 
 The firmware reads codes through the scanner of the camera host (#57, the half that is
 software): a GM65 on USART6 (PG14 sends, PG9 receives, 115200 8N1) through `gm65-scanner`
