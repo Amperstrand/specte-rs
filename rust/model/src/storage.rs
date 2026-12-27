@@ -40,24 +40,20 @@ pub enum StorageError {
     Busy,
     /// The card failed in another way; the text says how.
     Failed(String),
+    /// The card has no erase to give ([`Storage::erase_media`]): a file image of a card on a
+    /// host, or a stand-in. Nothing was changed by the call that is answered so. It is a
+    /// refusal and not a failure: an erase that was attempted and failed is
+    /// [`StorageError::Failed`], with how.
+    ///
+    /// A variant, not a text. Until the second prerequisite of S6-b (#338) the refusal was
+    /// `Failed` with one text, and the wipe of a keystore knew it at the seam by its words
+    /// (`FlashKeyStore::wipe_media`): an erase that failed and said the same words was
+    /// taken for the refusal, and the wipe answered `Ok` with the bytes of the keystore
+    /// still in a medium that has an erase.
+    CannotErase,
 }
 
-/// The text of [`StorageError::cannot_erase`], in one place for the two that answer it.
-const CANNOT_ERASE: &str = "this card cannot be erased";
-
 impl StorageError {
-    /// The refusal of a card that has no erase to give: a file image of a card on a host, or
-    /// a stand-in. Nothing was changed by the call that is answered so. An erase that was
-    /// attempted and failed is [`StorageError::Failed`] with another text.
-    pub fn cannot_erase() -> StorageError {
-        StorageError::Failed(String::from(CANNOT_ERASE))
-    }
-
-    /// Whether this says that the card cannot be erased ([`StorageError::cannot_erase`]).
-    pub fn is_cannot_erase(&self) -> bool {
-        matches!(self, StorageError::Failed(text) if text == CANNOT_ERASE)
-    }
-
     /// The name of the kind, as the journal and the tests print it.
     pub fn name(&self) -> &'static str {
         match self {
@@ -67,6 +63,7 @@ impl StorageError {
             StorageError::NotFound => "not found",
             StorageError::Busy => "busy",
             StorageError::Failed(_) => "failed",
+            StorageError::CannotErase => "cannot erase",
         }
     }
 }
@@ -75,6 +72,7 @@ impl core::fmt::Display for StorageError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
             StorageError::Failed(text) => write!(f, "the card failed: {text}"),
+            StorageError::CannotErase => f.write_str("the card cannot be erased"),
             other => write!(
                 f,
                 "the card is {}",
@@ -84,7 +82,7 @@ impl core::fmt::Display for StorageError {
                     StorageError::NoRoom => "full",
                     StorageError::NotFound => "missing the file",
                     StorageError::Busy => "in use",
-                    StorageError::Failed(_) => unreachable!(),
+                    StorageError::Failed(_) | StorageError::CannotErase => unreachable!(),
                 }
             ),
         }
@@ -184,12 +182,12 @@ pub trait Storage: Send {
     /// once the medium is as asked, so that the next call finds a volume ([`Erased::Volume`])
     /// or no filesystem at all ([`Erased::Blank`], which the next start formats). Only a
     /// device with an erase behind the card answers `Ok`: every other card answers
-    /// [`StorageError::cannot_erase`] and is not changed; a card that is not there answers
+    /// [`StorageError::CannotErase`] and is not changed; a card that is not there answers
     /// [`StorageError::Absent`]; and an erase that failed answers [`StorageError::Failed`]
     /// with how, the medium then being between its two states.
     fn erase_media(&mut self, erased: Erased) -> Result<(), StorageError> {
         let _ = erased;
-        Err(StorageError::cannot_erase())
+        Err(StorageError::CannotErase)
     }
     /// The answers so far that no filesystem took, one line each (see [`Fallback`]);
     /// empty behind a card that is a filesystem. `std` only: a device does not carry the
@@ -643,6 +641,11 @@ mod tests {
                 StorageError::Failed(String::from("EIO")),
                 "failed",
                 "the card failed: EIO",
+            ),
+            (
+                StorageError::CannotErase,
+                "cannot erase",
+                "the card cannot be erased",
             ),
         ];
         for (error, name, said) in errors {

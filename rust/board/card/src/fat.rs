@@ -130,7 +130,7 @@ impl<B: BlockDevice> BlockDevice for Tracked<'_, B> {
 /// volume mounted. Where the device has an erase (the NOR flash of the board,
 /// `crate::nor::NorCache`) nothing of any file stays in the medium, and the card is what
 /// [`Erased`] says. Where it has none (a file image of a card on a host) the call is refused
-/// with [`StorageError::cannot_erase`] and the card is not changed. A file removed is only
+/// with [`StorageError::CannotErase`] and the card is not changed. A file removed is only
 /// unlisted: its bytes stay in the medium until the card is erased, which is what the wipe of
 /// a keystore asks for where it can (#338, slice S6-a).
 ///
@@ -462,7 +462,7 @@ impl<B: BlockDevice + Send> Storage for Fat<B> {
         match self.device.erase_media(erased) {
             Some(Ok(())) => Ok(()),
             Some(Err(error)) => Err(StorageError::Failed(format!("{error:?}"))),
-            None => Err(StorageError::cannot_erase()),
+            None => Err(StorageError::CannotErase),
         }
     }
 }

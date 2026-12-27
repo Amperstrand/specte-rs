@@ -762,15 +762,15 @@ fn a_fresh_or_erased_flash_is_a_fresh_device() {
 #[test]
 fn a_storage_that_cannot_be_erased_refuses_and_the_wipe_stands_for_the_erase() {
     let mut card = MemoryCard::new();
-    let refused = card.erase_media(Erased::Volume);
-    assert!(
-        matches!(&refused, Err(StorageError::Failed(_))) && refused.unwrap_err().is_cannot_erase(),
+    assert_eq!(
+        card.erase_media(Erased::Volume),
+        Err(StorageError::CannotErase),
         "a card in RAM cannot be erased, and says so"
     );
-    assert!(card
-        .erase_media(Erased::Blank)
-        .unwrap_err()
-        .is_cannot_erase());
+    assert_eq!(
+        card.erase_media(Erased::Blank),
+        Err(StorageError::CannotErase)
+    );
 
     // the factory reset of the console: the files off, and nothing refused
     let mut ks = FlashKeyStore::new(golden_card(), FixedSeq::from(0xD0));
@@ -1321,12 +1321,15 @@ fn a_storage_that_does_not_answer_at_the_start_is_an_error_and_nothing_is_erased
 
 /// What the medium behind a taped card answers the erase: a medium with an erase,
 /// everything gone at once; one without, the refusal of every card of the characterization;
-/// and one whose erase was attempted and failed, the medium between its two states.
+/// and one whose erase was attempted and failed, the medium between its two states. The
+/// last failed with the words the refusal wore before it was a variant: it is still a
+/// failed erase.
 #[derive(Clone, Copy)]
 enum Medium {
     Erased,
     Refused,
     Failed,
+    FailedSayingWhatTheRefusalSaid,
 }
 
 /// A card in memory behind a tape that says each call the keystore made of it.
@@ -1378,8 +1381,11 @@ impl Storage for Taped {
                 self.card = MemoryCard::new();
                 Ok(())
             }
-            Medium::Refused => Err(StorageError::cannot_erase()),
+            Medium::Refused => Err(StorageError::CannotErase),
             Medium::Failed => Err(StorageError::Failed(String::from("the erase failed"))),
+            Medium::FailedSayingWhatTheRefusalSaid => Err(StorageError::Failed(String::from(
+                "this card cannot be erased",
+            ))),
         }
     }
 }
@@ -1409,7 +1415,9 @@ fn opens(ks: &mut FlashKeyStore<Taped, FixedSeq>) -> usize {
 /// keystore on a volume that does not ask for their PIN. Only where the medium refuses, for
 /// it has no erase, are the folder and everything beside it taken off one by one, as the
 /// wipe did before, the bytes staying in the medium. An erase that was attempted and failed
-/// is the error of the storage, and nothing else is done.
+/// is the error of the storage, and nothing else is done — whatever its text: before the
+/// second prerequisite of S6-b the refusal was known by its words, and an erase that failed
+/// saying them was taken for the refusal.
 #[test]
 fn the_wipe_asks_the_erase_first_and_takes_no_file_off_where_the_medium_is_erased() {
     // 1. a medium with an erase: the erase is the whole of the wipe, behind a PIN or not
@@ -1469,4 +1477,34 @@ fn the_wipe_asks_the_erase_first_and_takes_no_file_off_where_the_medium_is_erase
         "the file beside the keystore and the folder of the keystore are still there"
     );
     assert_eq!(card.card.list_dir("keystore").unwrap().len(), 4);
+
+    // 4. an erase that failed saying what the refusal says: a failed erase still — the
+    //    error of the storage, and nothing else; no file taken off one by one
+    let mut ks = FlashKeyStore::new(
+        taped(Medium::FailedSayingWhatTheRefusalSaid),
+        FixedSeq::from(0x40),
+    );
+    let at = opens(&mut ks);
+    assert_eq!(
+        ks.wipe(),
+        Err(KeystoreError::Storage(StorageError::Failed(String::from(
+            "this card cannot be erased"
+        ))))
+    );
+    let mut card = ks.into_storage();
+    assert_eq!(
+        card.tape[at..],
+        [String::from("erase_media Volume")],
+        "the erase alone: no file listed or taken off"
+    );
+    assert_eq!(
+        card.card.list().unwrap().len(),
+        2,
+        "the file beside the keystore and the folder of the keystore are still there"
+    );
+    assert_eq!(
+        card.card.list_dir("keystore").unwrap().len(),
+        4,
+        "the files of the keystore are still there"
+    );
 }

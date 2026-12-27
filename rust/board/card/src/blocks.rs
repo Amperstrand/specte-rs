@@ -59,7 +59,7 @@ pub trait BlockDevice {
     /// erase answers `Some`: every block of every file is the erased byte once it answers
     /// `Ok`, so that nothing of a file taken off the volume stays in the medium. A device
     /// without one answers `None` and changes nothing: [`crate::Fat`] answers
-    /// [`specte_model::StorageError::cannot_erase`] for it. A block the device held in a
+    /// [`specte_model::StorageError::CannotErase`] for it. A block the device held in a
     /// cache is let go first, since the medium is erased under it.
     fn erase_media(&mut self, erased: Erased) -> Option<Result<(), Self::Error>> {
         let _ = erased;

@@ -151,14 +151,15 @@ impl<S: Storage, R: RandomBytes> FlashKeyStore<S, R> {
     /// start erases and makes anew ([`Self::fail_corrupt_and_wipe`]). Never a volume with
     /// the bytes of the keystore on it and no PIN asked for them.
     ///
-    /// A storage that cannot be erased refuses ([`StorageError::cannot_erase`]) and changes
+    /// A storage that cannot be erased refuses ([`StorageError::CannotErase`]) and changes
     /// nothing: there, and there only, the folder and everything beside it are taken off as
-    /// before, the bytes staying in the medium: `Ok(false)`. An erase that was attempted and
-    /// failed is the error of the storage, and nothing else is done.
+    /// before, the bytes staying in the medium: `Ok(false)`. The refusal is a variant of the
+    /// error and is not known by its words: an erase that was attempted and failed is the
+    /// error of the storage, whatever its text, and nothing else is done.
     fn wipe_media(&mut self) -> Result<bool, KeystoreError> {
         match self.storage.erase_media(Erased::Volume) {
             Ok(()) => return Ok(true),
-            Err(refused) if refused.is_cannot_erase() => {}
+            Err(StorageError::CannotErase) => {}
             Err(failed) => return Err(KeystoreError::Storage(failed)),
         }
         match remove_tree(&mut self.storage, "") {
