@@ -1868,7 +1868,7 @@
     "OK"
    ],
    "menu": null,
-   "message": "Your key is stored now.\n\nName: {{name}}",
+   "message": "Your key is stored now.\n\nName: {{seed name}}",
    "modal": false,
    "note": null,
    "screen": "alert",
@@ -2600,7 +2600,7 @@
    "note": null,
    "screen": "prompt",
    "source": "src/keystore/flash.py:230",
-   "title": "\n\nFile already exists: {{name}}\n",
+   "title": "\n\nFile already exists: {{seed name}}\n",
    "with_cancel": false
   },
   "prompt.mnemonic_overwrite_sd": {
