@@ -11,7 +11,8 @@ Nothing of a bench is touched and no pcscd is reached. The socket of the lane is
 socket); the control socket is a thread that answers the commands of the contract; and
 `satochip-tool` is a stand-in: the card is a file of state, and its signatures are made with the
 private key of the public test vector at the path (`journey.TEST_WORDS`), as the applet's would
-be. The tests of the journey need `commands.py` and `cryptography`, as the journey does.
+be. The slot a job VM lends is a directory of the test standing in for `/run/javacard`, named
+in `JCSLOT_LENT_ROOT`. The tests of the journey need `cryptography`, as the journey does.
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 import socket
 import subprocess
 import sys
@@ -284,7 +286,8 @@ class Lane:
         return env
 
     def run(self, *args: str, **more) -> CompletedProcess:
-        return subprocess.run([sys.executable, str(JCSLOT), *args], env=self.env(**more),
+        env = more.pop("env", None)
+        return subprocess.run([sys.executable, str(JCSLOT), *args], env=env or self.env(**more),
                               capture_output=True, text=True, timeout=120)
 
     def calls(self) -> list[dict]:
@@ -428,7 +431,7 @@ class TheStatus(unittest.TestCase):
         self.assertEqual(said, {
             "id": "vjc-satochip-0.16-0.2", "kind": "single", "backend": "oracle-jcdk-26.1", "applet_version": "0.16-0.2",
             "manifest": str(lane.manifest), "manifest_sha256": hashlib.sha256(lane.manifest.read_bytes()).hexdigest(),
-            "pcsc_socket": str(lane.pcsc), "control_socket": str(lane.control),
+            "pcsc_socket": str(lane.pcsc), "control_socket": str(lane.control), "lent_by": None,
             "reader": "JCDK Simulator 00 00", "atr": ATR, "protocol": [0, 16], "applet": [0, 2], "version": "0.16-0.2",
             "pin_tries": 5, "puk_tries": 3, "needs_2fa": False, "seeded": False, "setup_done": False, "ok": True,
         })
@@ -491,10 +494,10 @@ class TheControl(unittest.TestCase):
 
 def needs_the_vector(test: unittest.TestCase) -> None:
     try:
-        import commands  # noqa: F401
         import cryptography  # noqa: F401
+        import journey  # noqa: F401
     except ImportError as error:
-        test.skipTest(f"the journey needs the tools of the repository and its .venv: {error}")
+        test.skipTest(f"the journey needs cryptography and the tools of the repository: {error}")
 
 
 class TheJourney(unittest.TestCase):
@@ -577,6 +580,43 @@ class TheJourney(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
         self.assertEqual(self.lane.card()["pin"], "9999")
 
+    def test_the_journey_needs_no_package_a_job_vm_has_not(self) -> None:
+        # the Python of a job VM has no `mnemonic` (PyPI is not on the allowlist), so `commands`
+        # is not to be imported there: the journey takes the vector from `journey` alone
+        with tempfile.TemporaryDirectory() as bare:
+            Path(bare, "mnemonic.py").write_text("raise ImportError('no mnemonic in a job VM')\n")
+            done, entries = self.journey(self.lane, PYTHONPATH=bare)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(len(entries) - 1, len(JOURNEY))
+
+    def test_what_the_journey_says_here_is_what_commands_says(self) -> None:
+        # the message of the device's journey is said in two places; this holds them together
+        try:
+            import commands as c
+        except ImportError as error:
+            self.skipTest(f"no `mnemonic` in this Python: {error}")
+        import journey as j
+        self.assertEqual((jcslot.MESSAGE, jcslot.SIGN_MESSAGE_PATH), (c.MESSAGE, c.SIGN_MESSAGE_PATH))
+        self.assertEqual(jcslot.path_text(jcslot.SIGN_MESSAGE_PATH), c.path_text(c.SIGN_MESSAGE_PATH))
+        self.assertEqual(jcslot.message_digest(jcslot.MESSAGE), c.message_digest(c.MESSAGE))
+        self.assertEqual(jcslot.public_key_at(j, jcslot.SIGN_MESSAGE_PATH), c.public_key_at(c.SIGN_MESSAGE_PATH))
+
+    def test_a_host_that_cannot_derive_the_key_fails_it_and_says_so(self) -> None:
+        # no RIPEMD-160 in the Python of the host (OpenSSL without its legacy provider): the
+        # key is not derived there, and the step that judges it fails with the reason
+        with tempfile.TemporaryDirectory() as bare:
+            Path(bare, "sitecustomize.py").write_text(
+                "import sys\n"
+                f"sys.path.insert(0, {str(HERE)!r})\n"
+                "import journey\n"
+                "def unsupported(data):\n"
+                "    raise ValueError('[digital envelope routines] unsupported')\n"
+                "journey.hash160 = unsupported\n")
+            done, entries = self.journey(self.lane, PYTHONPATH=bare)
+        self.assertEqual(done.returncode, 1)
+        self.assertEqual([entry["name"] for entry in entries[1:]][-1], "bip32-get-extended-key")
+        self.assertIn("the key cannot be derived on this host: [digital envelope routines] unsupported", entries[-1]["note"])
+
 
 class TheTransport(unittest.TestCase):
     def setUp(self) -> None:
@@ -618,6 +658,170 @@ class TheTransport(unittest.TestCase):
         self.assertEqual(done.returncode, 1)
         self.assertEqual([entry["name"] for entry in entries[1:]], ["get-status"])
         self.assertEqual(entries[-1]["note"], "error: card is not present")
+
+
+class TheLentSlot(unittest.TestCase):
+    """A job VM lends a slot: `/run/javacard/<slot>/status.json` saying ready, its socket, and
+    the manifest under `/usr/share/javacard-slots`. A directory of the test stands in for `/run`
+    and for `/usr/share` (`JCSLOT_LENT_ROOT`, `JCSLOT_LENT_MANIFESTS`); the real ones are not read."""
+    SLOT = "vjc-satochip-0.16-0.2"
+
+    def setUp(self) -> None:
+        self.lane = a_lane(self)
+        self.top = Path(tempfile.mkdtemp(prefix="jcslot-lent-"))
+        self.addCleanup(shutil.rmtree, self.top, ignore_errors=True)
+        self.run_root = self.top / "run" / "javacard"
+        self.share = self.top / "usr" / "share" / "javacard-slots"
+        self.share.mkdir(parents=True)
+        self.sockets: list[socket.socket] = []
+        self.addCleanup(self.close_sockets)
+
+    def close_sockets(self) -> None:
+        for bound in self.sockets:
+            bound.close()
+
+    def lent(self, name: str = SLOT, said: dict | None = None, ready: bool = True, manifest: str | None = None) -> dict:
+        """The layout of a lent slot; `said` is written into its status, `ready=False` leaves `ready` false."""
+        place = self.run_root / name
+        place.mkdir(parents=True)
+        (self.share / f"{name}.json").write_text(manifest if manifest is not None else json.dumps({**MANIFEST, "id": name}))
+        status = {"ready": ready, "slot": name, "reader": "JCDK Simulator 00 00", "pcsc_socket": str(place / "pcscd.comm"),
+                  "manifest_sha256": hashlib.sha256((self.share / f"{name}.json").read_bytes()).hexdigest(),
+                  "cap_sha256": "4a" * 32, "gp_list": [name]}
+        status.update(said or {})
+        bound = socket.socket(socket.AF_UNIX)   # the pcscd of the slot: a socket nothing answers
+        bound.bind(status["pcsc_socket"])
+        self.sockets.append(bound)
+        (place / "status.json").write_text(json.dumps(status))
+        return status
+
+    def env(self, **more) -> dict[str, str]:
+        return self.lane.env(JCSLOT_PCSC_SOCKET=None, JCSLOT_CONTROL_SOCKET=None, JCSLOT_MANIFEST=None,
+                             JCSLOT_LENT_ROOT=str(self.run_root), JCSLOT_LENT_MANIFESTS=str(self.share), **more)
+
+    def test_a_slot_ready_at_once_is_taken_with_its_socket_its_reader_and_its_manifest(self) -> None:
+        status = self.lent()
+        done = self.lane.run("check", env=self.env(JCSLOT_READER=None))
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        for said in (f"pcsc:    {status['pcsc_socket']} (a socket)", f"lent:    {self.run_root / self.SLOT / 'status.json'} says ready",
+                     f"manifest: {self.share / self.SLOT}.json (sha256 {status['manifest_sha256']})",
+                     "reader:  JCDK Simulator 00 00", "control: none"):
+            self.assertIn(said, done.stdout)
+        self.assertEqual([(call["argv"], call["reader"], call["PCSCLITE_CSOCK_NAME"]) for call in self.lane.calls()],
+                         [(["readers"], "JCDK Simulator 00 00", status["pcsc_socket"])])
+        done = self.lane.run("status", env=self.env())
+        self.assertEqual(done.returncode, 0, done.stderr)
+        said = json.loads(done.stdout)
+        self.assertEqual((said["id"], said["manifest"], said["pcsc_socket"], said["lent_by"], said["reader"]),
+                         (self.SLOT, str(self.share / f"{self.SLOT}.json"), status["pcsc_socket"],
+                          str(self.run_root / self.SLOT / "status.json"), "JCDK Simulator 00 00"))
+        self.assertEqual(said["manifest_sha256"], status["manifest_sha256"])
+
+    def test_the_reader_the_environment_names_wins(self) -> None:
+        self.lent()
+        self.lane.run("status", env=self.env(JCSLOT_READER="Simulator"))
+        self.assertEqual(self.lane.calls()[-1]["reader"], "Simulator")
+
+    def test_a_slot_ready_after_two_polls(self) -> None:
+        place = self.run_root / self.SLOT
+        place.mkdir(parents=True)
+        (self.share / f"{self.SLOT}.json").write_text(json.dumps({**MANIFEST, "id": self.SLOT}))
+        now, sleeps = [0.0], []
+        status = {"ready": True, "slot": self.SLOT, "pcsc_socket": str(place / "pcscd.comm")}
+
+        def sleep(seconds: float) -> None:
+            sleeps.append(seconds)
+            now[0] += seconds
+            if len(sleeps) == 1:   # the service writes the status while the job waits
+                (place / "status.json").write_text(json.dumps(status))
+
+        with unittest.mock.patch.object(jcslot, "read_json", wraps=jcslot.read_json) as read:
+            slot = jcslot.lent(self.env(), clock=lambda: now[0], sleep=sleep)
+        self.assertEqual(read.call_count, 2)
+        self.assertEqual(sleeps, [jcslot.POLL])
+        self.assertEqual(slot.pcsc, Path(status["pcsc_socket"]))
+        self.assertEqual(slot.digest, hashlib.sha256((self.share / f"{self.SLOT}.json").read_bytes()).hexdigest())
+
+    def test_a_slot_that_never_says_ready_is_refused_after_the_wait(self) -> None:
+        (self.run_root / self.SLOT).mkdir(parents=True)
+        now, sleeps = [0.0], []
+
+        def sleep(seconds: float) -> None:
+            sleeps.append(seconds)
+            now[0] += seconds
+
+        with self.assertRaises(jcslot.Refused) as refused:
+            jcslot.lent(self.env(JCSLOT_WAIT="3"), clock=lambda: now[0], sleep=sleep)
+        self.assertEqual(str(refused.exception),
+                         f"the slot {self.SLOT} is not ready: no status.json yet "
+                         f"({self.run_root / self.SLOT / 'status.json'}, 3 s)")
+        self.assertEqual(len(sleeps), 6)
+        done = self.lane.run("check", env=self.env(JCSLOT_WAIT="0.6"))
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("is not ready: no status.json yet", done.stderr)
+        self.assertIn("waiting for", done.stderr)
+        self.assertEqual(self.lane.calls(), [])
+
+    def test_ready_false_is_reported_with_its_reason(self) -> None:
+        self.lent(said={"ready": False, "reason": "the Oracle kit is not in the VM"})
+        done = self.lane.run("check", env=self.env(JCSLOT_WAIT="0.3"))
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("the slot vjc-satochip-0.16-0.2 is not ready: it says ready false: the Oracle kit is not in the VM", done.stderr)
+        self.assertIn("waiting for", done.stderr)
+        self.assertEqual(self.lane.calls(), [])
+
+    def test_nothing_lent_is_99(self) -> None:
+        env = self.env()
+        env[jcslot.ENV_LENT] = str(self.top / "elsewhere")
+        done = self.lane.run("check", env=env)
+        self.assertEqual(done.returncode, 99)
+        self.assertIn(f"nothing is lent: {self.top / 'elsewhere'} is not there", done.stderr)
+
+    def test_the_manifest_is_the_one_the_service_hashed(self) -> None:
+        self.lent(said={"manifest_sha256": "0" * 64})
+        done = self.lane.run("check", env=self.env())
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("is not the one the service hashed: sha256", done.stderr)
+        self.assertIn(f"{'0' * 64} in {self.run_root / self.SLOT / 'status.json'}", done.stderr)
+        (self.share / f"{self.SLOT}.json").unlink()
+        done = self.lane.run("status", env=self.env())
+        self.assertEqual(done.returncode, 2)
+        self.assertIn(f"the manifest {self.share / self.SLOT}.json cannot be read", done.stderr)
+        self.lent(name="vjc-seedkeeper-0.2-0.1", manifest=json.dumps({**MANIFEST, "id": "vjc-seedkeeper-0.2-0.1", "applets": [{"family": "seedkeeper"}]}))
+        done = self.lane.run("status", env=self.env(JCSLOT_SLOT="vjc-seedkeeper-0.2-0.1"))
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("the slot vjc-seedkeeper-0.2-0.1 has no satochip applet (seedkeeper)", done.stderr)
+
+    def test_the_status_of_another_slot_is_refused(self) -> None:
+        self.lent(said={"slot": "vjc-satochip-0.14-0.2"})
+        done = self.lane.run("check", env=self.env())
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("says it lends the slot 'vjc-satochip-0.14-0.2', not 'vjc-satochip-0.16-0.2'", done.stderr)
+
+    def test_another_slot_is_asked_by_name(self) -> None:
+        other = "vjc-satochip-0.14-0.2"
+        self.lent(name=other)
+        done = self.lane.run("status", env=self.env(JCSLOT_SLOT=other))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(json.loads(done.stdout)["id"], other)
+        self.assertEqual(self.lane.calls()[-1]["PCSCLITE_CSOCK_NAME"], str(self.run_root / other / "pcscd.comm"))
+
+    def test_a_socket_named_by_the_environment_is_taken_as_before(self) -> None:
+        status = self.lent()
+        env = self.env()
+        env[jcslot.ENV_PCSC] = str(self.lane.pcsc)
+        done = self.lane.run("status", env=env)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        said = json.loads(done.stdout)
+        self.assertEqual((said["pcsc_socket"], said["lent_by"], said["manifest"]), (str(self.lane.pcsc), None, None))
+        self.assertEqual(self.lane.calls()[-1]["PCSCLITE_CSOCK_NAME"], str(self.lane.pcsc))
+        self.assertNotEqual(status["pcsc_socket"], str(self.lane.pcsc))
+
+    def test_a_wait_that_is_not_a_number_is_refused(self) -> None:
+        self.lent()
+        done = self.lane.run("check", env=self.env(JCSLOT_WAIT="soon"))
+        self.assertEqual(done.returncode, 2)
+        self.assertIn("JCSLOT_WAIT='soon' is not a number of seconds", done.stderr)
 
 
 class TheEvidence(unittest.TestCase):
@@ -722,12 +926,19 @@ class OneRun(unittest.TestCase):
         self.assertTrue(all(sorted(step) in (["name", "ok", "sw"], ["name", "note", "ok", "sw"]) for step in doc["steps"]), doc["steps"])
 
 
-@unittest.skipUnless(os.environ.get(jcslot.ENV_PCSC),
-                     "a real slot: JCSLOT_PCSC_SOCKET=<the socket of a lane>, SATOCHIP_TOOL=<satochip-tool built from this tree>")
+def a_slot_is_lent() -> bool:
+    """Whether the host lends a slot of itself (a job VM): `/run/javacard/` is there. The root
+    the tests name stands in for it nowhere here: the real one, alone."""
+    return Path(os.environ.get(jcslot.ENV_LENT) or jcslot.LENT).is_dir()
+
+
+@unittest.skipUnless(os.environ.get(jcslot.ENV_PCSC) or a_slot_is_lent(),
+                     "a real slot: JCSLOT_PCSC_SOCKET=<the socket of a lane>, or a job VM that lends one; "
+                     "SATOCHIP_TOOL=<satochip-tool built from this tree>")
 class TheRealSlot(unittest.TestCase):
-    """The lane of the environment. `check` and `status` ask the card nothing but its status;
-    the journey sets a factory-fresh card up, and `transport` takes the card out and puts it
-    back where `JCSLOT_CONTROL_SOCKET` is set."""
+    """The lane of the environment, or the slot a job VM lends. `check` and `status` ask the
+    card nothing but its status; the journey sets a factory-fresh card up, and `transport`
+    takes the card out and puts it back where a control socket is."""
 
     def run_tool(self, *args: str) -> CompletedProcess:
         return subprocess.run([sys.executable, str(JCSLOT), *args], capture_output=True, text=True, timeout=600)

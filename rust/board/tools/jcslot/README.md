@@ -29,11 +29,20 @@ this tree (as `vsatochip.sh` names it; else `satochip-tool` of the PATH), and `J
 a part of the name of the reader the card is in (else: the one reader of the lane that has a
 card).
 
+**A slot lent in a job VM.** Where nothing is named in the environment and `/run/javacard/` is
+there, a service of the VM has brought a slot up and lends it: `/run/javacard/<slot>/status.json`
+saying `ready` (waited for, up to `JCSLOT_WAIT` seconds, 120 by default), the socket of its
+pcscd from it, and its manifest `/usr/share/javacard-slots/<slot>.json`, checked against the
+`manifest_sha256` the service wrote. The slot is `JCSLOT_SLOT` (default
+`vjc-satochip-0.16-0.2`); its reader is the one the status names. A slot that never says ready,
+or says `ready: false`, is refused with its reason. `JOB-VM.md` next to this file says what a
+job with it proves and how it is run.
+
 What is refused before anything is asked of the card (exit 2): a path that is not a socket,
 the socket of the system pcscd, a manifest of another schema or without a `satochip` applet
 (this consumer is the Satochip client and nothing else), and a `satochip-tool` that has no
-`status --json`. With no `JCSLOT_PCSC_SOCKET` the exit is 99: nothing is configured, and a test
-skips.
+`status --json`. With no `JCSLOT_PCSC_SOCKET` and no slot lent the exit is 99: nothing is
+configured, and a test skips.
 
 ## L1 and L2: what a run proves
 
@@ -87,7 +96,7 @@ python3 rust/board/tools/jcslot/jcslot.py evidence build/jcslot/result.json \
 | `control <command>` | one command to the control socket, the reply printed; exit 0 on `OK`, 1 on `ERR` or no answer |
 
 The exit code is 0 when what was asked passed, 1 when it failed (the steps that failed are
-said), 2 when refused, 99 with no slot configured.
+said), 2 when refused, 99 with no slot configured and none lent.
 
 **A record** (`--record`) is one JSON object per line, written anew by the run that names it
 (two runs are two records): a head (the checkout, its commit and whether it has changes not
@@ -113,7 +122,10 @@ python3 rust/board/tools/satochip_journey.py --socket /tmp/satochip.sock --provi
 `rust/board/tools/test_jcslot.py` runs without a slot and reaches no pcscd: the socket of the
 lane is a Unix socket of the test that answers nothing, the control socket a thread that
 answers the contract, and `satochip-tool` a stand-in whose card is a file of state and whose
-signatures are made with the private key of the public test vector. With `JCSLOT_PCSC_SOCKET`
-set in the environment the class `TheRealSlot` runs against that lane instead: `check` and
-`status` ask the card nothing but its status, the journey sets a factory-fresh card up, and
-`transport` takes the card out and puts it back where `JCSLOT_CONTROL_SOCKET` is set.
+signatures are made with the private key of the public test vector. A directory of the test
+stands in for `/run/javacard` and `/usr/share/javacard-slots` (`JCSLOT_LENT_ROOT`,
+`JCSLOT_LENT_MANIFESTS`: the real ones are not read). With `JCSLOT_PCSC_SOCKET` set in the
+environment, or on a host that lends a slot of itself (`/run/javacard/`: a job VM), the class
+`TheRealSlot` runs against that slot instead: `check` and `status` ask the card nothing but
+its status, the journey sets a factory-fresh card up, and `transport` takes the card out and
+puts it back where a control socket is.

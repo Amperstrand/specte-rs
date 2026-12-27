@@ -9,6 +9,12 @@ a slot of `amperstrand.javacard.slot/v1`). Every process started here has
 physical reader; the card is asked through `satochip-tool`, built from this tree with the
 feature `tool` and named in `SATOCHIP_TOOL`.
 
+In a job VM (kali-live-headless `tools/ci-jobvm.sh`, profile `javacard`) no slot is named in
+the environment: a service of the VM brings one up at boot and lends it, and this tool takes
+it — `/run/javacard/<slot>/status.json` saying `ready` (waited for), the socket of its pcscd
+from it, the manifest from `/usr/share/javacard-slots/<slot>.json`. `JOB-VM.md` next to this
+file says what that run proves.
+
     python3 rust/board/tools/jcslot/jcslot.py check
     python3 rust/board/tools/jcslot/jcslot.py status
     python3 rust/board/tools/jcslot/jcslot.py journey --record journey.jsonl
@@ -17,10 +23,10 @@ feature `tool` and named in `SATOCHIP_TOOL`.
     python3 rust/board/tools/jcslot/jcslot.py control ping | unplug | replug | cycle | fresh
 
 The standard library alone, but for `journey`, which takes the public test vector and the
-derivation on the host from `journey.py` and `commands.py` of the tools (the `.venv` of the
-repository). The exit code is 0 when what was asked passed, 1 when it failed, 2 when the slot
-is not as the contract wants it (said before anything is asked of the card), 99 when no slot
-is configured.
+arithmetic of the keys from `journey.py` of the tools, and `cryptography` to judge a signature
+(the package of Debian, or the `.venv` of the repository). The exit code is 0 when what was
+asked passed, 1 when it failed, 2 when the slot is not as the contract wants it (said before
+anything is asked of the card), 99 when no slot is configured and none is lent.
 """
 
 from __future__ import annotations
@@ -53,7 +59,19 @@ ENV_PCSC = "JCSLOT_PCSC_SOCKET"
 ENV_CONTROL = "JCSLOT_CONTROL_SOCKET"
 ENV_MANIFEST = "JCSLOT_MANIFEST"
 ENV_READER = "JCSLOT_READER"
+ENV_SLOT = "JCSLOT_SLOT"              # the slot a job VM is lent (default: DEFAULT_SLOT)
+ENV_WAIT = "JCSLOT_WAIT"              # seconds to wait for it to say ready (default: DEFAULT_WAIT)
 ENV_TOOL = "SATOCHIP_TOOL"            # as `vsatochip.sh` names the tool built
+# what a job VM lends a job: `/run/javacard/<slot>/status.json` and its `pcscd.comm`; its
+# manifest under /usr/share/javacard-slots. Two variables of the environment say other places,
+# for a test (the real ones are root's to write).
+ENV_LENT = "JCSLOT_LENT_ROOT"
+ENV_LENT_MANIFESTS = "JCSLOT_LENT_MANIFESTS"
+LENT = Path("/run/javacard")
+MANIFESTS = Path("/usr/share/javacard-slots")
+DEFAULT_SLOT = "vjc-satochip-0.16-0.2"
+DEFAULT_WAIT = 120.0
+POLL = 0.5                            # seconds between two readings of the status of a lent slot
 CONTROL_COMMANDS = ("ping", "unplug", "replug", "cycle", "fresh")
 # the socket of the system pcscd: where the readers of the bench are, and a physical card
 SYSTEM_SOCKETS = ("/run/pcscd/pcscd.comm", "/var/run/pcscd/pcscd.comm")
@@ -74,6 +92,11 @@ NAMED = {
     "the card holds a seed already": "9C17",
     "the PIN is blocked": "9C0C",
 }
+# the message of the journey of the device, which `commands.py` signs through it (`MESSAGE`,
+# `SIGN_MESSAGE_PATH`): said here too, because `commands` needs the `mnemonic` package and the
+# Python of a job VM has not (PyPI is not on the allowlist); a test holds the two together.
+MESSAGE = b"hello from the host"
+SIGN_MESSAGE_PATH = (84 | 1 << 31, 1 | 1 << 31, 1 << 31, 0, 0)
 # the PIN of the test material of the journeys (`journey.PIN`), and the PUK `vsatochip.sh` sets
 PIN = "1234"
 PUK = "1234567890123456"
@@ -129,6 +152,8 @@ class Slot:
     manifest: Path | None = None
     digest: str | None = None       # sha256 of the manifest file
     doc: dict | None = None
+    reader: str | None = None       # a part of the name of the reader the card is in
+    lent_by: Path | None = None     # the `status.json` that lent the slot, in a job VM
 
     @property
     def id(self) -> str | None:
@@ -154,16 +179,104 @@ class Slot:
             "applet_version": applet.get("version") if applet else None,
             "manifest": str(self.manifest) if self.manifest else None,
             "manifest_sha256": self.digest,
+            "reader": self.reader,
+            "lent_by": str(self.lent_by) if self.lent_by else None,
         }
 
 
-def load_slot(env: Mapping[str, str]) -> Slot:
-    """The slot of the environment, checked before anything is asked: `NoSlot` when none is
-    configured, `Refused` when a path is not what it says."""
-    pcsc = env.get(ENV_PCSC, "").strip()
-    if not pcsc:
-        raise NoSlot(f"{ENV_PCSC} is not set: no slot is configured")
-    slot = Slot(pcsc=Path(pcsc))
+def manifest_at(path: Path) -> tuple[dict, str]:
+    """The manifest at `path`, checked for this consumer, and the sha256 of the file as it is."""
+    try:
+        text = path.read_bytes()
+    except OSError as error:
+        raise Refused(f"the manifest {path} cannot be read: {error}") from error
+    try:
+        doc = json.loads(text)
+    except ValueError as error:
+        raise Refused(f"the manifest {path} is not JSON: {error}") from error
+    satochip_applet(doc, path)
+    return doc, hashlib.sha256(text).hexdigest()
+
+
+def named_slot(env: Mapping[str, str]) -> Slot:
+    """The slot as the environment names it, path by path: the socket, the control socket, the manifest."""
+    slot = Slot(pcsc=Path(env.get(ENV_PCSC, "").strip()))
+    if env.get(ENV_CONTROL, "").strip():
+        slot.control = Path(env.get(ENV_CONTROL, "").strip())
+    if env.get(ENV_MANIFEST, "").strip():
+        slot.manifest = Path(env.get(ENV_MANIFEST, "").strip())
+        slot.doc, slot.digest = manifest_at(slot.manifest)
+    return slot
+
+
+def read_json(path: Path) -> dict | None:
+    """What a JSON file says; `None` where it is not there yet or is not JSON (being written)."""
+    try:
+        said = json.loads(path.read_bytes())
+    except (OSError, ValueError):
+        return None
+    return said if isinstance(said, dict) else None
+
+
+def not_ready(said: dict | None) -> str:
+    """Why a status of a lent slot is not a slot yet, in its own words."""
+    if said is None:
+        return "no status.json yet"
+    if said.get("reason"):
+        return f"it says ready false: {said['reason']}"
+    return "it does not say ready"
+
+
+def lent(env: Mapping[str, str], clock=time.monotonic, sleep=time.sleep) -> Slot:
+    """The slot a job VM is lent: `/run/javacard/<slot>/status.json` saying `ready`, polled up
+    to `JCSLOT_WAIT` seconds (the service that brings the slot up starts with the VM, and may
+    be behind the job); the socket of its pcscd from it; its manifest from
+    `/usr/share/javacard-slots/<slot>.json`, checked against the digest the service names.
+    `NoSlot` when nothing is lent; `Refused` when the slot never says it is ready, with the
+    reason it gives."""
+    root = Path(env.get(ENV_LENT, "").strip() or LENT)
+    name = env.get(ENV_SLOT, "").strip() or DEFAULT_SLOT
+    try:
+        wait = float(env.get(ENV_WAIT, "").strip() or DEFAULT_WAIT)
+    except ValueError:
+        raise Refused(f"{ENV_WAIT}={env.get(ENV_WAIT)!r} is not a number of seconds") from None
+    if not root.is_dir():
+        raise NoSlot(f"no slot is configured ({ENV_PCSC} is not set) and nothing is lent: {root} is not there")
+    status = root / name / "status.json"
+    deadline = clock() + wait
+    said, polls = None, 0
+    while True:
+        polls += 1
+        said = read_json(status)
+        if said is not None and said.get("ready") is True:
+            break
+        if polls == 1:
+            print(f"waiting for {status} to say ready, up to {wait:g} s: {not_ready(said)}", file=sys.stderr)
+        if clock() >= deadline:
+            raise Refused(f"the slot {name} is not ready: {not_ready(said)} ({status}, {wait:g} s)")
+        sleep(POLL)
+    return lent_from(said, root, name, env)
+
+
+def lent_from(said: dict, root: Path, name: str, env: Mapping[str, str]) -> Slot:
+    """What a `status.json` that says ready lends: the slot of it, before the socket is asked."""
+    status = root / name / "status.json"
+    if said.get("slot", name) != name:
+        raise Refused(f"{status} says it lends the slot {said.get('slot')!r}, not {name!r}")
+    manifest = Path(env.get(ENV_LENT_MANIFESTS, "").strip() or MANIFESTS) / f"{name}.json"
+    slot = Slot(pcsc=Path(said.get("pcsc_socket") or root / name / "pcscd.comm"), manifest=manifest,
+                reader=said.get("reader") or None, lent_by=status)
+    slot.doc, slot.digest = manifest_at(manifest)
+    if said.get("manifest_sha256") and said["manifest_sha256"] != slot.digest:
+        raise Refused(f"the manifest {manifest} is not the one the service hashed: sha256 {slot.digest} there, "
+                      f"{said['manifest_sha256']} in {status}")
+    if said.get("control_socket"):
+        slot.control = Path(said["control_socket"])
+    return slot
+
+
+def checked(slot: Slot, env: Mapping[str, str]) -> Slot:
+    """The paths of a slot are what they say, before anything is asked of the lane."""
     if not slot.pcsc.exists():
         raise Refused(f"{ENV_PCSC}={slot.pcsc}: no such file (is the lane up?)")
     if not is_socket(slot.pcsc):
@@ -171,25 +284,19 @@ def load_slot(env: Mapping[str, str]) -> Slot:
     if os.path.realpath(slot.pcsc) in SYSTEM_SOCKETS:
         raise Refused(f"{ENV_PCSC}={slot.pcsc} is the socket of the system pcscd: the readers of the bench are "
                       "behind it, and a physical card; a consumer takes the socket of a lane")
-    control = env.get(ENV_CONTROL, "").strip()
-    if control:
-        slot.control = Path(control)
-        if not is_socket(slot.control):
-            raise Refused(f"{ENV_CONTROL}={slot.control} is not a socket")
-    manifest = env.get(ENV_MANIFEST, "").strip()
-    if manifest:
-        slot.manifest = Path(manifest)
-        try:
-            text = slot.manifest.read_bytes()
-        except OSError as error:
-            raise Refused(f"{ENV_MANIFEST}={slot.manifest} cannot be read: {error}") from error
-        try:
-            slot.doc = json.loads(text)
-        except ValueError as error:
-            raise Refused(f"the manifest {slot.manifest} is not JSON: {error}") from error
-        slot.digest = hashlib.sha256(text).hexdigest()
-        satochip_applet(slot.doc, slot.manifest)
+    if slot.control is not None and not is_socket(slot.control):
+        raise Refused(f"{ENV_CONTROL}={slot.control} is not a socket")
+    if env.get(ENV_READER, "").strip():
+        slot.reader = env.get(ENV_READER, "").strip()   # what the environment names wins
     return slot
+
+
+def load_slot(env: Mapping[str, str], clock=time.monotonic, sleep=time.sleep) -> Slot:
+    """The slot of the environment, checked before anything is asked: the one `JCSLOT_PCSC_SOCKET`
+    names, else the one a job VM lends. `NoSlot` when there is neither; `Refused` when a path or
+    a manifest is not what it says."""
+    slot = named_slot(env) if env.get(ENV_PCSC, "").strip() else lent(env, clock, sleep)
+    return checked(slot, env)
 
 
 def control(path: Path, command: str, timeout: float = 10.0) -> str:
@@ -481,14 +588,15 @@ def do_check(slot: Slot, env: Mapping[str, str], out) -> int:
         lines.append(f"manifest: {slot.manifest} (sha256 {slot.digest})")
     else:
         lines.append(f"slot:    no {ENV_MANIFEST}: the id and the backend of the slot are unknown, and no result can be written")
+    if slot.lent_by:
+        lines.append(f"lent:    {slot.lent_by} says ready")
     who = head()
     lines.append(f"consumer: {REPO} at {who['commit']}" + (" (with changes not committed)" if who["dirty"] else ""))
-    reader = env.get(ENV_READER, "").strip() or None
-    lines.append(f"reader:  {reader}" if reader else "reader:  the one reader of the lane that has a card")
+    lines.append(f"reader:  {slot.reader}" if slot.reader else "reader:  the one reader of the lane that has a card")
     for line in lines:
         print(line, file=out)
     try:
-        tool = Tool(slot, env.get(ENV_TOOL, "").strip() or "satochip-tool", reader)
+        tool = Tool(slot, env.get(ENV_TOOL, "").strip() or "satochip-tool", slot.reader)
     except Refused as error:
         print(f"tool:    none: {error}", file=out)
         return REFUSED
@@ -529,22 +637,55 @@ def do_control(slot: Slot, command: str) -> int:
     return OK if reply.startswith("OK") else FAIL
 
 
+def path_text(steps: tuple[int, ...]) -> str:
+    """A derivation path as the hosts and the device write it: `h` after a hardened step only
+    (`commands.path_text`)."""
+    return "m/" + "/".join(f"{step & ((1 << 31) - 1)}{'h' if step & (1 << 31) else ''}" for step in steps)
+
+
+def message_digest(message: bytes) -> int:
+    """The hash Bitcoin signs a message with: twice SHA-256 of the magic and the message
+    (`commands.message_digest`)."""
+    length = bytes([len(message)]) if len(message) < 0xfd else b"\xfd" + len(message).to_bytes(2, "little")
+    hashed = hashlib.sha256(hashlib.sha256(b"\x18Bitcoin Signed Message:\n" + length + message).digest())
+    return int.from_bytes(hashed.digest(), "big")
+
+
+def public_key_at(j, path: tuple[int, ...]) -> bytes:
+    """The public key at `path` under the account of the test vector, derived here with the
+    arithmetic of `journey.py` (`commands.public_key_at`)."""
+    key, _, chain = j.xpub_of(j.account_of(j.TEST_WORDS, path[:3])[1])
+    for index in path[3:]:
+        key, chain = j.public_child(key, chain, index)
+    return key
+
+
+def derive(j) -> tuple[tuple[str, str] | None, bytes | None, str]:
+    """The fingerprint and the account key of the words, and the key of the message, derived on
+    this host. Where this Python's OpenSSL has no RIPEMD-160 (`journey.hash160`), `None` for
+    both and why: the steps that wanted them fail, and say so."""
+    try:
+        return j.account_of(j.TEST_WORDS), public_key_at(j, SIGN_MESSAGE_PATH), ""
+    except (ValueError, TypeError) as error:
+        return None, None, f"the key cannot be derived on this host: {error}"
+
+
 def journey(slot: Slot, tool: Tool, record: Record, pin: str) -> int:
     """L1: the protocol of the client against the applet instance of the slot. A card
     factory-fresh is set up with the PIN and the PUK of test material, the public vector is
     written to it, nothing of the key is answered before the PIN, the account key is the one
     the host derives from the words, and one signature is the key's: the checks of the `boot`,
     `key` and `signmessage` journeys of `satochip_journey.py`, judged as it judges them (the
-    words and the derivation of `journey.py` and `commands.py`)."""
+    words and the arithmetic of `journey.py`)."""
     try:
         sys.path.insert(0, str(TOOLS))
-        import commands as c  # noqa: E402  (the repository's `.venv`: mnemonic)
         import journey as j  # noqa: E402
     except ImportError as error:
-        raise Refused(f"the journey needs the tools of the repository and its .venv: {error}") from error
+        raise Refused(f"the journey needs the tools of the repository: {error}") from error
     account = j.path_text(j.ACCOUNT)                      # m/84h/1h/0h, every step hardened
-    sign_path = c.path_text(c.SIGN_MESSAGE_PATH)          # the first key of the account
-    digest = c.message_digest(c.MESSAGE).to_bytes(32, "big")   # the message of the journey of the device
+    sign_path = path_text(SIGN_MESSAGE_PATH)              # the first key of the account
+    digest = message_digest(MESSAGE).to_bytes(32, "big")  # the message of the journey of the device
+    derived, public, why = derive(j)
 
     card, done = status_of(tool)
     if card is None or card["needs_2fa"]:
@@ -585,18 +726,17 @@ def journey(slot: Slot, tool: Tool, record: Record, pin: str) -> int:
     args = ["xpub", "--pin", pin, "--path", account, "--testnet"]
     done = tool.run(*args)
     said = dict(line.split(": ", 1) for line in done.stdout.splitlines() if ": " in line)
-    derived = j.account_of(j.TEST_WORDS)
-    ok = done.returncode == 0 and said.get("fingerprint") == j.TEST_FINGERPRINT == derived[0] \
+    ok = derived is not None and done.returncode == 0 and said.get("fingerprint") == j.TEST_FINGERPRINT == derived[0] \
         and said.get(account) == j.TEST_XPUB == derived[1]
     record.step("bip32-get-extended-key", ok, done=done, args=args,
-                note=None if ok else f"the card said {said.get('fingerprint')} and {said.get(account)}")
+                note=None if ok else f"the card said {said.get('fingerprint')} and {said.get(account)}" + (f"; {why}" if why else ""))
     if record.failed():
         return FAIL
     args = ["sign", "--pin", pin, "--path", sign_path, "--hash", digest.hex()]
     done = tool.run(*args)
     signature = next((line.split(": ", 1)[1] for line in done.stdout.splitlines() if line.startswith("signature: ")), "")
     try:
-        ok = verifies(bytes.fromhex(signature), digest, c.public_key_at(c.SIGN_MESSAGE_PATH))
+        ok = public is not None and verifies(bytes.fromhex(signature), digest, public)
     except ValueError:   # not hex digits: not a signature
         ok = False
     record.step("sign-transaction-hash", ok, done=done, args=args,
@@ -795,7 +935,7 @@ def main(argv=None) -> int:
             return OK if doc["result"] == "pass" else FAIL
         if args.command == "check":
             return do_check(slot, env, sys.stdout)
-        tool = Tool(slot, args.tool or env.get(ENV_TOOL, "").strip() or "satochip-tool", env.get(ENV_READER, "").strip() or None)
+        tool = Tool(slot, args.tool or env.get(ENV_TOOL, "").strip() or "satochip-tool", slot.reader)
         if args.command == "status":
             return do_status(slot, tool)
         record = Record("L1" if args.command == "journey" else "L2", slot, tool, args.record)

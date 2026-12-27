@@ -182,7 +182,10 @@ pcscd of its own): the consumer takes the socket of the lane (`PCSCLITE_CSOCK_NA
 system pcscd, and drives this tool through it — `check`, `status`, an L1 `journey` (SETUP, the
 PIN, the account key, one signature; judged as `satochip_journey.py` judges them), an L2 `transport`
 (the card taken out and put back through the relay), and a result file of the records. The
-contract, what L1 and L2 prove, and how to run: its `README.md`.
+contract, what L1 and L2 prove, and how to run: its `README.md`. In a job VM of the factory
+(`Amperstrand/kali-live-headless`) the VM itself lends the slot and the workflow
+`.github/workflows/javacard-lane.yml`, dispatched by hand, runs the journey there:
+`rust/board/tools/jcslot/JOB-VM.md`.
 
 The device of the loopback, with the card behind the relay:
 
