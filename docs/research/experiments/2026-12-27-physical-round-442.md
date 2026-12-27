@@ -60,7 +60,7 @@ lands them with one round behind them instead of six.
 ```
 python3 rust/board/tools/hw_worker.py --image build/board-image/specte-board.bin --out evidence/round-442 \
     --as 'specte-rs#parity-20261227~est=1h~physical-round-442' --no-journey \
-    --then "tools/console.py --port {console} --wait-boot 120 '!identity'"
+    --then "rust/board/tools/console.py --port {console} --wait-boot 120 '!identity'"
 ```
 
 `!identity` names the commit the board runs: it is the first line of the record. Open the port
@@ -68,7 +68,7 @@ before the board is reset (the boot report and the first screen come once).
 
 For every check, two readings at each step named: the panel (a photograph, or the framebuffer:
 `python3 rust/board/tools/fb.py --port <port> --out <step>.png`), and what the device says
-(`{"cmd":"screen"}` through `console.py`: its `labels` and `buttons`). Keep both under
+(`{"cmd":"screen"}` through `rust/board/tools/console.py`: its `labels` and `buttons`). Keep both under
 `evidence/round-442/<check>/<step>`. The device comes up with no PIN set, on `regtest`; it keeps
 no key, so the words are given again for a check that needs one. `!wipe` starts it over.
 
