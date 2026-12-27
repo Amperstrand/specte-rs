@@ -421,6 +421,11 @@ impl Storage for AbsentCard {
         Err(StorageError::Absent)
     }
 
+    fn erase_media(&mut self, _erased: Erased) -> Result<(), StorageError> {
+        // not the default: no card is not a card without an erase
+        Err(StorageError::Absent)
+    }
+
     #[cfg(feature = "std")]
     fn fallbacks(&self) -> Vec<Fallback> {
         self.journal.borrow().clone()
@@ -567,6 +572,11 @@ mod tests {
         assert_eq!(card.read("a.txt"), Err(StorageError::Absent));
         assert_eq!(card.write("a.txt", b"a"), Err(StorageError::Absent));
         assert_eq!(card.remove("a.txt"), Err(StorageError::Absent));
+        assert_eq!(
+            card.erase_media(Erased::Volume),
+            Err(StorageError::Absent),
+            "no card is not a card without an erase"
+        );
     }
 
     /// The stand-in cards are lines of the journal: a write no filesystem took, each time;
