@@ -20,6 +20,7 @@ mod model;
 mod one_request;
 #[cfg(test)]
 mod qr_codes;
+mod transaction_lines;
 #[cfg(test)]
 mod wallet_screens;
 #[cfg(test)]

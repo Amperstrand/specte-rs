@@ -87,22 +87,30 @@ fn amounts_are_printed_as_the_legacy_prints_them() {
     assert_eq!(hundredths(1, 0), "0.00%");
 }
 
-/// An address as the legacy groups it (`format_addr`): six characters to a group, and
-/// `words` groups to a line (the legacy pads the last group with spaces, which a
-/// screen does not show).
+/// An address as the legacy writes it (`format_addr`): six characters to a group, `words`
+/// groups to a line, the lines of one label, the last group and the last line padded.
 #[test]
 fn addresses_are_grouped_as_the_legacy_groups_them() {
     let address = "bcrt1qvux25709r4uw6rzc8wyl7wwecjdhrx08uce287";
     assert_eq!(
         format_addr(address, 3),
-        ["bcrt1q vux257 09r4uw", "6rzc8w yl7wwe cjdhrx", "08uce2 87"]
+        format!(
+            "bcrt1q vux257 09r4uw \n6rzc8w yl7wwe cjdhrx \n08uce2 87{}",
+            " ".repeat(12)
+        )
     );
     assert_eq!(
         format_addr(address, 4),
-        ["bcrt1q vux257 09r4uw 6rzc8w", "yl7wwe cjdhrx 08uce2 87"]
+        format!(
+            "bcrt1q vux257 09r4uw 6rzc8w \nyl7wwe cjdhrx 08uce2 87{}",
+            " ".repeat(5)
+        )
     );
-    assert_eq!(format_addr("6a0568656c6c6f", 4), ["6a0568 656c6c 6f"]);
-    assert_eq!(format_addr("short", 3), ["short"]);
+    assert_eq!(
+        format_addr("6a0568656c6c6f", 4),
+        format!("6a0568 656c6c 6f{}", " ".repeat(12))
+    );
+    assert_eq!(format_addr("short", 3), format!("short{}", " ".repeat(16)));
 }
 
 /// The sequence numbers the legacy names, and the relative locktimes in words.
