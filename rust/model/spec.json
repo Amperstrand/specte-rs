@@ -26205,6 +26205,7 @@
       24
      ],
      "role": "switch_label",
+     "style": "plain",
      "text": "Use 24 words",
      "type": "label"
     },
@@ -27569,6 +27570,10 @@
     "color": "#8B9AA5",
     "font": "roboto_mono_16",
     "width": 440
+   },
+   "plain": {
+    "color": "#FFFFFF",
+    "font": "roboto_22"
    },
    "small": {
     "align": "center",

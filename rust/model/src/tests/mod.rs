@@ -13,6 +13,8 @@ mod input_screens;
 #[cfg(test)]
 mod keypad_order;
 #[cfg(test)]
+mod literal_rows;
+#[cfg(test)]
 mod menus;
 #[cfg(test)]
 mod model;

@@ -110,7 +110,9 @@ fn exit_dialog_mbox_and_its_buttons() {
 #[test]
 fn mnemonic_new_table_switch_and_buttons() {
     let (_, vm) = vm_of("mnemonic.new");
-    // title and note of the state, then the word table: 12 rows of (index | word) in the first pair of columns
+    // title and note of the state, then the hint under the keyboard (mnemonic.py:101), each as
+    // wide as the screen's padding allows; then the word table: 12 rows of (index | word) in
+    // the first pair of columns
     assert_eq!(vm.template, "mnemonic_new");
     assert_eq!(
         vm.labels
@@ -120,7 +122,8 @@ fn mnemonic_new_table_switch_and_buttons() {
             .collect::<Vec<_>>(),
         [
             "Your recovery phrase:",
-            "Write it down and never show it to anybody."
+            "Write it down and never show it to anybody.",
+            "Hint: click on any word above to edit it."
         ]
     );
     let table = &vm
