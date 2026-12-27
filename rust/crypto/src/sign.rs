@@ -700,7 +700,7 @@ fn screens(
         }
         // the legacy groups the address in six characters, four groups to a line under a
         // label, three without one
-        page.extend(format_addr(
+        page.push(format_addr(
             &paid(network, &psbt.unsigned_tx.output[index].script_pubkey),
             if output.label.is_empty() { 3 } else { 4 },
         ));
@@ -763,7 +763,7 @@ fn screens(
             coins(value_of(index)),
             output.label
         ));
-        page2.extend(format_addr(
+        page2.push(format_addr(
             &paid(network, &psbt.unsigned_tx.output[index].script_pubkey),
             4,
         ));

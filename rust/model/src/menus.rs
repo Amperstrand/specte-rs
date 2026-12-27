@@ -207,12 +207,15 @@ impl Model {
                 .collect();
         }
         if let Some(screen) = st.screen.as_deref() {
-            let rows = self
+            let rows: Vec<&J> = self
                 .spec
                 .templates
                 .get(screen)
-                .and_then(|t| t["widgets"].as_array());
-            for row in rows.into_iter().flatten() {
+                .and_then(|t| t["widgets"].as_array())
+                .into_iter()
+                .flatten()
+                .collect();
+            for row in &rows {
                 if row["type"].as_str() != Some("label") {
                     continue;
                 }
@@ -233,6 +236,20 @@ impl Model {
                 }
                 if let Some(text) = self.label_text(&self.spec, row) {
                     out.push(text);
+                }
+            }
+            // the pages of the screen: the lines the wallet wrote for the request, of both
+            // pages, the one the switch of the details hides too. On the legacy every line of
+            // either page is a label, and its simulator lists the labels of the page out of
+            // sight beside those of the page that is up (transaction.py:74-166). Without them
+            // the device said no amount and no address of a transaction it asks to sign
+            let pages = rows.iter().filter(|w| w["type"].as_str() == Some("page"));
+            for page in pages {
+                let Some(role) = page["role"].as_str() else {
+                    continue;
+                };
+                if let Some(Var::List(lines)) = self.vars.get(&format!("{role} lines")) {
+                    out.extend(lines.iter().filter(|l| !l.trim().is_empty()).cloned());
                 }
             }
         }

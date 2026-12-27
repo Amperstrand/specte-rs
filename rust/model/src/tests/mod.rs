@@ -26,6 +26,7 @@ mod one_request;
 mod pin_words;
 #[cfg(test)]
 mod qr_codes;
+mod transaction_lines;
 #[cfg(test)]
 mod wallet_address_line;
 mod wallet_screens;
