@@ -453,3 +453,47 @@ fn the_alert_of_a_stored_key_and_the_prompt_of_an_existing_file_say_the_name_of_
     model.set("seed name", Var::Str("My key".into()));
     assert_eq!(model.snapshot().title, "\n\nFile already exists: My key\n");
 }
+
+/// The keys of a keypad are what a snapshot says beside its buttons, in the order they
+/// stand on the screen: those of the derivation pad, the rolled order of the PIN pad, and
+/// nothing on a screen without a keypad. What the screen draws is what the snapshot says.
+#[test]
+fn a_snapshot_says_the_keys_of_its_keypad() {
+    let (model, _) = vm_of("derivation.input");
+    let snap = model.snapshot();
+    assert_eq!(
+        snap.keys,
+        [
+            "1", "2", "3", "\u{F053}", "4", "5", "6", "h", "7", "8", "9", "/", "Back", "0",
+            "\u{F00D}", "\u{F00C}"
+        ]
+    );
+    assert!(snap.buttons.is_empty(), "the keys are not buttons");
+    let drawn = |snap: &Snapshot| {
+        snapshot_widgets(&model.spec, &model, snap)
+            .keys
+            .iter()
+            .map(|k| k.key.clone())
+            .collect::<Vec<String>>()
+    };
+    assert_eq!(drawn(&snap), snap.keys);
+
+    let (model, _) = vm_of("pin.setup.choose");
+    let snap = model.snapshot();
+    assert_eq!(
+        snap.keys.len(),
+        12,
+        "the PIN pad, in the order it was rolled"
+    );
+    let drawn = |snap: &Snapshot| {
+        snapshot_widgets(&model.spec, &model, snap)
+            .keys
+            .iter()
+            .map(|k| k.key.clone())
+            .collect::<Vec<String>>()
+    };
+    assert_eq!(drawn(&snap), snap.keys);
+
+    let (model, _) = vm_of("menu.main");
+    assert!(model.snapshot().keys.is_empty());
+}

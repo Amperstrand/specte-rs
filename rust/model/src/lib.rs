@@ -453,9 +453,30 @@ impl Model {
             message: template(st.message.as_deref().unwrap_or(""), &self.vars, &self.spec),
             labels: self.labels_of(st).to_vec(),
             buttons: self.buttons_of(st),
+            keys: self.keypad_keys(&self.state),
             popup: st.modal || self.as_popup,
             state: self.state.clone(),
         }
+    }
+
+    /// The keys of the keypad of a state's screen, in the order they stand on it: the keys
+    /// the theme gives the template, and where the pad is shuffled, the order the model rolled
+    /// for this showing ([`Model::show_screen`]). Nothing where the screen has no keypad.
+    pub fn keypad_keys(&self, state: &str) -> Vec<String> {
+        let template = self.template_of(state).unwrap_or("");
+        let keys = &self.spec.theme["layout"]["keypads"][template]["keys"];
+        let keys: Vec<String> = keys
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|k| k.as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default();
+        if keys.len() == self.pad.len() && !keys.is_empty() {
+            return self.pad.clone();
+        }
+        keys
     }
 
     fn emit(&mut self) -> Snapshot {
@@ -1672,22 +1693,9 @@ fn widgets_of(
                 // button map: the keys and the column count of this template's keypad (theme layout),
                 // the map box split evenly like lv.btnm does: `cols` keys of one width per row
                 if let Some(kb) = layout["keypads"].get(tpl.as_str()) {
-                    // a shuffled keypad is drawn in the order the model rolled for this showing
-                    let spec_keys: Vec<String> = kb["keys"]
-                        .as_array()
-                        .map(|a| {
-                            a.iter()
-                                .filter_map(|k| k.as_str().map(str::to_string))
-                                .collect()
-                        })
-                        .unwrap_or_default();
-                    let rolled: Vec<String> = if kb["shuffle"].as_bool() == Some(true)
-                        && model.pad.len() == spec_keys.len()
-                    {
-                        model.pad.clone()
-                    } else {
-                        spec_keys
-                    };
+                    // the keys in the order they stand on the screen: what the snapshot says
+                    // of them ([`Model::keypad_keys`])
+                    let rolled = model.keypad_keys(&snap.state);
                     let keys: Vec<&str> = rolled.iter().map(String::as_str).collect();
                     let cols = jint(kb, "cols", 1).max(1);
                     let rows = ((keys.len() as i64) + cols - 1) / cols;
