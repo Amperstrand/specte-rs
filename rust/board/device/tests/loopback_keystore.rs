@@ -1162,7 +1162,7 @@ fn the_pin_screen_shows_the_words_against_phishing_of_the_flash() {
         .map(|(_, bytes)| bytes.as_slice().try_into().expect("32 bytes"))
         .expect("the secret is on the flash");
     let first = auth_word(&secret, "");
-    assert_eq!(words_row(&device), [first.clone()]);
+    assert_eq!(words_row(&device), [first]);
     assert!(
         ink_in(&screen_of(&device.session), CELL, ground) > 20,
         "the word is on the panel"
