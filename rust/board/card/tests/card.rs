@@ -1094,8 +1094,8 @@ fn the_dos_tools_and_the_card_read_each_other_s_files() {
 }
 
 /// A card has no erase (S6-a of #338): the device answers `None` to `erase_media`, and the
-/// seam refuses it with `Failed`, in words that say what it is
-/// (`StorageError::is_cannot_erase`). The card is not touched: a file removed is only
+/// seam refuses it with [`StorageError::CannotErase`], a variant of its own since the second
+/// prerequisite of S6-b. The card is not touched: a file removed is only
 /// unlisted, and its bytes are still in the medium, as they are on a card of the host.
 #[test]
 fn a_card_without_an_erase_refuses_to_be_erased_and_keeps_what_it_holds() {
@@ -1117,10 +1117,9 @@ fn a_card_without_an_erase_refuses_to_be_erased_and_keeps_what_it_holds() {
     );
     let mut card = Fat::new(ram);
     for erased in [Erased::Blank, Erased::Volume] {
-        let refused = card.erase_media(erased);
-        assert!(
-            matches!(&refused, Err(StorageError::Failed(_)))
-                && refused.unwrap_err().is_cannot_erase(),
+        assert_eq!(
+            card.erase_media(erased),
+            Err(StorageError::CannotErase),
             "{erased:?}: refused, and said to be what it is"
         );
     }

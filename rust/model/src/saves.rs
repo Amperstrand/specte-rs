@@ -826,6 +826,7 @@ mod tests {
             (StorageError::NoRoom, "the card is full"),
             (StorageError::NotFound, "the card is missing the file"),
             (StorageError::Busy, "the card is in use"),
+            (StorageError::CannotErase, "the card cannot be erased"),
         ] {
             assert_eq!(
                 Model::card_failed(Save::WalletDescriptor, &failed),
