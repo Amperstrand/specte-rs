@@ -337,7 +337,7 @@
     "prompt.signmessage": {
       "screen": "prompt",
       "title": "Sign message with private key at {{path}}?",
-      "message": "Message:\n\n__________________________________\n{{message}}\n__________________________________  (or 'Hex message:\\n\\n<hex>' when not ascii)",
+      "message": "{{message}}",
       "buttons": [
         "Cancel",
         "Confirm"

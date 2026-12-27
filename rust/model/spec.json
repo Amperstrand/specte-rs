@@ -2735,7 +2735,7 @@
     "Confirm"
    ],
    "menu": null,
-   "message": "Message:\n\n__________________________________\n{{message}}\n__________________________________  (or 'Hex message:\\n\\n<hex>' when not ascii)",
+   "message": "{{message}}",
    "modal": false,
    "note": null,
    "screen": "prompt",
