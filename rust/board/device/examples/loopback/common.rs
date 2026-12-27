@@ -260,7 +260,7 @@ impl Sectors for FlashImage {
         self.locked().program(address, bytes)
     }
 
-    fn read(&mut self, address: u32, into: &mut [u8]) {
+    fn read(&mut self, address: u32, into: &mut [u8]) -> Result<(), NorError> {
         self.locked().read(address, into)
     }
 }
