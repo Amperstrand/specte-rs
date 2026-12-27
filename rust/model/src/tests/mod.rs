@@ -19,6 +19,8 @@ mod model;
 #[cfg(test)]
 mod one_request;
 #[cfg(test)]
+mod pin_words;
+#[cfg(test)]
 mod qr_codes;
 #[cfg(test)]
 mod wallet_screens;

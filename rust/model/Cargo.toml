@@ -31,6 +31,9 @@ base64 = { version = "=0.22.1", default-features = false, features = ["alloc"] }
 bitcoin_hashes = { version = "=0.14.101", default-features = false }
 aes = { version = "=0.9.3", default-features = false, features = ["zeroize"] }
 cbc = { version = "=0.2.1", default-features = false, features = ["zeroize"] }
+# The BIP-39 word list of the words against phishing on the PIN screen (`get_auth_word`,
+# src/keystore/ram.py:165-175): the list the wallet core reads mnemonics with, `no_std`.
+bip39 = { version = "=3.0.0", default-features = false, features = ["alloc", "zeroize"] }
 
 # `build.rs` writes the part of the spec a build without an operating system embeds.
 [build-dependencies]
