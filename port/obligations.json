@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py#find=SIGNED-PSBT-PLACEHOLDER",
  "counts": {
-  "not_waived": 373,
-  "open": 364,
+  "not_waived": 370,
+  "open": 361,
   "in_course": 9,
   "waived": 0,
   "by_category": {
@@ -31,8 +31,8 @@
     "waived": 0
    },
    "renderer": {
-    "total": 19,
-    "open": 19,
+    "total": 16,
+    "open": 16,
     "in_course": 0,
     "waived": 0
    },
@@ -886,7 +886,7 @@
    "n": 31
   },
   {
-   "title": "the 16 label rows the view model never draws: draw them, or take them out of the template",
+   "title": "the 13 label rows the view model never draws: draw them, or take them out of the template",
    "closes": [
     "UI.menu.row.section",
     "UI.prompt.row.icon",
@@ -896,9 +896,6 @@
     "UI.input.row.warning",
     "UI.pin.row.subtitle",
     "UI.pin.row.words",
-    "UI.derivation_input.row.prefix",
-    "UI.mnemonic_new.row.switch_label",
-    "UI.mnemonic_new.row.instruction",
     "UI.wallet_address.row.policy",
     "UI.wallet_address.row.warning",
     "UI.wallet_confirm.row.policy",
@@ -12029,66 +12026,6 @@
    "source": "an interaction or a row the view model does not have",
    "evidence": [
     "spec#screen.pin",
-    "rust#specte-model::widgets_of"
-   ],
-   "kind": "row"
-  },
-  {
-   "id": "UI.derivation_input.row.prefix",
-   "category": "renderer",
-   "title": "a label row the view model never draws: `derivation_input`, role `prefix`",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "loopback",
-    "board"
-   ],
-   "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
-   "dependencies": [],
-   "source": "an interaction or a row the view model does not have",
-   "evidence": [
-    "spec#screen.derivation_input",
-    "rust#specte-model::widgets_of"
-   ],
-   "kind": "row"
-  },
-  {
-   "id": "UI.mnemonic_new.row.switch_label",
-   "category": "renderer",
-   "title": "a label row the view model never draws: `mnemonic_new`, role `switch_label`",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "loopback",
-    "board"
-   ],
-   "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
-   "dependencies": [],
-   "source": "an interaction or a row the view model does not have",
-   "evidence": [
-    "spec#screen.mnemonic_new",
-    "rust#specte-model::widgets_of"
-   ],
-   "kind": "row"
-  },
-  {
-   "id": "UI.mnemonic_new.row.instruction",
-   "category": "renderer",
-   "title": "a label row the view model never draws: `mnemonic_new`, role `instruction`",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "loopback",
-    "board"
-   ],
-   "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
-   "dependencies": [],
-   "source": "an interaction or a row the view model does not have",
-   "evidence": [
-    "spec#screen.mnemonic_new",
     "rust#specte-model::widgets_of"
    ],
    "kind": "row"
