@@ -2,7 +2,8 @@
 //! `Sectors`, `ImageSectors`, `NorCache<E>`, `format_fat12`, and `open_flash`.
 //!
 //! Each test names the legacy line(s) it holds to (`fa39eb7`, read-only oracle). The tests
-//! of S6-a2 of #338 come last: the wipe that erases first, and the volume the legacy makes.
+//! of S6-a2 of #338 come last: the wipe that erases first, and the volume the legacy makes;
+//! then those of S6-b: a read of the flash that does not answer.
 
 use fatfs::{FatType, FileSystem, FsOptions};
 use std::fs;
@@ -94,9 +95,9 @@ impl<E: Sectors> Sectors for RecordingSectors<E> {
         self.inner.program(address, bytes)
     }
 
-    fn read(&mut self, address: u32, into: &mut [u8]) {
+    fn read(&mut self, address: u32, into: &mut [u8]) -> Result<(), NorError> {
         self.log.push(Op::Read(address, into.len()));
-        self.inner.read(address, into);
+        self.inner.read(address, into)
     }
 }
 
@@ -247,7 +248,7 @@ fn erase_sets_sector_to_ff_and_program_only_clears_bits() {
         .expect("0x88 -> 0x00, idempotent 0x50");
 
     let mut readback = [0u8; 2];
-    sectors.read(0x0800_8000, &mut readback);
+    sectors.read(0x0800_8000, &mut readback).expect("read");
     assert_eq!(readback, [0x00, 0x50]);
 
     // Attempting to set any bit (0 -> 1) is refused and writes nothing.
@@ -278,7 +279,7 @@ fn erase_sets_sector_to_ff_and_program_only_clears_bits() {
             wanted: 0x67,
         }
     );
-    sectors.read(0x0800_C000, &mut readback);
+    sectors.read(0x0800_C000, &mut readback).expect("read");
     assert_eq!(
         readback,
         [0x55, 0x66],
@@ -288,33 +289,33 @@ fn erase_sets_sector_to_ff_and_program_only_clears_bits() {
     // Erase sector 2: sector 2 returns to all 0xFF, sectors 3 and 4 are untouched.
     sectors.erase(2).expect("erase sector 2");
     let mut s2 = vec![0u8; 16 * 1024];
-    sectors.read(0x0800_8000, &mut s2);
+    sectors.read(0x0800_8000, &mut s2).expect("read");
     assert!(s2.iter().all(|&b| b == 0xFF));
-    sectors.read(0x0800_C000, &mut readback);
+    sectors.read(0x0800_C000, &mut readback).expect("read");
     assert_eq!(readback, [0x55, 0x66]);
-    sectors.read(0x0801_0000, &mut readback);
+    sectors.read(0x0801_0000, &mut readback).expect("read");
     assert_eq!(readback, [0x11, 0x22]);
 
     // After erase, sector 2 can be programmed with any bytes again.
     sectors
         .program(0x0800_8000, &[0xDE, 0xAD])
         .expect("reprogram after erase");
-    sectors.read(0x0800_8000, &mut readback);
+    sectors.read(0x0800_8000, &mut readback).expect("read");
     assert_eq!(readback, [0xDE, 0xAD]);
 
     // Erase sectors 3 and 4 independently.
     sectors.erase(3).expect("erase sector 3");
     let mut s3 = vec![0u8; 16 * 1024];
-    sectors.read(0x0800_C000, &mut s3);
+    sectors.read(0x0800_C000, &mut s3).expect("read");
     assert!(s3.iter().all(|&b| b == 0xFF));
-    sectors.read(0x0800_8000, &mut readback);
+    sectors.read(0x0800_8000, &mut readback).expect("read");
     assert_eq!(readback, [0xDE, 0xAD]);
-    sectors.read(0x0801_0000, &mut readback);
+    sectors.read(0x0801_0000, &mut readback).expect("read");
     assert_eq!(readback, [0x11, 0x22]);
 
     sectors.erase(4).expect("erase sector 4");
     let mut s4 = vec![0u8; 64 * 1024];
-    sectors.read(0x0801_0000, &mut s4);
+    sectors.read(0x0801_0000, &mut s4).expect("read");
     assert!(s4.iter().all(|&b| b == 0xFF));
 
     let _ = fs::remove_dir_all(&dir);
@@ -384,13 +385,13 @@ fn nor_cache_batches_writes_within_sector_and_flushes_on_switch_or_release() {
 
     // Verify persisted bytes on disk directly.
     let mut disk = ImageSectors::open(&img).expect("open");
-    disk.read(0x0800_8000, &mut buf);
+    disk.read(0x0800_8000, &mut buf).expect("read");
     assert_eq!(buf, [0x11; BLOCK]);
-    disk.read(0x0800_8200, &mut buf);
+    disk.read(0x0800_8200, &mut buf).expect("read");
     assert_eq!(buf, [0x22; BLOCK]);
-    disk.read(0x0800_BE00, &mut buf);
+    disk.read(0x0800_BE00, &mut buf).expect("read");
     assert_eq!(buf, [0x33; BLOCK]);
-    disk.read(0x0800_C000, &mut buf);
+    disk.read(0x0800_C000, &mut buf).expect("read");
     assert_eq!(buf, [0x44; BLOCK]);
 
     let _ = fs::remove_dir_all(&dir);
@@ -1869,6 +1870,323 @@ fn the_volume_the_legacy_makes_mounts_and_opens_the_keystore_of_the_legacy() {
     assert_eq!(
         ours_mounted.stats().expect("the stats").total_clusters(),
         181
+    );
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+// ------------------------------------------------------------------------------------------------
+// S6-b of #338, the first of its two prerequisites on the host seams: `Sectors::read`
+// answers a `Result`.
+// ------------------------------------------------------------------------------------------------
+
+/// The flash of a device that runs the legacy: the volume its first start makes
+/// ([`the_volume_the_legacy_makes`]), the files of the factory on it, and the folder of the
+/// keystore with the four files of the fixture.
+fn the_flash_of_a_device_that_runs_the_legacy(image: &Path) {
+    fs::write(image, the_volume_the_legacy_makes()).expect("the image");
+    let mut card = Fat::new(NorCache::new(ImageSectors::open(image).expect("open")));
+    for (name, bytes) in [
+        ("boot.py", LEGACY_BOOT_PY),
+        ("main.py", LEGACY_MAIN_PY),
+        ("README.txt", LEGACY_README_TXT),
+        ("keystore/secret", LEGACY_SECRET),
+        ("keystore/pin", LEGACY_PIN_FILE),
+        ("keystore/enc_secret", LEGACY_ENC_SECRET),
+        ("keystore/reckless.abandon", LEGACY_KEY_FILE),
+    ] {
+        card.write(name, bytes).expect("written");
+    }
+}
+
+/// A NOR flash that does not answer from its `from`-th read, as the flash of the board says
+/// it through its driver (`EmbassySectors`, slice S6-b): every read before it answers, and
+/// every read from it is an error that writes nothing into the buffer. Its erases and
+/// programs answer, and it counts what it was asked.
+struct Deaf<E> {
+    inner: E,
+    from: u64,
+    reads: u64,
+    erases: u64,
+    programs: u64,
+}
+
+impl<E> Deaf<E> {
+    fn new(inner: E, from: u64) -> Self {
+        Self {
+            inner,
+            from,
+            reads: 0,
+            erases: 0,
+            programs: 0,
+        }
+    }
+}
+
+impl<E: Sectors> Sectors for Deaf<E> {
+    fn erase(&mut self, sector: u8) -> Result<(), NorError> {
+        self.erases += 1;
+        self.inner.erase(sector)
+    }
+
+    fn program(&mut self, address: u32, bytes: &[u8]) -> Result<(), NorError> {
+        self.programs += 1;
+        self.inner.program(address, bytes)
+    }
+
+    fn read(&mut self, address: u32, into: &mut [u8]) -> Result<(), NorError> {
+        self.reads += 1;
+        if self.reads >= self.from {
+            return Err(NorError::Io(String::from("the flash did not answer")));
+        }
+        self.inner.read(address, into)
+    }
+}
+
+/// A read of the image of the host answers too (S6-b of #338): an address outside the three
+/// sectors is `OutOfRange`, as a program there is; a file that cannot be read is `Io`, and
+/// says the address and what the file said. Before, each stopped the program.
+#[test]
+fn a_read_of_the_image_that_cannot_be_answered_is_an_error() {
+    let dir = scratch("image_read");
+    let img = dir.join("flash.bin");
+    let mut sectors = ImageSectors::create_erased(&img).expect("create erased");
+    let mut buf = [0xA5u8; BLOCK];
+    assert_eq!(sectors.read(0x0800_8000, &mut buf), Ok(()));
+    assert_eq!(buf, [0xFF; BLOCK], "the chip as it was written: never");
+    for (address, len) in [
+        (0x0800_7FFFu32, 1usize),
+        (0x0802_0000, 512),
+        (0x0801_FFFE, 4),
+    ] {
+        let mut into = [0u8; 512];
+        assert_eq!(
+            sectors.read(address, &mut into[..len]),
+            Err(NorError::OutOfRange { address, len }),
+            "0x{address:08X}+{len} is outside the sectors"
+        );
+        assert_eq!(into, [0u8; 512], "nothing was read");
+    }
+
+    // the file emptied under the image: nothing there to read
+    fs::write(&img, []).expect("the image emptied");
+    let shown = sectors.read(0x0800_8000, &mut buf);
+    assert!(
+        matches!(&shown, Err(NorError::Io(text)) if text.starts_with("flash read 0x08008000: ")),
+        "{shown:?}"
+    );
+
+    let _ = fs::remove_dir_all(&dir);
+}
+
+/// S6-b of #338, the first of its two prerequisites on the host seams. On the tree before
+/// `Sectors::read` answered nothing, so a flash that did not answer could only leave the
+/// buffer as it was. Read on that tree, over the image this test builds, with a stand-in
+/// that left its buffer alone: the start answered `Ok(Corrupt)`, with four erases and one
+/// program, and the secret and the file of the PIN of the legacy were no longer on the
+/// flash; and one block written through the cache answered `Ok`, erased sector 4 and
+/// programmed it, with the files of the keystore that lay there.
+///
+/// Here the flash answers `Err` from its `from`-th read, at each read of the start: the
+/// start is an error of the storage, or, where every read it needed answered, opens the
+/// keystore of the legacy by its PIN. Never `Corrupt`, never a keystore made anew, and not
+/// a byte of the flash is changed. [`open_flash`] on a chip never written asks the flash for
+/// all 192 blocks before it makes a volume, and reads twice more while making it: a flash
+/// that does not answer at any of them is an error, and nothing is made. And a write into a
+/// sector the cache does not hold yet asks the flash for the sector first: not answered, the
+/// write is an error, and nothing is erased or programmed.
+#[test]
+fn a_flash_that_does_not_answer_at_the_start_is_an_error_and_erases_no_keystore() {
+    const PIN: &str = "1234";
+    let dir = scratch("deaf");
+    let base = dir.join("legacy.bin");
+    the_flash_of_a_device_that_runs_the_legacy(&base);
+    let before = fs::read(&base).expect("the image");
+    let runs = runs_of(&[
+        LEGACY_SECRET.to_vec(),
+        LEGACY_PIN_FILE.to_vec(),
+        LEGACY_ENC_SECRET.to_vec(),
+        LEGACY_KEY_FILE.to_vec(),
+    ]);
+    assert!(
+        holds(&before, &runs),
+        "the keystore of the legacy is on the flash"
+    );
+
+    // 1. The card behind a flash that does not answer its first read: every call says the
+    //    device failed, and none says the card is corrupt; nothing is erased or programmed
+    let img = dir.join("card.bin");
+    fs::copy(&base, &img).expect("copy");
+    let mut deaf = Deaf::new(ImageSectors::open(&img).expect("open"), 1);
+    let mut card = Fat::new(NorCache::new(&mut deaf));
+    for shown in [
+        card.list().map(|_| ()),
+        card.list_dir("keystore").map(|_| ()),
+        card.read("keystore/secret").map(|_| ()),
+        card.exists("keystore/pin").map(|_| ()),
+        card.write("keystore/pin", b"x"),
+        card.remove("boot.py"),
+    ] {
+        assert!(
+            matches!(shown, Err(StorageError::Failed(_))),
+            "{shown:?}: the device failed, and is not said to be corrupt"
+        );
+    }
+    drop(card);
+    assert_eq!(
+        (deaf.reads, deaf.erases, deaf.programs),
+        (6, 0, 0),
+        "one read asked per call, and nothing written"
+    );
+    assert_eq!(fs::read(&img).expect("the image after"), before);
+
+    // 2. The start on a flash that answers: the keystore of the legacy opens by its PIN, and
+    //    the reads it asked for say how many a start is
+    let img = dir.join("whole.bin");
+    fs::copy(&base, &img).expect("copy");
+    let mut deaf = Deaf::new(ImageSectors::open(&img).expect("open"), u64::MAX);
+    let mut ks = FlashKeyStore::new(Fat::new(NorCache::new(&mut deaf)), FixedSeq(0x50));
+    assert_eq!(
+        ks.open(),
+        Ok(Opened::Locked {
+            left: 10,
+            max: 10,
+            files: vec![String::from("abandon")],
+        }),
+        "the keystore of the legacy opens where the flash answers"
+    );
+    drop(ks);
+    let reads = deaf.reads;
+    assert!(
+        reads >= 4,
+        "{reads}: a start reads more than the boot sector"
+    );
+    assert_eq!(
+        (deaf.erases, deaf.programs),
+        (0, 0),
+        "a start writes nothing"
+    );
+
+    // 3. The start with the flash answering one read fewer each time: an error at each
+    for from in 1..=reads {
+        let img = dir.join(format!("deaf-{from}.bin"));
+        fs::copy(&base, &img).expect("copy");
+        let mut deaf = Deaf::new(ImageSectors::open(&img).expect("open"), from);
+        let mut ks = FlashKeyStore::new(Fat::new(NorCache::new(&mut deaf)), FixedSeq(0x50));
+        let opened = ks.open();
+        drop(ks);
+        assert!(
+            matches!(
+                opened,
+                Err(KeystoreError::Storage(StorageError::Failed(_)))
+            ),
+            "from read {from}: {opened:?}: an error of the storage, nothing wiped, nothing made anew"
+        );
+        assert_eq!((deaf.erases, deaf.programs), (0, 0), "from read {from}");
+        assert_eq!(
+            fs::read(&img).expect("the image after the start"),
+            before,
+            "from read {from}: the flash is as it was"
+        );
+    }
+
+    // 4. The flash answers again, on the image it did not answer at the last read of the
+    //    start: the keystore of the legacy is whole on it, and opens by its PIN
+    let img = dir.join(format!("deaf-{reads}.bin"));
+    let mut ks = FlashKeyStore::new(
+        Fat::new(NorCache::new(ImageSectors::open(&img).expect("open"))),
+        FixedSeq(0x50),
+    );
+    assert_eq!(
+        ks.open(),
+        Ok(Opened::Locked {
+            left: 10,
+            max: 10,
+            files: vec![String::from("abandon")],
+        })
+    );
+    assert_eq!(ks.verify(PIN), Ok(Attempt::Verified));
+    assert_eq!(
+        ks.load_words("abandon").expect("the key").as_str(),
+        TEST_MNEMONIC
+    );
+
+    // 5. `open_flash` on a chip never written: 192 blocks are read before a volume is made,
+    //    and the first write into the cache reads the sector it loads. A flash that does not
+    //    answer at any of them is an error: nothing is erased, programmed or made
+    let img = dir.join("blank-whole.bin");
+    let mut deaf = Deaf::new(
+        ImageSectors::create_erased(&img).expect("create erased"),
+        u64::MAX,
+    );
+    let reads = {
+        let storage = open_flash(&mut deaf).expect("the volume is made where the flash answers");
+        drop(storage);
+        deaf.reads
+    };
+    assert_eq!(
+        reads,
+        FLASH_FS_BLOCKS + 2,
+        "the 192 blocks, then what making the volume reads: a block, and the sector the first write loads"
+    );
+    assert_eq!(
+        (deaf.erases, deaf.programs),
+        (1, 1),
+        "the volume made in the first sector"
+    );
+    for from in 1..=reads {
+        let img = dir.join(format!("blank-{from}.bin"));
+        let mut deaf = Deaf::new(
+            ImageSectors::create_erased(&img).expect("create erased"),
+            from,
+        );
+        let shown = open_flash(&mut deaf).map(|_| ());
+        assert!(
+            matches!(shown, Err(NorError::Io(_))),
+            "from read {from}: {shown:?}"
+        );
+        assert_eq!(
+            (deaf.erases, deaf.programs),
+            (0, 0),
+            "from read {from}: nothing was made on the flash"
+        );
+        assert!(
+            fs::read(&img)
+                .expect("the image after")
+                .iter()
+                .all(|&byte| byte == 0xFF),
+            "from read {from}: the chip as it was, never written"
+        );
+    }
+
+    // 6. A write into a sector the cache does not hold yet, the flash not answering the read
+    //    that loads it: an error, no cache, and nothing erased or programmed
+    let img = dir.join("write.bin");
+    fs::copy(&base, &img).expect("copy");
+    let mut deaf = Deaf::new(ImageSectors::open(&img).expect("open"), 1);
+    let mut cache = NorCache::new(&mut deaf);
+    assert_eq!(
+        cache.write(100, &[0x11u8; BLOCK]),
+        Err(NorError::Io(String::from("the flash did not answer")))
+    );
+    // the cache holds nothing, clean or dirty: a read of the block asks the flash again
+    let mut block = [0xA5u8; BLOCK];
+    assert_eq!(
+        cache.read(100, &mut block),
+        Err(NorError::Io(String::from("the flash did not answer"))),
+        "nothing is held in the cache: the flash is asked again"
+    );
+    cache.release();
+    drop(cache);
+    assert_eq!(
+        (deaf.reads, deaf.erases, deaf.programs),
+        (2, 0, 0),
+        "two reads asked, and nothing written"
+    );
+    assert_eq!(
+        fs::read(&img).expect("the image after"),
+        before,
+        "the flash is as it was"
     );
 
     let _ = fs::remove_dir_all(&dir);

@@ -190,24 +190,27 @@ impl Display for NorError {
 
 /// What NOR flash can do: erase one sector (2, 3, or 4), program bytes, read.
 ///
-/// **Today `read` cannot fail: it answers nothing, so it cannot say that the flash did not
-/// answer.** A [`NorCache`] over a `Sectors` whose read did not answer gives the filesystem
-/// whatever the buffer holds, and a buffer of zeros where the volume was is a boot sector
-/// that does not hold together: `Corrupt`, which a keystore on this medium wipes
-/// (`FlashKeyStore::open`; the review of #560, N3).
+/// **Every call answers, and a read that did not answer says so:** `Err` means that nothing
+/// was read, and nothing is said of what `into` holds. [`NorCache`] passes it on
+/// ([`BlockDevice::read`]), and [`Fat`] answers [`specte_model::StorageError::Failed`] for
+/// the call and erases nothing, as for every other device that did not answer (the review
+/// of #560, N3).
 ///
-/// **What S6-b owes, before any `EmbassySectors` stands behind a keystore:** that this trait
-/// answers `Result` from `read`, and that [`NorCache::read`] passes the failure on, so that
-/// [`Fat`] answers `Failed` for the call and erases nothing it could not read, as it does
-/// for every other device. Neither is done: the signature below is as it was. Taken to the
-/// board as it is, a read the flash refused would come to the mount as a boot sector
-/// without `55 AA`, be read as "no volume", and the first start would erase the keystore of
-/// the legacy. Until then the image of the host is the only `Sectors`, and its reads stop
-/// the program (`ImageSectors::read`).
+/// It is the first of the two prerequisites of S6-b (#338), before any `EmbassySectors`
+/// stands behind a keystore. Before it `read` answered nothing, so a device of the board
+/// could only leave the buffer as it was: the mount read a boot sector of zeros where the
+/// volume was, `fatfs` said `CorruptedFileSystem`, and the first start of a device that
+/// runs the legacy erased the keystore of the legacy (`FlashKeyStore::open`); and a write
+/// into a sector the cache did not hold put that sector on the flash erased, with one block
+/// in it (`NorCache::write`). `a_flash_that_does_not_answer_at_the_start_is_an_error_and_erases_no_keystore`,
+/// in the tests of the crate, holds what a flash that answers `Err` leaves: the start an
+/// error, and the flash as it was. The image of the host is the one `Sectors` today, and
+/// its reads answer as the device of the board will ([`ImageSectors::read`]).
 pub trait Sectors {
     fn erase(&mut self, sector: u8) -> Result<(), NorError>;
     fn program(&mut self, address: u32, bytes: &[u8]) -> Result<(), NorError>;
-    fn read(&mut self, address: u32, into: &mut [u8]);
+    /// Reads `into.len()` bytes at `address` into `into`, or answers why it could not.
+    fn read(&mut self, address: u32, into: &mut [u8]) -> Result<(), NorError>;
 }
 
 impl<E: Sectors + ?Sized> Sectors for &mut E {
@@ -219,7 +222,7 @@ impl<E: Sectors + ?Sized> Sectors for &mut E {
         (**self).program(address, bytes)
     }
 
-    fn read(&mut self, address: u32, into: &mut [u8]) {
+    fn read(&mut self, address: u32, into: &mut [u8]) -> Result<(), NorError> {
         (**self).read(address, into)
     }
 }
@@ -332,8 +335,9 @@ impl<E: Sectors> BlockDevice for NorCache<E> {
                 return Ok(());
             }
         }
-        self.sectors.read(info.base + offset as u32, into);
-        Ok(())
+        // a read the flash refused is the error of the call: nothing was read, and the
+        // caller is not given the buffer as what the flash holds
+        self.sectors.read(info.base + offset as u32, into)
     }
 
     fn write(&mut self, block: u64, from: &[u8]) -> Result<(), Self::Error> {
@@ -357,8 +361,10 @@ impl<E: Sectors> BlockDevice for NorCache<E> {
             None => true,
         };
         if need_load {
+            // the sector as the flash holds it, or no cache: a sector that was not read
+            // is not put back on the flash with one block in it and the rest blank
             let mut data = Zeroizing::new(vec![0xFFu8; info.size]);
-            self.sectors.read(info.base, &mut data);
+            self.sectors.read(info.base, &mut data)?;
             self.cache = Some(CachedSector {
                 info,
                 data,
@@ -592,13 +598,15 @@ pub mod host {
                 .map_err(|e| NorError::Io(std::format!("flash program 0x{address:08x}: {e}")))
         }
 
-        fn read(&mut self, address: u32, into: &mut [u8]) {
-            let offset = offset_for_range(address, into.len())
-                .expect("NOR read address outside sectors 2..=4");
+        fn read(&mut self, address: u32, into: &mut [u8]) -> Result<(), NorError> {
+            let offset = offset_for_range(address, into.len()).ok_or(NorError::OutOfRange {
+                address,
+                len: into.len(),
+            })?;
             self.file
                 .seek(SeekFrom::Start(offset as u64))
                 .and_then(|_| self.file.read_exact(into))
-                .expect("NOR image read failed");
+                .map_err(|e| NorError::Io(std::format!("flash read 0x{address:08x}: {e}")))
         }
     }
 }
