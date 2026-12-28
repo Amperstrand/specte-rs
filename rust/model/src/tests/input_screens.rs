@@ -469,7 +469,11 @@ fn a_snapshot_says_the_keys_of_its_keypad() {
         ]
     );
     assert!(snap.buttons.is_empty(), "the keys are not buttons");
-    assert_eq!(keys_drawn(&model, &snap), snap.keys, "a pad that does not shuffle");
+    assert_eq!(
+        keys_drawn(&model, &snap),
+        snap.keys,
+        "a pad that does not shuffle"
+    );
 
     let (model, _) = vm_of("pin.setup.choose");
     let snap = model.snapshot();
@@ -479,11 +483,19 @@ fn a_snapshot_says_the_keys_of_its_keypad() {
         "the PIN pad as the legacy's trace lists it, not in the order it was rolled"
     );
     let pad = model.pad.clone();
-    assert_eq!(pad.len(), 12, "the pad keeps its twelve cells, the blank one too");
+    assert_eq!(
+        pad.len(),
+        12,
+        "the pad keeps its twelve cells, the blank one too"
+    );
     assert_eq!(pad[9], "\u{F00D}", "the clear key keeps its cell");
     assert_eq!(pad[11], "", "the blank keeps its cell");
     assert_eq!(sorted(&pad), snap.keys, "the same keys as are said");
-    assert_eq!(keys_drawn(&model, &snap), pad, "the PIN pad is drawn in the order it was rolled");
+    assert_eq!(
+        keys_drawn(&model, &snap),
+        pad,
+        "the PIN pad is drawn in the order it was rolled"
+    );
 
     let (model, _) = vm_of("menu.main");
     assert!(model.snapshot().keys.is_empty());
@@ -510,7 +522,12 @@ fn the_order_the_pin_pad_was_rolled_in_is_drawn_and_not_said() {
             model.pad,
             "the screen shows the roll of the clock {clock}"
         );
-        let shown: Vec<String> = model.pad.iter().filter(|k| !k.is_empty()).cloned().collect();
+        let shown: Vec<String> = model
+            .pad
+            .iter()
+            .filter(|k| !k.is_empty())
+            .cloned()
+            .collect();
         assert_ne!(
             shown, snap.keys,
             "the roll of the clock {clock} is not the order said"
@@ -518,4 +535,22 @@ fn the_order_the_pin_pad_was_rolled_in_is_drawn_and_not_said() {
         rolls.push(model.pad.clone());
     }
     assert_ne!(rolls[0], rolls[1], "another clock, another order");
+}
+
+#[test]
+fn the_alert_of_a_stored_key_and_the_prompt_of_an_existing_file_say_the_name_of_the_seed() {
+    // the name the user typed is kept in `seed name` (the `text` transition of `storage.name`),
+    // and the two screens that show it name that variable: they named `{{name}}`, which
+    // nothing set, and the screen showed the placeholder as written
+    // (src/keystore/flash.py:77,342: `%s` of the name the user typed)
+    let (mut model, _) = vm_of("storage.name");
+    model.set("seed name", Var::Str("My key".into()));
+    let shown = model
+        .act(&Action::Click("\u{F00C} Done".into()))
+        .expect("the key is stored");
+    assert_eq!(shown.state, "alert.key_stored");
+    assert_eq!(shown.message, "Your key is stored now.\n\nName: My key");
+    let (mut model, _) = vm_of("prompt.file_exists");
+    model.set("seed name", Var::Str("My key".into()));
+    assert_eq!(model.snapshot().title, "\n\nFile already exists: My key\n");
 }

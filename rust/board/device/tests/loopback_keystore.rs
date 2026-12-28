@@ -20,7 +20,9 @@
 //!   the firmware of the board erases is not claimed: it keeps no keystore yet (slice S6-b),
 //!   and the sectors read back on a bench are S6-c;
 //! - a key saved to the flash (slice S7) is on the image sealed under `enc_secret`, never
-//!   in clear: its words are searched for on the image and in what the device says.
+//!   in clear: its words are searched for on the image and in what the device says;
+//! - the words against phishing of a PIN screen are the legacy's word over the secret on the
+//!   flash, on the panel; a device that keeps no keystore draws none.
 
 #![allow(dead_code)]
 
@@ -49,12 +51,18 @@ use bitcoin::transaction::Version;
 use bitcoin::{
     Amount, OutPoint, PublicKey, ScriptBuf, Sequence, Transaction, TxIn, TxOut, Txid, Witness,
 };
+use embedded_graphics::geometry::Size;
+use embedded_graphics::pixelcolor::Rgb888;
+use embedded_graphics::prelude::RgbColor;
 use serde_json::{json, Value as J};
 use specte_card::{open_flash, Fat, FileBlocks, ImageSectors, SECTORS};
 use specte_crypto::{Network, RealCrypto};
 use specte_device::{Flow, Session};
 use specte_model::seal;
-use specte_model::{Attempt, FlashKeyStore, KeyStore, Opened, RandomBytes, Storage, StorageError};
+use specte_model::{
+    auth_word, Attempt, FlashKeyStore, KeyStore, Opened, RandomBytes, Storage, StorageError,
+};
+use specte_render::{draw, parse_color, Canvas};
 use specte_wallet::network::p2wpkh;
 use specte_wallet::path::HARDENED;
 use specte_wallet::psbt;
@@ -1088,6 +1096,88 @@ fn an_erased_flash_is_a_fresh_device_and_the_flags_say_what_keeps_the_pin() {
     let mut none = Device::none();
     at_the_first_screen(&none, "Choose your PIN code");
     assert_eq!(none.identity()["keystore"], "absent");
+}
+
+/// The screen the device holds, as the firmware's `show` draws it: the view model of the
+/// session through the renderer of the board, on a panel of the board's size.
+fn screen_of(session: &Session) -> Vec<Rgb888> {
+    let mut pixels = vec![Rgb888::BLACK; 480 * 800];
+    draw(
+        &mut Canvas::new(&mut pixels, Size::new(480, 800)).expect("the panel's size"),
+        session.screen(),
+    );
+    pixels
+}
+
+/// How many pixels of the cell (`x`, `y`, `w`, `h`) of the screen are not of the ground.
+fn ink_in(pixels: &[Rgb888], cell: (i32, i32, i32, i32), ground: Rgb888) -> usize {
+    let (x, y, w, h) = cell;
+    (y..y + h)
+        .flat_map(|row| (x..x + w).map(move |column| (column, row)))
+        .filter(|(column, row)| pixels[*row as usize * 480 + *column as usize] != ground)
+        .count()
+}
+
+/// The words against phishing of a PIN screen (`pin`, role `words`; the legacy draws them from
+/// the secret of its keystore, `get_auth_word`, src/keystore/ram.py:165-175): a device that
+/// keeps a keystore draws the word of the empty entry in the row, made from the secret on its
+/// flash, and one word more per digit typed; a device that keeps no keystore draws nothing there.
+#[test]
+fn the_pin_screen_shows_the_words_against_phishing_of_the_flash() {
+    // the box the spec gives the row: as the view model says it, and as the pixels are counted
+    const ROW: (i64, i64, i64, i64) = (20, 171, 440, 24);
+    const CELL: (i32, i32, i32, i32) = (20, 171, 440, 24);
+    let words_row = |device: &Device| -> Vec<String> {
+        device
+            .session
+            .screen()
+            .labels
+            .iter()
+            .filter(|l| (l.x, l.y, l.w, l.h) == ROW)
+            .map(|l| l.text.clone())
+            .collect()
+    };
+
+    // no keystore: no secret, no word, and the row of the words stays of the ground colour
+    let bare = Device::none();
+    at_the_first_screen(&bare, "Choose your PIN code");
+    assert_eq!(words_row(&bare), Vec::<String>::new());
+    let ground = parse_color(&bare.session.screen().background);
+    assert_eq!(
+        ink_in(&screen_of(&bare.session), CELL, ground),
+        0,
+        "no secret, no word"
+    );
+
+    // a keystore on a chip: the word on the panel is the one the secret on the flash gives
+    let scratch = Scratch::new("pin-words");
+    let flash = scratch.path("words.img");
+    erased(&flash);
+    let mut device = Device::start(&flash, None);
+    at_the_first_screen(&device, "Choose your PIN code");
+    let secret: [u8; 32] = files(&flash, &scratch)
+        .expect("the folder of the keystore")
+        .iter()
+        .find(|(name, _)| name == "keystore/secret")
+        .map(|(_, bytes)| bytes.as_slice().try_into().expect("32 bytes"))
+        .expect("the secret is on the flash");
+    let first = auth_word(&secret, "");
+    assert_eq!(words_row(&device), [first]);
+    assert!(
+        ink_in(&screen_of(&device.session), CELL, ground) > 20,
+        "the word is on the panel"
+    );
+
+    // a digit typed: one word more, the word of that digit, and both on the panel
+    device.ask(&json!({ "cmd": "digits", "value": "1" }).to_string());
+    assert_eq!(
+        words_row(&device),
+        [format!("{first} {}", auth_word(&secret, "1"))]
+    );
+    assert!(
+        ink_in(&screen_of(&device.session), CELL, ground) > 40,
+        "two words are on the panel"
+    );
 }
 
 /// S5: the loopback twice on one image. The PIN is set in the first, and it is the one asked
