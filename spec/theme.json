@@ -97,6 +97,10 @@
       "font": "roboto_22",
       "color": "#FF9A00"
     },
+    "plain": {
+      "font": "roboto_22",
+      "color": "#FFFFFF"
+    },
     "mono": {
       "font": "roboto_mono_22",
       "color": "#FFFFFF",

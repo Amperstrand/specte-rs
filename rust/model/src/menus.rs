@@ -153,9 +153,23 @@ impl Model {
     /// its own or only a single bare placeholder (`{{...}}`, as on `wallet_address` warning or
     /// `progress`). Where the row in the compiled spec carries literal text around its
     /// variables (for example `"Policy: {{policy}}"` on `wallet_confirm` and `wallet_info`,
-    /// `src/apps/wallets/screens.py:129-130`), the row shows that text with its variables
+    /// src/apps/wallets/screens.py:129-130), the row shows that text with its variables
     /// filled in. A row whose variable is empty, or is not a text, shows nothing.
+    ///
+    /// A row the spec writes as it is shown, with nothing to fill in, is a label of the legacy
+    /// that says one thing on every screen of its template: "Use 24 words" beside the switch
+    /// of a new mnemonic (src/gui/screens/mnemonic.py:75-79) and the hint under it (`:101`),
+    /// and "m/" before the derivation path (src/gui/screens/input.py:348-351). It is shown as
+    /// it is written. A row the screen marks optional is made only where the legacy has what
+    /// it names (`slip_label` of `xpub`, only with a SLIP-132 to switch to,
+    /// src/apps/xpubs/screens.py:39-45): it waits, as every row of a variable does.
     pub(crate) fn label_text(&self, spec: &Spec, row: &J) -> Option<String> {
+        let text = row["text"].as_str().filter(|t| !t.is_empty());
+        if let Some(written) = text.filter(|t| !t.contains("{{")) {
+            if row["optional"].as_bool() != Some(true) {
+                return Some(written.to_string());
+            }
+        }
         let role = row["role"].as_str()?;
         let Var::Str(value) = self.vars.get(role)? else {
             return None;
@@ -176,7 +190,9 @@ impl Model {
     /// The texts a screen shows beside its title, its note and its message: the sections
     /// of a menu, and what the other label rows of its template show ([`Self::label_text`]).
     /// On the legacy each of them is a label of its own (`add_label`), and its simulator
-    /// lists them among the labels of the screen.
+    /// lists them among the labels of the screen (`hil/trace_board.py`, the registry of
+    /// `add_label`). A row of the style `plain` stands for a label the legacy makes without
+    /// that helper (`lv.label`): it is on the screen, and not among the ones it lists.
     pub(crate) fn labels_of(&self, st: &State) -> Vec<String> {
         let mut out = vec![];
         if let Some(mid) = &st.menu {
@@ -210,6 +226,9 @@ impl Model {
                     continue;
                 }
                 if matches!(row["role"].as_str(), Some("title" | "note")) {
+                    continue;
+                }
+                if row["style"].as_str() == Some("plain") {
                     continue;
                 }
                 if let Some(text) = self.label_text(&self.spec, row) {
