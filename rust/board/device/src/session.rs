@@ -39,9 +39,10 @@
 //!   Either way it answers `wiping` as the legacy board does and starts over. Before the reset
 //!   the session is let go of ([`Session::start_over`]), so that the key of the session wipes
 //!   itself: the memory keeps its bytes over a reset of the chip. Where the erase failed, the
-//!   acknowledgement says `ok` false and why, and the device starts over all the same; a
-//!   medium that has no erase keeps the bytes of the files it took off, and the
-//!   acknowledgement does not say so.
+//!   acknowledgement says `ok` false and why, nothing else is asked of the medium (no wipe
+//!   stands for an erase that failed), and the device starts over all the same; a medium that
+//!   has no erase keeps the bytes of the files it took off, and the acknowledgement does not
+//!   say so.
 //!
 //! The panel draws a screen when the device's loop takes it ([`Session::take_screen`]): once
 //! each time one was shown, and again each time the clock has moved an animated code on
