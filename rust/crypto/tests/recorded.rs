@@ -214,13 +214,10 @@ fn separate(text: &str, letters: usize, separator: &str) -> String {
     format!("{groups}{extra}")
 }
 
-/// An address as the pages of the wallet show it: `format_addr(addr, words)` of the
-/// legacy, a line per line of it, the padding of the legacy trimmed.
-fn shown(text: &str, words: usize) -> Vec<String> {
+/// An address as the pages of the wallet write it: `format_addr(addr, words)` of the
+/// legacy, the label as it is, its lines and its padding.
+fn shown(text: &str, words: usize) -> String {
     separate(&separate(text, 6, " "), words * 7, "\n")
-        .split('\n')
-        .map(|line| line.trim_end().to_string())
-        .collect()
 }
 
 /// The address an output pays to.
@@ -268,15 +265,13 @@ fn the_example_is_reviewed_and_signed_as_recorded() {
     let psbt = psbt::decode_base64(&example_psbt()).expect("psbt");
     let outside = address(&psbt.unsigned_tx.output[1]);
     let change = address(&psbt.unsigned_tx.output[0]);
-    // the address as the legacy groups it: six characters to a group, three to a line
-    // under no label
+    // the address as the legacy writes it: six characters to a group, three to a line
+    // under no label, the last group and the last line padded, one label of three lines
     assert_eq!(
         review.page,
         [
             "0.10000000 tBTC to".to_string(),
-            "bcrt1q 9sf2z3 x74jfv".to_string(),
-            "dcm7ez jld4sh crs9k8".to_string(),
-            "4yew26 2e".to_string(),
+            "bcrt1q 9sf2z3 x74jfv \ndcm7ez jld4sh crs9k8 \n4yew26 2e            ".to_string(),
             "Fee: 11139 satoshi (0.11%)".to_string(),
         ]
     );
@@ -290,9 +285,9 @@ fn the_example_is_reviewed_and_signed_as_recorded() {
         // second branch; the payment is of no wallet of the device
         "0: 0.88986887 tBTC to Default change #2".to_string(),
     ];
-    page2.extend(shown(&change, 4));
+    page2.push(shown(&change, 4));
     page2.push("1: 0.10000000 tBTC to ".to_string());
-    page2.extend(shown(&outside, 4));
+    page2.push(shown(&outside, 4));
     page2.extend(
         [
             "Fee:  11139 satoshi (0.11%)",
@@ -558,7 +553,7 @@ fn two_wallets_of_one_device_sign_their_own_inputs() {
     // and it is a payment on the first page
     let mut page = warned("Mixed inputs from different wallets!");
     page.push("0.00004000 tBTC to".to_string());
-    page.extend(shown(
+    page.push(shown(
         &address(&TxOut {
             value: Amount::from_sat(4_000),
             script_pubkey: to_legacy.clone(),
@@ -566,7 +561,7 @@ fn two_wallets_of_one_device_sign_their_own_inputs() {
         3,
     ));
     page.push("0.00010800 tBTC to".to_string());
-    page.extend(shown(&address(&pay(10_800)), 3));
+    page.push(shown(&address(&pay(10_800)), 3));
     page.push("Fee: 200 satoshi (1.35%)".to_string());
     assert_eq!(review.page, page);
 
@@ -622,7 +617,7 @@ fn two_wallets_of_one_device_sign_their_own_inputs() {
         .review(&psbt::encode_base64(&psbt), "regtest")
         .expect("reviewed");
     let mut page = vec!["0.00005000 tBTC to".to_string()];
-    page.extend(shown(&address(&pay(5_000)), 3));
+    page.push(shown(&address(&pay(5_000)), 3));
     page.push("Fee: 1000 satoshi (20.00%)".to_string());
     assert_eq!(review.page, page);
     assert_eq!(review.page2[4], "0: 0.00004000 tBTC to Legacy change #7");
@@ -754,18 +749,19 @@ fn data_is_shown_and_no_fee_is_not() {
     let mut crypto = wallet();
     let review = crypto.review(&text, "regtest").expect("reviewed");
     let mut page = vec!["0.00009000 tBTC to".to_string()];
-    page.extend(shown(&address(&pay(9_000)), 3));
+    page.push(shown(&address(&pay(9_000)), 3));
     page.push("0.00000000 tBTC to".to_string());
     // the bytes of the script, in groups of six like an address
-    page.push("6a0568 656c6c 6f".to_string());
+    page.push(shown("6a0568656c6c6f", 3));
     page.push("Fee: 1000 satoshi (11.11%)".to_string());
     assert_eq!(review.page, page);
-    // two lines for the address on the second page, then the label of the data output
-    assert_eq!(review.page2[8], "6a0568 656c6c 6f");
+    // the address on the second page, then the label of the data output: one line, four
+    // groups of six
+    assert_eq!(review.page2[7], shown("6a0568656c6c6f", 4));
     let free = request(&[spend(&crypto, &DEFAULT, 1, 0, 10_000)], &[pay(10_000)]);
     let review = crypto.review(&free, "regtest").expect("reviewed");
     let mut page = vec!["0.00010000 tBTC to".to_string()];
-    page.extend(shown(&address(&pay(10_000)), 3));
+    page.push(shown(&address(&pay(10_000)), 3));
     assert_eq!(review.page, page);
     assert!(!review.page2.iter().any(|line| line.starts_with("Fee")));
 }

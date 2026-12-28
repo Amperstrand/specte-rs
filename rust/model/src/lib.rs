@@ -89,8 +89,8 @@ pub use clock::Clock;
 pub use clock::SystemClock;
 use compiled_spec::MenuRow;
 pub use compiled_spec::{
-    alias, eval, is_symbol, normalize_label, recommended_type, template, typed_number, typed_path,
-    Menu, MenuItem, Spec, State, Story, Transition, Val, Var,
+    alias, eval, format_addr, is_symbol, normalize_label, recommended_type, template, typed_number,
+    typed_path, Menu, MenuItem, Spec, State, Story, Transition, Val, Var,
 };
 pub use crypto::{
     python_bytes, python_quoted, read_verify_address, Bip85, Crypto, Fallback, FallbackKind,
@@ -100,7 +100,8 @@ pub use crypto::{
 pub use hostlines::no_app_knows_line;
 pub use keypad::{shuffle_keys, shuffle_keys_from_bytes, RandomBytes};
 pub use keystore::{
-    AbsentKeyStore, Attempt, FlashKeyStore, KeyStore, KeystoreError, MemoryKeyStore, Opened,
+    auth_word, AbsentKeyStore, Attempt, FlashKeyStore, KeyStore, KeystoreError, MemoryKeyStore,
+    Opened,
 };
 pub use page::{char_px, page_rows, window as page_window, PageRow, PageVm};
 pub use qrhost::{ScanRefused, MAX_BYTES, MAX_FRAMES, MAX_FRAME_BYTES, MAX_PARTS};
@@ -113,7 +114,7 @@ pub use smartcard::{RecordedApplet, RecordedSmartcard, J3R180, J3R180_HEXID};
 pub use snapshot::{Action, Button, Confirmation, Snapshot};
 use specte_qr_encode::{PsbtQr, PsbtQrDecoder, QrFormat, DEFAULT_RATE_MS};
 pub use storage::{AbsentCard, Entry, Erased, MemoryCard, Storage, StorageError};
-pub use text::{json_string, json_string_list, plain, plain_lines};
+pub use text::{json_string, json_string_list, plain, plain_lines, without_markup};
 
 /// The transaction a review showed, and what it showed of it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -452,9 +453,63 @@ impl Model {
             message: template(st.message.as_deref().unwrap_or(""), &self.vars, &self.spec),
             labels: self.labels_of(st).to_vec(),
             buttons: self.buttons_of(st),
+            keys: self.keypad_keys(&self.state),
             popup: st.modal || self.as_popup,
             state: self.state.clone(),
         }
+    }
+
+    /// The keys the theme gives the keypad of a state's screen, the empty cell among them;
+    /// nothing where the screen has no keypad.
+    fn theme_keys(&self, state: &str) -> Vec<String> {
+        let template = self.template_of(state).unwrap_or("");
+        self.spec.theme["layout"]["keypads"][template]["keys"]
+            .as_array()
+            .map(|a| {
+                a.iter()
+                    .filter_map(|k| k.as_str().map(str::to_string))
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// Whether the theme shuffles the keypad of a state's screen.
+    fn keypad_shuffled(&self, state: &str) -> bool {
+        let template = self.template_of(state).unwrap_or("");
+        self.spec.theme["layout"]["keypads"][template]["shuffle"].as_bool() == Some(true)
+    }
+
+    /// The keys of a state's keypad as they stand on the screen for this showing: the order
+    /// the model rolled where the pad is shuffled ([`Model::show_screen`]), else the keys the
+    /// theme gives. The panel draws these ([`Model::keypad_keys`] is what is said of them).
+    pub(crate) fn pad_keys(&self, state: &str) -> Vec<String> {
+        let keys = self.theme_keys(state);
+        if self.keypad_shuffled(state) && !keys.is_empty() && self.pad.len() == keys.len() {
+            return self.pad.clone();
+        }
+        keys
+    }
+
+    /// The keys of a state's keypad as the legacy's trace lists them (hil/trace_board.py
+    /// :492-502): the keys the theme gives, without the empty cell; and where the pad is
+    /// shuffled, the digits ascending and the other keys after them, for the order on the
+    /// screen is secret by design ("shuffled digits: the order is secret by design, only the
+    /// keys are known", :496-498). Nothing where the screen has no keypad.
+    pub(crate) fn keypad_keys(&self, state: &str) -> Vec<String> {
+        let keys: Vec<String> = self
+            .theme_keys(state)
+            .into_iter()
+            .filter(|k| !k.is_empty())
+            .collect();
+        if !self.keypad_shuffled(state) {
+            return keys;
+        }
+        let (mut digits, others): (Vec<String>, Vec<String>) = keys
+            .into_iter()
+            .partition(|k| k.chars().all(|c| c.is_ascii_digit()));
+        digits.sort();
+        digits.extend(others);
+        digits
     }
 
     fn emit(&mut self) -> Snapshot {
@@ -545,6 +600,20 @@ impl Model {
             }
         }
         words
+    }
+
+    /// The words against phishing of a PIN screen for the PIN typed so far: one for the empty
+    /// entry, then one more for every digit (`PinScreen.__init__` and `PinScreen.cb`,
+    /// src/gui/screens/input.py:223-225, 296-301). `None` where the keystore holds no secret.
+    pub fn auth_words(&self, typed: &str) -> Option<String> {
+        let mut words = String::new();
+        for at in (0..=typed.len()).filter(|at| typed.is_char_boundary(*at)) {
+            if at > 0 {
+                words.push(' ');
+            }
+            words.push_str(self.keystore.auth_word(&typed[..at])?);
+        }
+        Some(words)
     }
 
     fn int_var(&self, key: &str) -> i64 {
@@ -847,7 +916,19 @@ fn shows_word_table(spec: &Spec, state: &str) -> bool {
 /// message of the prompt and nothing else (prompt.py:16-18): the lines of the request that
 /// is open stand in a variable the whole request long, and were drawn over the message of
 /// the prompt that asks about an input of an unknown wallet.
-const LINES_ON: [&str; 1] = ["tx.confirm"];
+pub(crate) const LINES_ON: [&str; 1] = ["tx.confirm"];
+
+/// The buffer the text typed on a screen fills: the one the theme names for the text area of
+/// the template (the PIN, the account number); where it names none, the variable the `text`
+/// row of the state fills, which is what is typed on an input screen (#68); and the one
+/// variable of the numeric screens where the state has no such row.
+fn entry_buffer(theme: &J, tpl: &str, model: &Model, state: &str) -> String {
+    theme["layout"]["text_areas"][tpl]["buffer"]
+        .as_str()
+        .map(str::to_string)
+        .or_else(|| model.text_row_buffer(state))
+        .unwrap_or_else(|| "account_input".to_string())
+}
 
 pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWidgets {
     let shown = model.words_shown(&snap.state);
@@ -1165,19 +1246,48 @@ fn widgets_of(
         );
         let [x, y, ww, h] = box_of(w);
         let pitch = w["pitch"].as_i64().unwrap_or(0);
+        // the label and the hint of a control are the ones the state lists for it
+        // (`add_label(control["label"])`, `add_label(control.get("hint", ""), ...)`,
+        // src/gui/screens/settings.py:17-23); the argument of the toggle stands in only
+        // where the state lists no control at this rank
+        let control_text = |field: &str, i: usize, argued: &str| {
+            spec.states
+                .get(&snap.state)
+                .and_then(|st| st.controls.get(i))
+                .map(|control| {
+                    control
+                        .get(field)
+                        .and_then(J::as_str)
+                        .map(|text| template(text, &model.vars, spec))
+                        .unwrap_or_default()
+                })
+                .unwrap_or_else(|| argued.to_string())
+        };
         for (i, (row, text)) in controls.iter().enumerate() {
             let y = y + i as i64 * pitch;
             match s(w, "type").as_str() {
-                "label" => push_label(
-                    &mut out,
-                    x,
-                    y,
-                    ww,
-                    h,
-                    text,
-                    w["style"].as_str().unwrap_or("body"),
-                    false,
-                ),
+                "label" => {
+                    let field = if role_of(w) == "control_hint" {
+                        "hint"
+                    } else {
+                        "label"
+                    };
+                    let text = control_text(field, i, text);
+                    // a control without a hint makes an empty label on the legacy: nothing
+                    // is drawn in the row, and the label is not repeated in it
+                    if !text.is_empty() {
+                        push_label(
+                            &mut out,
+                            x,
+                            y,
+                            ww,
+                            h,
+                            &text,
+                            w["style"].as_str().unwrap_or("body"),
+                            false,
+                        )
+                    }
+                }
                 "sw" => out.switches.push(SwVm {
                     x,
                     y,
@@ -1426,12 +1536,30 @@ fn widgets_of(
                     push_label(&mut out, x, y, ww, h.max(18), note, &s(w, "style"), false);
                 }
             }
+            ("label", "words") => {
+                // the words against phishing: one for the empty entry, one more per digit typed,
+                // from the secret of the keystore and the PIN typed so far (`Model::auth_words`);
+                // none where the keystore holds no secret; the row wraps as the legacy label
+                // wraps (LONG.BREAK, src/gui/common.py:132-133), so the word of the whole PIN
+                // is not cut on a PIN of six digits and more
+                let typed = model.str_var(&entry_buffer(theme, tpl, model, &snap.state));
+                let words = model.auth_words(&typed);
+                trace_entry(trace, wi, "label", role_of(w), true, words.is_some());
+                if let Some(words) = &words {
+                    push_label(&mut out, x, y, ww, h, words, &s(w, "style"), true);
+                }
+            }
             ("label", "message") => {
-                // the message of the state, else the text the qr row of the template gives its label
+                // the message of the state, else the text the qr row of the template gives its
+                // label, else what the template writes on the row where the device can give it
+                // (`Model::row_message`: the address of a wallet in groups of six letters)
+                let named = qr_row["message"].as_str().unwrap_or("");
                 let text = if !snap.message.is_empty() {
                     snap.message.clone()
+                } else if !named.is_empty() {
+                    template(named, &device, spec)
                 } else {
-                    template(qr_row["message"].as_str().unwrap_or(""), &device, spec)
+                    model.row_message(st)
                 };
                 trace_entry(
                     trace,
@@ -1586,15 +1714,7 @@ fn widgets_of(
                 // character typed, with the letter space the spec gives it
                 let ta = &layout["text_areas"][tpl.as_str()];
                 let (_, color, _) = style_of("body");
-                // the buffer the theme names for this template; where it names none, the variable the
-                // `text` row of the state fills, which is what is typed on an input screen (#68); and
-                // the one variable of the numeric screens where the state has no such row
-                let buffer = ta["buffer"]
-                    .as_str()
-                    .map(str::to_string)
-                    .or_else(|| model.text_row_buffer(&snap.state))
-                    .unwrap_or_else(|| "account_input".to_string());
-                let typed = model.str_var(&buffer);
+                let typed = model.str_var(&entry_buffer(theme, tpl, model, &snap.state));
                 let text = match ta["mask"].as_str() {
                     Some(mask) => typed.chars().map(|_| mask).collect::<String>(),
                     None => typed,
@@ -1617,22 +1737,9 @@ fn widgets_of(
                 // button map: the keys and the column count of this template's keypad (theme layout),
                 // the map box split evenly like lv.btnm does: `cols` keys of one width per row
                 if let Some(kb) = layout["keypads"].get(tpl.as_str()) {
-                    // a shuffled keypad is drawn in the order the model rolled for this showing
-                    let spec_keys: Vec<String> = kb["keys"]
-                        .as_array()
-                        .map(|a| {
-                            a.iter()
-                                .filter_map(|k| k.as_str().map(str::to_string))
-                                .collect()
-                        })
-                        .unwrap_or_default();
-                    let rolled: Vec<String> = if kb["shuffle"].as_bool() == Some(true)
-                        && model.pad.len() == spec_keys.len()
-                    {
-                        model.pad.clone()
-                    } else {
-                        spec_keys
-                    };
+                    // the keys in the order they stand on the screen for this showing
+                    // ([`Model::pad_keys`]); what is said of them is [`Model::keypad_keys`]
+                    let rolled = model.pad_keys(&snap.state);
                     let keys: Vec<&str> = rolled.iter().map(String::as_str).collect();
                     let cols = jint(kb, "cols", 1).max(1);
                     let rows = ((keys.len() as i64) + cols - 1) / cols;

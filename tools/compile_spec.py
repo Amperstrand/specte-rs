@@ -166,6 +166,9 @@ def compile_spec(spec: dict) -> dict:
             "modal": bool(st.get("modal")), "menu": st.get("menu"),
             "buttons": [b for b in (st.get("buttons") or [])],
             "with_cancel": st.get("with_cancel", False), "source": st.get("source"),
+            # the controls of a screen of settings: each a `label` and a `hint`, and a switch
+            # (`HostSettings(controls)`, src/gui/screens/settings.py:6-22)
+            "controls": list(st.get("controls") or []),
         }
     menus = {}
     for mid, m in spec["menus"]["menus"].items():

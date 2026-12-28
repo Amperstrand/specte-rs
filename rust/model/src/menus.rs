@@ -1,7 +1,7 @@
 //! The rows of a menu and the labels of a screen: what a menu of the spec lists on a state
 //! of the model, entry by entry, with what a repeated entry of it stands for (the files of
 //! the keystore, the files of a card, the wallets); and the texts the other label rows of
-//! a screen show beside its title, its note and its message.
+//! a screen show beside its title, its note and its message, and the lines of its pages.
 
 use super::*;
 
@@ -153,9 +153,23 @@ impl Model {
     /// its own or only a single bare placeholder (`{{...}}`, as on `wallet_address` warning or
     /// `progress`). Where the row in the compiled spec carries literal text around its
     /// variables (for example `"Policy: {{policy}}"` on `wallet_confirm` and `wallet_info`,
-    /// `src/apps/wallets/screens.py:129-130`), the row shows that text with its variables
+    /// src/apps/wallets/screens.py:129-130), the row shows that text with its variables
     /// filled in. A row whose variable is empty, or is not a text, shows nothing.
+    ///
+    /// A row the spec writes as it is shown, with nothing to fill in, is a label of the legacy
+    /// that says one thing on every screen of its template: "Use 24 words" beside the switch
+    /// of a new mnemonic (src/gui/screens/mnemonic.py:75-79) and the hint under it (`:101`),
+    /// and "m/" before the derivation path (src/gui/screens/input.py:348-351). It is shown as
+    /// it is written. A row the screen marks optional is made only where the legacy has what
+    /// it names (`slip_label` of `xpub`, only with a SLIP-132 to switch to,
+    /// src/apps/xpubs/screens.py:39-45): it waits, as every row of a variable does.
     pub(crate) fn label_text(&self, spec: &Spec, row: &J) -> Option<String> {
+        let text = row["text"].as_str().filter(|t| !t.is_empty());
+        if let Some(written) = text.filter(|t| !t.contains("{{")) {
+            if row["optional"].as_bool() != Some(true) {
+                return Some(written.to_string());
+            }
+        }
         let role = row["role"].as_str()?;
         let Var::Str(value) = self.vars.get(role)? else {
             return None;
@@ -174,9 +188,12 @@ impl Model {
     }
 
     /// The texts a screen shows beside its title, its note and its message: the sections
-    /// of a menu, and what the other label rows of its template show ([`Self::label_text`]).
-    /// On the legacy each of them is a label of its own (`add_label`), and its simulator
-    /// lists them among the labels of the screen.
+    /// of a menu, what the other label rows of its template show ([`Self::label_text`]),
+    /// and the lines of the pages of the confirmation of a signature. On the legacy each of
+    /// them is a label of its own (`add_label`), and its simulator lists them among the
+    /// labels of the screen (`hil/trace_board.py`, the registry of `add_label`). A row of the
+    /// style `plain` stands for a label the legacy makes without that helper (`lv.label`):
+    /// it is on the screen, and not among the ones it lists.
     pub(crate) fn labels_of(&self, st: &State) -> Vec<String> {
         let mut out = vec![];
         if let Some(mid) = &st.menu {
@@ -191,22 +208,122 @@ impl Model {
                 .collect();
         }
         if let Some(screen) = st.screen.as_deref() {
-            let rows = self
+            let rows: Vec<&J> = self
                 .spec
                 .templates
                 .get(screen)
-                .and_then(|t| t["widgets"].as_array());
-            for row in rows.into_iter().flatten() {
-                if row["type"].as_str() != Some("label")
-                    || matches!(row["role"].as_str(), Some("title" | "note" | "message"))
-                {
+                .and_then(|t| t["widgets"].as_array())
+                .into_iter()
+                .flatten()
+                .collect();
+            for row in &rows {
+                if row["type"].as_str() != Some("label") {
+                    continue;
+                }
+                if row["role"].as_str() == Some("message") {
+                    // the message of the state is a field of the snapshot; what its row shows
+                    // where the state has none is a label, and is said as one
+                    let text = self.row_message(st);
+                    if !text.is_empty() && !text.contains("{{") {
+                        out.push(text);
+                    }
+                    continue;
+                }
+                if matches!(row["role"].as_str(), Some("title" | "note")) {
+                    continue;
+                }
+                if row["style"].as_str() == Some("plain") {
                     continue;
                 }
                 if let Some(text) = self.label_text(&self.spec, row) {
                     out.push(text);
                 }
             }
+            // the lines are said where they are drawn, on the confirmation alone ([`LINES_ON`]):
+            // the prompts a request goes through first have the page of the template and draw
+            // none, and the legacy's registry holds the labels of a screen of its own
+            if LINES_ON.contains(&self.state.as_str()) {
+                // the pages of the screen: the lines the wallet wrote for the request, of both
+                // pages, the one the switch of the details hides too. On the legacy every line of
+                // either page is a label, and its simulator lists the labels of the page out of
+                // sight beside those of the page that is up (transaction.py:74-166). Without them
+                // the device said no amount and no address of a transaction it asks to sign
+                let pages = rows.iter().filter(|w| w["type"].as_str() == Some("page"));
+                for page in pages {
+                    let Some(role) = page["role"].as_str() else {
+                        continue;
+                    };
+                    let Some(Var::List(lines)) = self.vars.get(&format!("{role} lines")) else {
+                        continue;
+                    };
+                    // a warning is one label on the legacy: "WARNING!" over the warnings of the
+                    // transaction, "WARNING! <the first>" over those of an output, the rest one
+                    // under the other (transaction.py:68-72, 97-99, 279-285). The wallet writes
+                    // the lines of a label marked with the glyph ([`WARNED`]), the first with
+                    // "WARNING!"; a line is said as the legacy registers its label, without the
+                    // glyph and with its spaces as written ([`without_markup`])
+                    let mut warning: Option<Vec<String>> = None;
+                    for line in lines.iter().filter(|l| !l.trim().is_empty()) {
+                        let text = line.strip_prefix(WARNED).unwrap_or(line);
+                        let warned = line.starts_with(WARNED);
+                        if let (true, false, Some(open)) =
+                            (warned, text.starts_with("WARNING!"), &mut warning)
+                        {
+                            open.push(without_markup(text));
+                            continue;
+                        }
+                        if let Some(open) = warning.take() {
+                            out.push(open.join("\n"));
+                        }
+                        if warned && text.starts_with("WARNING!") {
+                            warning = Some(vec![without_markup(text)]);
+                        } else {
+                            out.push(without_markup(line));
+                        }
+                    }
+                    if let Some(open) = warning.take() {
+                        out.push(open.join("\n"));
+                    }
+                }
+            }
+        }
+        // the controls of a screen of settings are labels on the legacy, their hints too
+        // (`add_label(control["label"])`, `add_label(control.get("hint", ""), ...)`,
+        // src/gui/screens/settings.py:17-23), and the simulator of the legacy lists them
+        for control in &st.controls {
+            for field in ["label", "hint"] {
+                if let Some(text) = control.get(field).and_then(J::as_str) {
+                    let text = template(text, &self.vars, &self.spec);
+                    if !text.is_empty() && !text.contains("{{") {
+                        out.push(text);
+                    }
+                }
+            }
         }
         out
+    }
+
+    /// What the `message` row of the screen of `st` shows where the state has no message of its
+    /// own: the text the template writes on the row, where the device can give it. On
+    /// `wallet_address` that is the address in groups of six letters, four to a line
+    /// (`{{address grouped by 6}}`; `format_addr(addr, words=4)` is the message of the screen on
+    /// the legacy, src/apps/wallets/screens.py:18-21). Nothing where the state has a message, or
+    /// where the row names something the device has no answer for.
+    pub(crate) fn row_message(&self, st: &State) -> String {
+        if st.message.as_deref().is_some_and(|m| !m.is_empty()) {
+            return String::new();
+        }
+        let row = st
+            .screen
+            .as_deref()
+            .and_then(|screen| self.spec.templates.get(screen))
+            .and_then(|t| t["widgets"].as_array())
+            .and_then(|rows| {
+                rows.iter().find(|w| {
+                    w["type"].as_str() == Some("label") && w["role"].as_str() == Some("message")
+                })
+            });
+        row.map(|w| template(w["text"].as_str().unwrap_or(""), &self.vars, &self.spec))
+            .unwrap_or_default()
     }
 }

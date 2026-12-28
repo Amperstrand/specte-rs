@@ -120,13 +120,17 @@ printf '!identity\n' | $SPECTE_LOOPBACK regtest
 
 ```
 specte-device loopback: a device that is all console; console up
-{"buttons":[{"text":"Next ..","value":null}],"event":"screen", .. "note":"Remember these words,they will
- stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choose
- your PIN code", ..}
+{"buttons":[{"text":"Next ..","value":null},{"key":true,"text":"0","value":null}, ..],"event":"screen", .. "note":"Rem
+ember these words,they will stay the same on this device.","popup":false,"screen":"PinScreen","seq":1,"template":"pin","title":"Choo
+se your PIN code", ..}
 {"board":"loopback","clock":"wall","console":"sync","crypto":"specte-wallet","entropy":"host-urandom",
  "event":"identity","keystore":"absent","renderer":"embedded-graphics",
  "spec":"fa39eb7f9787c59a2a7f47e7970b2f281be606cd","storage":"absent","version":"0.1.0","wallet":true}
 ```
+
+The keys of the keypad are among the `buttons` of a screen, each marked `key`, as the legacy's
+trace lists them: the digits ascending and the clear key after them, never the order they stand
+in on a shuffled pad, which is secret by design.
 
 `!identity` says what the device is. `"crypto":"specte-wallet"` and `"wallet":true` are the
 real wallet; `"crypto":"recorded"` is the stand-in, chosen with `--wallet=recorded`.
