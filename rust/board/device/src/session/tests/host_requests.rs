@@ -92,7 +92,7 @@ fn a_request_without_a_confirm_label_waits_for_the_user() {
 /// user is done, and the line is free for the next one.
 #[test]
 fn a_request_that_only_the_user_decides_is_answered_when_the_user_is_done() {
-    let words = "import_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+    let words = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
     let mut s = session("menu.main");
     let (flow, out) = ask(
         &mut s,

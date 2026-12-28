@@ -1594,9 +1594,7 @@ fn an_import_loads_what_its_screen_showed() {
     let made: String = "zoo ".repeat(23) + "vote";
     let log = Log::default();
     let (mut model, log) = model_at("menu.main", wallet(&log, Ok(true), one_input(), true));
-    model
-        .host_begin(&format!("import_mnemonic {made}"))
-        .expect("the screen");
+    model.host_begin(&made).expect("the screen");
     assert_eq!(model.words_shown("mnemonic.imported").len(), 24);
     model.act(&Action::Click("Confirm".into())).expect("loaded");
     assert_eq!(
@@ -2612,10 +2610,18 @@ fn a_request_to_verify_an_address_is_known_by_its_payload() {
     assert_eq!(first.state, "wallet.address");
     model.act(&Action::Click("Close".into())).expect("closed");
     assert_eq!(model.host_result.as_deref(), Some("success"));
-    // a payload that says `index=` in its first 40 bytes is claimed the same way
+    // a payload that says `index=` in its first 40 bytes is claimed the same way, when it
+    // is 20 bytes or more: under that, with no blank, the request is its own word and no
+    // app has it (`get_prefix`, src/app.py:32-43)
+    let short = "bcrt1qabc?index=1";
+    assert!(model.host_begin(short).is_none());
+    assert_eq!(
+        model.host_result.as_deref(),
+        Some("error: Can't find matching app for this request:\n\n b''")
+    );
     assert_eq!(
         model
-            .host_begin("bcrt1qabc?index=1")
+            .host_begin("bcrt1q6rz28mcfaxtmd6v789l9rr?index=1")
             .expect("a screen")
             .state,
         "wallet.address"

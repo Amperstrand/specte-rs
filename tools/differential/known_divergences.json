@@ -274,42 +274,6 @@
     "note": "json.dumps of the MicroPython of the device writes a character outside ASCII as it is; the port writes it escaped, as CPython does. The same JSON value, another line."
   },
   {
-    "id": "door-routing-by-word",
-    "state": "open",
-    "reference": "#506",
-    "kinds": [
-      "host_import_mnemonic",
-      "host_backup"
-    ],
-    "when": {
-      "verdict": [
-        "screen-mismatch",
-        "line-mismatch",
-        "refusal-text"
-      ],
-      "tag": "door:worded"
-    },
-    "note": "A request that starts with `import_mnemonic` or `verify_address`: a command of the table of the Rust model, and the prefix of no app of the device. The model answers the command (`cmd_of`, rust/model/src/host.rs:58-63): it opens its screen of an import with the words that follow and loads them on Confirm, or refuses the address verification. The device has no app for the word, and its import door reads the request as a text that makes no mnemonic. An issue waits for the change."
-  },
-  {
-    "id": "door-routing-by-shape",
-    "state": "open",
-    "reference": "#506",
-    "kinds": [
-      "host_import_mnemonic",
-      "host_backup"
-    ],
-    "when": {
-      "verdict": [
-        "refusal-text",
-        "line-mismatch"
-      ],
-      "tag": "door:shaped",
-      "legacy_line_prefix": "error: Can't find matching app"
-    },
-    "note": "A request whose first word is no command and whose first 40 bytes hold a marker of a descriptor or of an address: the model reads a wallet to add, an address to verify or a PSBT to sign (`cmd_of`, rust/model/src/host.rs:64-78). The device reads the shape of a request only when it has no first word, that is when its first 20 bytes hold no blank and it is 20 bytes or more (`get_prefix`, src/app.py:32-43; `parse_stream`, src/apps/wallets/manager.py:153-166): it hands this one to its import door, which refuses it: a text that makes no mnemonic, or 16 to 32 bytes whose count is no multiple of 4. An issue waits for the change."
-  },
-  {
     "id": "import-other-forms",
     "state": "open",
     "reference": "#88 (DIV.other-import-forms)",

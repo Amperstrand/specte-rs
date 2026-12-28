@@ -131,7 +131,7 @@ def requests() -> dict[str, str]:
         "slip77": "slip77",
         "set_mnemonic": f"set_mnemonic {j.TEST_WORDS}",
         "showaddr": f"showaddr wpkh {j.path_text(j.ACCOUNT)}/0/0",
-        "verify_address": f"verify_address bitcoin:{j.TEST_ADDRESS}?index=0",
+        "verify_address": f"bitcoin:{j.TEST_ADDRESS}?index=0",
         "addasset": f"addasset {ASSET} Test asset",
         "dumpassets": "dumpassets",
         "getlabel": "getlabel",

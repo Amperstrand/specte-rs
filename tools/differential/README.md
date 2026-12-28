@@ -182,13 +182,16 @@ device owns it. The three agree on the vectors of the test mnemonic (`test_orche
   that is not a number: #479, fixed, and the two are at parity.
 - A request to verify an address has no command word: the wallets app knows it by its shape
   (`parse_stream`, manager.py:196-203). The tool asks it of the two sides when its first 40
-  bytes name an index, or the scheme of Bitcoin comes first, as the model routes it. A
-  request under 20 bytes is not read as a command by the device's app (`get_prefix`,
-  `src/app.py:32-43`) where the model reads one: the generator makes none.
-- The kinds of the doors make the other way round on purpose: a first word that is no
-  command with a marker of a descriptor or of an address behind it, and the words
-  `import_mnemonic` and `verify_address`, which the model answers and the device does not
-  (`door-routing-by-shape`, `door-routing-by-word`: #506). The oracle holds the backup app
+  bytes name an index, or the scheme of Bitcoin comes first. A request under 20 bytes with
+  no blank is its own word on the device (`get_prefix`, `src/app.py:32-43`), and a word that
+  no app has names nothing: the model reads it so since #506 was taken out, where it read a
+  shape. `doors.py` still hands a short request of that shape to the wallets app, so the
+  tool does not compare it: the generator makes none.
+- The kinds of the doors make, on purpose, requests whose first word is no command with a
+  marker of a descriptor or of an address behind it, and the words `import_mnemonic` and
+  `verify_address` said by a host (`door:shaped`, `door:worded`): the model used to take
+  them for a command where the device tries them as a mnemonic (#506). The two sides answer
+  alike now, and the tags stay to tell the cases apart. The oracle holds the backup app
   alone, so these requests reach its import door as they reach the device's.
 - The fingerprint of a device that holds no key is not compared by the kinds of the doors
   (`after` is `none` where the request is refused): the device answers `error: Unknown

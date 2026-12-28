@@ -211,14 +211,15 @@ class TheLedger(unittest.TestCase):
         digital = "0000" * 11 + "0003"
         self.assertEqual(claim("host_import_mnemonic", digital, refused, shown)[1]["id"],
                          "import-other-forms")
-        # a first word that is no command, and what the model reads by the shape of the request
-        self.assertEqual(
-            claim("host_import_mnemonic", "abandon index=0", dict(refused, line="error: Can't verify address with unknown index"),
-                  refused)[1]["id"],
-            "door-routing-by-shape")
-        # a word that is a command of the model and the prefix of no app of the device
-        self.assertEqual(claim("host_import_mnemonic", "import_mnemonic " + WORDS, confirmed, refused)[1]["id"],
-                         "door-routing-by-word")
+        # a first word that is no command, with what the model used to read by the shape of
+        # the request behind it: the word names nothing and nothing more is read, the two
+        # refuse with the same line, and parity claims nothing (#506 taken out)
+        self.assertEqual(claim("host_import_mnemonic", "abandon index=0", refused, refused), ("parity", None))
+        # a word that is the name of a row the table detects by the payload, and the prefix of
+        # no app of the device: the request is tried as a mnemonic, word and all
+        self.assertEqual(claim("host_import_mnemonic", "import_mnemonic " + WORDS, refused, refused), ("parity", None))
+        for gone in ("door-routing-by-shape", "door-routing-by-word"):
+            self.assertNotIn(gone, [entry["id"] for entry in ledger])
         # where the two read alike, parity claims nothing
         verdict, entry = claim("host_import_mnemonic", WORDS, dict(confirmed, line="error: User cancelled"), shown)
         self.assertEqual((verdict, entry), ("parity", None))

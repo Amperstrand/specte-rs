@@ -45,23 +45,34 @@ impl Model {
     /// cut at the space, as each app compares it for equality; the backup is said by `bip39:`
     /// (`src/apps/backup.py`), and the word `backup` alone is the request of no app.
     /// `set_mnemonic` is a call between apps (`cross_app_communicate`, src/specter.py:224-237):
-    /// no app of the host has the prefix. A request that names no command is read by its
-    /// first 40 bytes, and by nothing else, as the wallets app reads it (`parse_stream`):
-    /// `UR:BYTES/` or the base64 prefix of a PSBT signs; a marker of a descriptor with no `?`
-    /// there adds a wallet; the scheme of an address, or `index=`, verifies an address. What
-    /// is left is tried as a mnemonic.
+    /// no app of the host has the prefix.
+    ///
+    /// The first word is what the 20 first bytes of the request hold before a blank, and a
+    /// request shorter than 20 bytes with no blank is its own word (`get_prefix`,
+    /// src/app.py:32-43). A word that no app has names nothing, and nothing more is read of
+    /// the request: it is tried as a mnemonic, as the legacy tries it (#506). The two rows
+    /// the table detects by the payload, `import_mnemonic` and `verify_address`, are never
+    /// said by a word. A request that has no first word is read by its first 40 bytes, and by
+    /// nothing else, as the wallets app reads it (`parse_stream`,
+    /// src/apps/wallets/manager.py:153-203): `UR:BYTES/` or the base64 prefix of a PSBT
+    /// signs; a marker of a descriptor with no `?` there adds a wallet; the scheme of an
+    /// address, or `index=`, verifies an address. What is left is tried as a mnemonic.
     pub(crate) fn cmd_of(&self, request: &str) -> String {
-        let prefix = request.split(' ').next().unwrap_or("").to_string();
-        if prefix == "bip39:" {
-            return "backup".into();
-        }
-        if prefix != "backup"
-            && prefix != "set_mnemonic"
-            && self.spec.commands.contains_key(&prefix)
-        {
-            return prefix;
-        }
         let bytes = request.as_bytes();
+        let word: Option<&str> = match bytes[..bytes.len().min(20)].iter().position(|b| *b == b' ')
+        {
+            Some(blank) => Some(&request[..blank]),
+            None if bytes.len() < 20 => Some(request),
+            None => None,
+        };
+        match word {
+            Some("bip39:") => return "backup".into(),
+            Some(word) if word != "set_mnemonic" && self.said_by_a_word(word) => {
+                return word.to_owned();
+            }
+            Some(_) => return "import_mnemonic".into(),
+            None => {}
+        }
         let head = &bytes[..bytes.len().min(40)];
         let says = |marker: &[u8]| head.windows(marker.len()).any(|window| window == marker);
         if request.starts_with("cHNi") || request.starts_with("UR:BYTES/") {
@@ -76,6 +87,18 @@ impl Model {
         } else {
             "import_mnemonic".into()
         }
+    }
+
+    /// Whether a row of the command table is said by this first word: its `prefix` is the
+    /// word (`spec/flows/host.json`). The rows detected by the payload say `(detected)`
+    /// there, and the exports of other wallet software say so too.
+    fn said_by_a_word(&self, word: &str) -> bool {
+        self.spec
+            .commands
+            .get(word)
+            .and_then(|row| row.get("prefix"))
+            .and_then(serde_json::Value::as_str)
+            == Some(word)
     }
 
     /// The screens the command table names for this command, without their notes.
@@ -171,17 +194,25 @@ impl Model {
         self.host_cmd = Some(cmd_id.clone());
         // a request told by its payload (a bare PSBT, a descriptor, the words of a mnemonic)
         // is all args; one with its command word is what follows the word, or what follows
-        // the prefix the legacy knows it by (`bip39:` of the backup)
+        // the prefix the legacy knows it by (`bip39:` of the backup). The two rows the table
+        // detects by the payload are all args whoever says their name: no app of the legacy
+        // has the word, and it tries `import_mnemonic <words>` as a mnemonic, word and all
+        // (#506)
         let said = if cmd_id == "backup" {
             "bip39:"
         } else {
             cmd_id.as_str()
         };
         let word = format!("{said} ");
-        self.host_args = Zeroizing::new(match request.strip_prefix(&word) {
-            Some(args) => args.to_string(),
-            None if request == said => String::new(),
-            None => request.to_string(),
+        let by_payload = matches!(cmd_id.as_str(), "import_mnemonic" | "verify_address");
+        self.host_args = Zeroizing::new(if by_payload {
+            request.to_string()
+        } else {
+            match request.strip_prefix(&word) {
+                Some(args) => args.to_string(),
+                None if request == said => String::new(),
+                None => request.to_string(),
+            }
         });
         self.host_flags.clear();
         self.in_host_request = false;

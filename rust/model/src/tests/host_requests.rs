@@ -84,38 +84,69 @@ impl Crypto for Warned {
     fn cancel(&mut self) {}
 }
 
-/// How a request of the host is named: as the host of the legacy names it (#88). The
-/// wallets app reads a request that names no command by its first 40 bytes, and by
-/// nothing else (`parse_stream`); `set_mnemonic` is a call between apps, and no app of
-/// the host has the prefix (`cross_app_communicate`, src/specter.py:224-237).
+/// How a request of the host is named: as the host of the legacy names it (#88), and
+/// which requests name nothing (#506). The first word is what the 20 first bytes of the
+/// request hold before a blank, or the whole of a request shorter than 20 bytes with no
+/// blank (`get_prefix`, src/app.py:32-43); a word no app has is no command, and nothing
+/// more is read of the request. A request with no first word is read by its first 40
+/// bytes, and by nothing else (`parse_stream`); `set_mnemonic` is a call between apps,
+/// and no app of the host has the prefix (`cross_app_communicate`,
+/// src/specter.py:224-237).
 #[test]
 fn a_request_is_named_as_the_host_of_the_legacy_names_it() {
     let model = model_with("menu.main", Box::new(Warned(false)));
     let good = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
     let far = "x".repeat(45);
+    let long = "x".repeat(24);
     let cases: Vec<(String, &str)> = vec![
-        // said by its first word, as each app compares it: a longer word is no command
+        // said by its first word, as each app compares it for equality
         ("fingerprint".into(), "fingerprint"),
-        ("addwalletXYZ".into(), "import_mnemonic"),
+        ("xpub m/84h/1h/0h".into(), "xpub"),
+        ("getrandom 8".into(), "getrandom"),
+        ("bip39:".into(), "backup"),
         ("bip39: x".into(), "backup"),
+        // a longer word, or one no app has: no command, and nothing more is read
+        ("addwalletXYZ".into(), "import_mnemonic"),
         ("backup".into(), "import_mnemonic"),
+        ("backup bip39: x".into(), "import_mnemonic"),
         // a call between apps: the request of no app
         ("set_mnemonic".into(), "import_mnemonic"),
         (format!("set_mnemonic {good}"), "import_mnemonic"),
-        // `UR:BYTES/`, or the base64 prefix of a PSBT: a request to sign
-        ("UR:BYTES/1/of_x".into(), "sign"),
-        ("UR:crypto-abc".into(), "import_mnemonic"),
-        ("cHNidP8BAAAAAAAA".into(), "sign"),
+        // the two rows the table detects by the payload are not said by their name
+        (format!("import_mnemonic {good}"), "import_mnemonic"),
+        (
+            "verify_address bitcoin:bc1qxy?index=0".into(),
+            "import_mnemonic",
+        ),
+        // a first word that is no command, with what a request without a word would have
+        // named behind it: the first word names nothing, and nothing more is read
+        ("My wallet&wpkh(x)".into(), "import_mnemonic"),
+        ("foo sh(x)#abc".into(), "import_mnemonic"),
+        ("foo bitcoin:bc1qxy?index=0".into(), "import_mnemonic"),
+        ("foo cHNidP8BAAAAAAAAAAAA".into(), "import_mnemonic"),
+        ("name index=3".into(), "import_mnemonic"),
+        // no first word: 20 bytes or more with no blank in their 20 first bytes. `UR:BYTES/`,
+        // or the base64 prefix of a PSBT: a request to sign
+        ("UR:BYTES/1/of_x/LB/am".into(), "sign"),
+        ("UR:crypto-abc-0000000000".into(), "import_mnemonic"),
+        ("cHNidP8BAAAAAAAAAAAA".into(), "sign"),
         // a marker of a descriptor in the first 40 bytes, with no `?` there: a wallet to add
-        ("My wallet&wpkh(x)".into(), "addwallet"),
-        ("tr(x)#abc".into(), "addwallet"),
-        ("bc1q?x&y".into(), "import_mnemonic"),
+        ("tr(xyzabcdefghi)#abc".into(), "addwallet"),
+        (format!("{long}sh(x)#abc"), "addwallet"),
+        ("bc1qxy2kgdygjrsqtzq?x&y".into(), "import_mnemonic"),
         (format!("{far}&wpkh(x)"), "import_mnemonic"),
         (format!("{far}?index=3"), "import_mnemonic"),
         // the scheme of an address, or `index=` in the first 40 bytes: an address to verify
-        ("bitcoin:bc1qxy".into(), "verify_address"),
-        ("BITCOIN:BC1Q".into(), "verify_address"),
-        ("name index=3".into(), "verify_address"),
+        ("bitcoin:bc1qxy2kgdygjr".into(), "verify_address"),
+        ("BITCOIN:BC1QXY2KGDYGJR".into(), "verify_address"),
+        ("bc1qxy2kgdygjrsqtzq2?index=3".into(), "verify_address"),
+        // under 20 bytes with no blank, the request is its own word: one no app has
+        ("UR:BYTES/1/of_x".into(), "import_mnemonic"),
+        ("cHNidP8BAAAAAAAA".into(), "import_mnemonic"),
+        ("tr(x)#abc".into(), "import_mnemonic"),
+        ("bc1q?x&y".into(), "import_mnemonic"),
+        ("bitcoin:bc1qxy".into(), "import_mnemonic"),
+        ("BITCOIN:BC1Q".into(), "import_mnemonic"),
     ];
     for (request, named) in cases {
         assert_eq!(model.cmd_of(&request), named, "{request:?}");
@@ -134,6 +165,23 @@ fn a_host_set_mnemonic_is_refused_as_what_no_app_knows() {
     assert_eq!(model.host_result, Some(Model::no_app_knows(request)));
     assert_eq!(model.state, "menu.main");
     assert!(model.stack.is_empty());
+}
+
+/// `import_mnemonic` is the name of a row the table detects by the payload, not a word an
+/// app has: a host that says it is refused as what no app knows, and the words behind it
+/// are not read as a mnemonic on their own (#506).
+#[test]
+fn a_request_saying_import_mnemonic_is_refused_word_and_all() {
+    let good = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+    let mut model = Model::new(Spec::load(), "menu.main", BTreeMap::new());
+    let request = format!("import_mnemonic {good}");
+    assert!(model.host_begin(&request).is_none());
+    assert_eq!(model.host_result, Some(Model::no_app_knows(&request)));
+    // the words on their own open the import
+    assert_eq!(
+        model.host_begin(good).expect("the screen").state,
+        "mnemonic.imported"
+    );
 }
 
 #[test]
