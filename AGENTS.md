@@ -108,7 +108,12 @@ developments (`docs/windows/2026-12-11-ownership.md`, section 1).
   on the pull request. The owner's word is still needed for hardware actions at the bench; for
   D1 judge files, follow the standing rule in `docs/coordination/DECISIONS.md` (D1, D9) and
   record the reason on the pull request. An unattended window grants what its note in
-  `docs/windows/` says, for its duration only.
+  `docs/windows/` says, for its duration only. Under D22 (2026-12-27) the parity agent lands
+  its own pull requests under D1 and the claim on #50, with no word per pull request (the files
+  D1 names keep the owner's word), each with an independent review, the full gate on the exact
+  union with `main` and the merge of the gated tree; the default stays alignment with
+  Specter-DIY, a deliberate divergence goes to the ledger (`docs/parity.md`), and under D22 the
+  protected tooling of the gate is not altered and the visual checks do not become mandatory.
 - No agent changes what judges its own work (`tools/gate.sh`, `tools/supervisor.py`,
   `tools/validate_spec.py`, `tools/compile_spec.py`, `tools/gen_robot.py`,
   `python/specter_harness/`). Such a change is proposed and tested in a separate
