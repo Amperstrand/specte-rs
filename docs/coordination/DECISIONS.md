@@ -264,16 +264,17 @@ Done by #502 (this entry, the survey and the record of the full run of the diffe
 by #503 ((3): the port reads a mnemonic as the device reads it, and `DIV.mnemonic-spaces` is
 closed).
 
-## D22. A lane lands its own reviewed pull requests; divergences go to the ledger (2026-12-27)
+## D22. The parity agent lands its own reviewed pull requests; divergences go to the ledger (2026-12-27)
 
 Given on 2026-12-27 by the owner on #50 (comment 8122445576), resolving the question "D-27" of
-the register of Amperstrand/amperstrand-ops #291 (who lands the pull requests that close the ten
-P0 visual causes of #442), in the session of the lane of #442 (ops #318, an opencode session):
+the register of Amperstrand/amperstrand-ops #291 (who lands the remediation pull requests of the
+ten P0 visual causes of #442), in the session of the lane of #442 (amperstrand-ops #318, an
+opencode session):
 
 > Owner decision, 2026-12-27: D-27 resolved. The Specte-RS parity agent is authorized to land
 > its own reviewed PRs autonomously under existing D1/#50 integration claims, independent
 > review, full exact-union gate and tree-match procedure; no per-PR owner approval needed.
-> Land #569-574 sequentially, rebase conflicts (#570/#574), re-gate against current main each
+> Land #569–574 sequentially, rebase conflicts (#570/#574), re-gate against current main each
 > time, then rerun the full pinned-oracle visual comparison on integrated main and report
 > before/after root causes and residuals. D-10: #565 may also land after independent review
 > findings are resolved and existing gate procedure passes; no authorization to alter protected
@@ -290,35 +291,38 @@ P0 visual causes of #442), in the session of the lane of #442 (ops #318, an open
 > standing direction; no new parallel policy system. This is owner authorization to proceed,
 > not a waiver of review or gates.
 
-The words are the owner's; the dash between the two numbers is written as a hyphen here. The
-"D-10" of these words is the item of that register about #565 (comment 8113862432), not D10 of
+The words are the owner's. The "D-10" of these words is the item of that register about #565
+(its follow-up, comment 8113862432), not D10 of this file; the "D1" of these words is D1 of
 this file.
 
-For #442, this decides: the fixes land one at a time, each gated again against the `main` of its
-moment; then the full pinned-oracle comparison runs on the `main` that has them, and the lane
-reports what stood before, what stands after, and why.
+For #442, this decides: #569 to #574 land one at a time, the conflicts of #570 and of #574
+rebased, each gated again against the `main` of its moment; then the full pinned-oracle visual
+comparison runs on the `main` that has them, and the lane reports what stood before, what stands
+after, and why. That comparison is the order of these words; D11, which pauses pixel-comparison
+work until a later pass, holds for all the rest.
 
-In general: (1) a lane lands its own pull requests, and no word of the owner is asked per pull
-request, when each has an independent review and the gate passes on the exact union with `main`,
-with the evidence on it, the claim on #50, the merge of that same tree and the release. (2) The
-default is alignment with the legacy device, neither pixel-perfect nor unconditional: an
-intentional improvement is welcome where it is justified (security, usability, correctness,
-maintainability), and each deliberate divergence is recorded in the versioned ledger
-(`docs/parity.md`, "Known divergences", as D21 says) with a stable ID, the behavior upstream,
-the behavior chosen, the reason, the evidence or the tests that hold it, and the obligations it
-touches. (3) No discrepancy is waived silently and no tolerance is relaxed to hide a defect: a
-report tells a fix, an accepted divergence and a change of a classifier apart. (4) The semantics
-of security stay strict; a security tradeoff that matters, and a decision protected here, go up
-to the owner. (5) The work stays software-first, in the VM; the qualification of the S20 and of
-the STM32 comes last, as one, under the authorization the hardware already has. (6) Nothing here
-alters the tooling the gate protects, and the visual checks do not become mandatory. (7) A pull
-request held for a word of the owner (#565, by that item of the register) may land the same way,
-once the findings of its review are resolved and the gate passes. (8) This entry is the record
-the owner asked for: a session to come inherits the direction from this file, and no policy is
-written beside it.
+In general: (1) The Specte-RS parity agent lands its own pull requests under the claims of D1
+and #50, and no word of the owner is asked per pull request, when each has an independent
+review, the full gate passes on the exact union with `main`, the tree of the merge matches the
+gated tree, and the evidence is on it; nothing here gives a pull request that touches a D1 file
+a way around the owner's word. (2) The default is alignment with the legacy device, neither
+pixel-perfect nor unconditional: an intentional improvement is welcome where it is justified
+(security, usability, correctness, maintainability), and each deliberate divergence is recorded
+in the existing versioned ledger (`docs/parity.md`, "Known divergences", says where it lives:
+`port/ledger.json`, under "divergences") with a stable ID, the behaviour upstream, the behaviour
+chosen, the reason, the evidence or the tests that hold it, and the obligations it touches. (3)
+No discrepancy is waived silently and no tolerance is relaxed to hide a defect: a fix, an
+accepted divergence and a change of a classifier are told apart. (4) The semantics of security
+stay strict; a security tradeoff that matters, and an existing decision that is protected, go
+up to the owner. (5) The work stays software-first, in the VM; the qualification of the S20 and
+of the STM32 comes last, as one, under the authorization the hardware already has. (6) Nothing
+here alters the protected tooling of the gate, and the visual checks do not become mandatory.
+(7) #565 may also land as (1) says, once the findings of its independent review are resolved and
+the gate passes; the words say it of #565. (8) This entry is the record the owner asked for: a
+session to come inherits the direction from this file, and no policy is written beside it.
 
-D1, D9, D10 and D21 hold unchanged: this entry says who may act under them, and how the result
-is reported. A different word reverts any change made under this entry as one commit.
+D1, D9, D10, D11 and D21 hold unchanged: this entry says who may act under them, and how the
+result is reported. A different word reverts any change made under this entry as one commit.
 
-Done by #585 (this entry). Under it the lane landed #569 to #577 on 2026-12-28; the comparison
-before and after is on #442 (comment 8153564928).
+Done by #585 (this entry). Under it the agent landed #569 to #574, and #575 to #577 by (1), on
+2026-12-28; the comparison before and after is on #442 (comment 8153564928).
