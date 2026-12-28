@@ -91,12 +91,7 @@
       ],
       "pending": [],
       "rendered": true,
-      "rows_not_drawn": [
-        {
-          "role": "control_hint",
-          "text": "{{hint}}"
-        }
-      ],
+      "rows_not_drawn": [],
       "unhandled": [],
       "unreached": [],
       "widget_types": [

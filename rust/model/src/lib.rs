@@ -1192,19 +1192,48 @@ fn widgets_of(
         );
         let [x, y, ww, h] = box_of(w);
         let pitch = w["pitch"].as_i64().unwrap_or(0);
+        // the label and the hint of a control are the ones the state lists for it
+        // (`add_label(control["label"])`, `add_label(control.get("hint", ""), ...)`,
+        // src/gui/screens/settings.py:17-23); the argument of the toggle stands in only
+        // where the state lists no control at this rank
+        let control_text = |field: &str, i: usize, argued: &str| {
+            spec.states
+                .get(&snap.state)
+                .and_then(|st| st.controls.get(i))
+                .map(|control| {
+                    control
+                        .get(field)
+                        .and_then(J::as_str)
+                        .map(|text| template(text, &model.vars, spec))
+                        .unwrap_or_default()
+                })
+                .unwrap_or_else(|| argued.to_string())
+        };
         for (i, (row, text)) in controls.iter().enumerate() {
             let y = y + i as i64 * pitch;
             match s(w, "type").as_str() {
-                "label" => push_label(
-                    &mut out,
-                    x,
-                    y,
-                    ww,
-                    h,
-                    text,
-                    w["style"].as_str().unwrap_or("body"),
-                    false,
-                ),
+                "label" => {
+                    let field = if role_of(w) == "control_hint" {
+                        "hint"
+                    } else {
+                        "label"
+                    };
+                    let text = control_text(field, i, text);
+                    // a control without a hint makes an empty label on the legacy: nothing
+                    // is drawn in the row, and the label is not repeated in it
+                    if !text.is_empty() {
+                        push_label(
+                            &mut out,
+                            x,
+                            y,
+                            ww,
+                            h,
+                            &text,
+                            w["style"].as_str().unwrap_or("body"),
+                            false,
+                        )
+                    }
+                }
                 "sw" => out.switches.push(SwVm {
                     x,
                     y,
