@@ -104,7 +104,7 @@ def main() -> int:
         ab = git("rev-list", "--left-right", "--count", "HEAD...origin/main", cwd=path).split()
         ahead, behind = (ab[0], ab[1]) if len(ab) == 2 else ("?", "?")
         mod, unt = counts(path)
-        commit = git("log", "-1", "--format=%ct%x09%s", cwd=path).rstrip("\n").split("\t")
+        commit = git("log", "-1", "--format=%ct%x09%s", cwd=path).rstrip("\n").split("\t", 1)
         when = time.strftime("%m-%d %H:%MZ", time.gmtime(int(commit[0]))) if commit and commit[0].isdigit() else "?"
         touched = last_touched(path, dirty_paths(path))
         out.append(f"| `{path.name}` | `{branch}` | {ahead} / {behind} | {mod} / {unt} | {age(touched)} ago | {when} {commit[1][:60] if len(commit) > 1 else ''} |")

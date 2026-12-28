@@ -6,14 +6,15 @@
 A repository made for the purpose: a `main`, a bare remote called `origin`, and a second worktree
 on a branch of its own. The page is written by `main()` on that repository alone (`--no-fetch`;
 `gh` answered by a failure; the remote a directory), so that nothing leaves the host and no
-worktree of this host is read. #587: the
-tool kept the newline that `git log` appends to a subject shorter than sixty characters, and the
-row of that worktree came out split in two.
+worktree of this host is read. #587: the tool kept the newline that `git log` appends to every
+subject; a subject shorter than sixty characters kept it past the cut at sixty, and the row of
+that worktree came out split in two.
 """
 from __future__ import annotations
 
 import contextlib
 import io
+import re
 import subprocess
 import sys
 import tempfile
@@ -27,6 +28,7 @@ import lanes  # noqa: E402
 
 SHORT = "a lane whose last commit is short"  # 33 characters
 LONG = "the row of a worktree stays one line, whatever the length of the subject of its last commit"
+ROW = r"^\| `wt-lane` \| `lane/one` \| {} / 0 \| 0 / 0 \| - ago \| \d\d-\d\d \d\d:\d\dZ "
 
 
 def git(*args: str, cwd: Path) -> str:
@@ -40,7 +42,7 @@ def commit(cwd: Path, subject: str, name: str) -> None:
     (cwd / name).write_text(name, encoding="utf-8")
     git("add", name, cwd=cwd)
     git("-c", "user.name=lanes-test", "-c", "user.email=lanes-test@example.invalid",
-        "commit", "-q", "-m", subject, cwd=cwd)
+        "-c", "commit.gpgsign=false", "commit", "-q", "-m", subject, cwd=cwd)
 
 
 class ThePage(unittest.TestCase):
@@ -97,14 +99,12 @@ class ThePage(unittest.TestCase):
         rows = self.rows(text)
         self.assertEqual(2, len(rows), rows)
         row = next(r for r in rows if "`lane/one`" in r)
-        self.assertTrue(row.endswith(f"{SHORT} |"), row)
-        self.assertEqual(7, row.count("|"), row)
+        self.assertRegex(row, ROW.format("1") + re.escape(SHORT) + r" \|$", row)
 
     def test_a_long_subject_is_cut_at_sixty(self) -> None:
         commit(self.lane, LONG, "c.txt")
         row = next(r for r in self.rows(self.page()) if "`lane/one`" in r)
-        self.assertTrue(row.endswith(f"{LONG[:60]} |"), row)
-        self.assertEqual(7, row.count("|"), row)
+        self.assertRegex(row, ROW.format("2") + re.escape(LONG[:60]) + r" \|$", row)
 
 
 if __name__ == "__main__":
