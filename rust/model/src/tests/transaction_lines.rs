@@ -87,13 +87,59 @@ fn the_confirmation_says_the_lines_of_its_two_pages() {
     assert_eq!(rows, lines_of(&DETAILS));
 }
 
-/// A screen with no page says no line, whatever holds one.
+/// A screen with no page says no line, whatever holds one; and the prompts a request goes
+/// through before its confirmation, which have the page of the template and draw none, say
+/// none: the legacy shows them as screens of their own, and its registry holds their labels
+/// alone.
 #[test]
 fn a_screen_without_a_page_says_no_line() {
-    let (mut model, _) = vm_of("menu.main");
-    model.set("page lines", Var::List(lines_of(&DETAILS)));
-    assert!(
-        !model.snapshot().labels.iter().any(|l| l == "1 INPUT"),
-        "the lines of a page belong to the screens that have one"
+    for state in [
+        "alert.tx_signed",
+        "prompt.sighash",
+        "prompt.already_signed",
+        "prompt.unknown_wallet",
+    ] {
+        let (mut model, _) = vm_of(state);
+        model.set("page lines", Var::List(lines_of(&SUMMARY)));
+        model.set("page2 lines", Var::List(lines_of(&DETAILS)));
+        let labels = model.snapshot().labels;
+        assert!(
+            !labels.iter().any(|l| l == "1 INPUT" || l == "Fee: 11139 satoshi (0.11%)"),
+            "the lines of a page are said on {state}: {labels:?}"
+        );
+    }
+}
+
+/// A warning is said as the label the legacy registers: "WARNING!" over the warnings of the
+/// transaction, the rest one under the other; "WARNING! <the first>" over those of an output
+/// (transaction.py:68-72, 97-99, 279-285). The glyph the wallet marks the lines with is not
+/// said.
+#[test]
+fn a_warning_is_said_as_the_label_the_legacy_registers() {
+    let (mut model, _) = vm_of("tx.confirm");
+    let warning = format!("{WARNED}Mixed inputs from different wallets!");
+    model.set(
+        "page lines",
+        Var::List(vec![
+            format!("{WARNED}WARNING!"),
+            warning.clone(),
+            "0.10000000 tBTC to".to_string(),
+            format!("{WARNED}WARNING! Unverified input"),
+            format!("{WARNED}An unusual fee"),
+        ]),
+    );
+    model.set(
+        "page2 lines",
+        Var::List(vec![format!("{WARNED}WARNING!"), warning, "1 INPUT".to_string()]),
+    );
+    assert_eq!(
+        the_lines(&model.snapshot().labels),
+        [
+            "WARNING!\nMixed inputs from different wallets!",
+            "0.10000000 tBTC to",
+            "WARNING! Unverified input\nAn unusual fee",
+            "WARNING!\nMixed inputs from different wallets!",
+            "1 INPUT",
+        ]
     );
 }

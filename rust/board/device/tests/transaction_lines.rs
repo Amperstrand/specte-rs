@@ -149,7 +149,7 @@ fn the_panel_draws_the_lines_of_the_summary_and_the_device_says_them() {
         );
     }
     assert_eq!(
-        ink_in(&pixels, row(6), ground),
+        ink_in(&pixels, row(5), ground),
         0,
         "nothing under the lines"
     );

@@ -1,7 +1,7 @@
 //! The rows of a menu and the labels of a screen: what a menu of the spec lists on a state
 //! of the model, entry by entry, with what a repeated entry of it stands for (the files of
 //! the keystore, the files of a card, the wallets); and the texts the other label rows of
-//! a screen show beside its title, its note and its message.
+//! a screen show beside its title, its note and its message, and the lines of its pages.
 
 use super::*;
 
@@ -174,9 +174,10 @@ impl Model {
     }
 
     /// The texts a screen shows beside its title, its note and its message: the sections
-    /// of a menu, and what the other label rows of its template show ([`Self::label_text`]).
-    /// On the legacy each of them is a label of its own (`add_label`), and its simulator
-    /// lists them among the labels of the screen.
+    /// of a menu, what the other label rows of its template show ([`Self::label_text`]),
+    /// and the lines of the pages of the confirmation of a signature. On the legacy each of
+    /// them is a label of its own (`add_label`), and its simulator lists them among the
+    /// labels of the screen.
     pub(crate) fn labels_of(&self, st: &State) -> Vec<String> {
         let mut out = vec![];
         if let Some(mid) = &st.menu {
@@ -209,6 +210,12 @@ impl Model {
                     out.push(text);
                 }
             }
+            // the lines are said where they are drawn, on the confirmation alone ([`LINES_ON`]):
+            // the prompts a request goes through first have the page of the template and draw
+            // none, and the legacy's registry holds the labels of a screen of its own
+            if !LINES_ON.contains(&self.state.as_str()) {
+                return out;
+            }
             // the pages of the screen: the lines the wallet wrote for the request, of both
             // pages, the one the switch of the details hides too. On the legacy every line of
             // either page is a label, and its simulator lists the labels of the page out of
@@ -219,8 +226,38 @@ impl Model {
                 let Some(role) = page["role"].as_str() else {
                     continue;
                 };
-                if let Some(Var::List(lines)) = self.vars.get(&format!("{role} lines")) {
-                    out.extend(lines.iter().filter(|l| !l.trim().is_empty()).cloned());
+                let Some(Var::List(lines)) = self.vars.get(&format!("{role} lines")) else {
+                    continue;
+                };
+                // a warning is one label on the legacy: "WARNING!" over the warnings of the
+                // transaction, "WARNING! <the first>" over those of an output, the rest one
+                // under the other (transaction.py:68-72, 97-99, 279-285). The wallet writes
+                // the lines of a label marked with the glyph ([`WARNED`]), the first with
+                // "WARNING!"; a line is said as the legacy registers its label, without the
+                // glyph and with its spaces as written ([`without_markup`])
+                let mut warning: Option<Vec<String>> = None;
+                for line in lines.iter().filter(|l| !l.trim().is_empty()) {
+                    let text = line.strip_prefix(WARNED).unwrap_or(line);
+                    let warned = line.starts_with(WARNED);
+                    if let (true, false, Some(open)) = (
+                        warned,
+                        text.starts_with("WARNING!"),
+                        &mut warning,
+                    ) {
+                        open.push(without_markup(text));
+                        continue;
+                    }
+                    if let Some(open) = warning.take() {
+                        out.push(open.join("\n"));
+                    }
+                    if warned && text.starts_with("WARNING!") {
+                        warning = Some(vec![without_markup(text)]);
+                    } else {
+                        out.push(without_markup(line));
+                    }
+                }
+                if let Some(open) = warning.take() {
+                    out.push(open.join("\n"));
                 }
             }
         }

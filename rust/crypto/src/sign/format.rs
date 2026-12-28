@@ -149,14 +149,15 @@ fn printed(f: f64) -> String {
 pub(super) fn format_addr(text: &str, words: usize) -> String {
     fn separate(text: &str, letters: usize, separator: &str) -> String {
         let chars: Vec<char> = text.chars().collect();
+        let letters = letters.max(1);
         let mut out = chars
-            .chunks(letters.max(1))
+            .chunks(letters)
             .map(|group| group.iter().collect::<String>())
             .collect::<Vec<_>>()
             .join(separator);
-        let rest = chars.len() % letters.max(1);
+        let rest = chars.len() % letters;
         if rest > 0 {
-            out.push_str(&" ".repeat(letters.max(1) - rest));
+            out.push_str(&" ".repeat(letters - rest));
         }
         out
     }
