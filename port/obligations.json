@@ -2,8 +2,8 @@
  "keywords_at": "python/specter_harness/keywords.py#find=SIGNED-PSBT-PLACEHOLDER",
  "counts": {
   "not_waived": 370,
-  "open": 361,
-  "in_course": 9,
+  "open": 360,
+  "in_course": 10,
   "waived": 0,
   "by_category": {
    "invariant": {
@@ -32,8 +32,8 @@
    },
    "renderer": {
     "total": 16,
-    "open": 16,
-    "in_course": 0,
+    "open": 15,
+    "in_course": 1,
     "waived": 0
    },
    "transition": {
@@ -910,7 +910,7 @@
     "loopback",
     "board"
    ],
-   "claimed": "",
+   "claimed": "#338",
    "kind": "renderer",
    "n": 32
   },
@@ -12014,7 +12014,7 @@
    "id": "UI.pin.row.words",
    "category": "renderer",
    "title": "a label row the view model never draws: `pin`, role `words`",
-   "status": "open",
+   "status": "in course",
    "tier": "A, D",
    "executors": [
     "loopback",
@@ -12028,7 +12028,11 @@
     "spec#screen.pin",
     "rust#specte-model::widgets_of"
    ],
-   "kind": "row"
+   "kind": "row",
+   "in_course": {
+    "who": "the parity lane (ops #318): the model draws the row from the secret of the keystore, on the panel of a device that keeps one; owed where the device keeps none, the firmware of the board (slice S6-b)",
+    "issue": "#338"
+   }
   },
   {
    "id": "UI.transaction.input.scroll",
