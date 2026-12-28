@@ -320,5 +320,5 @@ written beside it.
 D1, D9, D10 and D21 hold unchanged: this entry says who may act under them, and how the result
 is reported. A different word reverts any change made under this entry as one commit.
 
-Done by #NNN (this entry). Under it the lane landed #569 to #577 on 2026-12-28; the comparison
+Done by #585 (this entry). Under it the lane landed #569 to #577 on 2026-12-28; the comparison
 before and after is on #442 (comment 8153564928).
