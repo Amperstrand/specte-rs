@@ -1587,7 +1587,7 @@
             48
           ],
           "text": "{{address grouped by 6}}",
-          "style": "roboto_mono_22"
+          "style": "mono"
         },
         {
           "role": "warning",

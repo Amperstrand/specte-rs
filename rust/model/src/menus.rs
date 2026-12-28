@@ -213,9 +213,19 @@ impl Model {
                 .get(screen)
                 .and_then(|t| t["widgets"].as_array());
             for row in rows.into_iter().flatten() {
-                if row["type"].as_str() != Some("label")
-                    || matches!(row["role"].as_str(), Some("title" | "note" | "message"))
-                {
+                if row["type"].as_str() != Some("label") {
+                    continue;
+                }
+                if row["role"].as_str() == Some("message") {
+                    // the message of the state is a field of the snapshot; what its row shows
+                    // where the state has none is a label, and is said as one
+                    let text = self.row_message(st);
+                    if !text.is_empty() && !text.contains("{{") {
+                        out.push(text);
+                    }
+                    continue;
+                }
+                if matches!(row["role"].as_str(), Some("title" | "note")) {
                     continue;
                 }
                 if row["style"].as_str() == Some("plain") {
@@ -227,5 +237,29 @@ impl Model {
             }
         }
         out
+    }
+
+    /// What the `message` row of the screen of `st` shows where the state has no message of its
+    /// own: the text the template writes on the row, where the device can give it. On
+    /// `wallet_address` that is the address in groups of six letters, four to a line
+    /// (`{{address grouped by 6}}`; `format_addr(addr, words=4)` is the message of the screen on
+    /// the legacy, src/apps/wallets/screens.py:18-21). Nothing where the state has a message, or
+    /// where the row names something the device has no answer for.
+    pub(crate) fn row_message(&self, st: &State) -> String {
+        if st.message.as_deref().is_some_and(|m| !m.is_empty()) {
+            return String::new();
+        }
+        let row = st
+            .screen
+            .as_deref()
+            .and_then(|screen| self.spec.templates.get(screen))
+            .and_then(|t| t["widgets"].as_array())
+            .and_then(|rows| {
+                rows.iter().find(|w| {
+                    w["type"].as_str() == Some("label") && w["role"].as_str() == Some("message")
+                })
+            });
+        row.map(|w| template(w["text"].as_str().unwrap_or(""), &self.vars, &self.spec))
+            .unwrap_or_default()
     }
 }

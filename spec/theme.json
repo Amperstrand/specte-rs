@@ -101,6 +101,12 @@
       "font": "roboto_22",
       "color": "#FFFFFF"
     },
+    "mono": {
+      "font": "roboto_mono_22",
+      "color": "#FFFFFF",
+      "align": "center",
+      "width": 440
+    },
     "body": {
       "font": "roboto_22",
       "color": "#FFFFFF",

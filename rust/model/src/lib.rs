@@ -89,8 +89,8 @@ pub use clock::Clock;
 pub use clock::SystemClock;
 use compiled_spec::MenuRow;
 pub use compiled_spec::{
-    alias, eval, is_symbol, normalize_label, recommended_type, template, typed_number, typed_path,
-    Menu, MenuItem, Spec, State, Story, Transition, Val, Var,
+    alias, eval, format_addr, is_symbol, normalize_label, recommended_type, template, typed_number,
+    typed_path, Menu, MenuItem, Spec, State, Story, Transition, Val, Var,
 };
 pub use crypto::{
     python_bytes, python_quoted, read_verify_address, Bip85, Crypto, Fallback, FallbackKind,
@@ -1467,11 +1467,16 @@ fn widgets_of(
                 }
             }
             ("label", "message") => {
-                // the message of the state, else the text the qr row of the template gives its label
+                // the message of the state, else the text the qr row of the template gives its
+                // label, else what the template writes on the row where the device can give it
+                // (`Model::row_message`: the address of a wallet in groups of six letters)
+                let named = qr_row["message"].as_str().unwrap_or("");
                 let text = if !snap.message.is_empty() {
                     snap.message.clone()
+                } else if !named.is_empty() {
+                    template(named, &device, spec)
                 } else {
-                    template(qr_row["message"].as_str().unwrap_or(""), &device, spec)
+                    model.row_message(st)
                 };
                 trace_entry(
                     trace,

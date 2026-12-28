@@ -176,6 +176,8 @@ fn wallet_policy_label_keeps_prefix_on_confirm_and_info_and_not_on_address() {
         .act(&Action::Click("Default".into()))
         .expect("the wallet");
     assert_eq!(addr.state, "wallet.address");
+    // the stand-in wallet gives no address here, so the policy is said alone; the line of an
+    // address is judged in `wallet_address_line` and in `tests/crypto.rs`
     assert_eq!(addr.labels, [said.clone()]);
     let addr_vm = snapshot_widgets(&model.spec, &model, &addr);
     assert!(addr_vm.labels.iter().any(|l| l.text == said));
