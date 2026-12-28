@@ -1508,3 +1508,60 @@ fn the_wipe_asks_the_erase_first_and_takes_no_file_off_where_the_medium_is_erase
         "the files of the keystore are still there"
     );
 }
+
+// ------------------------------------------------------------------------------------------------
+// S6-b of #338, item 3: what the factory reset of the console answers when the erase fails.
+// ------------------------------------------------------------------------------------------------
+
+/// S6-b of #338, item 3: what `!wipe` answers when the erase fails. The factory reset asks
+/// the medium for `Blank`, once. A medium that has no erase refuses, and the wipe stands for
+/// the erase (`a_storage_that_cannot_be_erased_refuses_and_the_wipe_stands_for_the_erase`).
+/// An erase that was attempted and failed is the error of the storage, and nothing else is
+/// done: no wipe stands for it, so no second erase is asked and no volume is made where
+/// blank was asked, and no file is taken off. The memory of the keystore is cleared,
+/// whatever the medium answers. Before this the failed erase fell to the wipe, which asked
+/// the erase again, for a volume.
+#[test]
+fn a_failed_erase_of_the_factory_reset_is_the_error_and_nothing_else_is_done() {
+    let mut ks = FlashKeyStore::new(taped(Medium::Failed), FixedSeq::from(0x50));
+    let at = opens(&mut ks);
+    assert!(
+        ks.auth_word("").is_some(),
+        "the secret of the keystore is in the memory, locked or not"
+    );
+
+    assert_eq!(
+        ks.erase_media(),
+        Err(KeystoreError::Storage(StorageError::Failed(String::from(
+            "the erase failed"
+        )))),
+        "the error of the storage"
+    );
+    assert_eq!(
+        ks.auth_word(""),
+        None,
+        "the secret is not in the memory any more, whatever the medium answered"
+    );
+    assert_eq!(
+        ks.files(),
+        Err(KeystoreError::NotOpened),
+        "and the keystore is closed"
+    );
+
+    let mut card = ks.into_storage();
+    assert_eq!(
+        card.tape[at..],
+        [String::from("erase_media Blank")],
+        "asked for Blank once and for a volume never: nothing else was asked"
+    );
+    assert_eq!(
+        card.card.list().unwrap().len(),
+        2,
+        "the file beside the keystore and the folder of the keystore are still there"
+    );
+    assert_eq!(
+        card.card.list_dir("keystore").unwrap().len(),
+        4,
+        "the files of the keystore are still there"
+    );
+}
