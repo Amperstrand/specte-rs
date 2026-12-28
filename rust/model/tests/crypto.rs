@@ -2103,9 +2103,10 @@ fn the_address_screen_lists_the_line_of_the_policy() {
         .act(&Action::Click("\u{F054}".into()))
         .expect("the next index");
     assert_eq!(model.str_var("address"), a0);
+    // the policy, and the address in groups of six letters as the legacy writes it
     assert_eq!(
         model.trace.last().unwrap().labels,
-        ["Native Segwit, single key"]
+        ["Native Segwit, single key", format_addr(a0, 6, 4).as_str()]
     );
 
     // the policy and no address: the line is said, the address shown before stays
@@ -2127,7 +2128,10 @@ fn the_address_screen_lists_the_line_of_the_policy() {
     assert_eq!(model.str_var("address"), "of the tables");
     assert_eq!(
         model.trace.last().unwrap().labels,
-        ["Native Segwit, single key"]
+        [
+            "Native Segwit, single key",
+            format_addr("of the tables", 6, 4).as_str()
+        ]
     );
 
     // nothing known of the place: no line

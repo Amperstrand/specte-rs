@@ -1077,6 +1077,7 @@
         },
         {
           "role": "switch_label",
+          "style": "plain",
           "type": "label",
           "box": [
             120,
@@ -1586,7 +1587,7 @@
             48
           ],
           "text": "{{address grouped by 6}}",
-          "style": "roboto_mono_22"
+          "style": "mono"
         },
         {
           "role": "warning",

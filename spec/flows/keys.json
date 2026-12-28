@@ -265,7 +265,7 @@
     },
     "prompt.file_exists": {
       "screen": "prompt",
-      "title": "\n\nFile already exists: {{name}}\n",
+      "title": "\n\nFile already exists: {{seed name}}\n",
       "message": "Would you like to overwrite this file?",
       "buttons": [
         "Cancel",
@@ -276,7 +276,7 @@
     "alert.key_stored": {
       "screen": "alert",
       "title": "Success!",
-      "message": "Your key is stored now.\n\nName: {{name}}",
+      "message": "Your key is stored now.\n\nName: {{seed name}}",
       "buttons": [
         "OK"
       ],
