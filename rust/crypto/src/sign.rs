@@ -30,7 +30,7 @@ use bitcoin::hashes::{sha256, Hash};
 use bitcoin::psbt::Psbt;
 use bitcoin::secp256k1::{All, PublicKey, Secp256k1};
 use bitcoin::{ScriptBuf, Sequence, TxOut};
-use specte_model::{Review, Sighash, WARNED};
+use specte_model::{format_addr, Review, Sighash, WARNED};
 use specte_wallet::descriptor::Descriptor;
 use specte_wallet::error::Error as WalletError;
 use specte_wallet::network::Network;
@@ -39,8 +39,7 @@ use specte_wallet::signing::{Policy, Request};
 
 use crate::{base64, refused, Loaded, RemoteKey, Wallet};
 use format::{
-    coins, format_addr, hundredths, is_relative_locktime, paid, relative_locktime, sequence_text,
-    utc,
+    coins, hundredths, is_relative_locktime, paid, relative_locktime, sequence_text, utc,
 };
 
 /// How many wallets the title of the review names, two lines each. The title stands above the
@@ -702,6 +701,7 @@ fn screens(
         // label, three without one
         page.push(format_addr(
             &paid(network, &psbt.unsigned_tx.output[index].script_pubkey),
+            6,
             if output.label.is_empty() { 3 } else { 4 },
         ));
         page.extend(output.warnings.iter().enumerate().map(|(at, warning)| {
@@ -765,6 +765,7 @@ fn screens(
         ));
         page2.push(format_addr(
             &paid(network, &psbt.unsigned_tx.output[index].script_pubkey),
+            6,
             4,
         ));
         page2.extend(
