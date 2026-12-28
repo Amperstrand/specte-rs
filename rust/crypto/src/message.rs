@@ -151,7 +151,7 @@ fn read(fingerprint: Option<[u8; 4]>, request: &str) -> Result<(Vec<u32>, Vec<u8
 }
 
 /// The rule the legacy writes above and under the text of a message, thirty-four
-/// underscores (src/apps/signmessage/signmessage.py:65,67).
+/// underscores (src/apps/signmessage/signmessage.py:63,65).
 pub const RULE: &str = "__________________________________";
 
 /// What the prompt of a message signature shows, as the legacy makes it: the path of the
