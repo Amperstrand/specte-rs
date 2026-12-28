@@ -99,6 +99,7 @@ FIRMWARE = "rust/board/firmware/src/main.rs"
 VIEW_MODEL = "rust/model/src/lib.rs"
 WALLET = "rust/crypto/src/lib.rs"
 MODEL_CRYPTO = "rust/model/src/crypto.rs"
+MODEL_LABELS = "rust/model/src/menus.rs"
 
 # How a story or a row gets its answers, in the words of the owner. The last is not a kind of
 # answer: it says that no run says anything.
@@ -1031,6 +1032,10 @@ def build(root: Path = ROOT) -> OrderedDict:
     switches = spec["theme"].get("layout", {}).get("switches", {})
     screens_path, view_model = root / "spec" / "screens.json", root / VIEW_MODEL
     plain_row = cite_anchor(root, VIEW_MODEL, find_line(view_model, 'let plain_row = '), 'let plain_row = ', symbols)
+    # A label row the spec writes as it is shown (nothing to fill in, not optional) is drawn by the
+    # view model (`Model::label_text`): the tree is asked for its line before none is owed for it.
+    labels, written_row = root / MODEL_LABELS, 'if let Some(written) = text.filter('
+    find_line(labels, written_row)
     templates = spec["screens"]["screens"]
     begins = sorted(find_line(screens_path, quoted(t) + ': {') for t in templates)
     for tpl, template in templates.items():
@@ -1041,7 +1046,8 @@ def build(root: Path = ROOT) -> OrderedDict:
         for i, w in enumerate(widgets):
             nxt = widgets[i + 1] if i + 1 < len(widgets) else {}
             caption = nxt.get("type") == "sw" and switches.get(tpl, {}).get(nxt.get("role"), {}).get("label")
-            if w.get("type") == "label" and w.get("role") not in DRAWN_ROLES and not caption:
+            written = bool(w.get("text")) and "{{" not in w["text"] and w.get("optional") is not True
+            if w.get("type") == "label" and w.get("role") not in DRAWN_ROLES and not caption and not written:
                 out.append(entry("renderer", f"UI.{tpl}.row.{slug(w.get('role'))}",
                                  f"a label row the view model never draws: `{tpl}`, role `{w.get('role')}`", evidence=[at, plain_row], kind="row"))
         of_template = {s for s, st in states.items() if st.get("screen") == tpl}
