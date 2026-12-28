@@ -1,0 +1,108 @@
+//! The line of the address on the screen of a wallet, read back from the pixels of the board.
+//!
+//! The session is the one the firmware runs (the model, and the real wallet behind the model's
+//! `Crypto` seam, with the key of the test mnemonic), the renderer is the one of the board
+//! (`specte-render`), and what the test asserts it reads from the pixels: the address is drawn
+//! under its code, in the box the spec gives the line, and nothing is there where the device has
+//! no key.
+//!
+//! The content is the legacy's: the message of the screen of a wallet is its address in groups
+//! of six letters, four to a line (`format_addr(addr, words=4)`, src/apps/wallets/screens.py:20).
+
+use std::collections::BTreeMap;
+
+use embedded_graphics::geometry::Size;
+use embedded_graphics::pixelcolor::Rgb888;
+use embedded_graphics::prelude::RgbColor;
+use specte_crypto::{Entropy, Network, RealCrypto};
+use specte_device::Session;
+use specte_model::{format_addr, Clock, Model, Spec, Var};
+use specte_render::{draw, parse_color, Canvas};
+
+/// A clock that does not move: no screen here waits for one.
+struct Still;
+
+impl Clock for Still {
+    fn now_ns(&mut self) -> u64 {
+        0
+    }
+}
+
+/// The test mnemonic of the spec.
+const WORDS: &str =
+    "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+
+/// Where the key of the device comes from when it is made: the same bytes every time.
+struct Fixed;
+
+impl Entropy for Fixed {
+    fn fill(&self, bytes: &mut [u8]) -> bool {
+        bytes.fill(0x5a);
+        true
+    }
+}
+
+/// The device on the screen of the `Default` wallet, as entering it leaves it, and its screen as
+/// the panel drew it. Without a key the wallet refuses the place, and the screen has no address.
+fn on_the_wallet(with_a_key: bool) -> (Session, Vec<Rgb888>) {
+    let spec = Spec::load();
+    let mut crypto = RealCrypto::with_entropy(Network::Regtest, Box::new(Fixed));
+    if with_a_key {
+        crypto
+            .load_words(WORDS)
+            .expect("the key of the test mnemonic");
+    }
+    let mut model = Model::with_crypto(
+        spec,
+        "wallet.address",
+        BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("wallet.name".to_string(), Var::Str("Default".into())),
+        ]),
+        Box::new(Still),
+        Box::new(crypto),
+    );
+    // what reaching the screen does (src/apps/wallets/screens.py:99-126, `update_address`)
+    model.show_wallet_address();
+    let session = Session::new(model);
+    let mut pixels = vec![Rgb888::BLACK; 480 * 800];
+    draw(
+        &mut Canvas::new(&mut pixels, Size::new(480, 800)).expect("the panel's size"),
+        session.screen(),
+    );
+    (session, pixels)
+}
+
+/// How many pixels of the cell (`x`, `y`, `w`, `h`) of the screen are not of the ground.
+fn ink_in(pixels: &[Rgb888], cell: (usize, usize, usize, usize), ground: Rgb888) -> usize {
+    let (x, y, w, h) = cell;
+    (y..y + h)
+        .flat_map(|row| (x..x + w).map(move |column| (column, row)))
+        .filter(|(column, row)| pixels[row * 480 + column] != ground)
+        .count()
+}
+
+/// The box the spec gives the line of the address.
+const LINE: (usize, usize, usize, usize) = (20, 478, 440, 48);
+
+#[test]
+fn the_screen_of_a_wallet_shows_the_line_of_its_address() {
+    let (session, pixels) = on_the_wallet(true);
+    let address = session.model().str_var("address");
+    assert!(!address.is_empty(), "the wallet gave an address");
+    assert_eq!(address, "bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk");
+    let ground = parse_color(&session.screen().background);
+    assert!(
+        ink_in(&pixels, LINE, ground) > 100,
+        "the address in groups of six letters is drawn under its code: {}",
+        format_addr(&address, 6, 4)
+    );
+}
+
+#[test]
+fn without_a_key_the_screen_shows_no_line() {
+    let (session, pixels) = on_the_wallet(false);
+    assert!(session.model().str_var("address").is_empty());
+    let ground = parse_color(&session.screen().background);
+    assert_eq!(ink_in(&pixels, LINE, ground), 0);
+}

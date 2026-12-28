@@ -1883,7 +1883,7 @@
    ],
    "controls": [],
    "menu": null,
-   "message": "Your key is stored now.\n\nName: {{name}}",
+   "message": "Your key is stored now.\n\nName: {{seed name}}",
    "modal": false,
    "note": null,
    "screen": "alert",
@@ -2698,7 +2698,7 @@
    "note": null,
    "screen": "prompt",
    "source": "src/keystore/flash.py:230",
-   "title": "\n\nFile already exists: {{name}}\n",
+   "title": "\n\nFile already exists: {{seed name}}\n",
    "with_cancel": false
   },
   "prompt.mnemonic_overwrite_sd": {
@@ -2843,7 +2843,7 @@
    ],
    "controls": [],
    "menu": null,
-   "message": "Message:\n\n__________________________________\n{{message}}\n__________________________________  (or 'Hex message:\\n\\n<hex>' when not ascii)",
+   "message": "{{message}}",
    "modal": false,
    "note": null,
    "screen": "prompt",
@@ -26348,6 +26348,7 @@
       24
      ],
      "role": "switch_label",
+     "style": "plain",
      "text": "Use 24 words",
      "type": "label"
     },
@@ -27121,7 +27122,7 @@
       48
      ],
      "role": "message",
-     "style": "roboto_mono_22",
+     "style": "mono",
      "text": "{{address grouped by 6}}",
      "type": "label"
     },
@@ -27712,6 +27713,16 @@
     "color": "#8B9AA5",
     "font": "roboto_mono_16",
     "width": 440
+   },
+   "mono": {
+    "align": "center",
+    "color": "#FFFFFF",
+    "font": "roboto_mono_22",
+    "width": 440
+   },
+   "plain": {
+    "color": "#FFFFFF",
+    "font": "roboto_22"
    },
    "small": {
     "align": "center",

@@ -2791,6 +2791,11 @@
       "status": "in course",
       "who": "the Hermes session (the card seat)",
       "issue": "#137"
+    },
+    "UI.pin.row.words": {
+      "status": "in course",
+      "who": "the parity lane (ops #318): the model draws the row from the secret of the keystore, on the panel of a device that keeps one; owed where the device keeps none, the firmware of the board (slice S6-b)",
+      "issue": "#338"
     }
   },
   "journey_runs": [

@@ -1,9 +1,9 @@
 {
  "keywords_at": "python/specter_harness/keywords.py#find=SIGNED-PSBT-PLACEHOLDER",
  "counts": {
-  "not_waived": 371,
-  "open": 362,
-  "in_course": 9,
+  "not_waived": 368,
+  "open": 358,
+  "in_course": 10,
   "waived": 0,
   "by_category": {
    "invariant": {
@@ -31,9 +31,9 @@
     "waived": 0
    },
    "renderer": {
-    "total": 17,
-    "open": 17,
-    "in_course": 0,
+    "total": 14,
+    "open": 13,
+    "in_course": 1,
     "waived": 0
    },
    "transition": {
@@ -886,7 +886,7 @@
    "n": 31
   },
   {
-   "title": "the 14 label rows the view model never draws: draw them, or take them out of the template",
+   "title": "the 11 label rows the view model never draws: draw them, or take them out of the template",
    "closes": [
     "UI.menu.row.section",
     "UI.prompt.row.icon",
@@ -894,9 +894,6 @@
     "UI.input.row.warning",
     "UI.pin.row.subtitle",
     "UI.pin.row.words",
-    "UI.derivation_input.row.prefix",
-    "UI.mnemonic_new.row.switch_label",
-    "UI.mnemonic_new.row.instruction",
     "UI.wallet_address.row.policy",
     "UI.wallet_address.row.warning",
     "UI.wallet_confirm.row.policy",
@@ -911,7 +908,7 @@
     "loopback",
     "board"
    ],
-   "claimed": "",
+   "claimed": "#338",
    "kind": "renderer",
    "n": 32
   },
@@ -11975,7 +11972,7 @@
    "id": "UI.pin.row.words",
    "category": "renderer",
    "title": "a label row the view model never draws: `pin`, role `words`",
-   "status": "open",
+   "status": "in course",
    "tier": "A, D",
    "executors": [
     "loopback",
@@ -11989,67 +11986,11 @@
     "spec#screen.pin",
     "rust#specte-model::widgets_of"
    ],
-   "kind": "row"
-  },
-  {
-   "id": "UI.derivation_input.row.prefix",
-   "category": "renderer",
-   "title": "a label row the view model never draws: `derivation_input`, role `prefix`",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "loopback",
-    "board"
-   ],
-   "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
-   "dependencies": [],
-   "source": "an interaction or a row the view model does not have",
-   "evidence": [
-    "spec#screen.derivation_input",
-    "rust#specte-model::widgets_of"
-   ],
-   "kind": "row"
-  },
-  {
-   "id": "UI.mnemonic_new.row.switch_label",
-   "category": "renderer",
-   "title": "a label row the view model never draws: `mnemonic_new`, role `switch_label`",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "loopback",
-    "board"
-   ],
-   "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
-   "dependencies": [],
-   "source": "an interaction or a row the view model does not have",
-   "evidence": [
-    "spec#screen.mnemonic_new",
-    "rust#specte-model::widgets_of"
-   ],
-   "kind": "row"
-  },
-  {
-   "id": "UI.mnemonic_new.row.instruction",
-   "category": "renderer",
-   "title": "a label row the view model never draws: `mnemonic_new`, role `instruction`",
-   "status": "open",
-   "tier": "A, D",
-   "executors": [
-    "loopback",
-    "board"
-   ],
-   "acceptance": "the row is in the view model and a pixel or story assertion sees it, or the input is driven by a transition a story fires",
-   "verification": "A for the view model and the pixels of the panel's renderer (specte-render, which the loopback draws through), D for the panel",
-   "dependencies": [],
-   "source": "an interaction or a row the view model does not have",
-   "evidence": [
-    "spec#screen.mnemonic_new",
-    "rust#specte-model::widgets_of"
-   ],
-   "kind": "row"
+   "kind": "row",
+   "in_course": {
+    "who": "the parity lane (ops #318): the model draws the row from the secret of the keystore, on the panel of a device that keeps one; owed where the device keeps none, the firmware of the board (slice S6-b)",
+    "issue": "#338"
+   }
   },
   {
    "id": "UI.transaction.input.scroll",

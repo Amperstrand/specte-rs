@@ -108,6 +108,7 @@ def make(root: Path) -> None:
     put(root, "rust/board/firmware/src/main.rs", FIRMWARE)
     put(root, "rust/model/src/lib.rs", "fn draw() {\n    let plain_row = 1;\n    let control_text = 1;\n}\n")
     put(root, "rust/model/src/crypto.rs", "// a command the spec gives no example for gets `success`: the rule of its table\n")
+    put(root, "rust/model/src/menus.rs", "fn label_text() {\n    if let Some(written) = text.filter(|t| !t.contains(\"{{\")) {\n}\n")
     put(root, "python/specter_harness/keywords.py", "SIGNED-PSBT-PLACEHOLDER = \"!\"\n")
     put(root, "rust/crypto/src/lib.rs", "pub fn refused(reason: &str) {}\n")
     put(root, "port/ledger.json", {
@@ -464,6 +465,22 @@ class ATreeMadeForTheTest(unittest.TestCase):
         flows(self.root, [{"from": "boot", "do": "click", "arg": "toggle", "to": "away"}])
         self.assertEqual([e["id"] for e in ob.build(self.root)["obligations"] if e.get("kind") == "input"], ["UI.other.input.toggle-switch"])
 
+    def test_a_label_row_written_as_it_is_shown_is_not_owed(self) -> None:
+        # the view model draws a row the spec writes as it is shown (`Model::label_text`): nothing is
+        # owed for it; a row with something to fill in, or one the screen marks optional, is owed still
+        put(self.root, "spec/screens.json", {"screens": {"home": {"widgets": [
+            {"type": "label", "role": "title"},
+            {"type": "label", "role": "said", "text": "Use 24 words"},
+            {"type": "label", "role": "filled", "text": "Policy: {{policy}}"},
+            {"type": "label", "role": "maybe", "text": "Use SLIP-132", "optional": True},
+            {"type": "label", "role": "bare"}], "inputs": []}}})
+        owed = [e["id"] for e in ob.build(self.root)["obligations"] if e["category"] == "renderer"]
+        self.assertEqual(owed, ["UI.home.row.filled", "UI.home.row.maybe", "UI.home.row.bare"])
+        # the tree is asked for the line of the rule: without it nothing is taken as drawn
+        put(self.root, "rust/model/src/menus.rs", "fn label_text() {}\n")
+        with self.assertRaises(ob.Refused):
+            ob.build(self.root)
+
     def test_a_label_row_repeated_over_the_controls_is_not_owed(self) -> None:
         # the view model draws a label row repeated over the controls of a state, once per control,
         # with the label or the hint the state lists for it: nothing is owed for it; a row of a label
@@ -476,6 +493,8 @@ class ATreeMadeForTheTest(unittest.TestCase):
         self.assertEqual(owed, ["UI.setting.row.alone"])
         # the tree is asked for the line of the rule: without it nothing is taken as drawn
         put(self.root, "rust/model/src/lib.rs", "fn draw() {\n    let plain_row = 1;\n}\n")
+        with self.assertRaises(ob.Refused):
+            ob.build(self.root)
         with self.assertRaises(ob.Refused):
             ob.build(self.root)
 
