@@ -65,8 +65,11 @@ jobs:
           rustc --version
           python3 -c 'import cryptography, sys; print("python", sys.version.split()[0], "cryptography", cryptography.__version__)'
           pkg-config --modversion libpcsclite
-          # the journey derives an account key in Python: RIPEMD-160 comes from OpenSSL's legacy
-          # provider, which an image may not enable
+          # the journey derives an account key in Python: it needs RIPEMD-160 from the Python's
+          # OpenSSL. Measured 2026-12-27: Debian 13's libssl 3.5.10 serves it from the DEFAULT
+          # provider, and CPython 3.13 takes every digest by EVP_MD_fetch — the legacy provider
+          # is neither loaded nor needed (the worry dates from OpenSSL 3.0.0, where it was
+          # legacy-only). Said first here, where an image without it fails before anything else.
           python3 -c 'import hashlib; hashlib.new("ripemd160"); print("ripemd160: yes")'
       # What the run needs of the client: `satochip-tool` with its pcsc path, built from this
       # tree (the toolchain rust/rust-toolchain.toml pins; the crates, from the hosts the VM's

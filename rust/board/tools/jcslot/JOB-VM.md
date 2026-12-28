@@ -79,9 +79,12 @@ has `cargo` with the toolchain `rust/rust-toolchain.toml` pins (1.100.1), a C co
 The crates come from `crates.io` and `static.rust-lang.org`, which the allowlist names
 (section 6). The journey needs no package beyond those: it takes the public vector and the
 arithmetic of the keys from `journey.py`, and never `commands.py` (which imports `mnemonic`).
-It needs RIPEMD-160 in the Python's OpenSSL (`journey.hash160`): where the host has none, the
-step that derives the key on the host fails and says so, rather than passing on the vector
-alone.
+It needs RIPEMD-160 in the Python's OpenSSL (`journey.hash160`). Measured 2026-12-27:
+Debian 13's libssl 3.5.10 serves it from the DEFAULT provider, and CPython 3.13 takes every
+digest by `EVP_MD_fetch` (Ubuntu 24.04 is the same) — the legacy provider is neither loaded nor
+needed; the worry dates from OpenSSL 3.0.0, where RIPEMD-160 was legacy-only. The javacard
+image gates it at build time. Where a host has none, the step that derives the key on the host
+fails and says so, rather than passing on the vector alone.
 
 ## Not verified until a VM boots on the HP
 
