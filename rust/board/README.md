@@ -627,12 +627,13 @@ fresh as a wipe would. On the loopback with `--flash=<image>` (slice S6-a, Refs 
 session asks the keystore to erase its medium first (`Model::wipe_keystore`): the image is
 left erased, as a chip never written, and the start after is that of a device without a PIN;
 where the erase failed, the acknowledgement says `ok` false and why, nothing else is asked of
-the medium (no wipe stands for an erase that failed), and the device starts over all the
-same; a medium that has no erase (a stand-in, a card image) keeps the bytes of the files it
-took off, and the acknowledgement does not say so. Before the reset the session is let go of
-(`specte_device::session::reset`, which the tests of the host read at the moment of the
-reset), so that the key of the session wipes itself: the SDRAM keeps its bytes over a reset
-of the chip.
+the medium, and the device starts over all the same. The start after finds the keystore as it
+was, behind its PIN, where nothing was erased; where the erase had begun, it finds no volume,
+makes one anew, and starts as new, without a PIN. A medium that has no erase (a stand-in, a
+card image) keeps the bytes of the files it took off, and the acknowledgement does not say so.
+Before the reset the session is let go of (`specte_device::session::reset`, which the tests of
+the host read at the moment of the reset), so that the key of the session wipes itself: the
+SDRAM keeps its bytes over a reset of the chip.
 
 `tools/console.py` sends lines to the port and prints what comes back, each line once the
 answer to the one before it has arrived; it needs pyserial and nothing else:

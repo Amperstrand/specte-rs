@@ -574,9 +574,10 @@ impl<S: Storage, R: RandomBytes> KeyStore for FlashKeyStore<S, R> {
             // a medium that has no erase: the wipe stands for the erase, and what it can take
             // off is taken off
             Err(StorageError::CannotErase) => self.wipe(),
-            // an erase that was attempted and failed: the error of the storage, whatever its
-            // text, and nothing else is done. The wipe does not stand for it: asked of the
-            // medium again, it would erase for a volume where blank was asked
+            // an erase that failed, or any other answer of the storage: the error of the
+            // storage, whatever its text, and nothing else is done. The wipe does not stand
+            // for it: asked of the medium again, it would erase for a volume where blank was
+            // asked
             Err(failed) => Err(KeystoreError::Storage(failed)),
         }
     }
