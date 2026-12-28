@@ -277,7 +277,11 @@ run in the gate and nightly, each file alone, and every `test_*.py` of `rust/boa
   of its tests; `rust/board/tools/test_console.py` (0.04 s) and `rust/board/tools/test_satochip_journey.py`
   (0.1 s), in the tree since #443 and #444 and both well under the bound, whose lines for the list of the
   gate wait for the owner's word: the list is a file of D1, and the window that added them does not change
-  it (#426) — the word of 2026-12-19 was for the two files above, not for these two. `python/`
+  it (#426) — the word of 2026-12-19 was for the two files above, not for these two;
+  `rust/board/tools/test_jcslot.py` (50 tests, 7.7 s / 7.7 s, four of them skipped without
+  `JCSLOT_PCSC_SOCKET`: the consumer of a JavaCard slot with a stand-in for the tool, and the
+  slot a job VM lends, since the lane `javacard-cap`), well under the bound and waiting for the
+  word the same way. `python/`
 holds no `test_*.py`.
 
 What a file needs of the host is said after its name in the list: `loopback` is the binary step 15

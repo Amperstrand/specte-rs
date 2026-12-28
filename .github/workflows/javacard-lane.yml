@@ -1,0 +1,104 @@
+name: "javacard lane: a Satochip slot in a job VM"
+
+# Dispatch-only, and by hand at both ends: CI on our hardware is manually approved and manually
+# triggered (the owner's decision of 2026-12-04). The factory is started by hand and prints its
+# session label before the first VM boots (`tools/ci-jobvm.sh run --repo Amperstrand/specte-rs
+# --jobs 1`), and only a dispatch that carries that label reaches the VMs of that run:
+#
+#   gh workflow run javacard-lane.yml --repo Amperstrand/specte-rs --ref REF -f lane=ci-…
+#
+# Never on push, never on pull_request. A dispatch with another label never matches these VMs:
+# its job waits, for up to 24 h, then fails.
+#
+# The `runs-on` form is the one the trigger policy of the factory prescribes for a project's
+# lane workflow today (Amperstrand/kali-live-headless, docs/ci-jobvm.md, section 7, read at
+# `cbb495a`): every job names the session label through its `lane` input. A form by KIND —
+# `[self-hosted, ci-jobvm, rust]`, a watcher on the host starting one factory per (repository,
+# kind) when it sees such a job queued — is what the owner's D-31 of 2026-12-27 moved other
+# repositories to (Amperstrand/amperstrand-ops#291, its #354); it is not in that document yet,
+# and this workflow takes the label of the lane until it is.
+#
+# What the job proves, and what it does not: rust/board/tools/jcslot/JOB-VM.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      lane:
+        description: the session label the factory printed (ci-…)
+        required: true
+        type: string
+      slot:
+        description: the slot the VM lends to the job (JCSLOT_SLOT)
+        required: false
+        default: vjc-satochip-0.16-0.2
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  jcslot:
+    name: a Satochip slot in a job VM
+    runs-on: [self-hosted, Linux, X64, ci-jobvm, ${{ inputs.lane }}]
+    if: github.event_name == 'workflow_dispatch'
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      CARGO_TERM_PROGRESS_WHEN: never
+      JCSLOT_SLOT: ${{ inputs.slot }}
+      SATOCHIP_TOOL: ${{ github.workspace }}/rust/target/debug/satochip-tool
+    steps:
+      # The actions are pinned by commit, the name each was read at beside it, as in
+      # hosted-oracle-free.yml: a name is its maintainer's to move, a commit is not. To take a
+      # newer one, resolve the name to its commit
+      # (`gh api repos/<owner>/<repo>/git/ref/tags/<name>`) and change both.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      # Said first, and failing first where the image lacks one of them: what the run needs
+      # and installs nothing of (the job has no sudo).
+      - name: what the image has
+        run: |
+          command -v cargo rustc python3 cc pkg-config
+          cargo --version
+          rustc --version
+          python3 -c 'import cryptography, sys; print("python", sys.version.split()[0], "cryptography", cryptography.__version__)'
+          pkg-config --modversion libpcsclite
+          # the journey derives an account key in Python: it needs RIPEMD-160 from the Python's
+          # OpenSSL. Measured 2026-12-27: Debian 13's libssl 3.5.10 serves it from the DEFAULT
+          # provider, and CPython 3.13 takes every digest by EVP_MD_fetch — the legacy provider
+          # is neither loaded nor needed (the worry dates from OpenSSL 3.0.0, where it was
+          # legacy-only). Said first here, where an image without it fails before anything else.
+          python3 -c 'import hashlib; hashlib.new("ripemd160"); print("ripemd160: yes")'
+      # What the run needs of the client: `satochip-tool` with its pcsc path, built from this
+      # tree (the toolchain rust/rust-toolchain.toml pins; the crates, from the hosts the VM's
+      # egress allowlist names), in the target directory of the checkout.
+      - name: satochip-tool, built from this tree
+        run: cd rust && cargo build --locked -p specte-satochip --features tool --bin satochip-tool
+      # The slot the VM lends: its status waited for (up to 120 s), then the readers of its
+      # pcscd listed. Nothing is asked of the card yet.
+      - name: the slot lent to the job
+        run: python3 rust/board/tools/jcslot/jcslot.py check
+      - name: the card, as the client sees it
+        run: python3 rust/board/tools/jcslot/jcslot.py status
+      # L1: SETUP, the PIN, the account key and one signature, judged on the host from the public
+      # test vector. It sets a factory-fresh card up.
+      - name: the journey (L1)
+        run: python3 rust/board/tools/jcslot/jcslot.py journey --record "$RUNNER_TEMP/jcslot-journey.jsonl"
+      # The result, pass or fail: written, printed, and kept whatever the steps before said.
+      - name: the result
+        if: always()
+        run: |
+          python3 rust/board/tools/jcslot/jcslot.py evidence runner-jcslot-result.json \
+            --record "$RUNNER_TEMP/jcslot-journey.jsonl"
+          cat runner-jcslot-result.json
+      - name: the result and its record, kept
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: runner-jcslot-result
+          path: |
+            runner-jcslot-result.json
+            ${{ runner.temp }}/jcslot-journey.jsonl
+          if-no-files-found: warn

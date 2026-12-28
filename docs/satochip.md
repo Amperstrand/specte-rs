@@ -162,7 +162,9 @@ cargo run -q -p specte-satochip --features tool -- --reader "…" xpub --path m/
 
 The commands: `status`, `info`, `setup`, `import-seed`, `unlock`, `xpub`, `sign`,
 `change-pin`, `unblock`, `reset-seed`, `factory-reset`, `selftest`, `serve`. Each command
-is one session with the card, so a command that needs the PIN takes `--pin`. The tool
+is one session with the card, so a command that needs the PIN takes `--pin`. `status --json`
+answers one line of JSON and nothing else — the reader, the ATR as pcscd gave it (`null` for
+a card reached otherwise), then what `GET STATUS` said — for a tool that reads the slot. The tool
 relays the card to the device with `serve --socket <path>`; a simulator of jcardsim is a
 reader with `--sim <host>:<port>`.
 
@@ -173,6 +175,17 @@ of the bench, with no bench and no lease: `vsatochip.sh up 0.14-0.2`, then the c
 above on that reader. A card taken out and put back is the same card (`unplug`, `replug` on the
 control port of the bridge); `fresh` is another one, factory-fresh. The report:
 `docs/research/experiments/2026-12-17-virtual-satochip/README.md`.
+
+**A slot of the JavaCard farm**: `rust/board/tools/jcslot/` is the consumer's side of a slot
+that a provider brings up elsewhere (the Oracle JCDK Simulator with real CAP bytes behind a
+pcscd of its own): the consumer takes the socket of the lane (`PCSCLITE_CSOCK_NAME`), never the
+system pcscd, and drives this tool through it — `check`, `status`, an L1 `journey` (SETUP, the
+PIN, the account key, one signature; judged as `satochip_journey.py` judges them), an L2 `transport`
+(the card taken out and put back through the relay), and a result file of the records. The
+contract, what L1 and L2 prove, and how to run: its `README.md`. In a job VM of the factory
+(`Amperstrand/kali-live-headless`) the VM itself lends the slot and the workflow
+`.github/workflows/javacard-lane.yml`, dispatched by hand, runs the journey there:
+`rust/board/tools/jcslot/JOB-VM.md`.
 
 The device of the loopback, with the card behind the relay:
 

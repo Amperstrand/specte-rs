@@ -87,6 +87,13 @@ impl PcscCard {
     pub fn reader(&self) -> String {
         self.reader.to_string_lossy().into_owned()
     }
+
+    /// The ATR of the card as pcscd gives it: what the reader says of the card in it, for
+    /// a tool that reports the slot it reached (`status --json`).
+    pub fn atr(&self) -> Result<Vec<u8>, Error> {
+        let status = self.card.status2_owned().map_err(transport)?;
+        Ok(status.atr().to_vec())
+    }
 }
 
 impl CardTransport for PcscCard {
