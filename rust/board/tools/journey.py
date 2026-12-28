@@ -735,7 +735,8 @@ class Device:
         """The screen shows the button that is about to be tapped, or the journey ends. The
         device takes a click that names no button of a menu as the first entry whose text is a
         template, and acknowledges it: a tool that tapped blind could pass or fail for what it
-        never meant to tap. A screen that lists no buttons (a keypad) is not asked."""
+        never meant to tap. A screen that lists no button is not asked; the keys of a keypad
+        are listed as buttons marked `key`, so a tap on one of them is asked like a button."""
         shown = [button.get("text") for button in (self.screen or {}).get("buttons") or []]
         if text is not None and shown and text not in shown:
             raise JourneyError(f"the screen shows no button {text!r}: it shows {shown}")
