@@ -94,3 +94,24 @@ fn a_control_without_a_hint_says_its_label_alone() {
     st.controls.clear();
     assert!(model.labels_of(&st).is_empty());
 }
+
+#[test]
+fn a_control_with_a_label_and_no_hint_draws_no_hint_row() {
+    // the hint is optional on the legacy (`control.get("hint", "")`, settings.py:18-23):
+    // its row stays empty, and the label is not repeated in it
+    let (mut model, _) = vm_of("host.settings.usb");
+    model
+        .spec
+        .states
+        .get_mut("host.settings.usb")
+        .expect("the state")
+        .controls = vec![serde_json::json!({"label": "Sound"})];
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let rows = vm
+        .labels
+        .iter()
+        .filter(|l| l.y == 100 || l.y == 130)
+        .map(|l| (l.y, l.text.as_str()))
+        .collect::<Vec<_>>();
+    assert_eq!(rows, [(100, "Sound")]);
+}

@@ -208,8 +208,8 @@ impl Model {
             }
         }
         // the controls of a screen of settings are labels on the legacy, their hints too
-        // (`add_label(control["label"])`, `add_label(control.get("hint"))`,
-        // src/gui/screens/settings.py:15-21), and the simulator of the legacy lists them
+        // (`add_label(control["label"])`, `add_label(control.get("hint", ""), ...)`,
+        // src/gui/screens/settings.py:17-23), and the simulator of the legacy lists them
         for control in &st.controls {
             for field in ["label", "hint"] {
                 if let Some(text) = control.get(field).and_then(J::as_str) {
