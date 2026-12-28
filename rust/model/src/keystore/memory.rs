@@ -117,6 +117,10 @@ impl<R: RandomBytes> KeyStore for MemoryKeyStore<R> {
         self.inner.wipe()
     }
 
+    fn auth_word(&self, pin_part: &str) -> Option<&'static str> {
+        self.inner.auth_word(pin_part)
+    }
+
     fn lock(&mut self) {
         self.inner.lock();
     }

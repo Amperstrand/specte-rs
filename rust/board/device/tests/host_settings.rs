@@ -1,0 +1,71 @@
+//! The controls of a screen of settings, read back from the pixels of the board: the label of
+//! a control and, under it, its hint (`HostSettings`, src/gui/screens/settings.py:6-22), and
+//! what the device says of them.
+//!
+//! The row of the hint carried no `repeat` in the spec: no state met it, nothing drew it, and
+//! the device did not say it.
+
+use specte_device::Session;
+use specte_model::{Clock, Model, Spec, VectorCrypto};
+use specte_render::{draw, parse_color, Canvas};
+use std::collections::BTreeMap;
+
+use embedded_graphics::geometry::Size;
+use embedded_graphics::pixelcolor::Rgb888;
+use embedded_graphics::prelude::RgbColor;
+
+/// A clock that does not move: no screen here waits for one.
+struct Still;
+
+impl Clock for Still {
+    fn now_ns(&mut self) -> u64 {
+        0
+    }
+}
+
+const USB_HINT: &str = "This setting will completely enable or disable this communication channel and remove corresponding button from the main menu";
+
+/// The device on the screen of the USB setting, and its screen as the panel drew it.
+fn on_the_setting() -> (Session, Vec<Rgb888>) {
+    let spec = Spec::load();
+    let crypto = VectorCrypto::new(&spec);
+    let model = Model::with_crypto(
+        spec,
+        "host.settings.usb",
+        BTreeMap::new(),
+        Box::new(Still),
+        Box::new(crypto),
+    );
+    let session = Session::new(model);
+    let mut pixels = vec![Rgb888::BLACK; 480 * 800];
+    draw(
+        &mut Canvas::new(&mut pixels, Size::new(480, 800)).expect("the panel's size"),
+        session.screen(),
+    );
+    (session, pixels)
+}
+
+/// How many pixels of the cell (`x`, `y`, `w`, `h`) of the screen are not of the ground.
+fn ink_in(pixels: &[Rgb888], cell: (usize, usize, usize, usize), ground: Rgb888) -> usize {
+    let (x, y, w, h) = cell;
+    (y..y + h)
+        .flat_map(|row| (x..x + w).map(move |column| (column, row)))
+        .filter(|(column, row)| pixels[row * 480 + column] != ground)
+        .count()
+}
+
+#[test]
+fn the_screen_of_a_setting_shows_the_hint_of_its_control() {
+    let (session, pixels) = on_the_setting();
+    // the device says the label and the hint
+    assert_eq!(
+        session.model().snapshot().labels,
+        ["Enable USB communication", USB_HINT]
+    );
+    // and the panel draws the hint in the box the spec gives its row
+    let ground = parse_color(&session.screen().background);
+    assert!(
+        ink_in(&pixels, (20, 130, 440, 36), ground) > 40,
+        "the hint is drawn under the label of the control"
+    );
+}

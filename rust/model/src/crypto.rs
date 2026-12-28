@@ -18,8 +18,8 @@ use alloc::vec::Vec;
 use crate::{Spec, Val};
 
 /// What `prompt.signmessage` shows of a request: the path of the key as the title names
-/// it, and the message between the rules of the screen, as text or as hex when it is not
-/// text (what the legacy shows before it signs).
+/// it, and the message as the legacy shows it, whole: under `Message:` between two
+/// rules, or `Hex message:` with its hex (src/apps/signmessage/signmessage.py:62-68).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ShownMessage {
     /// The path of the key: `m/84h/1h/0h/0/0`.
@@ -420,6 +420,8 @@ pub trait Crypto: Send {
     /// What the prompt of a message signature shows, read from the request before the
     /// screen opens: the user signs what the screen shows. `request` is what follows the
     /// command word. A request the wallet cannot read is an `Err`, and no screen opens.
+    /// The template of the state is `{{message}}` alone, so this is the whole text of
+    /// the prompt.
     fn show_message(&self, request: &str, network: &str) -> Result<ShownMessage, String>;
     /// The screen of one of the wallets' addresses: the wallet `wallet` at `index` of
     /// `branch`, on the network. `Ok(None)` where the wallet knows nothing of the place:

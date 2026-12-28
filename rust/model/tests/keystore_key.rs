@@ -451,8 +451,10 @@ fn buttons(model: &Model) -> Vec<String> {
 /// the prose of the screens, and the phrase whole is looked for with it. The recorded
 /// answers of the spec name the first word of the test mnemonic (`first word`: the name
 /// the legacy suggests for a seed, src/keystore/flash.py:223): a text that is one of them
-/// is not the key's.
+/// is not the key's. So is the alert of a stored key, which says that name (`Name: %s`,
+/// flash.py:342): the word there is the name of the key, not the key.
 fn no_word_of_the_key(model: &Model) {
+    let named = (model.str_var("seed name") == "abandon").then(|| String::from("Name: abandon"));
     let recorded: Vec<String> = Spec::load()
         .default_variables
         .values()
@@ -482,8 +484,12 @@ fn no_word_of_the_key(model: &Model) {
         if recorded.iter().any(|known| known == text) {
             continue;
         }
+        let shown = named
+            .as_ref()
+            .filter(|name| text.contains(name.as_str()))
+            .map_or(text.clone(), |name| text.replace(name.as_str(), "Name:"));
         assert!(
-            !text.contains("abandon"),
+            !shown.contains("abandon"),
             "a word of the key is in {where_}: {text:?}"
         );
     }

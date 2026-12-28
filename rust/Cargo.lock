@@ -572,6 +572,7 @@ version = "0.1.0"
 dependencies = [
  "aes",
  "base64 0.22.1",
+ "bip39 3.0.0",
  "bitcoin_hashes 0.14.101",
  "cbc",
  "qrcodegen-no-heap",

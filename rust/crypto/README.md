@@ -117,16 +117,20 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   (`Mainnet`, `Testnet`).
 - **The message is shown before it is signed.** The prompt of a message signature shows
   the path of the key as the legacy writes it (`m/84h/1h/0h/0/0`) and the message: its
-  bytes decoded as text between the rules of the screen, or `Hex message:` with their
-  hex when they are not UTF-8 (the MicroPython of the device checks no other encoding,
-  whatever the name it is given). The wallet reads the request before the screen opens; a
-  request it cannot read gets no screen. The device needs no key to show a request that
+  bytes decoded as text between two rules, or `Hex message:` with their hex when they
+  are not UTF-8 (the MicroPython of the device checks no other encoding than UTF-8,
+  whatever the name it is given; its check is the loose `utf8_check`, so an overlong
+  form, a surrogate or a code point above U+10FFFF is text there, and hex here). The
+  wallet reads the request before the screen opens; a request it cannot read gets no
+  screen. The device needs no key to show a request that
   names its path with `m`, as the legacy does; a path behind a fingerprint on a device
   without a key is refused with `Device is locked` (the legacy cannot be asked anything
-  then). The screen is the template of the spec: it shows the message between the rules
-  and, from the template, the note of the recording (`(or 'Hex message:\n\n<hex>' when
-  not ascii)`) after them; the legacy replaces the whole text with `Hex message:` for a
-  message that is not text.
+  then). The screen is the template of the spec, and its message is the text the wallet
+  gives, whole (`message::show`): a message that is text stands under `Message:`, between
+  two rules of thirty-four underscores (src/apps/signmessage/signmessage.py:62-65); one
+  that is not is `Hex message:` with its hex, which replaces the whole text as in the
+  legacy (:68). The message of the template is `{{message}}` alone: the model sets it to
+  what the wallet gives, and the template adds nothing to it.
 - **A request no app knows** is refused with the line of the legacy's `HostError`, which
   shows, as MicroPython prints bytes (`b'...'`; between double quotes when it has a single
   quote and no double one), what is left of the request after the door of the mnemonic of

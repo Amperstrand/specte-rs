@@ -650,6 +650,14 @@ class SpecModel:
         for widget in (screen.get("widgets", []) if isinstance(screen, dict) else []):
             if policy and widget.get("type") == "label" and widget.get("role") == "policy":
                 out.append(template(widget["text"], {**self.vars, "policy": policy}))
+        # The controls of a screen of settings are labels on the legacy, their hints too
+        # (`add_label(control["label"])`, `add_label(control.get("hint"))`,
+        # src/gui/screens/settings.py:15-21): said as the Rust model says them.
+        for control in st.get("controls") or []:
+            for field in ("label", "hint"):
+                text = template(control.get(field) or "", self.vars)
+                if text and "{{" not in text:
+                    out.append(text)
         return out
 
     def _emit(self) -> dict:

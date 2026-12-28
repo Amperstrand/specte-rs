@@ -577,6 +577,14 @@ impl<S: Storage, R: RandomBytes> KeyStore for FlashKeyStore<S, R> {
         }
     }
 
+    fn auth_word(&self, pin_part: &str) -> Option<&'static str> {
+        // the secret stands in clear while the keystore is locked too (`keystore/secret`),
+        // so the words are the legacy's on a locked boot as on a fresh one
+        self.secret
+            .as_ref()
+            .map(|secret| auth_word(secret, pin_part))
+    }
+
     fn lock(&mut self) {
         self.locked = true;
         self.enc_secret = None;

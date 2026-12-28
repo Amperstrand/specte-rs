@@ -150,11 +150,16 @@ fn read(fingerprint: Option<[u8; 4]>, request: &str) -> Result<(Vec<u32>, Vec<u8
     Ok((steps, message))
 }
 
+/// The rule the legacy writes above and under the text of a message, thirty-four
+/// underscores (src/apps/signmessage/signmessage.py:63,65).
+pub const RULE: &str = "__________________________________";
+
 /// What the prompt of a message signature shows, as the legacy makes it: the path of the
-/// key as the title names it, and the message between the rules of the screen: its bytes
-/// decoded as text, or `Hex message:` with their hex when they are not UTF-8 (the
-/// MicroPython of the device checks no other encoding than UTF-8, whatever the name it
-/// is given).
+/// key as the title names it, and the message between two rules: its bytes decoded as
+/// text, or `Hex message:` with their hex when they are not UTF-8 (the MicroPython of
+/// the device checks no other encoding than UTF-8, whatever the name it is given; its
+/// check is the loose `utf8_check`, so an overlong form, a surrogate or a code point
+/// above U+10FFFF is text there, and hex here).
 pub fn show(fingerprint: Option<[u8; 4]>, request: &str) -> Result<ShownMessage, String> {
     let (steps, message) = read(fingerprint, request)?;
     let path = core::iter::once(String::from("m"))
@@ -168,9 +173,10 @@ pub fn show(fingerprint: Option<[u8; 4]>, request: &str) -> Result<ShownMessage,
         .collect::<Vec<_>>()
         .join("/");
     // the decoding of the legacy fails on bytes that are not UTF-8, and the message is
-    // shown as hex instead
+    // shown as hex instead; as text it goes between two rules
+    // (src/apps/signmessage/signmessage.py:62-68)
     let message = match core::str::from_utf8(&message) {
-        Ok(text) => String::from(text),
+        Ok(text) => format!("Message:\n\n{RULE}\n{text}\n{RULE}"),
         Err(_) => format!("Hex message:\n\n{}", message.to_hex_string(Case::Lower)),
     };
     Ok(ShownMessage { path, message })
@@ -363,23 +369,33 @@ mod tests {
     fn the_screen_of_a_message_signature_shows_the_message() {
         let key = Loaded::load(WORDS).expect("key");
         let shown = |request: &str| show(Some(key.fingerprint()), request);
+        // as the legacy puts a text on the screen: between two rules (signmessage.py:62-68);
+        // the rule is the literal of the legacy, thirty-four underscores
+        assert_eq!(RULE.len(), 34);
+        let framed = |text: &str| format!("Message:\n\n{RULE}\n{text}\n{RULE}");
         // stripped as the legacy strips bytes: the whitespace of ASCII, a vertical tab
         // included
-        assert_eq!(shown(" m/0/1 ascii:hi\x0b\n").expect("shown").message, "hi");
+        assert_eq!(
+            shown(" m/0/1 ascii:hi\x0b\n").expect("shown").message,
+            framed("hi")
+        );
         // text in UTF-8 is text, whatever `decode("ascii")` is asked for
-        assert_eq!(shown("m/0/1 base64:w6k=").expect("shown").message, "\u{e9}");
+        assert_eq!(
+            shown("m/0/1 base64:w6k=").expect("shown").message,
+            framed("\u{e9}")
+        );
         assert_eq!(
             shown("m/84h/1h/0h/0/0 ascii:hello specter").expect("shown"),
             ShownMessage {
                 path: String::from("m/84h/1h/0h/0/0"),
-                message: String::from("hello specter")
+                message: framed("hello specter")
             }
         );
         assert_eq!(
             shown("73c5da0a/0/1 ascii:hi").expect("shown"),
             ShownMessage {
                 path: String::from("m/0/1"),
-                message: String::from("hi")
+                message: framed("hi")
             }
         );
         assert_eq!(
@@ -390,7 +406,10 @@ mod tests {
             }
         );
         // the bytes of ASCII are text, line breaks included
-        assert_eq!(shown("m/0/1 ascii:a\nb").expect("shown").message, "a\nb");
+        assert_eq!(
+            shown("m/0/1 ascii:a\nb").expect("shown").message,
+            framed("a\nb")
+        );
         assert!(show(None, "m/0/1 ascii:x").is_ok());
         assert_eq!(
             show(None, "73c5da0a/0/1 ascii:x"),

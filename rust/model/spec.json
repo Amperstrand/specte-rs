@@ -1685,6 +1685,7 @@
    "buttons": [
     "Close"
    ],
+   "controls": [],
    "menu": null,
    "message": "Firmware version {{version}}\n\nRepo: ...\nBranch: ...\nCommit: ...\nFirmware mode: {{mode}}\nRead protection: {{rprot}}\nWrite protection: {{wprot}}\nBuild type: {{build}}",
    "modal": false,
@@ -1698,6 +1699,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "Account number too large",
    "modal": false,
@@ -1711,6 +1713,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "Only 16-64 bytes can be generated with BIP-85",
    "modal": false,
@@ -1724,6 +1727,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  ...\n  File \"embit/bip85.py\", line 21, in derive_entropy\nValueError: Path elements must be less than 2^31\n",
    "modal": false,
@@ -1737,6 +1741,7 @@
    "buttons": [
     "Close"
    ],
+   "controls": [],
    "menu": null,
    "message": "{{bip85.saved_kind}} is saved as\n\n{{file}}",
    "modal": false,
@@ -1750,6 +1755,7 @@
    "buttons": [
     " Back"
    ],
+   "controls": [],
    "menu": null,
    "message": "\n#7f8fa4 PLATFORM #\nImplementation: {{platform}}\nVersion: {{applet}} v{{version}}\n\n#7f8fa4 KEY INFO: #\nCard has data: Yes|No\nSame as current key: Yes|No\nEncrypted: Yes|No\nDecryptable: Yes|No",
    "modal": false,
@@ -1763,6 +1769,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "Your key is deleted from the smartcard.",
    "modal": false,
@@ -1776,6 +1783,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "Your key is loaded.",
    "modal": false,
@@ -1789,6 +1797,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "Your key is stored on the smartcard now.",
    "modal": false,
@@ -1802,6 +1811,7 @@
    "buttons": [
     "Continue"
    ],
+   "controls": [],
    "menu": null,
    "message": "Now you can insert another card and set it up.",
    "modal": false,
@@ -1815,6 +1825,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "Critical error, the device will be wiped.\n\nNo more PIN attempts!\nWipe!",
    "modal": false,
@@ -1828,6 +1839,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "Your key is deleted.",
    "modal": false,
@@ -1841,6 +1853,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "Key is loaded!",
    "modal": false,
@@ -1854,6 +1867,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "Your key is loaded.",
    "modal": false,
@@ -1867,8 +1881,9 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
-   "message": "Your key is stored now.\n\nName: {{name}}",
+   "message": "Your key is stored now.\n\nName: {{seed name}}",
    "modal": false,
    "note": null,
    "screen": "alert",
@@ -1880,6 +1895,7 @@
    "buttons": [
     " Back"
    ],
+   "controls": [],
    "menu": null,
    "message": "You mnemonic is saved in plaintext to\n\n{{first word}}.txt\n\nPlease keep it safe.",
    "modal": false,
@@ -1893,6 +1909,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "You only have {{attempts_left}} of {{attempts_max}} attempts\nto enter correct PIN code!",
    "modal": false,
@@ -1906,6 +1923,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "PIN code is successfully changed!",
    "modal": false,
@@ -1919,6 +1937,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "Invalid PIN!\n{{attempts_left}} of {{attempts_max}} attempts left...",
    "modal": false,
@@ -1932,6 +1951,7 @@
    "buttons": [
     " Back"
    ],
+   "controls": [],
    "menu": null,
    "message": "PIN codes are different!",
    "modal": false,
@@ -1945,6 +1965,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  ...\n  File \".../src/hosts/qr.py\", line 702, in settings_menu\nTypeError: 'bool' object isn't iterable\n",
    "modal": false,
@@ -1958,6 +1979,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "\n\nNo matching files found on the SD card\nAllowed: .psbt, .txt, .json",
    "modal": false,
@@ -1971,6 +1993,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "Something unexpected happened...\n\nTraceback (most recent call last):\n  ...\n  File \".../src/hosts/core.py\", line 96, in settings_menu\nTypeError: 'bool' object isn't subscriptable\n",
    "modal": false,
@@ -1984,6 +2007,7 @@
    "buttons": [
     "Close"
    ],
+   "controls": [],
    "menu": null,
    "message": "Scan it with your wallet",
    "modal": false,
@@ -1997,6 +2021,7 @@
    "buttons": [
     " Back"
    ],
+   "controls": [],
    "menu": null,
    "message": "Wallet descriptor is written to\n\n{{wallet.name}}.json",
    "modal": false,
@@ -2010,6 +2035,7 @@
    "buttons": [
     "Close"
    ],
+   "controls": [],
    "menu": null,
    "message": "Public keys are saved to the file:\n\n{{file}}",
    "modal": false,
@@ -2023,6 +2049,7 @@
    "buttons": [
     "Close"
    ],
+   "controls": [],
    "menu": null,
    "message": "Extended public key is saved to the file:\n\n{{file}}",
    "modal": false,
@@ -2036,6 +2063,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "File was successfully saved under:\n\n{{file}}",
    "modal": false,
@@ -2049,6 +2077,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "All accounts are saved to corresponding files.",
    "modal": false,
@@ -2063,6 +2092,7 @@
     "Save to SD card",
     "Close"
    ],
+   "controls": [],
    "menu": null,
    "message": "{{bip85 value}}",
    "modal": false,
@@ -2074,6 +2104,7 @@
   },
   "bip85.menu": {
    "buttons": [],
+   "controls": [],
    "menu": "bip85.menu",
    "message": null,
    "modal": false,
@@ -2090,6 +2121,7 @@
     "Save to SD card",
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2103,6 +2135,7 @@
    "buttons": [
     "Close"
    ],
+   "controls": [],
    "menu": null,
    "message": "{{bip85 value}}",
    "modal": false,
@@ -2117,6 +2150,7 @@
     "Save to SD card",
     "Close"
    ],
+   "controls": [],
    "menu": null,
    "message": "{{bip85 value}}",
    "modal": false,
@@ -2131,6 +2165,7 @@
     "Save to SD card",
     "Close"
    ],
+   "controls": [],
    "menu": null,
    "message": "{{bip85 value}}",
    "modal": false,
@@ -2144,6 +2179,7 @@
    "buttons": [
     "Close"
    ],
+   "controls": [],
    "menu": null,
    "message": "{{slip77_wif}}",
    "modal": false,
@@ -2155,6 +2191,7 @@
   },
   "boot": {
    "buttons": [],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2166,6 +2203,7 @@
   },
   "derivation.input": {
    "buttons": [],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2179,6 +2217,7 @@
    "buttons": [
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": "{{error_message}}",
    "modal": false,
@@ -2192,6 +2231,24 @@
    "buttons": [
     "Cancel",
     "Confirm"
+   ],
+   "controls": [
+    {
+     "hint": "Enable or disable QR scanner and remove corresponding button from the main menu",
+     "label": "Enable QR scanner"
+    },
+    {
+     "hint": "To beep or not to beep?",
+     "label": "Sound"
+    },
+    {
+     "hint": "Laser eyes!",
+     "label": "Aim light"
+    },
+    {
+     "hint": "Can create blicks on the screen",
+     "label": "Flashlight"
+    }
    ],
    "menu": null,
    "message": null,
@@ -2207,6 +2264,12 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [
+    {
+     "hint": "This setting will completely enable or disable this communication channel and remove corresponding button from the main menu",
+     "label": "Enable SD card"
+    }
+   ],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2221,6 +2284,12 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [
+    {
+     "hint": "This setting will completely enable or disable this communication channel and remove corresponding button from the main menu",
+     "label": "Enable USB communication"
+    }
+   ],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2232,6 +2301,7 @@
   },
   "import.source": {
    "buttons": [],
+   "controls": [],
    "menu": "import.source",
    "message": null,
    "modal": false,
@@ -2246,6 +2316,7 @@
     " Back",
     " Done"
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2257,6 +2328,7 @@
   },
   "menu.init": {
    "buttons": [],
+   "controls": [],
    "menu": "home.init",
    "message": null,
    "modal": false,
@@ -2268,6 +2340,7 @@
   },
   "menu.main": {
    "buttons": [],
+   "controls": [],
    "menu": "home.main",
    "message": null,
    "modal": false,
@@ -2279,6 +2352,7 @@
   },
   "menu.mnemonic_qr_format": {
    "buttons": [],
+   "controls": [],
    "menu": "mnemonic.qr_format",
    "message": null,
    "modal": false,
@@ -2290,6 +2364,7 @@
   },
   "menu.sd_qr_format": {
    "buttons": [],
+   "controls": [],
    "menu": "sd.qr_format",
    "message": null,
    "modal": false,
@@ -2305,6 +2380,7 @@
     "Save to SD card (plaintext)",
     "OK"
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2319,6 +2395,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2333,6 +2410,7 @@
     " Back",
     " Done"
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2349,6 +2427,7 @@
     "Next word",
     " Done"
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2363,6 +2442,7 @@
     "No, stay here",
     "Yes, leave"
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": true,
@@ -2374,6 +2454,7 @@
   },
   "numeric.account": {
    "buttons": [],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2385,6 +2466,7 @@
   },
   "numeric.account_end": {
    "buttons": [],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2396,6 +2478,7 @@
   },
   "numeric.account_start": {
    "buttons": [],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2407,6 +2490,7 @@
   },
   "numeric.bip85_bytes": {
    "buttons": [],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2418,6 +2502,7 @@
   },
   "numeric.bip85_index": {
    "buttons": [],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2432,6 +2517,7 @@
     " Cancel",
     "Next "
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2445,6 +2531,7 @@
    "buttons": [
     "Next "
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2458,6 +2545,7 @@
    "buttons": [
     "Next "
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2471,6 +2559,7 @@
    "buttons": [
     "Next "
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2482,6 +2571,7 @@
   },
   "progress.card_wait": {
    "buttons": [],
+   "controls": [],
    "menu": null,
    "message": "Please insert the smartcard...",
    "modal": false,
@@ -2496,6 +2586,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "\nThe transaction is already signed!\n\n\nAll inputs in this transaction\ncontain final witness or scriptsig.\n\nThere is no need to add any extra signatures.\n\nProceed anyway?",
    "modal": false,
@@ -2510,6 +2601,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "Mnemonic:",
    "modal": false,
@@ -2524,6 +2616,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "File {{file}} already exists on the SD card. Overwrite?",
    "modal": false,
@@ -2538,6 +2631,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "\n\nDelete the key from the card?",
    "modal": false,
@@ -2552,6 +2646,7 @@
     "Encrypt",
     "Keep as plain text"
    ],
+   "controls": [],
    "menu": null,
    "message": "\nIf you encrypt the secret on the card it will only work with the device you are currently using.\n\nIf you keep it as plain text, it will be readable on any Specter DIY device after you enter the PIN code.\n\nActivating encryption means that if the device is wiped, the stored secret on the card becomes inaccessible.",
    "modal": false,
@@ -2566,6 +2661,7 @@
     "Cancel",
     "Continue"
    ],
+   "controls": [],
    "menu": null,
    "message": "\n{{depends on card content}}\n\nDo you want to continue?",
    "modal": false,
@@ -2580,6 +2676,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "To use a different smartcard you need to provide a PIN for current one first!\n\nContinue?",
    "modal": false,
@@ -2594,13 +2691,14 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "Would you like to overwrite this file?",
    "modal": false,
    "note": null,
    "screen": "prompt",
    "source": "src/keystore/flash.py:230",
-   "title": "\n\nFile already exists: {{name}}\n",
+   "title": "\n\nFile already exists: {{seed name}}\n",
    "with_cancel": false
   },
   "prompt.mnemonic_overwrite_sd": {
@@ -2608,6 +2706,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "File {{file}} already exists on the SD card. Overwrite?",
    "modal": false,
@@ -2622,6 +2721,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "Your mnemonic will be saved as a simple plaintext file.\n\nAnyone with access to it will be able to read your key.\n\nContinue?",
    "modal": false,
@@ -2636,6 +2736,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "You need to confirm your PIN code to display your recovery phrase.\n\nContinue?",
    "modal": false,
@@ -2650,6 +2751,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "File {{file}} already exists on the SD card. Overwrite?",
    "modal": false,
@@ -2664,6 +2766,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "\n\nAre you sure?",
    "modal": false,
@@ -2678,6 +2781,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "\n\nProcessed request is saved to\n\n{{file}}\n\nShow as QR code?",
    "modal": false,
@@ -2692,6 +2796,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "\nApp requested to load new mnemonic\nDo you want to continue?\n\nYou will need to reboot the device to get back to your current mnemonic.",
    "modal": false,
@@ -2706,6 +2811,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "Current device label: {{current label}}",
    "modal": false,
@@ -2720,6 +2826,7 @@
     "{{Only sign ALL|Cancel}}",
     "Proceed anyway"
    ],
+   "controls": [],
    "menu": null,
    "message": "\nCustom SIGHASH flags are used!\n\n{{custom sighash list}}",
    "modal": false,
@@ -2734,8 +2841,9 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
-   "message": "Message:\n\n__________________________________\n{{message}}\n__________________________________  (or 'Hex message:\\n\\n<hex>' when not ascii)",
+   "message": "{{message}}",
    "modal": false,
    "note": null,
    "screen": "prompt",
@@ -2748,6 +2856,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "Send master blinding private key\nto the host?\n\nHost is requesting your\nSLIP-77 blinding key.\n\nIt will be able to watch your funds and unblind transactions.",
    "modal": false,
@@ -2762,6 +2871,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "\nUnknown wallet in inputs!\n\n\nThe source wallet for some inputs is unknown! This means we can't verify change address.\n\n\nHint:\nYou can cancel this transaction and import the wallet by scanning it's descriptor.\n\nProceed to the transaction confirmation?",
    "modal": false,
@@ -2776,6 +2886,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "You are deleting wallet \"{{wallet.name}}\".\nAre you sure you want to do it?",
    "modal": false,
@@ -2790,6 +2901,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "None of the keys belong to the device.\n\nAre you sure you still want to add the wallet?",
    "modal": false,
@@ -2804,6 +2916,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "This includes multisig wallet files, keys, apps data etc.\n\nBut it doesn't include files stored on SD card or smartcard.\n\nAre you sure?",
    "modal": false,
@@ -2818,6 +2931,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": "File {{file}} already exists on the SD card. Overwrite?",
    "modal": false,
@@ -2832,6 +2946,7 @@
     "Toggle transcribe",
     "Close"
    ],
+   "controls": [],
    "menu": null,
    "message": "{{mnemonic qr message}}",
    "modal": false,
@@ -2845,6 +2960,7 @@
    "buttons": [
     "Cancel"
    ],
+   "controls": [],
    "menu": null,
    "message": "Point scanner to the QR code",
    "modal": true,
@@ -2856,6 +2972,7 @@
   },
   "sd.select_file": {
    "buttons": [],
+   "controls": [],
    "menu": "sd.select_file",
    "message": null,
    "modal": false,
@@ -2867,6 +2984,7 @@
   },
   "settings": {
    "buttons": [],
+   "controls": [],
    "menu": "settings",
    "message": null,
    "modal": false,
@@ -2878,6 +2996,7 @@
   },
   "settings.communication": {
    "buttons": [],
+   "controls": [],
    "menu": "settings.communication",
    "message": null,
    "modal": false,
@@ -2889,6 +3008,7 @@
   },
   "settings.device": {
    "buttons": [],
+   "controls": [],
    "menu": "settings.device",
    "message": null,
    "modal": false,
@@ -2900,6 +3020,7 @@
   },
   "settings.network": {
    "buttons": [],
+   "controls": [],
    "menu": "settings.network",
    "message": null,
    "modal": false,
@@ -2911,6 +3032,7 @@
   },
   "storage.flash": {
    "buttons": [],
+   "controls": [],
    "menu": "storage.flash",
    "message": null,
    "modal": false,
@@ -2922,6 +3044,7 @@
   },
   "storage.media": {
    "buttons": [],
+   "controls": [],
    "menu": "storage.media",
    "message": null,
    "modal": false,
@@ -2936,6 +3059,7 @@
     " Back",
     " Done"
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2947,6 +3071,7 @@
   },
   "storage.select_file": {
    "buttons": [],
+   "controls": [],
    "menu": "storage.select_file",
    "message": null,
    "modal": false,
@@ -2958,6 +3083,7 @@
   },
   "storage.smartcard": {
    "buttons": [],
+   "controls": [],
    "menu": "storage.smartcard",
    "message": null,
    "modal": false,
@@ -2972,6 +3098,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -2988,6 +3115,7 @@
     " Settings",
     "Close"
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -3002,6 +3130,7 @@
     "Cancel",
     "Confirm"
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -3013,6 +3142,7 @@
   },
   "wallet.export": {
    "buttons": [],
+   "controls": [],
    "menu": "wallet.export",
    "message": null,
    "modal": false,
@@ -3026,6 +3156,7 @@
    "buttons": [
     "Close"
    ],
+   "controls": [],
    "menu": null,
    "message": "Scan this QR code with compatible software wallet",
    "modal": false,
@@ -3039,6 +3170,7 @@
    "buttons": [
     " Back"
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -3050,6 +3182,7 @@
   },
   "wallet.menu": {
    "buttons": [],
+   "controls": [],
    "menu": "wallet.menu",
    "message": null,
    "modal": false,
@@ -3064,6 +3197,7 @@
     " Back",
     " Done"
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -3078,6 +3212,7 @@
     " Back",
     " Done"
    ],
+   "controls": [],
    "menu": null,
    "message": null,
    "modal": false,
@@ -3089,6 +3224,7 @@
   },
   "wallets.list": {
    "buttons": [],
+   "controls": [],
    "menu": "wallets.list",
    "message": null,
    "modal": false,
@@ -3104,6 +3240,7 @@
     " Create wallet",
     "Close"
    ],
+   "controls": [],
    "menu": null,
    "message": "{{xpub.path_part}}{{xpub.key_part}}",
    "modal": false,
@@ -3115,6 +3252,7 @@
   },
   "xpubs.create_wallet": {
    "buttons": [],
+   "controls": [],
    "menu": "xpubs.create_wallet",
    "message": null,
    "modal": false,
@@ -3126,6 +3264,7 @@
   },
   "xpubs.menu": {
    "buttons": [],
+   "controls": [],
    "menu": "xpubs.menu",
    "message": null,
    "modal": false,
@@ -3137,6 +3276,7 @@
   },
   "xpubs.menu_more": {
    "buttons": [],
+   "controls": [],
    "menu": "xpubs.menu_more",
    "message": null,
    "modal": false,
@@ -3148,6 +3288,7 @@
   },
   "xpubs.save_format": {
    "buttons": [],
+   "controls": [],
    "menu": "xpubs.save_format",
    "message": null,
    "modal": false,
@@ -25865,6 +26006,8 @@
       440,
       36
      ],
+     "pitch": 140,
+     "repeat": "controls",
      "role": "control_hint",
      "style": "hint",
      "text": "{{hint}}",
@@ -26205,6 +26348,7 @@
       24
      ],
      "role": "switch_label",
+     "style": "plain",
      "text": "Use 24 words",
      "type": "label"
     },
@@ -26978,7 +27122,7 @@
       48
      ],
      "role": "message",
-     "style": "roboto_mono_22",
+     "style": "mono",
      "text": "{{address grouped by 6}}",
      "type": "label"
     },
@@ -27569,6 +27713,16 @@
     "color": "#8B9AA5",
     "font": "roboto_mono_16",
     "width": 440
+   },
+   "mono": {
+    "align": "center",
+    "color": "#FFFFFF",
+    "font": "roboto_mono_22",
+    "width": 440
+   },
+   "plain": {
+    "color": "#FFFFFF",
+    "font": "roboto_22"
    },
    "small": {
     "align": "center",

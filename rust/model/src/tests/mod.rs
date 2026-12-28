@@ -9,9 +9,13 @@ mod guards;
 #[cfg(test)]
 mod host_requests;
 #[cfg(test)]
+mod host_settings;
+#[cfg(test)]
 mod input_screens;
 #[cfg(test)]
 mod keypad_order;
+#[cfg(test)]
+mod literal_rows;
 #[cfg(test)]
 mod menus;
 #[cfg(test)]
@@ -19,9 +23,13 @@ mod model;
 #[cfg(test)]
 mod one_request;
 #[cfg(test)]
+mod pin_words;
+#[cfg(test)]
 mod qr_codes;
 #[cfg(test)]
 mod transaction_lines;
+#[cfg(test)]
+mod wallet_address_line;
 #[cfg(test)]
 mod wallet_screens;
 #[cfg(test)]
