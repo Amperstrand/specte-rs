@@ -292,7 +292,7 @@ causes of #442), in the session of the lane of #442, the parity agent of these w
 > not a waiver of review or gates.
 
 The words are the owner's. The "D-10" of these words is the item D-10 of
-Amperstrand/amperstrand-ops #291, about #565 (its follow-up, comment 8113862432), not D10 of
+Amperstrand/amperstrand-ops #291, about #565 (the follow-up comment 8113862432), not D10 of
 this file; the "D1" of these words is D1 of this file.
 
 For #442, this decides: #569 to #574 land one at a time, the conflicts of #570 and of #574
