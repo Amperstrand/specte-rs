@@ -217,6 +217,13 @@ pub trait KeyStore: Send {
     fn keeps_nothing(&self) -> bool {
         false
     }
+    /// The word against phishing for the part of the PIN typed so far, from the secret of the
+    /// keystore ([`auth_word`]). `None` where the keystore holds no secret: not opened, wiped,
+    /// or none ([`AbsentKeyStore`]). The PIN screen then draws no word.
+    fn auth_word(&self, pin_part: &str) -> Option<&'static str> {
+        let _ = pin_part;
+        None
+    }
     /// Stand-in journal lines (`std` only); empty for [`FlashKeyStore`].
     #[cfg(feature = "std")]
     fn fallbacks(&self) -> Vec<Fallback> {
@@ -258,6 +265,19 @@ fn derive_pin_secret(secret: &[u8; 32], pin: &str) -> Zeroizing<[u8; 32]> {
     material.extend_from_slice(secret);
     material.extend_from_slice(pin.as_bytes());
     Zeroizing::new(seal::tagged_hash("pin", &material))
+}
+
+/// `RAMKeyStore.get_auth_word` (src/keystore/ram.py:165-175): the BIP-39 word of number
+/// `be16(HMAC-SHA256(tagged_hash("auth", secret), part)) mod 2048`. The list counts 2048 words
+/// (11 bits), so the remainder makes no offset (`ram.py:172-173`). The legacy asks it with the
+/// empty part when the PIN screen opens, and with the PIN typed so far after every digit
+/// (`PinScreen.__init__` and `PinScreen.cb`, src/gui/screens/input.py:223-225, 296-301), so
+/// that a device, or a card, other than the one that keeps the secret shows other words.
+pub fn auth_word(secret: &[u8; 32], pin_part: &str) -> &'static str {
+    let key = Zeroizing::new(seal::tagged_hash("auth", secret));
+    let mac = seal::hmac_sha256(key.as_ref(), &[pin_part.as_bytes()]);
+    let number = u16::from_be_bytes([mac[0], mac[1]]) as usize;
+    bip39::Language::English.word_list()[number % 2048]
 }
 
 fn is_tmp_entry(name: &str) -> bool {
