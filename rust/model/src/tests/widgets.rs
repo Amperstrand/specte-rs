@@ -282,6 +282,37 @@ fn the_derivation_keypad_draws_in_four_columns() {
     assert_eq!(model.state, "derivation.input");
 }
 
+/// The buttons of the screen of a wallet: the two arrows beside its code are buttons whose
+/// whole text is an LVGL symbol (`add_button(lv.SYMBOL.LEFT, ...)`, src/apps/wallets/screens.py:51-52),
+/// drawn as the standard glyphs in the boxes of the legacy; then `Settings` over `Close`, each
+/// once, in the boxes of its row (specte-rs #584: the arrows' boxes were left empty and dropped,
+/// and `Settings` and `Close` were stacked a second time from the bottom, `Close` over `Settings`).
+#[test]
+fn the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each() {
+    let (mut model, _) = vm_of("wallet.address");
+    model.vars.insert(
+        "address".into(),
+        Var::Str("bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk".into()),
+    );
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    assert_eq!(vm.template, "wallet_address");
+    let drawn: Vec<(i64, i64, i64, i64, &str)> = vm
+        .buttons
+        .iter()
+        .map(|b| (b.x, b.y, b.w, b.h, b.text.as_str()))
+        .collect();
+    assert_eq!(
+        drawn,
+        [
+            (0, 253, 70, 70, "\u{2190}"),
+            (410, 253, 70, 70, "\u{2192}"),
+            (20, 610, 440, 70, "Settings"),
+            (20, 700, 440, 70, "Close"),
+        ]
+    );
+    assert_eq!(model.state, "wallet.address");
+}
+
 #[test]
 fn pin_screen_masked_area_and_shuffled_keypad() {
     let (mut model, vm) = vm_of("pin.setup.choose");

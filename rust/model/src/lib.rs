@@ -1978,17 +1978,36 @@ fn widgets_of(
         .filter(|(_, optional)| !(fewer && **optional))
         .map(|((i, b), _)| (b.y, b.x, i))
         .collect();
+    let glyphs = &layout["symbol_glyphs"];
     for (k, button) in snap.buttons.iter().enumerate() {
         if let Some(slot) = kth_place(&places, k) {
+            // a button whose whole text is an LVGL symbol (the two arrows beside the code of a
+            // wallet, src/apps/wallets/screens.py:51-52) draws the standard glyph of the same
+            // meaning, as a key of a keypad does: made plain it is nothing, and its box would be
+            // left empty and dropped (specte-rs #584)
             let text = plain(&button.text);
+            let text = match button.text.chars().find(|c| is_symbol(*c)) {
+                Some(c) if text.is_empty() => {
+                    let mut buf = [0u8; 4];
+                    let key: &str = c.encode_utf8(&mut buf);
+                    glyphs
+                        .get(key)
+                        .and_then(|g| g.as_str())
+                        .unwrap_or(key)
+                        .to_string()
+                }
+                _ => text,
+            };
             if !text.is_empty() && out.buttons[slot].text.is_empty() {
                 out.buttons[slot].text = text;
             }
         }
     }
     out.buttons.retain(|b| !b.text.is_empty());
-    // state buttons without a template box: stacked from the bottom
-    let placed = out.buttons.len();
+    // state buttons without a template box: stacked from the bottom. A button of the state took
+    // a box when a box stood for its rank, filled or not: the boxes left with a text are not
+    // that count
+    let placed = places.len().min(snap.buttons.len());
     for (i, b) in snap.buttons.iter().skip(placed).enumerate() {
         let text = plain(&b.text);
         if !text.is_empty() {
