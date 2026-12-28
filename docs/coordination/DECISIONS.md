@@ -7,7 +7,8 @@ not count: the entry does, and the session that found the rule says so in its re
 Entries D1 to D8 below were given on 2026-12-09, in an interview with the owner in the session
 of the lane of #25. Entries D9 to D14 were given on 2026-12-12, during the consolidation window
 (`docs/windows/2026-12-11-ownership.md`, checkpoints nine and ten). D21 was given on 2026-12-18,
-in the session of the lane `parity/differential-fuzz` (#501).
+in the session of the lane `parity/differential-fuzz` (#501). D22 was given on 2026-12-27, on
+#50, in the session of the lane of #442.
 
 ## D1. What merges without a word
 
@@ -262,3 +263,62 @@ word reverts any change made under this entry as one commit.
 Done by #502 (this entry, the survey and the record of the full run of the differential tool) and
 by #503 ((3): the port reads a mnemonic as the device reads it, and `DIV.mnemonic-spaces` is
 closed).
+
+## D22. A lane lands its own reviewed pull requests; divergences go to the ledger (2026-12-27)
+
+Given on 2026-12-27 by the owner on #50 (comment 8122445576), resolving the question "D-27" of
+the register of Amperstrand/amperstrand-ops #291 (who lands the pull requests that close the ten
+P0 visual causes of #442), in the session of the lane of #442 (ops #318, an opencode session):
+
+> Owner decision, 2026-12-27: D-27 resolved. The Specte-RS parity agent is authorized to land
+> its own reviewed PRs autonomously under existing D1/#50 integration claims, independent
+> review, full exact-union gate and tree-match procedure; no per-PR owner approval needed.
+> Land #569-574 sequentially, rebase conflicts (#570/#574), re-gate against current main each
+> time, then rerun the full pinned-oracle visual comparison on integrated main and report
+> before/after root causes and residuals. D-10: #565 may also land after independent review
+> findings are resolved and existing gate procedure passes; no authorization to alter protected
+> gate tooling or make visual checks mandatory. Default is alignment with Specter-DIY, not
+> pixel-perfect or unconditional parity. Intentional improvements are welcome where justified
+> (security, usability, correctness, maintainability); record each deliberate divergence in the
+> existing versioned ledger with stable ID, upstream behavior, chosen behavior, rationale,
+> evidence/regression tests and affected obligations. Do not silently waive discrepancies or
+> relax tolerances to hide defects; distinguish actual fixes from accepted divergences and
+> classifier changes. Preserve strict security semantics; escalate material security tradeoffs
+> and existing protected decisions. Continue VM/software-first, final consolidated S20/STM32
+> qualification under existing hardware authorization. Update canonical repository
+> decision/rules documentation through normal reviewed PR so future sessions inherit this
+> standing direction; no new parallel policy system. This is owner authorization to proceed,
+> not a waiver of review or gates.
+
+The words are the owner's; the dash between the two numbers is written as a hyphen here. The
+"D-10" of these words is the item of that register about #565 (comment 8113862432), not D10 of
+this file.
+
+For #442, this decides: the fixes land one at a time, each gated again against the `main` of its
+moment; then the full pinned-oracle comparison runs on the `main` that has them, and the lane
+reports what stood before, what stands after, and why.
+
+In general: (1) a lane lands its own pull requests, and no word of the owner is asked per pull
+request, when each has an independent review and the gate passes on the exact union with `main`,
+with the evidence on it, the claim on #50, the merge of that same tree and the release. (2) The
+default is alignment with the legacy device, neither pixel-perfect nor unconditional: an
+intentional improvement is welcome where it is justified (security, usability, correctness,
+maintainability), and each deliberate divergence is recorded in the versioned ledger
+(`docs/parity.md`, "Known divergences", as D21 says) with a stable ID, the behavior upstream,
+the behavior chosen, the reason, the evidence or the tests that hold it, and the obligations it
+touches. (3) No discrepancy is waived silently and no tolerance is relaxed to hide a defect: a
+report tells a fix, an accepted divergence and a change of a classifier apart. (4) The semantics
+of security stay strict; a security tradeoff that matters, and a decision protected here, go up
+to the owner. (5) The work stays software-first, in the VM; the qualification of the S20 and of
+the STM32 comes last, as one, under the authorization the hardware already has. (6) Nothing here
+alters the tooling the gate protects, and the visual checks do not become mandatory. (7) A pull
+request held for a word of the owner (#565, by that item of the register) may land the same way,
+once the findings of its review are resolved and the gate passes. (8) This entry is the record
+the owner asked for: a session to come inherits the direction from this file, and no policy is
+written beside it.
+
+D1, D9, D10 and D21 hold unchanged: this entry says who may act under them, and how the result
+is reported. A different word reverts any change made under this entry as one commit.
+
+Done by #NNN (this entry). Under it the lane landed #569 to #577 on 2026-12-28; the comparison
+before and after is on #442 (comment 8153564928).
