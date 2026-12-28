@@ -761,7 +761,7 @@ fn locked_wallet_refuses_wallet_mutations_saved_export_and_sign() {
 }
 
 /// The prompt of a message signature shows the text the legacy shows, and nothing else
-/// (src/apps/signmessage/signmessage.py:63-72): a message that is text, between two rules;
+/// (src/apps/signmessage/signmessage.py:62-68): a message that is text, between two rules;
 /// one that is not, as `Hex message:` with its hex. The spec said both shapes in one
 /// string, and the screen showed the second as a note at the end of the first.
 #[test]

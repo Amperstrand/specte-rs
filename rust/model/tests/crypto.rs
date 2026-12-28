@@ -109,7 +109,7 @@ impl Crypto for Fake {
         if self.refuses_message {
             return Err("error: Not my fingerprint".into());
         }
-        // the text whole, between the rules of the screen, as the wallet gives it
+        // the text whole, between two rules, as the wallet gives it
         Ok(ShownMessage {
             path: "m/0/1".into(),
             message: "Message:\n\n__________________________________\nhello\n__________________________________"
@@ -1036,7 +1036,7 @@ fn the_prompt_of_a_message_signature_shows_the_message() {
         "Message:\n\n__________________________________\nhello\n__________________________________"
     );
     assert_eq!(model.str_var("path"), "m/0/1");
-    // the wallet gives the text whole, between the rules of the screen, as the legacy shows it
+    // the wallet gives the text whole, between two rules, as the legacy shows it
     assert_eq!(
         model.str_var("message"),
         "Message:\n\n__________________________________\nhello\n__________________________________"
