@@ -89,8 +89,8 @@ pub use clock::Clock;
 pub use clock::SystemClock;
 use compiled_spec::MenuRow;
 pub use compiled_spec::{
-    alias, eval, is_symbol, normalize_label, recommended_type, template, typed_number, typed_path,
-    Menu, MenuItem, Spec, State, Story, Transition, Val, Var,
+    alias, eval, format_addr, is_symbol, normalize_label, recommended_type, template, typed_number,
+    typed_path, Menu, MenuItem, Spec, State, Story, Transition, Val, Var,
 };
 pub use crypto::{
     python_bytes, python_quoted, read_verify_address, Bip85, Crypto, Fallback, FallbackKind,
@@ -100,7 +100,8 @@ pub use crypto::{
 pub use hostlines::no_app_knows_line;
 pub use keypad::{shuffle_keys, shuffle_keys_from_bytes, RandomBytes};
 pub use keystore::{
-    AbsentKeyStore, Attempt, FlashKeyStore, KeyStore, KeystoreError, MemoryKeyStore, Opened,
+    auth_word, AbsentKeyStore, Attempt, FlashKeyStore, KeyStore, KeystoreError, MemoryKeyStore,
+    Opened,
 };
 pub use page::{char_px, page_rows, window as page_window, PageRow, PageVm};
 pub use qrhost::{ScanRefused, MAX_BYTES, MAX_FRAMES, MAX_FRAME_BYTES, MAX_PARTS};
@@ -547,6 +548,20 @@ impl Model {
         words
     }
 
+    /// The words against phishing of a PIN screen for the PIN typed so far: one for the empty
+    /// entry, then one more for every digit (`PinScreen.__init__` and `PinScreen.cb`,
+    /// src/gui/screens/input.py:223-225, 296-301). `None` where the keystore holds no secret.
+    pub fn auth_words(&self, typed: &str) -> Option<String> {
+        let mut words = String::new();
+        for at in (0..=typed.len()).filter(|at| typed.is_char_boundary(*at)) {
+            if at > 0 {
+                words.push(' ');
+            }
+            words.push_str(self.keystore.auth_word(&typed[..at])?);
+        }
+        Some(words)
+    }
+
     fn int_var(&self, key: &str) -> i64 {
         match self.vars.get(key) {
             Some(Var::Int(i)) => *i,
@@ -848,6 +863,18 @@ fn shows_word_table(spec: &Spec, state: &str) -> bool {
 /// is open stand in a variable the whole request long, and were drawn over the message of
 /// the prompt that asks about an input of an unknown wallet.
 const LINES_ON: [&str; 1] = ["tx.confirm"];
+
+/// The buffer the text typed on a screen fills: the one the theme names for the text area of
+/// the template (the PIN, the account number); where it names none, the variable the `text`
+/// row of the state fills, which is what is typed on an input screen (#68); and the one
+/// variable of the numeric screens where the state has no such row.
+fn entry_buffer(theme: &J, tpl: &str, model: &Model, state: &str) -> String {
+    theme["layout"]["text_areas"][tpl]["buffer"]
+        .as_str()
+        .map(str::to_string)
+        .or_else(|| model.text_row_buffer(state))
+        .unwrap_or_else(|| "account_input".to_string())
+}
 
 pub fn snapshot_widgets(spec: &Spec, model: &Model, snap: &Snapshot) -> ScreenWidgets {
     let shown = model.words_shown(&snap.state);
@@ -1426,12 +1453,30 @@ fn widgets_of(
                     push_label(&mut out, x, y, ww, h.max(18), note, &s(w, "style"), false);
                 }
             }
+            ("label", "words") => {
+                // the words against phishing: one for the empty entry, one more per digit typed,
+                // from the secret of the keystore and the PIN typed so far (`Model::auth_words`);
+                // none where the keystore holds no secret; the row wraps as the legacy label
+                // wraps (LONG.BREAK, src/gui/common.py:132-133), so the word of the whole PIN
+                // is not cut on a PIN of six digits and more
+                let typed = model.str_var(&entry_buffer(theme, tpl, model, &snap.state));
+                let words = model.auth_words(&typed);
+                trace_entry(trace, wi, "label", role_of(w), true, words.is_some());
+                if let Some(words) = &words {
+                    push_label(&mut out, x, y, ww, h, words, &s(w, "style"), true);
+                }
+            }
             ("label", "message") => {
-                // the message of the state, else the text the qr row of the template gives its label
+                // the message of the state, else the text the qr row of the template gives its
+                // label, else what the template writes on the row where the device can give it
+                // (`Model::row_message`: the address of a wallet in groups of six letters)
+                let named = qr_row["message"].as_str().unwrap_or("");
                 let text = if !snap.message.is_empty() {
                     snap.message.clone()
+                } else if !named.is_empty() {
+                    template(named, &device, spec)
                 } else {
-                    template(qr_row["message"].as_str().unwrap_or(""), &device, spec)
+                    model.row_message(st)
                 };
                 trace_entry(
                     trace,
@@ -1586,15 +1631,7 @@ fn widgets_of(
                 // character typed, with the letter space the spec gives it
                 let ta = &layout["text_areas"][tpl.as_str()];
                 let (_, color, _) = style_of("body");
-                // the buffer the theme names for this template; where it names none, the variable the
-                // `text` row of the state fills, which is what is typed on an input screen (#68); and
-                // the one variable of the numeric screens where the state has no such row
-                let buffer = ta["buffer"]
-                    .as_str()
-                    .map(str::to_string)
-                    .or_else(|| model.text_row_buffer(&snap.state))
-                    .unwrap_or_else(|| "account_input".to_string());
-                let typed = model.str_var(&buffer);
+                let typed = model.str_var(&entry_buffer(theme, tpl, model, &snap.state));
                 let text = match ta["mask"].as_str() {
                     Some(mask) => typed.chars().map(|_| mask).collect::<String>(),
                     None => typed,

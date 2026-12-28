@@ -191,6 +191,20 @@ const DERIVED: [&str; 5] = [
     "bip85.entropy",
 ];
 
+/// Whether two screens differ only in that: the recorded answers hold no address of a wallet,
+/// and the real wallet shows the line of the address it derives (`format_addr`, the `message`
+/// row of `wallet_address`), said after the policy. `address` is what the real model holds.
+fn address_line_only(recorded: &Snapshot, real: &Snapshot, address: &str) -> bool {
+    recorded.state == "wallet.address"
+        && recorded.state == real.state
+        && real.labels.len() == recorded.labels.len() + 1
+        && real.labels[..recorded.labels.len()] == recorded.labels[..]
+        && real
+            .labels
+            .last()
+            .is_some_and(|line| *line == format_addr(address, 6, 4))
+}
+
 /// Whether two screens differ only in that: the recorded answers have no message on a screen
 /// of BIP-85, and the real wallet has the derivation.
 fn derived_only(recorded: &Snapshot, real: &Snapshot) -> bool {
@@ -237,6 +251,7 @@ fn the_stories_play_the_same_with_the_real_wallet() {
     let mut transactions = 0;
     let mut derived = 0;
     let mut forms = 0;
+    let mut addresses = 0;
     for story in &spec.stories {
         stories += 1;
         let network = story.setup["vars"]["network"]
@@ -261,11 +276,14 @@ fn the_stories_play_the_same_with_the_real_wallet() {
         for (i, step) in story.steps.iter().enumerate() {
             // a step that only expects something of the screen the last one reached
             let Some(action) = action(step) else {
+                let address = real.str_var("address");
                 let (recorded, real) = (recorded.snapshot(), real.snapshot());
                 if derived_only(&recorded, &real) {
                     derived += 1;
                 } else if xpub_forms_only(&recorded, &real, recorded_xpub) {
                     forms += 1;
+                } else if address_line_only(&recorded, &real, &address) {
+                    addresses += 1;
                 } else if let Some(difference) = screen_differs(&recorded, &real) {
                     failures.push(format!("{} step {}: {difference}", story.id, i));
                 }
@@ -282,6 +300,12 @@ fn the_stories_play_the_same_with_the_real_wallet() {
                         derived += 1;
                     } else if xpub_forms_only(&recorded_screen, &real_screen, recorded_xpub) {
                         forms += 1;
+                    } else if address_line_only(
+                        &recorded_screen,
+                        &real_screen,
+                        &real.str_var("address"),
+                    ) {
+                        addresses += 1;
                     } else if let Some(difference) = screen_differs(&recorded_screen, &real_screen)
                     {
                         fail(difference);
@@ -327,8 +351,15 @@ fn the_stories_play_the_same_with_the_real_wallet() {
         }
     }
     assert!(
-        stories > 0 && answers > 0 && signed > 0 && messages > 0 && transactions > 0 && derived > 0 && forms > 0,
-        "{stories} stories, {steps} steps, {answers} answers, {signed} signed, {messages} messages signed, {transactions} transaction screens, {derived} screens of BIP-85 only the real wallet derives, {forms} screens of a master public key where only the real wallet has the forms"
+        stories > 0
+            && answers > 0
+            && signed > 0
+            && messages > 0
+            && transactions > 0
+            && derived > 0
+            && forms > 0
+            && addresses > 0,
+        "{stories} stories, {steps} steps, {answers} answers, {signed} signed, {messages} messages signed, {transactions} transaction screens, {derived} screens of BIP-85 only the real wallet derives, {forms} screens of a master public key where only the real wallet has the forms, {addresses} address screens where only the real wallet has the address"
     );
     assert!(
         failures.is_empty(),
