@@ -86,12 +86,25 @@ needed; the worry dates from OpenSSL 3.0.0, where RIPEMD-160 was legacy-only. Th
 image gates it at build time. Where a host has none, the step that derives the key on the host
 fails and says so, rather than passing on the vector alone.
 
-## Not verified until a VM boots on the HP
+## What a VM on the HP proved, and what waits (2026-12-28)
 
-None of this ran in a job VM at the commit this page was written with: the image, the
-boot-time service that lends the slot, the labels of the runner there and the artifact upload
-are the lane's to prove. What a first run shows, in order: that `runs-on` matches a VM of the
-label (else the job waits), that `cargo` builds the tool in the image, that `status.json` says
-`ready` and the job user may connect to the socket, that the card answers the journey, and
-that the result reaches the artifact. `test_jcslot.py` covers the consumer's side of each with
-stand-ins.
+Local mode, by hand (`kali-live-headless` `tools/javacard-first-run.sh`, the javacard image
+built on the HP; Amperstrand/amperstrand-ops PR #427 carries the evidence), three runs:
+
+- **Held:** the preflight of the workflow's first step — `cargo`/`rustc` 1.100.1, Python 3.13.5
+  with `cryptography` 43.0.0, `libpcsclite` 2.3.3, `hashlib.new("ripemd160")` — and
+  `cargo build --locked -p specte-satochip --features tool --bin satochip-tool` finished in
+  51 s from the carried checkout, with no `.git` in it.
+- **Held:** the kit reached the VM on the seed disc as a licensed input, was taken off at boot,
+  passed its eleven digests, and the CAP came through the egress proxy and verified against the
+  manifest.
+- **Held:** `jcslot.py check` reads the slot's verdict and refuses with its reason the moment
+  the service writes it.
+- **Not yet:** `ready`. The simulator is refused execution where the service unpacks the kit
+  (`/run/ci-jobvm-licensed`, and Debian mounts `/run` `noexec`), so the lane never came up and
+  `status`, `journey` and `evidence` have not run against a real slot. The factory side's fix
+  and the next run are in that PR's `HANDOFF.md`.
+
+Still the lane's to prove after that: `runs-on` matching a VM of the label (else the job
+waits), the socket usable by the job user, the card answering the journey, and the result
+reaching the artifact. `test_jcslot.py` covers the consumer's side of each with stand-ins.
