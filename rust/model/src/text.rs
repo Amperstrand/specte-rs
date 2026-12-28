@@ -30,8 +30,10 @@ fn spaced(text: &str, separator: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(separator)
 }
 
-/// The text without what is not text.
-fn without_markup(text: &str) -> String {
+/// The text without what is not text, every space as written: a line of a page as the
+/// legacy registers its label, the padding of an address included ([`plain`] and
+/// [`plain_lines`] fold the spaces, for a title or a row that is drawn).
+pub fn without_markup(text: &str) -> String {
     // LVGL recolor markup ("#708092 \u{F040}#") is a colour directive around a glyph,
     // not text: drop the colour token, the closing mark and the private-use glyphs
     let stripped: String = text.chars().filter(|c| !is_symbol(*c)).collect();

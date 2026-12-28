@@ -114,7 +114,7 @@ pub use smartcard::{RecordedApplet, RecordedSmartcard, J3R180, J3R180_HEXID};
 pub use snapshot::{Action, Button, Confirmation, Snapshot};
 use specte_qr_encode::{PsbtQr, PsbtQrDecoder, QrFormat, DEFAULT_RATE_MS};
 pub use storage::{AbsentCard, Entry, Erased, MemoryCard, Storage, StorageError};
-pub use text::{json_string, json_string_list, plain, plain_lines};
+pub use text::{json_string, json_string_list, plain, plain_lines, without_markup};
 
 /// The transaction a review showed, and what it showed of it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -916,7 +916,7 @@ fn shows_word_table(spec: &Spec, state: &str) -> bool {
 /// message of the prompt and nothing else (prompt.py:16-18): the lines of the request that
 /// is open stand in a variable the whole request long, and were drawn over the message of
 /// the prompt that asks about an input of an unknown wallet.
-const LINES_ON: [&str; 1] = ["tx.confirm"];
+pub(crate) const LINES_ON: [&str; 1] = ["tx.confirm"];
 
 /// The buffer the text typed on a screen fills: the one the theme names for the text area of
 /// the template (the PIN, the account number); where it names none, the variable the `text`

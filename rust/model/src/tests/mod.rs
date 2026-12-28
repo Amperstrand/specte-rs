@@ -27,7 +27,10 @@ mod pin_words;
 #[cfg(test)]
 mod qr_codes;
 #[cfg(test)]
+mod transaction_lines;
+#[cfg(test)]
 mod wallet_address_line;
+#[cfg(test)]
 mod wallet_screens;
 #[cfg(test)]
 mod widgets;
