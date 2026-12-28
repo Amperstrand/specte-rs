@@ -1456,12 +1456,14 @@ fn widgets_of(
             ("label", "words") => {
                 // the words against phishing: one for the empty entry, one more per digit typed,
                 // from the secret of the keystore and the PIN typed so far (`Model::auth_words`);
-                // none where the keystore holds no secret
+                // none where the keystore holds no secret; the row wraps as the legacy label
+                // wraps (LONG.BREAK, src/gui/common.py:132-133), so the word of the whole PIN
+                // is not cut on a PIN of six digits and more
                 let typed = model.str_var(&entry_buffer(theme, tpl, model, &snap.state));
                 let words = model.auth_words(&typed);
                 trace_entry(trace, wi, "label", role_of(w), true, words.is_some());
                 if let Some(words) = &words {
-                    push_label(&mut out, x, y, ww, h, words, &s(w, "style"), false);
+                    push_label(&mut out, x, y, ww, h, words, &s(w, "style"), true);
                 }
             }
             ("label", "message") => {

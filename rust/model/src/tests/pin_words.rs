@@ -158,3 +158,25 @@ fn the_words_are_not_said_twice_by_a_clear() {
     model.set("pin_input", Var::Str(String::new()));
     assert_eq!(words_of(&model), ["finger"]);
 }
+
+#[test]
+fn the_words_wrap_so_the_word_of_the_whole_pin_is_not_cut() {
+    // a PIN of six digits gives seven words, 42 characters: more than the 40 a line of the
+    // label holds (11 pixels a character over 440), where the legacy label wraps onto a second
+    // line (LONG.BREAK, src/gui/common.py:132-133)
+    let mut model = model_with_secret();
+    model
+        .act(&Action::Digits("123456".into()))
+        .expect("digits on the PIN screen");
+    let words = words_of(&model);
+    assert_eq!(words, ["finger duck pilot vivid pill grace unusual"]);
+    let row = snapshot_widgets(&model.spec, &model, &model.snapshot())
+        .labels
+        .into_iter()
+        .find(|l| l.text == words[0])
+        .expect("the words are drawn");
+    assert!(
+        row.wrap,
+        "the row of the words wraps as the legacy label wraps"
+    );
+}
