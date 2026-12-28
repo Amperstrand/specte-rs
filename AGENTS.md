@@ -112,8 +112,9 @@ developments (`docs/windows/2026-12-11-ownership.md`, section 1).
   its own pull requests under D1 and the claim on #50, with no word per pull request (the files
   D1 names keep the owner's word), each with an independent review, the full gate on the exact
   union with `main` and the merge of the gated tree; the default stays alignment with
-  Specter-DIY, a deliberate divergence goes to the ledger (`docs/parity.md`), and under D22 the
-  protected tooling of the gate is not altered and the visual checks do not become mandatory.
+  Specter-DIY, a deliberate divergence goes to the ledger, `port/ledger.json` (`docs/parity.md`,
+  "Known divergences"), and under D22 the protected tooling of the gate is not altered and the
+  visual checks do not become mandatory.
 - No agent changes what judges its own work (`tools/gate.sh`, `tools/supervisor.py`,
   `tools/validate_spec.py`, `tools/compile_spec.py`, `tools/gen_robot.py`,
   `python/specter_harness/`). Such a change is proposed and tested in a separate
