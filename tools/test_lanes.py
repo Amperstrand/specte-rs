@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""What tools/lanes.py writes of a worktree whose last commit has a short subject.
+"""What tools/lanes.py writes: the row of a worktree, and what it says of a source it could not ask.
 
   .venv/bin/python tools/test_lanes.py
 
 A repository made for the purpose: a `main`, a bare remote called `origin`, and a second worktree
-on a branch of its own. The page is written by `main()` on that repository alone (`--no-fetch`;
-`gh` answered by a failure; the remote a directory), so that nothing leaves the host and no
-worktree of this host is read. #587: the tool kept the newline that `git log` appends to every
-subject; a subject shorter than sixty characters kept it past the cut at sixty, and the row of
-that worktree came out split in two.
+on a branch of its own. The page is written by `main()` on that repository alone (`gh` answered by
+a failure; the remote a directory, or a path that does not exist), so that nothing leaves the host
+and no worktree of this host is read. #587: the tool kept the newline that `git log` appends to
+every subject; a subject shorter than sixty characters kept it past the cut at sixty, and the row
+of that worktree came out split in two. #591: under `--no-fetch` the tool still asked the remote,
+and a source that did not answer was printed as empty.
 """
 from __future__ import annotations
 
@@ -29,6 +30,7 @@ import lanes  # noqa: E402
 SHORT = "a lane whose last commit is short"  # 33 characters
 LONG = "the row of a worktree stays one line, whatever the length of the subject of its last commit"
 ROW = r"^\| `wt-lane` \| `lane/one` \| {} / 0 \| 0 / 0 \| - ago \| \d\d-\d\d \d\d:\d\dZ "
+GH = "gh is not run by this test"  # the stderr of the stub of `gh`
 
 
 def git(*args: str, cwd: Path) -> str:
@@ -43,6 +45,15 @@ def commit(cwd: Path, subject: str, name: str) -> None:
     git("add", name, cwd=cwd)
     git("-c", "user.name=lanes-test", "-c", "user.email=lanes-test@example.invalid",
         "-c", "commit.gpgsign=false", "commit", "-q", "-m", subject, cwd=cwd)
+
+
+def section(text: str, title: str) -> str:
+    """What a section of the page holds, between its title and the next one."""
+    return text.split(f"## {title}", 1)[1].split("\n## ", 1)[0].strip()
+
+
+def flags(text: str) -> list[str]:
+    return [l[2:] for l in section(text, "Flags").splitlines() if l.startswith("- ")]
 
 
 class ThePage(unittest.TestCase):
@@ -62,29 +73,31 @@ class ThePage(unittest.TestCase):
         self.lane = base / "wt-lane"
         git("worktree", "add", "-q", "-b", "lane/one", str(self.lane), cwd=self.repo)
         commit(self.lane, SHORT, "b.txt")
+        self.ran: list[list[str]] = []
         run = subprocess.run
 
         def no_gh(cmd, *args, **kwargs):
             cmd = list(cmd)
+            self.ran.append(cmd)
             if cmd[0] == "gh":
-                return subprocess.CompletedProcess(cmd, 1, "", "gh is not run by this test")
+                return subprocess.CompletedProcess(cmd, 1, "", GH)
             return run(cmd, *args, **kwargs)
 
         patcher = mock.patch.object(lanes.subprocess, "run", no_gh)
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    def page(self) -> str:
-        # `git()` of the tool binds ROOT as a default argument, so ROOT is not patched here:
-        # a call that names no directory is sent to the repository made for the purpose.
-        git_of_the_tool = lanes.git
+    def page(self, fetch: bool = False) -> str:
+        # `git()` and `git_rc()` of the tool bind ROOT as a default argument, so ROOT is not patched
+        # here: a call that names no directory is sent to the repository made for the purpose.
+        def here(fn):
+            return lambda *args, cwd=None: fn(*args, cwd=cwd or self.repo)
 
-        def git_here(*args, cwd=None):
-            return git_of_the_tool(*args, cwd=cwd or self.repo)
-
+        self.ran.clear()
         out = io.StringIO()
-        with mock.patch.object(lanes, "git", git_here), \
-                mock.patch.object(sys, "argv", ["lanes.py", "--no-fetch"]), \
+        with mock.patch.object(lanes, "git", here(lanes.git)), \
+                mock.patch.object(lanes, "git_rc", here(lanes.git_rc)), \
+                mock.patch.object(sys, "argv", ["lanes.py"] + ([] if fetch else ["--no-fetch"])), \
                 contextlib.redirect_stdout(out):
             lanes.main()
         return out.getvalue()
@@ -92,6 +105,19 @@ class ThePage(unittest.TestCase):
     def rows(self, text: str) -> list[str]:
         table = text.split("## Worktrees", 1)[1].split("\n\n", 2)[1]
         return [line for line in table.splitlines() if line.startswith("| `")]
+
+    def asked(self, *words: str) -> list[list[str]]:
+        """The commands the tool ran for the last page that name one of these words."""
+        return [c for c in self.ran if set(c) & set(words)]
+
+    def remote_gone(self) -> None:
+        """The remote points to a path that does not exist: asked, it does not answer."""
+        git("remote", "set-url", "origin", str(self.repo.parent / "gone.git"), cwd=self.repo)
+
+    def gone_reason(self) -> str:
+        """The first line of what `git` prints when it is asked that remote."""
+        r = subprocess.run(["git", "ls-remote", "--heads", "origin"], cwd=self.repo, capture_output=True, text=True)
+        return r.stderr.strip().splitlines()[0]
 
     def test_a_short_subject_stays_on_its_row(self) -> None:
         text = self.page()
@@ -105,6 +131,39 @@ class ThePage(unittest.TestCase):
         commit(self.lane, LONG, "c.txt")
         row = next(r for r in self.rows(self.page()) if "`lane/one`" in r)
         self.assertRegex(row, ROW.format("2") + re.escape(LONG[:60]) + r" \|$", row)
+
+    def test_no_fetch_asks_no_remote(self) -> None:
+        self.remote_gone()
+        git("update-ref", "refs/remotes/origin/lane/one", "lane/one", cwd=self.repo)
+        text = self.page()
+        self.assertEqual([], self.asked("fetch", "ls-remote"), "under --no-fetch the tool asked the remote")
+        self.assertIn("| `lane/one` | 1 / 0 |", text, "the tracking ref of the branch is not in the table of the remote")
+        self.assertEqual([], [f for f in flags(text) if "is not on the remote" in f], flags(text))
+        git("update-ref", "-d", "refs/remotes/origin/lane/one", cwd=self.repo)
+        text = self.page()
+        self.assertEqual([], self.asked("fetch", "ls-remote"))
+        self.assertEqual(1, len([f for f in flags(text) if "is not on the remote" in f]), flags(text))
+
+    def test_a_remote_that_does_not_answer_is_not_read(self) -> None:
+        self.remote_gone()
+        why = self.gone_reason()
+        text = self.page(fetch=True)
+        self.assertEqual(f"not read: the remote `origin` did not answer ({why})", section(text, "Branches on the remote"))
+        self.assertEqual([], [f for f in flags(text) if "is not on the remote" in f], flags(text))
+        self.assertEqual([f"the remote was not read ({why}): the branches on it are not judged."], flags(text))
+
+    def test_a_gh_that_does_not_answer_is_not_read(self) -> None:
+        git("push", "-q", "origin", "lane/one", cwd=self.repo)
+        text = self.page()
+        self.assertTrue(any(c[0] == "gh" for c in self.ran), "under --no-fetch `gh` is not asked")
+        self.assertEqual(f"not read: `gh` did not answer ({GH})", section(text, "Open pull requests"))
+        self.assertRegex(text, r"(?m)^\| `lane/one` \| 1 / 0 \| not read \|$")
+        self.assertEqual([], [f for f in flags(text) if "pull request" in f], flags(text))
+
+    def test_gh_not_read_a_worktree_is_still_flagged_for_its_branch(self) -> None:
+        # `lane/one` is ahead and not on the remote: known without `gh`. A pull request is not.
+        self.assertEqual([f"`wt-lane` is on `lane/one`, 1 ahead of `origin/main`; the branch is not on the remote (the pull requests were not read)."],
+                         flags(self.page()))
 
 
 if __name__ == "__main__":

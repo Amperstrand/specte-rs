@@ -2,12 +2,15 @@
 """The lanes of this repository on this host, generated from live state (never hand-written).
 
   python3 tools/lanes.py                                   # the status, as markdown
-  python3 tools/lanes.py --no-fetch                        # the same, from the refs as they are
+  python3 tools/lanes.py --no-fetch                        # the same, from the refs as they are: no remote is asked
   python3 tools/lanes.py --write docs/coordination/STATUS.md   # the same, into that file
 
 One line per worktree: its branch, how far it is ahead of and behind origin/main, how many
 files are modified or uncommitted, when it was last touched. Then the branches without a
 worktree, the branches on the remote, and the open pull requests (`gh` when it is logged in).
+Under `--no-fetch` the remote is not asked: the branches on it are its tracking refs, as they are.
+A source that could not be asked, the remote or `gh`, is said `not read`, with the reason, never
+`none`, and nothing is judged against it.
 At the end the flags a coordinator acts on: uncommitted work that has been sitting for hours,
 a branch that carries commits nobody has pushed or offered as a pull request.
 
@@ -32,6 +35,17 @@ def git(*args: str, cwd: Path = ROOT) -> str:
     return r.stdout if r.returncode == 0 else ""
 
 
+def git_rc(*args: str, cwd: Path = ROOT) -> tuple[int, str, str]:
+    """`git()`, and the return code and the stderr with it: a source that did not answer is not one that answered nothing."""
+    r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
+    return r.returncode, r.stdout, r.stderr
+
+
+def reason(returncode: int, stderr: str) -> str:
+    """Why a command that did not answer is not read: the first line of its stderr, or its exit status."""
+    return (stderr.strip().splitlines() or [f"exit status {returncode}"])[0]
+
+
 def counts(cwd: Path) -> tuple[int, int]:
     lines = [l for l in git("status", "--porcelain", cwd=cwd).splitlines() if l.strip()]
     return len([l for l in lines if not l.startswith("??")]), len([l for l in lines if l.startswith("??")])
@@ -54,14 +68,19 @@ def dirty_paths(cwd: Path) -> list[str]:
     return [l[3:].strip() for l in git("status", "--porcelain", cwd=cwd).splitlines() if l.strip()]
 
 
-def pr_heads() -> set[str]:
-    """Head branches of the open pull requests (empty when `gh` is not usable)."""
+def pull_requests() -> tuple[list[dict] | None, str]:
+    """The open pull requests as `gh` lists them; (None, the reason) when `gh` did not answer."""
     try:
-        r = subprocess.run(["gh", "pr", "list", "--state", "open", "--json", "headRefName"],
+        r = subprocess.run(["gh", "pr", "list", "--state", "open", "--json", "number,headRefName,title,updatedAt"],
                            cwd=ROOT, capture_output=True, text=True, timeout=30)
-        return {p["headRefName"] for p in json.loads(r.stdout or "[]")} if r.returncode == 0 else set()
-    except Exception:
-        return set()
+    except Exception as e:
+        return None, (str(e) or type(e).__name__).splitlines()[0]
+    if r.returncode != 0:
+        return None, reason(r.returncode, r.stderr)
+    try:
+        return json.loads(r.stdout or "[]"), ""
+    except ValueError as e:
+        return None, f"its answer is not JSON ({e})"
 
 
 def age(t: float | None) -> str:
@@ -86,6 +105,19 @@ def main() -> int:
             f"Written by `tools/lanes.py` at {now}. `origin/main` is `{head}`. Not hand-edited.", ""]
     flags: list[str] = []
 
+    # The branches on the remote, read once: under --no-fetch the tracking refs as they are (`origin` alone is
+    # refs/remotes/origin/HEAD, not a branch); otherwise the remote itself.
+    remote_heads: set[str] | None
+    if a.no_fetch:
+        tracked = git("for-each-ref", "refs/remotes/origin", "--format=%(refname:short)").split()
+        remote_heads, remote_reason = {n[len("origin/"):] for n in tracked if n.startswith("origin/")}, ""
+    else:
+        code, listed, err = git_rc("ls-remote", "--heads", "origin")
+        remote_heads = {l.split("\t")[1].replace("refs/heads/", "") for l in listed.splitlines() if "\t" in l} if code == 0 else None
+        remote_reason = "" if code == 0 else reason(code, err)
+    prs, gh_reason = pull_requests()
+    with_pr = {p["headRefName"]: p for p in prs or []}
+
     out += ["## Worktrees", "", "| worktree | branch | ahead / behind `origin/main` | modified / untracked | last touched | last commit |",
             "|---|---|---|---|---|---|"]
     blocks = [b for b in git("worktree", "list", "--porcelain").split("\n\n") if b.strip()]
@@ -108,9 +140,11 @@ def main() -> int:
         when = time.strftime("%m-%d %H:%MZ", time.gmtime(int(commit[0]))) if commit and commit[0].isdigit() else "?"
         touched = last_touched(path, dirty_paths(path))
         out.append(f"| `{path.name}` | `{branch}` | {ahead} / {behind} | {mod} / {unt} | {age(touched)} ago | {when} {commit[1][:60] if len(commit) > 1 else ''} |")
-        remote = git("ls-remote", "--heads", "origin", branch).strip() if branch not in ("main", "detached") else ""
-        if ahead not in ("0", "?") and branch not in ("main", "detached") and not remote and branch not in pr_heads():
-            flags.append(f"`{path.name}` is on `{branch}`, {ahead} ahead of `origin/main`; the branch is not on the remote and has no pull request.")
+        if ahead not in ("0", "?") and branch not in ("main", "detached") and remote_heads is not None and branch not in remote_heads:
+            if prs is None:
+                flags.append(f"`{path.name}` is on `{branch}`, {ahead} ahead of `origin/main`; the branch is not on the remote (the pull requests were not read).")
+            elif branch not in with_pr:
+                flags.append(f"`{path.name}` is on `{branch}`, {ahead} ahead of `origin/main`; the branch is not on the remote and has no pull request.")
         if mod or unt:
             if touched and time.time() - touched > STALE_HOURS * 3600:
                 flags.append(f"`{path.name}` (`{branch}`) holds {mod + unt} uncommitted files, last touched {age(touched)} ago.")
@@ -129,30 +163,26 @@ def main() -> int:
     out += (["| branch | tip | upstream | ahead / behind |", "|---|---|---|---|"] + rows) if rows else ["none"]
 
     out += ["", "## Branches on the remote", ""]
-    heads = [l.split("\t")[1].replace("refs/heads/", "") for l in git("ls-remote", "--heads", "origin").splitlines() if "\t" in l]
-    prs: list[dict] = []
-    try:
-        r = subprocess.run(["gh", "pr", "list", "--state", "open", "--json", "number,headRefName,title,updatedAt"],
-                           cwd=ROOT, capture_output=True, text=True, timeout=30)
-        if r.returncode == 0:
-            prs = json.loads(r.stdout or "[]")
-    except Exception:
-        prs = []
-    with_pr = {p["headRefName"]: p for p in prs}
-    rows = []
-    for h in sorted(heads):
-        if h == "main":
-            continue
-        ab = git("rev-list", "--left-right", "--count", f"origin/{h}...origin/main").split()
-        ahead, behind = (ab[0], ab[1]) if len(ab) == 2 else ("?", "?")
-        pr = with_pr.get(h)
-        rows.append(f"| `{h}` | {ahead} / {behind} | " + (f"#{pr['number']}" if pr else "no pull request") + " |")
-        if not pr and ahead not in ("0", "?"):
-            flags.append(f"`origin/{h}` is {ahead} ahead of `origin/main` with no pull request.")
-    out += (["| branch | ahead / behind | pull request |", "|---|---|---|"] + rows) if rows else ["none"]
+    if remote_heads is None:
+        out.append(f"not read: the remote `origin` did not answer ({remote_reason})")
+        flags.append(f"the remote was not read ({remote_reason}): the branches on it are not judged.")
+    else:
+        rows = []
+        for h in sorted(remote_heads):
+            if h == "main":
+                continue
+            ab = git("rev-list", "--left-right", "--count", f"origin/{h}...origin/main").split()
+            ahead, behind = (ab[0], ab[1]) if len(ab) == 2 else ("?", "?")
+            pr = with_pr.get(h)
+            rows.append(f"| `{h}` | {ahead} / {behind} | " + ("not read" if prs is None else f"#{pr['number']}" if pr else "no pull request") + " |")
+            if prs is not None and not pr and ahead not in ("0", "?"):
+                flags.append(f"`origin/{h}` is {ahead} ahead of `origin/main` with no pull request.")
+        out += (["| branch | ahead / behind | pull request |", "|---|---|---|"] + rows) if rows else ["none"]
 
     out += ["", "## Open pull requests", ""]
-    if prs:
+    if prs is None:
+        out.append(f"not read: `gh` did not answer ({gh_reason})")
+    elif prs:
         out += ["| PR | branch | updated | title |", "|---|---|---|---|"]
         out += [f"| #{p['number']} | `{p['headRefName']}` | {p['updatedAt'][:16]} | {p['title'][:70]} |" for p in prs]
     else:
