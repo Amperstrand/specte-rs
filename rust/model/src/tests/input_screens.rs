@@ -436,11 +436,29 @@ fn a_submitted_pin_does_not_stay_in_the_entry() {
     assert_eq!(model.str_var("pin_input"), "");
 }
 
-/// The keys of a keypad are what a snapshot says beside its buttons, in the order they
-/// stand on the screen: those of the derivation pad, the rolled order of the PIN pad, and
-/// nothing on a screen without a keypad. What the screen draws is what the snapshot says.
+/// The keys of a screen's keypad as the panel draws them, from the snapshot.
+fn keys_drawn(model: &Model, snap: &Snapshot) -> Vec<String> {
+    snapshot_widgets(&model.spec, model, snap)
+        .keys
+        .iter()
+        .map(|k| k.key.clone())
+        .collect()
+}
+
+/// The keys of a keypad are what a snapshot says beside its buttons, as the legacy's trace
+/// lists them: those of the derivation pad in the order they stand on it; those of the PIN pad
+/// as the digits ascending and the clear key after them, for the order on the screen is
+/// secret by design (hil/trace_board.py:496-498); nothing on a screen without a keypad. The
+/// screen draws the pad the model rolled.
 #[test]
 fn a_snapshot_says_the_keys_of_its_keypad() {
+    let sorted = |keys: &[String]| {
+        let mut keys: Vec<String> = keys.to_vec();
+        keys.retain(|k| !k.is_empty());
+        keys.sort();
+        keys
+    };
+
     let (model, _) = vm_of("derivation.input");
     let snap = model.snapshot();
     assert_eq!(
@@ -451,31 +469,53 @@ fn a_snapshot_says_the_keys_of_its_keypad() {
         ]
     );
     assert!(snap.buttons.is_empty(), "the keys are not buttons");
-    let drawn = |snap: &Snapshot| {
-        snapshot_widgets(&model.spec, &model, snap)
-            .keys
-            .iter()
-            .map(|k| k.key.clone())
-            .collect::<Vec<String>>()
-    };
-    assert_eq!(drawn(&snap), snap.keys);
+    assert_eq!(keys_drawn(&model, &snap), snap.keys, "a pad that does not shuffle");
 
     let (model, _) = vm_of("pin.setup.choose");
     let snap = model.snapshot();
     assert_eq!(
-        snap.keys.len(),
-        12,
-        "the PIN pad, in the order it was rolled"
+        snap.keys,
+        ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "\u{F00D}"],
+        "the PIN pad as the legacy's trace lists it, not in the order it was rolled"
     );
-    let drawn = |snap: &Snapshot| {
-        snapshot_widgets(&model.spec, &model, snap)
-            .keys
-            .iter()
-            .map(|k| k.key.clone())
-            .collect::<Vec<String>>()
-    };
-    assert_eq!(drawn(&snap), snap.keys);
+    let pad = model.pad.clone();
+    assert_eq!(pad.len(), 12, "the pad keeps its twelve cells, the blank one too");
+    assert_eq!(pad[9], "\u{F00D}", "the clear key keeps its cell");
+    assert_eq!(pad[11], "", "the blank keeps its cell");
+    assert_eq!(sorted(&pad), snap.keys, "the same keys as are said");
+    assert_eq!(keys_drawn(&model, &snap), pad, "the PIN pad is drawn in the order it was rolled");
 
     let (model, _) = vm_of("menu.main");
     assert!(model.snapshot().keys.is_empty());
+}
+
+/// The order the model rolled for a shuffled pad is drawn and not said: whatever the clock,
+/// the PIN pad is said as the digits ascending and the clear key, and the screen shows the
+/// order of the roll.
+#[test]
+fn the_order_the_pin_pad_was_rolled_in_is_drawn_and_not_said() {
+    let legacy = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "\u{F00D}"];
+    let mut rolls = Vec::new();
+    for clock in [7u64, 8, 9] {
+        let model = Model::with_clock(
+            Spec::load(),
+            "pin.setup.choose",
+            BTreeMap::new(),
+            Box::new(FixedClock(clock)),
+        );
+        let snap = model.snapshot();
+        assert_eq!(snap.keys, legacy, "the clock {clock}");
+        assert_eq!(
+            keys_drawn(&model, &snap),
+            model.pad,
+            "the screen shows the roll of the clock {clock}"
+        );
+        let shown: Vec<String> = model.pad.iter().filter(|k| !k.is_empty()).cloned().collect();
+        assert_ne!(
+            shown, snap.keys,
+            "the roll of the clock {clock} is not the order said"
+        );
+        rolls.push(model.pad.clone());
+    }
+    assert_ne!(rolls[0], rolls[1], "another clock, another order");
 }

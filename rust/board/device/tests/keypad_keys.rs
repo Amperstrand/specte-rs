@@ -94,6 +94,18 @@ fn the_device_says_the_keys_of_its_keypad_as_the_legacy_does() {
 }
 
 #[test]
+fn the_device_says_the_pin_pad_as_the_legacy_does_and_not_the_order_it_rolled() {
+    let mut session = on("pin.setup.choose");
+    let event = screen(&mut session);
+    // "shuffled digits: the order is secret by design, only the keys are known"
+    // (hil/trace_board.py:496-498): the digits ascending, then the clear key
+    assert_eq!(
+        keys_of(&event),
+        ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "\u{F00D}"]
+    );
+}
+
+#[test]
 fn a_screen_without_a_keypad_says_its_buttons_alone() {
     let mut session = on("menu.main");
     let event = screen(&mut session);

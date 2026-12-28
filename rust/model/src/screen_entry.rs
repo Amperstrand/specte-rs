@@ -186,16 +186,8 @@ impl Model {
             self.set(&buf, Var::Str(String::new()));
         }
         self.pad = vec![];
-        let kb = &self.spec.theme["layout"]["keypads"][self.template_of(&self.state).unwrap_or("")];
-        let mut keys: Vec<String> = kb["keys"]
-            .as_array()
-            .map(|a| {
-                a.iter()
-                    .filter_map(|k| k.as_str().map(str::to_string))
-                    .collect()
-            })
-            .unwrap_or_default();
-        if kb["shuffle"].as_bool() == Some(true) && !keys.is_empty() {
+        let mut keys = self.theme_keys(&self.state);
+        if self.keypad_shuffled(&self.state) && !keys.is_empty() {
             self.pad_seq += 1;
             // the digits change cells, the clear key and the blank keep theirs
             let digits: Vec<usize> = (0..keys.len())

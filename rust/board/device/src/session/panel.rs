@@ -125,13 +125,14 @@ impl Session {
     }
 
     /// What the device says of the buttons of a screen: the buttons of the state, then the
-    /// keys of its keypad in the order they stand on it, each marked a key. The legacy's trace
-    /// lists the keys of a keyboard among the buttons the same way ("keyboard (btnm) keys
-    /// behave like buttons for the user", hil/trace_board.py:465-473): the word `Back` of
-    /// the derivation pad is a control a user has, as a button is. A key with no name is
+    /// keys of its keypad as the legacy's trace lists them, each marked a key. The legacy's
+    /// trace lists the keys of a keyboard among the buttons the same way ("keyboard (btnm)
+    /// keys behave like buttons for the user", hil/trace_board.py:465-473): the word `Back`
+    /// of the derivation pad is a control a user has, as a button is. A key with no name is
     /// not said. The keys are the snapshot's own ([`Snapshot::keys`]), never those of the
     /// screen the panel holds: a screen on the way to another is told and not drawn
-    /// ([`Session::told`]).
+    /// ([`Session::told`]). The order of a shuffled pad is not said: the legacy keeps it
+    /// secret by design (hil/trace_board.py:496-498).
     fn said_buttons(snap: &Snapshot) -> Vec<serde_json::Value> {
         let mut out: Vec<serde_json::Value> = snap
             .buttons
