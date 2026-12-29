@@ -528,8 +528,7 @@
            ],
            "text": "{{label}}",
            "repeat": "controls",
-           "pitch": 140,
-           "note": "one per control; the switch loop of HostSettings draws label, hint and switch for each control (src/gui/screens/settings.py:7-38)"
+           "note": "one per control; the switch loop of HostSettings draws label, hint and switch for each control (src/gui/screens/settings.py:7-38). The controls stand one under the other as the legacy places them, by the height of each hint (settings.py:17-31): the model places them, the template keeps no pitch"
          },
         {
           "role": "control_hint",
@@ -539,25 +538,23 @@
             20,
             130,
             440,
-            36
+            18
           ],
           "text": "{{hint}}",
           "repeat": "controls",
-          "pitch": 140,
-          "note": "one per control, the hint under its label (add_label(control.get(\"hint\", \"\"), y + 30), src/gui/screens/settings.py:18-23); without the repeat no state met the row, and it was never drawn"
+          "note": "one per control, the hint 30 px under its label (add_label(control.get(\"hint\", \"\"), y + 30), src/gui/screens/settings.py:18-23), wrapped in the width of the row and as high as the lines it takes; the box is that of a hint of one line"
         },
         {
           "role": "switch",
           "type": "sw",
           "box": [
              190,
-             180,
+             158,
              100,
              30
            ],
            "repeat": "controls",
-           "pitch": 140,
-           "note": "ON/OFF switch with an ' OFF ... ON ' label centred over it (the label text is the literal at src/gui/screens/settings.py:26); one switch per control, on the pitch of its label (src/gui/screens/settings.py:7-38)"
+           "note": "ON/OFF switch with an ' OFF ... ON ' label centred over it (the label text is the literal at src/gui/screens/settings.py:26); one switch per control, 10 px under its hint (switch.align(hint, lv.ALIGN.OUT_BOTTOM_MID, 0, 10), settings.py:24-25); the box is that of the first control with a hint of one line"
          },
         {
           "role": "cancel",

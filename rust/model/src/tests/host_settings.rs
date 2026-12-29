@@ -18,8 +18,11 @@ fn a_control_is_drawn_with_its_label_and_its_hint() {
         .find(|l| l.y == 100)
         .expect("the label of the control");
     assert_eq!(label.text, "Enable USB communication");
-    // under the label, in the box the spec gives the row, in the style of a hint
-    // (`add_label(control.get("hint", ""), y + 30, style="hint")`, settings.py:18-23)
+    // under the label, 30 px below it, in the style of a hint
+    // (`add_label(control.get("hint", ""), y + 30, style="hint")`, settings.py:18-23),
+    // wrapped in the width of the row and as high as the lines it takes: the hint of the
+    // USB communication is 124 characters, 48 to a line with the font of the renderer
+    // (`char_px`), three lines
     let hint = vm
         .labels
         .iter()
@@ -33,10 +36,14 @@ fn a_control_is_drawn_with_its_label_and_its_hint() {
             hint.h,
             hint.size,
             hint.color.as_str(),
-            hint.center
+            hint.center,
+            hint.wrap
         ),
-        (20, 440, 36, 16, "#8B9AA5", true)
+        (20, 440, 54, 16, "#8B9AA5", true, true)
     );
+    // the switch 10 px under the hint (`switch.align(hint, lv.ALIGN.OUT_BOTTOM_MID, 0, 10)`,
+    // settings.py:24-25)
+    assert_eq!(switches(&vm), [(190, 194, 100, 30)]);
     // and the device says both, the label first
     assert_eq!(
         model.snapshot().labels,
@@ -44,28 +51,65 @@ fn a_control_is_drawn_with_its_label_and_its_hint() {
     );
 }
 
+/// Where the switches stand: (x, y, width, height) of each.
+fn switches(vm: &ScreenWidgets) -> Vec<(i64, i64, i64, i64)> {
+    vm.switches.iter().map(|s| (s.x, s.y, s.w, s.h)).collect()
+}
+
 #[test]
-fn every_control_is_drawn_on_the_pitch_of_the_one_before() {
+fn every_control_follows_the_one_before_by_the_height_of_its_hint() {
+    // the legacy keeps no pitch: the switch stands 10 px under the hint, as high as the
+    // hint is, and the next control 80 px under the top of the label "OFF ... ON" it
+    // centres on the switch (settings.py:17-31). The hint of the QR scanner takes two
+    // lines (79 characters), the three others one.
     let (model, _) = vm_of("host.settings.qr");
     let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
     let hints = vm
         .labels
         .iter()
         .filter(|l| l.size == 16 && l.y > 100)
-        .map(|l| (l.y, l.text.as_str()))
+        .map(|l| (l.y, l.h, l.text.as_str()))
         .collect::<Vec<_>>();
     assert_eq!(
         hints,
         [
             (
                 130,
+                36,
                 "Enable or disable QR scanner and remove corresponding button from the main menu"
             ),
-            (270, "To beep or not to beep?"),
-            (410, "Laser eyes!"),
-            (550, "Can create blicks on the screen")
+            (289, 18, "To beep or not to beep?"),
+            (430, 18, "Laser eyes!"),
+            (571, 18, "Can create blicks on the screen")
         ]
     );
+    // the labels of the controls at 100, then 40 + 36 + 83, then twice 40 + 18 + 83 further
+    let labels = vm
+        .labels
+        .iter()
+        .filter(|l| l.size == 22 && l.y > 60 && l.y < 690)
+        .map(|l| (l.y, l.text.as_str()))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        labels,
+        [
+            (100, "Enable QR scanner"),
+            (259, "Sound"),
+            (400, "Aim light"),
+            (541, "Flashlight")
+        ]
+    );
+    // and the switches 10 px under the hints; the last ends at 629, above the buttons (700)
+    assert_eq!(
+        switches(&vm),
+        [
+            (190, 176, 100, 30),
+            (190, 317, 100, 30),
+            (190, 458, 100, 30),
+            (190, 599, 100, 30)
+        ]
+    );
+    assert!(599 + 30 <= 700);
     assert_eq!(
         model.snapshot().labels,
         [
@@ -114,4 +158,33 @@ fn a_control_with_a_label_and_no_hint_draws_no_hint_row() {
         .map(|l| (l.y, l.text.as_str()))
         .collect::<Vec<_>>();
     assert_eq!(rows, [(100, "Sound")]);
+    // an empty label stands for it on the legacy, of no height: the switch is 40 px under
+    // the label of the control, where the hint would stand, and 10 px more
+    assert_eq!(switches(&vm), [(190, 140, 100, 30)]);
+}
+
+#[test]
+fn the_rows_of_the_controls_agree_with_the_rule_that_places_them() {
+    // the rule reads the label of the first control from the template; the hint is 30 px
+    // under a label and the switch 10 px under a hint of one line: the boxes of the
+    // template say the same, or the template and the rule have drifted apart
+    let spec = Spec::load();
+    let row = |role: &str| -> [i64; 4] {
+        let w = spec.templates["host_settings"]["widgets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|w| w["role"].as_str() == Some(role))
+            .expect("the row of the template");
+        let b: Vec<i64> = w["box"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_i64().unwrap())
+            .collect();
+        [b[0], b[1], b[2], b[3]]
+    };
+    assert_eq!(row("control_label"), [20, 100, 440, 24]);
+    assert_eq!(row("control_hint"), [20, 130, 440, 18]);
+    assert_eq!(row("switch"), [190, 158, 100, 30]);
 }
