@@ -204,9 +204,14 @@ def compile_spec(spec: dict) -> dict:
         # what a renderer needs: the display, the design tokens and every template's widget tree
         "theme": {k: spec["theme"].get(k) for k in ("display", "colors", "network_colors", "fonts", "styles", "layout")},
         "templates": {tid: {"legacy_class": t.get("legacy_class"),
-                            "widgets": [{k: w[k] for k in (("role", "type", "style", "box", "repeat", "pitch", "optional", "text")
-                                                           if w.get("type") == "label"
-                                                           else ("role", "type", "style", "box", "repeat", "pitch", "optional")) if k in w}
+                            "widgets": [{**{k: w[k] for k in (("role", "type", "style", "box", "repeat", "pitch", "optional", "text")
+                                                             if w.get("type") == "label"
+                                                             else ("role", "type", "style", "box", "repeat", "pitch", "optional")) if k in w},
+                                         # a box the legacy sets inactive under a condition is enabled where the
+                                         # condition holds (`set_state(lv.btn.STATE.INA)`, src/apps/wallets/screens.py:53-54):
+                                         # compiled as the `when` of a row
+                                         **({"enabled_when": compile_guard(w.get("enabled_when"))}
+                                            if "enabled_when" in w else {})}
                                         for w in t.get("widgets", [])]}
                       for tid, t in sorted(spec["screens"]["screens"].items())},
         "template_to_legacy_class": {"menu": "Menu", "alert": "Alert", "prompt": "Prompt", "qr_alert": "QRAlert",

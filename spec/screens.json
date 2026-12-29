@@ -1616,7 +1616,8 @@
             70
           ],
           "text": "",
-          "note": "disabled at index 0"
+          "enabled_when": "index > 0",
+          "note": "inactive at index 0: the legacy sets the button inactive on the first address and released on the others (self.prv.set_state(lv.btn.STATE.INA), src/apps/wallets/screens.py:53-54 and :99-104). The condition is that of its row in spec/flows/wallets.json (when index > 0), and where it does not hold the box is drawn half transparent and takes no tap"
         },
         {
           "role": "next",

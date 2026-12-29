@@ -330,6 +330,70 @@ fn the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each() 
     assert_eq!(model.vars.get("index"), Some(&Var::Int(1)));
 }
 
+/// The arrow to the left is inactive on the first address of a wallet and active on the
+/// others, as the legacy sets its button (`self.prv.set_state(lv.btn.STATE.INA)`,
+/// src/apps/wallets/screens.py:53-54 and :99-104): the box of the template says so under the
+/// condition its row has (`enabled_when`, spec/screens.json; `when index > 0`,
+/// spec/flows/wallets.json). Before #594 every box was filled active, and a tap on this one
+/// at the first address was refused as any click without a row.
+#[test]
+fn the_arrow_to_the_left_is_inactive_on_the_first_address_of_a_wallet() {
+    let (mut model, _) = vm_of("wallet.address");
+    model.vars.insert(
+        "address".into(),
+        Var::Str("bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk".into()),
+    );
+    let left = |vm: &ScreenWidgets| {
+        vm.buttons
+            .iter()
+            .find(|b| b.text == "\u{2190}")
+            .map(|b| b.enabled)
+            .expect("the arrow to the left")
+    };
+    assert!(!left(&snapshot_widgets(
+        &model.spec,
+        &model,
+        &model.snapshot()
+    )));
+    model
+        .act(&Action::Click("\u{2192}".into()))
+        .expect("the next address");
+    assert!(left(&snapshot_widgets(
+        &model.spec,
+        &model,
+        &model.snapshot()
+    )));
+    model
+        .act(&Action::Click("\u{2190}".into()))
+        .expect("the address before");
+    assert!(!left(&snapshot_widgets(
+        &model.spec,
+        &model,
+        &model.snapshot()
+    )));
+}
+
+/// The legacy states the rule of the arrow twice, the state of its button
+/// (src/apps/wallets/screens.py:99-104) and the guard of its handler (:93-94); the spec
+/// does too, and the two stay one condition: the box is enabled where its row is open.
+#[test]
+fn the_condition_of_the_box_of_the_arrow_is_that_of_its_row() {
+    let spec = Spec::load();
+    let prev = spec.templates["wallet_address"]["widgets"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|w| w["role"].as_str() == Some("prev"))
+        .expect("the box of the arrow to the left");
+    let rows: Vec<&Transition> = spec
+        .transitions
+        .iter()
+        .filter(|t| t.from == "wallet.address" && t.arg.as_deref() == Some("\u{f053}"))
+        .collect();
+    assert_eq!(rows.len(), 1, "one row names the symbol the box draws");
+    assert_eq!(Some(prev["enabled_when"].clone()), rows[0].when.clone());
+}
+
 /// A button of the state that draws nothing took its box all the same: the buttons after it
 /// are not stacked a second time from the bottom. The first button of `wallet.address` made
 /// nothing leaves three drawn and no box stacked (specte-rs #584: the count was read from the

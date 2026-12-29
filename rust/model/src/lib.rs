@@ -1695,6 +1695,14 @@ fn widgets_of(
                     .map(plain)
                     .filter(|t| !t.is_empty())
                     .unwrap_or_default();
+                // a box the template gives an `enabled_when` can be pressed where the condition
+                // holds: the state of a button the legacy sets itself (`set_state`), as the arrow
+                // to the left of a wallet's address is inactive on the first address
+                // (src/apps/wallets/screens.py:53-54, :99-104)
+                let enabled = w
+                    .get("enabled_when")
+                    .filter(|c| !c.is_null())
+                    .map_or(true, |c| eval(c, &model.vars, &model.host_flags));
                 out.buttons.push(BtnVm {
                     x: bx[0],
                     y: bx[1],
@@ -1703,7 +1711,7 @@ fn widgets_of(
                     text: own,
                     color: button_color.clone(),
                     text_color: text_button.clone(),
-                    enabled: true,
+                    enabled,
                 });
                 optional_box.push(w["optional"].as_bool() == Some(true));
             }

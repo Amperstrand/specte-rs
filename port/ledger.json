@@ -2244,7 +2244,7 @@
         "the legacy draws the arrow to the left of the first address inactive",
         "the port draws it active, and refuses the tap"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "finding",
       "closes_when": "A box of a template is drawn inactive where the legacy sets its button inactive, under the condition its row already has, and a tap on it sends nothing (specte-rs #594); or the owner accepts the active arrow.",
@@ -2254,13 +2254,22 @@
           "test": "the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each"
         },
         {
+          "file": "rust/model/src/tests/widgets.rs",
+          "test": "the_arrow_to_the_left_is_inactive_on_the_first_address_of_a_wallet"
+        },
+        {
+          "file": "rust/model/src/tests/widgets.rs",
+          "test": "the_condition_of_the_box_of_the_arrow_is_that_of_its_row"
+        },
+        {
           "file": "rust/board/device/tests/wallet_address_line.rs",
           "test": "a_tap_on_the_arrow_beside_the_code_takes_the_next_address"
         }
       ],
       "issue": "#594",
       "about": [],
-      "tier": ""
+      "tier": "",
+      "closed_by": "lane #433 (2026-12-29, specte-rs #594): the box of the arrow carries the condition of its row (`enabled_when: index > 0`, spec/screens.json), the model reads it into `enabled` of the box, the panel draws the box half transparent where it does not hold, and a tap on it is no click: nothing is sent."
     }
   ],
   "runs": [
