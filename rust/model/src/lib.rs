@@ -1982,18 +1982,20 @@ fn widgets_of(
     for (k, button) in snap.buttons.iter().enumerate() {
         if let Some(slot) = kth_place(&places, k) {
             // a button whose whole text is an LVGL symbol (the two arrows beside the code of a
-            // wallet, src/apps/wallets/screens.py:51-52) draws the standard glyph of the same
-            // meaning, as a key of a keypad does: made plain it is nothing, and its box would be
-            // left empty and dropped (specte-rs #584)
+            // wallet, src/apps/wallets/screens.py:51-52) draws the glyph the theme gives the
+            // symbol, from the table a key of a keypad reads its own (the arm of the keypad
+            // above): made plain it is nothing, and its box was left empty and dropped
+            // (specte-rs #584). A symbol the theme has no glyph for draws itself. A tap sends
+            // the glyph it drew; `find_transition` turns it back into its symbol
             let text = plain(&button.text);
             let text = match button.text.chars().find(|c| is_symbol(*c)) {
                 Some(c) if text.is_empty() => {
                     let mut buf = [0u8; 4];
-                    let key: &str = c.encode_utf8(&mut buf);
+                    let symbol: &str = c.encode_utf8(&mut buf);
                     glyphs
-                        .get(key)
+                        .get(symbol)
                         .and_then(|g| g.as_str())
-                        .unwrap_or(key)
+                        .unwrap_or(symbol)
                         .to_string()
                 }
                 _ => text,

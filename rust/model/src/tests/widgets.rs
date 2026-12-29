@@ -287,6 +287,8 @@ fn the_derivation_keypad_draws_in_four_columns() {
 /// drawn as the standard glyphs in the boxes of the legacy; then `Settings` over `Close`, each
 /// once, in the boxes of its row (specte-rs #584: the arrows' boxes were left empty and dropped,
 /// and `Settings` and `Close` were stacked a second time from the bottom, `Close` over `Settings`).
+/// A tap on an arrow sends the glyph it drew, and takes the row of its symbol: the next address,
+/// then the one before.
 #[test]
 fn the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each() {
     let (mut model, _) = vm_of("wallet.address");
@@ -310,7 +312,55 @@ fn the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each() 
             (20, 700, 440, 70, "Close"),
         ]
     );
+    assert_eq!(model.vars.get("index"), Some(&Var::Int(0)));
+    // what a tap on the arrow to the right sends: its glyph
+    model
+        .act(&Action::Click("\u{2192}".into()))
+        .expect("the next address");
     assert_eq!(model.state, "wallet.address");
+    assert_eq!(model.vars.get("index"), Some(&Var::Int(1)));
+    model
+        .act(&Action::Click("\u{2190}".into()))
+        .expect("the address before");
+    assert_eq!(model.vars.get("index"), Some(&Var::Int(0)));
+    // the symbol itself is what the rows name: a story clicks by it
+    model
+        .act(&Action::Click("\u{f054}".into()))
+        .expect("the next address");
+    assert_eq!(model.vars.get("index"), Some(&Var::Int(1)));
+}
+
+/// A button of the state that draws nothing took its box all the same: the buttons after it
+/// are not stacked a second time from the bottom. The first button of `wallet.address` made
+/// nothing leaves three drawn and no box stacked (specte-rs #584: the count was read from the
+/// boxes left with a text, and `Close` came a second time at the bottom).
+#[test]
+fn the_buttons_after_one_that_drews_nothing_are_not_stacked_a_second_time() {
+    let (mut model, _) = vm_of("wallet.address");
+    model.vars.insert(
+        "address".into(),
+        Var::Str("bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk".into()),
+    );
+    model
+        .spec
+        .states
+        .get_mut("wallet.address")
+        .expect("the state of the screen of a wallet")
+        .buttons[0] = " ".into();
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let drawn: Vec<(i64, i64, i64, i64, &str)> = vm
+        .buttons
+        .iter()
+        .map(|b| (b.x, b.y, b.w, b.h, b.text.as_str()))
+        .collect();
+    assert_eq!(
+        drawn,
+        [
+            (410, 253, 70, 70, "\u{2192}"),
+            (20, 610, 440, 70, "Settings"),
+            (20, 700, 440, 70, "Close"),
+        ]
+    );
 }
 
 #[test]

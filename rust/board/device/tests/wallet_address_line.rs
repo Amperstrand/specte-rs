@@ -106,3 +106,34 @@ fn without_a_key_the_screen_shows_no_line() {
     let ground = parse_color(&session.screen().background);
     assert_eq!(ink_in(&pixels, LINE, ground), 0);
 }
+
+/// Whether the device took each tap on a button, in their order: the acknowledgements of the
+/// clicks.
+fn took(out: &[String]) -> Vec<bool> {
+    out.iter()
+        .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+        .filter(|event| event["event"] == "ack" && event["cmd"] == "click")
+        .map(|event| event["ok"] == true)
+        .collect()
+}
+
+/// The arrows beside the code are buttons of the screen, and a tap on the one to the right takes
+/// the next address: the panel sends the glyph it drew, and the model reads it as the symbol the
+/// row names. On the first address the arrow to the left has no row, and the tap is refused
+/// (specte-rs #584: the arrows were not drawn, and a tap there hit nothing).
+#[test]
+fn a_tap_on_the_arrow_beside_the_code_takes_the_next_address() {
+    let (mut session, _) = on_the_wallet(true);
+    let first = session.model().str_var("address");
+    let mut out = Vec::new();
+    // the centres of the boxes `next` [410, 253, 70, 70] and `prev` [0, 253, 70, 70] of the
+    // template
+    session.tap(445, 288, &mut out);
+    assert_eq!(session.model().vars.get("index"), Some(&Var::Int(1)));
+    assert_ne!(session.model().str_var("address"), first);
+    session.tap(35, 288, &mut out);
+    assert_eq!(session.model().str_var("address"), first);
+    session.tap(35, 288, &mut out);
+    assert_eq!(session.model().vars.get("index"), Some(&Var::Int(0)));
+    assert_eq!(took(&out), [true, true, false]);
+}
