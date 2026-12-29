@@ -81,6 +81,8 @@ class ThePage(unittest.TestCase):
             self.ran.append(cmd)
             if cmd[0] == "gh":
                 return subprocess.CompletedProcess(cmd, 1, "", GH)
+            if cmd[0] != "gh":
+                self.assertIn("cwd", kwargs, cmd)  # no command of the tool runs in the real tree
             return run(cmd, *args, **kwargs)
 
         patcher = mock.patch.object(lanes.subprocess, "run", no_gh)
@@ -116,7 +118,8 @@ class ThePage(unittest.TestCase):
 
     def gone_reason(self) -> str:
         """The first line of what `git` prints when it is asked that remote."""
-        r = subprocess.run(["git", "ls-remote", "--heads", "origin"], cwd=self.repo, capture_output=True, text=True)
+        r = subprocess.run(["git", "ls-remote", "--heads", "origin"], cwd=self.repo,
+                           capture_output=True, text=True)
         return r.stderr.strip().splitlines()[0]
 
     def test_a_short_subject_stays_on_its_row(self) -> None:
@@ -136,34 +139,92 @@ class ThePage(unittest.TestCase):
         self.remote_gone()
         git("update-ref", "refs/remotes/origin/lane/one", "lane/one", cwd=self.repo)
         text = self.page()
-        self.assertEqual([], self.asked("fetch", "ls-remote"), "under --no-fetch the tool asked the remote")
-        self.assertIn("| `lane/one` | 1 / 0 |", text, "the tracking ref of the branch is not in the table of the remote")
+        self.assertEqual([], self.asked("fetch", "ls-remote"),
+                         "under --no-fetch the tool asked the remote")
+        self.assertIn("| `lane/one` | 1 / 0 |", text,
+                      "the tracking ref of the branch is not in the table of the remote")
         self.assertEqual([], [f for f in flags(text) if "is not on the remote" in f], flags(text))
         git("update-ref", "-d", "refs/remotes/origin/lane/one", cwd=self.repo)
         text = self.page()
         self.assertEqual([], self.asked("fetch", "ls-remote"))
-        self.assertEqual(1, len([f for f in flags(text) if "is not on the remote" in f]), flags(text))
+        self.assertEqual(1, len([f for f in flags(text) if "is not on the remote" in f]),
+                         flags(text))
 
     def test_a_remote_that_does_not_answer_is_not_read(self) -> None:
         self.remote_gone()
         why = self.gone_reason()
         text = self.page(fetch=True)
-        self.assertEqual(f"not read: the remote `origin` did not answer ({why})", section(text, "Branches on the remote"))
+        self.assertEqual(f"not read: the remote `origin` did not answer ({why})",
+                         section(text, "Branches on the remote"))
         self.assertEqual([], [f for f in flags(text) if "is not on the remote" in f], flags(text))
-        self.assertEqual([f"the remote was not read ({why}): the branches on it are not judged."], flags(text))
+        self.assertEqual(
+            [f"the remote was not read ({why}): the branches on it are not judged."], flags(text))
 
     def test_a_gh_that_does_not_answer_is_not_read(self) -> None:
         git("push", "-q", "origin", "lane/one", cwd=self.repo)
         text = self.page()
         self.assertTrue(any(c[0] == "gh" for c in self.ran), "under --no-fetch `gh` is not asked")
-        self.assertEqual(f"not read: `gh` did not answer ({GH})", section(text, "Open pull requests"))
+        self.assertEqual(f"not read: `gh` did not answer ({GH})",
+                         section(text, "Open pull requests"))
         self.assertRegex(text, r"(?m)^\| `lane/one` \| 1 / 0 \| not read \|$")
         self.assertEqual([], [f for f in flags(text) if "pull request" in f], flags(text))
 
     def test_gh_not_read_a_worktree_is_still_flagged_for_its_branch(self) -> None:
         # `lane/one` is ahead and not on the remote: known without `gh`. A pull request is not.
-        self.assertEqual([f"`wt-lane` is on `lane/one`, 1 ahead of `origin/main`; the branch is not on the remote (the pull requests were not read)."],
-                         flags(self.page()))
+        text = self.page()
+        self.assertEqual([f"`wt-lane` is on `lane/one`, 1 ahead of `origin/main`; "
+                          "the branch is not on the remote "
+                          "(the pull requests were not read)."], flags(text))
+
+    def test_a_tracking_ref_whose_short_name_is_lengthened_stays_listed(self) -> None:
+        # A local branch named like the short name of a tracking ref makes git lengthen the latter:
+        # `%(refname:short)` prints `remotes/origin/lane/one`, and a test of the prefix
+        # `origin/` drops it.
+        self.remote_gone()
+        git("update-ref", "refs/remotes/origin/lane/one", "lane/one", cwd=self.repo)
+        git("branch", "origin/lane/one", "lane/one", cwd=self.repo)
+        text = self.page()
+        self.assertIn("| `lane/one` | 1 / 0 |", text,
+                      "the tracking ref left the table of the remote")
+        self.assertEqual([], [f for f in flags(text) if "is not on the remote" in f], flags(text))
+
+    def test_the_page_says_when_the_remote_is_its_tracking_refs(self) -> None:
+        git("update-ref", "refs/remotes/origin/lane/one", "lane/one", cwd=self.repo)
+        said = [l for l in section(self.page(), "Branches on the remote").splitlines()
+                if l.startswith("Read from")]
+        self.assertEqual(["Read from the tracking refs `refs/remotes/origin/*` as they are "
+                          "(--no-fetch: no `git` command asked the remote); a branch deleted or "
+                          "renamed on the remote stays listed until a fetch prunes it."], said)
+        self.assertNotIn("Read from the tracking refs", self.page(fetch=True))
+
+    def test_tracking_refs_that_cannot_be_read_are_not_read(self) -> None:
+        # The tracking refs are a source like the remote is: asked and not answered, the remote
+        # is `not read`, never empty, and no worktree is judged against it.
+        why = "fatal: not a git repository (or any of the parent directories): .git"
+        stub = lanes.subprocess.run  # the stub of `gh`
+
+        def broken(cmd, *args, **kwargs):
+            if "refs/remotes/origin" in cmd:
+                return subprocess.CompletedProcess(cmd, 128, "", why)
+            return stub(cmd, *args, **kwargs)
+
+        with mock.patch.object(lanes.subprocess, "run", broken):
+            text = self.page()
+        section_ = section(text, "Branches on the remote")
+        expected = f"not read: the tracking refs `refs/remotes/origin/*` could not be read ({why})"
+        self.assertEqual(expected, section_)
+        self.assertEqual(
+            [f"the remote was not read ({why}): the branches on it are not judged."], flags(text))
+
+    def test_an_answer_of_gh_that_is_not_a_list_of_pull_requests_is_not_read(self) -> None:
+        for answer in ("null", "{}", "[1]"):
+            done = subprocess.CompletedProcess(["gh"], 0, answer, "")
+            with mock.patch.object(lanes.subprocess, "run", return_value=done):
+                self.assertEqual((None, "its answer is not a list of pull requests"),
+                                 lanes.pull_requests(), answer)
+        done = subprocess.CompletedProcess(["gh"], 0, "[]", "")
+        with mock.patch.object(lanes.subprocess, "run", return_value=done):
+            self.assertEqual(([], ""), lanes.pull_requests())
 
 
 if __name__ == "__main__":

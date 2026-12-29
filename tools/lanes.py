@@ -2,15 +2,15 @@
 """The lanes of this repository on this host, generated from live state (never hand-written).
 
   python3 tools/lanes.py                                   # the status, as markdown
-  python3 tools/lanes.py --no-fetch                        # the same, from the refs as they are: no remote is asked
+  python3 tools/lanes.py --no-fetch                        # the same, from the refs as they are: no `git` command asks the remote; `gh` still is
   python3 tools/lanes.py --write docs/coordination/STATUS.md   # the same, into that file
 
 One line per worktree: its branch, how far it is ahead of and behind origin/main, how many
 files are modified or uncommitted, when it was last touched. Then the branches without a
 worktree, the branches on the remote, and the open pull requests (`gh` when it is logged in).
-Under `--no-fetch` the remote is not asked: the branches on it are its tracking refs, as they are.
-A source that could not be asked, the remote or `gh`, is said `not read`, with the reason, never
-`none`, and nothing is judged against it.
+Under `--no-fetch` no `git` command asks the remote (`gh` still is): the branches on it are its
+tracking refs, as they are, and the page says so. A source that could not be asked, the remote
+or `gh`, is said `not read`, with the reason, never `none`, and nothing is judged against it.
 At the end the flags a coordinator acts on: uncommitted work that has been sitting for hours,
 a branch that carries commits nobody has pushed or offered as a pull request.
 
@@ -78,9 +78,12 @@ def pull_requests() -> tuple[list[dict] | None, str]:
     if r.returncode != 0:
         return None, reason(r.returncode, r.stderr)
     try:
-        return json.loads(r.stdout or "[]"), ""
+        prs = json.loads(r.stdout or "[]")
     except ValueError as e:
         return None, f"its answer is not JSON ({e})"
+    if isinstance(prs, list) and all(isinstance(p, dict) for p in prs):
+        return prs, ""
+    return None, "its answer is not a list of pull requests"
 
 
 def age(t: float | None) -> str:
@@ -105,15 +108,19 @@ def main() -> int:
             f"Written by `tools/lanes.py` at {now}. `origin/main` is `{head}`. Not hand-edited.", ""]
     flags: list[str] = []
 
-    # The branches on the remote, read once: under --no-fetch the tracking refs as they are (`origin` alone is
-    # refs/remotes/origin/HEAD, not a branch); otherwise the remote itself.
+    # The branches on the remote, read once: under --no-fetch the tracking refs as they are, by their full names
+    # (a short one is lengthened when something local is named like it; origin/HEAD is not a branch); otherwise
+    # the remote itself.
     remote_heads: set[str] | None
+    remote_reason: str
     if a.no_fetch:
-        tracked = git("for-each-ref", "refs/remotes/origin", "--format=%(refname:short)").split()
-        remote_heads, remote_reason = {n[len("origin/"):] for n in tracked if n.startswith("origin/")}, ""
+        code, tracked, err = git_rc("for-each-ref", "refs/remotes/origin", "--format=%(refname)")
+        prefix = "refs/remotes/origin/"
+        heads = {n[len(prefix):] for n in tracked.splitlines() if n.startswith(prefix) and n != prefix + "HEAD"}
+        remote_heads, remote_reason = (heads, "") if code == 0 else (None, reason(code, err))
     else:
         code, listed, err = git_rc("ls-remote", "--heads", "origin")
-        remote_heads = {l.split("\t")[1].replace("refs/heads/", "") for l in listed.splitlines() if "\t" in l} if code == 0 else None
+        remote_heads = {l.split("\t")[1].removeprefix("refs/heads/") for l in listed.splitlines() if "\t" in l} if code == 0 else None
         remote_reason = "" if code == 0 else reason(code, err)
     prs, gh_reason = pull_requests()
     with_pr = {p["headRefName"]: p for p in prs or []}
@@ -131,7 +138,7 @@ def main() -> int:
         path = Path(info.get("worktree", ""))
         if not path.is_dir():
             continue
-        branch = info.get("branch", "detached").replace("refs/heads/", "")
+        branch = info.get("branch", "detached").removeprefix("refs/heads/")
         names.add(branch)
         ab = git("rev-list", "--left-right", "--count", "HEAD...origin/main", cwd=path).split()
         ahead, behind = (ab[0], ab[1]) if len(ab) == 2 else ("?", "?")
@@ -163,8 +170,13 @@ def main() -> int:
     out += (["| branch | tip | upstream | ahead / behind |", "|---|---|---|---|"] + rows) if rows else ["none"]
 
     out += ["", "## Branches on the remote", ""]
+    if a.no_fetch and remote_heads is not None:
+        out += ["Read from the tracking refs `refs/remotes/origin/*` as they are (--no-fetch: no `git` command asked the "
+                "remote); a branch deleted or renamed on the remote stays listed until a fetch prunes it.", ""]
     if remote_heads is None:
-        out.append(f"not read: the remote `origin` did not answer ({remote_reason})")
+        not_read = ("the tracking refs `refs/remotes/origin/*` could not be read" if a.no_fetch
+                    else "the remote `origin` did not answer")
+        out.append(f"not read: {not_read} ({remote_reason})")
         flags.append(f"the remote was not read ({remote_reason}): the branches on it are not judged.")
     else:
         rows = []
