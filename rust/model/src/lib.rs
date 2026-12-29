@@ -1473,20 +1473,17 @@ fn widgets_of(
     } else {
         0
     };
-    // The bottoms of the message row and of the label rows met so far, by role. A row
-    // whose `follows` names one of them stands under that row, its `gap` px below it, by
-    // the height the row's text took: the legacy aligns the warning of a wallet under the message so
-    // (`self.warning.align(self.message, lv.ALIGN.OUT_BOTTOM_MID, 0, 15)`,
-    // wallets/screens.py:44), and the label of the message is as high as its lines
-    // (add_label sets its width alone, common.py:131-134), so an address of three lines
+    // A row of the template may follow the message (`follows: "message"`): it stands under
+    // the message by the height the message took, its `gap` px below it, and the message
+    // is as high as the lines its text says. The legacy aligns the warning of a wallet
+    // under its address so (`self.warning.align(self.message, lv.ALIGN.OUT_BOTTOM_MID, 0,
+    // 15)`, wallets/screens.py:44), and the label of the message is as high as its lines
+    // (add_label sets its width alone, common.py:131-134): an address of three lines
     // moves the warning down.
-    let mut bottoms: Vec<(&str, i64)> = Vec::new();
-    // the roles a row of the template says it follows
-    let followed: Vec<String> = widgets
+    let message_followed = widgets
         .iter()
-        .map(|w| s(w, "follows"))
-        .filter(|role| !role.is_empty())
-        .collect();
+        .any(|w| w["follows"].as_str() == Some("message"));
+    let mut message_bottom: Option<i64> = None;
     for (wi, w) in widgets
         .iter()
         .enumerate()
@@ -1505,16 +1502,11 @@ fn widgets_of(
         } else {
             lowered(raw_y) + follows_note
         };
-        // a row the template says follows another (`follows`: the role of that row) stands
-        // under it, `gap` px below the height that row took; nothing met so far: its box
-        let follows = s(w, "follows");
-        let y = match follows.as_str() {
-            "" => y,
-            role => bottoms
-                .iter()
-                .rev()
-                .find(|(met, _)| *met == role)
-                .map_or(y, |(_, bottom)| bottom + jint(w, "gap", 0)),
+        // a row that follows the message stands under it, `gap` px below the height the
+        // message took; no message drawn before it: its box
+        let y = match (w["follows"].as_str(), message_bottom) {
+            (Some("message"), Some(bottom)) => bottom + jint(w, "gap", 0),
+            _ => y,
         };
         // a page under a title that grew is shorter by the growth
         let h = if s(w, "type") == "page" {
@@ -1595,14 +1587,10 @@ fn widgets_of(
                     !text.is_empty() && !text.contains("{{"),
                 );
                 if !text.is_empty() && !text.contains("{{") {
-                    // A row another follows is as high as its lines, as the label of the
-                    // legacy is (add_label sets its width alone, common.py:131-134): the
-                    // lines the text says, one line each where they fit the width (the
-                    // address of a wallet: groups of six, four to a line), so lines past
-                    // what the box holds grow it, and the row that follows moves down.
-                    // Elsewhere the box of the template stands, as it did.
+                    // by the lines the text says, one line each where they fit the width
+                    // (the address of a wallet: groups of six, four to a line)
                     let style = &s(w, "style");
-                    let h = if followed.iter().any(|role| role == "message") {
+                    let h = if message_followed {
                         let (size, _, _) = style_of(style);
                         let line_h = jint(
                             &theme["fonts"][theme["styles"][style]["font"]
@@ -1617,7 +1605,7 @@ fn widgets_of(
                         h
                     };
                     push_label(&mut out, x, y, ww, h, &text, style, true);
-                    bottoms.push(("message", y + h));
+                    message_bottom = Some(y + h);
                 }
             }
             ("sw", _) => {
@@ -1949,7 +1937,6 @@ fn widgets_of(
                 trace_entry(trace, wi, "label", role_of(w), true, text.is_some());
                 if let Some(text) = text {
                     push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), false);
-                    bottoms.push((role_of(w), y + h));
                 }
             }
             ("page", role) => {
