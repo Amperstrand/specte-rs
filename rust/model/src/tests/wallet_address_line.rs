@@ -79,6 +79,71 @@ fn the_screen_of_a_wallet_shows_its_address_in_groups_of_six() {
     assert_eq!(model.snapshot().labels, [line]);
 }
 
+/// A P2WSH address, the vector of BIP-173: 62 letters, three lines on the screen.
+const A3: &str = "bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3";
+
+/// The warning the legacy shows under an address beyond the gap of its wallet
+/// (`update_address`, src/apps/wallets/screens.py:114-118).
+const GAP: &str = "This address exceeds the gap limit.\nYour watching wallet may not track balance received to it!";
+
+/// The model on the screen of a wallet that shows `address`, with the warning of a gap.
+fn on_the_wallet_beyond_the_gap(address: &str) -> Model {
+    let (mut model, _) = vm_of("wallet.address");
+    model
+        .vars
+        .insert("address".into(), Var::Str(address.into()));
+    model.vars.insert("warning".into(), Var::Str(GAP.into()));
+    model
+}
+
+/// Where the address and the warning stand: (y, height) of each.
+fn address_and_warning(vm: &ScreenWidgets, address: &str) -> ((i64, i64), (i64, i64)) {
+    let at = |text: &str| {
+        let l = vm
+            .labels
+            .iter()
+            .find(|l| l.text == text)
+            .unwrap_or_else(|| panic!("{text:?} is drawn: {:?}", vm.labels));
+        (l.y, l.h)
+    };
+    (
+        at(&format_addr(address, 6, 4)
+            .lines()
+            .map(str::trim_end)
+            .collect::<Vec<_>>()
+            .join("\n")),
+        at(GAP),
+    )
+}
+
+#[test]
+fn the_warning_stands_under_the_address_by_the_height_the_address_takes() {
+    // the legacy aligns the warning under the message by the height the label of the
+    // message takes, 15 px below it (src/apps/wallets/screens.py:44), and that label is as
+    // high as its lines (add_label sets its width alone, src/gui/common.py:131-134)
+    let model = on_the_wallet_beyond_the_gap(A0);
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    // two lines: the address fills its box of 48, the warning 15 px under it
+    assert_eq!(address_and_warning(&vm, A0), ((478, 48), (541, 36)));
+    let model = on_the_wallet_beyond_the_gap(A3);
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    // three lines: the label grows to 72, and the warning follows it, over no line of the
+    // address; its two lines (36) end above the button of Settings (610), as on the legacy
+    assert_eq!(address_and_warning(&vm, A3), ((478, 72), (565, 36)));
+    let warning = vm
+        .labels
+        .iter()
+        .find(|l| l.text == GAP)
+        .expect("the warning");
+    assert_eq!((warning.x, warning.w), (20, 440));
+    assert!(warning.y + warning.h <= 610);
+    // and the device says the address as the legacy writes it, padded, then the warning
+    assert_eq!(
+        model.snapshot().labels,
+        [format_addr(A3, 6, 4), GAP.to_string()]
+    );
+}
+
 #[test]
 fn without_an_address_the_screen_shows_no_line_and_says_none() {
     let model = on_the_wallet("");

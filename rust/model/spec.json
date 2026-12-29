@@ -27129,10 +27129,12 @@
     {
      "box": [
       20,
-      526,
+      541,
       440,
       36
      ],
+     "follows": "message",
+     "gap": 15,
      "optional": true,
      "role": "warning",
      "text": "{{gap limit / reuse warning}}",

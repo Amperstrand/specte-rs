@@ -1597,13 +1597,16 @@
           "type": "label",
           "box": [
             20,
-            526,
+            541,
             440,
             36
           ],
+          "follows": "message",
+          "gap": 15,
           "color": "#FF9A00",
           "text": "{{gap limit / reuse warning}}",
-          "optional": true
+          "optional": true,
+          "note": "under the message by the height the address takes, 15 px below it (src/apps/wallets/screens.py:44): the box is that of an address of two lines; a P2WSH address takes three and moves the warning down"
         },
         {
           "role": "prev",
