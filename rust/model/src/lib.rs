@@ -1702,7 +1702,7 @@ fn widgets_of(
                 let enabled = w
                     .get("enabled_when")
                     .filter(|c| !c.is_null())
-                    .map_or(true, |c| eval(c, &model.vars, &model.host_flags));
+                    .is_none_or(|c| eval(c, &model.vars, &model.host_flags));
                 out.buttons.push(BtnVm {
                     x: bx[0],
                     y: bx[1],
