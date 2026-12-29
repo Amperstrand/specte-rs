@@ -215,9 +215,10 @@ fn separate(text: &str, letters: usize, separator: &str) -> String {
 }
 
 /// An address as the pages of the wallet write it: the legacy's `format_addr` with six
-/// letters (src/gui/common.py:195-210; `words=3` by default, `words=4` on the page of the
-/// details), the label as it is, its lines and its padding. Written out here as the legacy
-/// writes it, apart from the function of the model the wallet calls: it is the oracle.
+/// letters (src/gui/common.py:195-210; `words=3` by default, `words=4` under a label on the
+/// first page and on the page of the details), the label as it is, its lines and its
+/// padding. Written out here as the legacy writes it, apart from the function of the model
+/// the wallet calls: it is the oracle.
 fn shown(text: &str, words: usize) -> String {
     separate(&separate(text, 6, " "), words * 7, "\n")
 }
@@ -268,7 +269,10 @@ fn the_example_is_reviewed_and_signed_as_recorded() {
     let outside = address(&psbt.unsigned_tx.output[1]);
     let change = address(&psbt.unsigned_tx.output[0]);
     // the address as the legacy writes it: six characters to a group, three to a line
-    // under no label, the last group and the last line padded, one label of three lines
+    // under no label, the last group and the last line padded, one label of three lines;
+    // the example pays nobody the device knows, so its first page has no label: the four
+    // groups to a line under one are compared in
+    // `two_wallets_of_one_device_sign_their_own_inputs`
     assert_eq!(
         review.page,
         [
@@ -589,6 +593,15 @@ fn two_wallets_of_one_device_sign_their_own_inputs() {
         .review(&psbt::encode_base64(&psbt), "regtest")
         .expect("reviewed");
     assert_eq!(review.page[3], "This wallet (Legacy) #5");
+    // under a label the address takes four groups to a line, on this page as on the page
+    // of the details (`show_output` of the legacy, gui/screens/transaction.py:256-275:
+    // `format_addr(address, words=4)` under a label, three without one): the groups of six,
+    // a space between, the last line padded to the width of a full one. Written out as the
+    // legacy writes it: the only first page of these tests that has a label
+    assert_eq!(
+        review.page[4],
+        "bcrt1q 53724q 6cywuz svq5e3 \nnvdeuw repu69 jsc6ul mx     "
+    );
     assert_eq!(
         review.page2[8],
         "0: 0.00004000 tBTC to This wallet (Legacy) #5"
