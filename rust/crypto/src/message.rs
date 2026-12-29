@@ -430,6 +430,38 @@ mod tests {
         );
     }
 
+    /// What the loose check of the legacy lets pass, the strict check of the port refuses:
+    /// `utf8_check` of the MicroPython of the device takes any lead byte from 0xc0 to 0xf7
+    /// followed by the right count of continuation bytes
+    /// (f469-disco/micropython/py/unicode.c:177-202), and `decode("ascii")` asks for no other
+    /// check (py/objstr.c:156-168): an overlong form, a surrogate or a code point above
+    /// U+10FFFF is text there, and stands between the rules. Measured on the oracle on
+    /// 2026-12-29 (`bin/micropython_unix`): `ed a0 80` gives one character, U+D800; `c0 80`
+    /// gives U+0000; `f4 90 80 80` gives U+110000. The port keeps the check of the standard:
+    /// the person sees the bytes, never a decoding the standard forbids. A divergence on
+    /// purpose, recorded in the ledger (`message-not-strict-utf8`, #581). (`base64:7YCg`,
+    /// the vector #581 named for the surrogate, is `ed 80 a0`: a character of Hangul, text
+    /// on both.)
+    #[test]
+    fn a_message_the_loose_check_of_the_legacy_lets_pass_is_hex_here() {
+        for (request, hex) in [
+            ("m/0/1 base64:7aCA", "eda080"),
+            ("m/0/1 base64:wIA=", "c080"),
+            ("m/0/1 base64:9JCAgA==", "f4908080"),
+        ] {
+            assert_eq!(
+                show(None, request).map(|shown| shown.message),
+                Ok(format!("Hex message:\n\n{hex}")),
+                "{request}"
+            );
+        }
+        let framed = |text: &str| format!("Message:\n\n{RULE}\n{text}\n{RULE}");
+        assert_eq!(
+            show(None, "m/0/1 base64:7YCg").map(|shown| shown.message),
+            Ok(framed("\u{D020}"))
+        );
+    }
+
     /// The blinding key is answered as a WIF, compressed, with the prefix of the network:
     /// `base58check` of the key of the test mnemonic, in Python.
     #[test]

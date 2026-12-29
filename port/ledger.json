@@ -2236,6 +2236,19 @@
       "issue": "#507, #553, #559",
       "tier": "A",
       "closed_by": "lane ledger-507 (2026-12-25, #507: the decision of the coordinator's lane in comment 8051774202, corrected in 8052715132, under the owner's word quoted there: \"i will leave the decisions up to you if you think you know whats best\"); carried to five more commands by the lane of #553 (2026-12-26, under the same word: nothing new is decided there); carried to `verify_address` by the lane of #559 (2026-12-26, under the same word: nothing new is decided there)"
+    },
+    {
+      "id": "message-not-strict-utf8",
+      "what": "The prompt of a message signature shows a message its bytes decode to as text between two rules, or `Hex message:` with their hex when they do not. What counts as a decoding differs. The MicroPython of the legacy checks UTF-8 with `utf8_check` (f469-disco/micropython/py/unicode.c:177-202), and `decode(\"ascii\")` asks for no other check (py/objstr.c:156-168): any lead byte from 0xc0 to 0xf7 followed by the right count of continuation bytes passes, so an overlong form (`c0 80`), a surrogate (`ed a0 80`) or a code point above U+10FFFF (`f4 90 80 80`) is text on the device and stands between the rules. Measured on the oracle on 2026-12-29 (`bin/micropython_unix`): the three give U+0000, U+D800 and U+110000. The port asks `core::str::from_utf8` in `message::show` (rust/crypto/src/message.rs), the check of the standard: the three are `Hex message:` with their hex. The port chose so in #573 and says so in rust/crypto/README.md; no row recorded the choice until #581 asked for one (D-27).",
+      "between": ["the loose `utf8_check` of the legacy: an overlong form, a surrogate or a code point above U+10FFFF is text on the device", "the strict check of the port (`core::str::from_utf8`): the three are shown as hex"],
+      "status": "open",
+      "registry": "",
+      "kind": "decision",
+      "closes_when": "The owner's word, or the coordinator's under it (the DECISIONS issue, Amperstrand/amperstrand-ops#291): (a) the strict check is kept, because the person sees the bytes and never a decoding the standard forbids, and nothing that a font shows as a blank or a replacement stands between the rules of a message to sign; or (b) `show` mirrors `utf8_check`, and the test cited here is replaced by one that says so. The row closes with that word, or with that change.",
+      "evidence": [{"file": "rust/crypto/src/message.rs", "test": "a_message_the_loose_check_of_the_legacy_lets_pass_is_hex_here"}, {"file": "rust/crypto/README.md", "find": "its check is the loose `utf8_check`"}],
+      "issue": "#581",
+      "about": [],
+      "tier": "A, D"
     }
   ],
   "runs": [
