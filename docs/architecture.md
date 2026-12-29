@@ -36,9 +36,13 @@ Two cargo workspaces, because they build for two targets:
 - `rust/` is built for the host: `model`, `wallet`, `wallet-vectors`, `crypto`,
   `qr-encode`, `smartcard`, `satochip` (`sim` was deleted in #381, D16).
 - `rust/board/` is built for `thumbv7em-none-eabihf` by default: `card`, `device`,
-  `render`, `firmware`. The crates that touch no hardware also build for the host, where
-  their tests run (`cargo host-test`). Its toolchain is pinned (`rust-toolchain.toml`,
-  1.100.1); `rust/board/.cargo/config.toml` defines the aliases `host-test` and `host-run`.
+  `render`, `firmware`, and `wasm`, which is built for `wasm32-unknown-unknown` (the device
+  application as a browser module; the shape the owner chose for it, D-79 of
+  `Amperstrand/amperstrand-ops#291`: a crate of its own on the lib of the device crate,
+  with the real wallet on an entropy source the host feeds). The crates that touch no
+  hardware also build for the host, where their tests run (`cargo host-test`). Its toolchain
+  is pinned (`rust-toolchain.toml`, 1.100.1); `rust/board/.cargo/config.toml` defines the
+  aliases `host-test` and `host-run`.
 
 ## The spec is the source
 
@@ -179,6 +183,7 @@ Three devices are built on it, and none keeps a rule of its own:
 | the firmware | `rust/board/firmware` (`specte-board`) | the panel, the touch controller, the slot of the card, the GM65 scanner, the generator of the chip, the CRC unit | the console of the ST-LINK serial port (USART3) |
 | the desktop window | `rust/board/device/examples/window.rs` | a window of minifb, 480 by 800, the mouse for a finger | the keyboard and the mouse; `--dump` writes the frames |
 | the loopback | `rust/board/device/examples/loopback.rs` | none: entropy from `/dev/urandom`, the wall clock or one a line steps, a card that is an image in a file (`--sd`), an internal flash image (`--flash`), a scanner socket (`--scanner`), and a USB wire socket (`--usb`) | its standard input and output, a line at a time |
+| the browser module | `rust/board/wasm` (`specte-wasm`), a cdylib for `wasm32-unknown-unknown` | none of the board's: a framebuffer the page blits into a canvas, the pointer of the page as a reading (x, y, down), a card of bytes in IndexedDB and an internal flash of bytes in localStorage (NOR semantics: an erase fills `0xFF`, a program only clears bits), frames from a webcam or a paste for the scanner, `crypto.getRandomValues` for the entropy and `Date.now()` for the clock | the calls of the page (`tools/wasm-emulator/web/`): a console line, a touch, a frame, a poll; the node harnesses (`tools/wasm-emulator/harness/`) drive the same module |
 
 The loopback and the window have the real wallet by default (`--wallet=recorded` for the
 stand-in). **The firmware too, since 2026-12-13** (the owner's decision, #50 `7680190870`):

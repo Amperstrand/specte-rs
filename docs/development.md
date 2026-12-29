@@ -185,6 +185,36 @@ The other lines are in `docs/architecture.md`, "The console line". `{"cmd":"scre
 returns the screen as it is; `!status` says the screen and whether a card is present
 (`"sd"`); `!fb` sends the pixels of the panel.
 
+## Build the browser module
+
+`specte-wasm` (`rust/board/wasm`) is the device application as a browser module: the same
+`Session` the window and the loopback run, built for `wasm32-unknown-unknown` behind
+wasm-bindgen, with the board's seams on the web APIs (`rust/board/wasm/README.md`). One
+script builds the module and its two glues, one for node and one for the page:
+
+```
+tools/wasm-emulator/build.sh                      # -> build/wasm-emulator/{nodejs,web}
+node tools/wasm-emulator/harness/smoke.js         # boot, PIN, mnemonic, host protocol, flash, card, render: ALL OK
+node tools/wasm-emulator/harness/stories.js       # every story of spec/stories on the module
+node tools/wasm-emulator/harness/trace.js legacy_v1.json#onboarding.recover   # one story, step by step
+python3 tools/wasm-emulator/pack_emulator.py      # -> build/wasm-emulator/specte-emulator.html
+```
+
+The host needs what the tree's pin does not give: the target in the pinned toolchain
+(`rustup target add wasm32-unknown-unknown --toolchain 1.100.1`; the pin is not changed for
+it, D-79), a clang that emits wasm objects for the C of `secp256k1-sys` with an `llvm-ar`
+(`CC_wasm32_unknown_unknown`, `AR_wasm32_unknown_unknown`), and the `wasm-bindgen` CLI at the
+version the lock resolved for the crate (`cargo install wasm-bindgen-cli --version <that>
+--locked`). The script says each command it finds missing, and stops. It builds `--locked`,
+and honours `CARGO_TARGET_DIR` (a shared build host: "A target directory of your own").
+
+`rust/board/tools/test_wasm_emulator.py` is the test of it: the tree, the scripts and the
+packer on stand-ins without a build; the smoke test and the whole suite against the module
+when a build put the glue under `build/wasm-emulator/nodejs/` (skipped with the reason
+otherwise). The packed page is a deliverable, rebuilt from the tree and not committed;
+`verify_browser.py` and `verify_stories_browser.py` drive it headlessly (a Python with
+playwright).
+
 ## The tools over a console
 
 All of them take `--port <console>` for a board and `--loopback` for the device of the host.

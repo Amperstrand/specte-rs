@@ -1,0 +1,96 @@
+# specte-wasm: the device application of the board, as a browser module
+
+The very `Session` the desktop window and the loopback run on the host, and the firmware
+runs on the STM32F469I-DISCO, built for `wasm32-unknown-unknown` behind wasm-bindgen. It is
+not an instruction-level emulator: the device application itself (`specte-device::Session`,
+the model, the wallet, the renderer) is compiled unchanged, and the board's seams are the
+web's:
+
+| the board | the browser | where |
+|---|---|---|
+| the LTDC panel, 480 by 800 | a framebuffer the page blits into a `<canvas>`, painted by `specte-render` | `Panel::show`, `Emulator::render` |
+| the FT6206 touch controller | a reading (x, y, down) from a pointer event, through the firmware's own pointer and slide logic, as the window feeds the mouse | `Emulator::touch` |
+| the SD card, a FAT volume | bytes the page keeps in IndexedDB; an empty card is formatted with the `fatfs` the card crate builds against | `MemBlocks`, `Emulator::insert_card` |
+| the internal flash, sectors 2 to 4 (the keystore at rest) | 96 KiB of bytes the page keeps in localStorage, with NOR semantics: an erase fills `0xFF`, a program only clears bits | `RamSectors`, `open_flash` |
+| the GM65 scanner | a frame from the page: the webcam (jsQR), a pasted line, an image file | `Emulator::scan` |
+| the generator of the chip | `crypto.getRandomValues`; where there is no browser, a pool the host seeds | `JsRandom` |
+| the clock | `Date.now()` | `JsClock` |
+
+The wallet behind the model's `Crypto` seam is the real one (`specte-crypto` with
+`specte-wallet`: BIP-39, BIP-32, BIP-85, descriptors, PSBT signing); the C of
+`secp256k1-sys` is compiled for wasm by clang. `wallet = "recorded"` (`VectorCrypto`) is
+there too, as on the loopback with `--wallet=recorded`.
+
+The crate is a cdylib of its own in the board workspace on the **lib** of the device crate
+(never an example: the examples pull their dev-dependencies into the build), the shape the
+owner chose in D-79 of `Amperstrand/amperstrand-ops#291`: console input, a pointer
+interface, and the real wallet on an entropy source the host feeds. No device crate is
+touched by it; everything device-side flows through the same `Session`.
+
+**Research, not a wallet.** This is an emulator of a research firmware. Treat every key it
+shows as a test key, on every network, main included. The entropy of a generated key is
+`crypto.getRandomValues`: fine for a demo, not a claim of hardware-grade entropy.
+
+## What it exports
+
+`Emulator` (one instance is one board: the card and the flash the page keeps live in it, and
+a device that starts over boots again with what they hold, as the board does):
+
+| export | what |
+|---|---|
+| `new(network, wallet, flash, card, vars_json)` | boots a device: `network` one of main, test, signet, regtest; `wallet` `real` or `recorded`; `flash` the bytes of the keystore at rest (`None`: erased, as a new chip); `card` the bytes of the card (`None`: the slot is empty); `vars_json` the model's variables over the defaults, as the setup of a story brings them |
+| `opening()` | the first screen the console comes up on |
+| `command(line)` | one line of the console, as the harness speaks it: a command object, a bare value of the legacy protocol, or `!status`, `!identity`, `!reset`, `!wipe`, `!fb` |
+| `touch(x, y, down)` | one reading of the touch controller |
+| `tap_text(label)` | a tap in the middle of the button of that text (the symbols and the whitespace of a caption do not part two captions of one name) |
+| `scan(frame)` | a frame the scanner read |
+| `poll()`, `render()` | the turn of the loop between events; the panel as RGBA, 480 by 800 |
+| `screen_widgets()`, `qr_payloads()` | the geometry of the screen that is up (buttons, keys, codes), and what the codes say |
+| `flash_dump()`, `flash_dirty()`, `card_dump()`, `card_dirty()` | what the page persists, and whether it changed since it last saved |
+| `insert_card(size_blocks)`, `remove_card()` | a card in the slot, formatted FAT, or out of it: the device boots again |
+| `seed_entropy(bytes)`, `reboot()` | for a harness on a host: seed the pool, boot again (the browser never calls them) |
+
+Every call that drives the device answers an `OpResult`: the lines the device said, whether
+the panel is to be drawn again, and whether the device started over (a `quit`, a `!reset`,
+a `!wipe`), in which case the emulator booted it afresh.
+
+## Build and test
+
+`tools/wasm-emulator/` builds, drives and packs the module (`docs/development.md`, "Build
+the browser module"):
+
+```
+tools/wasm-emulator/build.sh                      # the module and its two glues -> build/wasm-emulator/
+node tools/wasm-emulator/harness/smoke.js         # ALL OK
+node tools/wasm-emulator/harness/stories.js       # every story of spec/stories on the module
+python3 tools/wasm-emulator/pack_emulator.py      # one HTML file that opens from file://
+```
+
+What the host needs beyond the pin: the target in the pinned toolchain (`rustup target add
+wasm32-unknown-unknown --toolchain 1.100.1`; the pin is not changed for it), a clang with an
+`llvm-ar` for the C of `secp256k1-sys`, and the `wasm-bindgen` CLI at the version the lock
+resolved (`0.2.130` at the commit this was written). The build is `--locked`; the script
+honours `CARGO_TARGET_DIR`. `rust/board/tools/test_wasm_emulator.py` is the test of it.
+
+## The one subtlety of a host
+
+`crypto.getRandomValues` does not exist under node. The keystore's `open()` draws its device
+secret on a fresh flash, so an unseeded harness sees `open()` fail and the device present the
+locked screen. The crate exposes `seed_entropy` and `reboot` for that case: the harness seeds
+a deterministic pool and boots again, so a run is the same run every time. The browser is
+unaffected: it always has real randomness.
+
+## What is not wired, and what to know
+
+- **Not in the browser module:** the Satochip smartcard slot, the USB wire transport (the
+  console `{"cmd":"host"}` carrier is wired, so the USB stories pass), and the
+  `--scanner=<host:port>` TCP source (the webcam, a paste or a file replace it).
+- **Overlapping rectangles.** On the Settings screen, a tap in the middle of the rect of
+  "About this device" resolves, by the model's hit-test, to a different button: a quirk of
+  the template the desktop window shows too. The page keeps the panel's real semantics; the
+  stories click by name and are unaffected. Worth an issue on the spec template.
+- **Panics trap.** The board profile builds with `panic = "abort"`: a trapped module stops
+  answering, the page says so, and Reset boots it again. No panic path was hit in the suite
+  nor in interactive probing, but it is the honest failure mode.
+- **The packed page is large** (the wasm as base64, jsQR and the stories): a deliverable that
+  `pack_emulator.py` rebuilds from the tree, not a file of the tree.
