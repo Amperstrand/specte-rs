@@ -214,8 +214,10 @@ fn separate(text: &str, letters: usize, separator: &str) -> String {
     format!("{groups}{extra}")
 }
 
-/// An address as the pages of the wallet write it: `format_addr(addr, words)` of the
-/// legacy, the label as it is, its lines and its padding.
+/// An address as the pages of the wallet write it: the legacy's `format_addr` with six
+/// letters (src/gui/common.py:195-210; `words=3` by default, `words=4` on the page of the
+/// details), the label as it is, its lines and its padding. Written out here as the legacy
+/// writes it, apart from the function of the model the wallet calls: it is the oracle.
 fn shown(text: &str, words: usize) -> String {
     separate(&separate(text, 6, " "), words * 7, "\n")
 }

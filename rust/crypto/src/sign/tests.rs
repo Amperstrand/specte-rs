@@ -87,30 +87,35 @@ fn amounts_are_printed_as_the_legacy_prints_them() {
     assert_eq!(hundredths(1, 0), "0.00%");
 }
 
-/// An address as the legacy writes it (`format_addr`): six characters to a group, `words`
-/// groups to a line, the lines of one label, the last group and the last line padded.
+/// An address as the pages of the wallet write it: `format_addr` of the model (the legacy's
+/// `format_addr`, src/gui/common.py:195-210) with the two numbers of the legacy, six characters
+/// to a group and `words` groups to a line; the lines of one label, the last group and the last
+/// line padded.
 #[test]
 fn addresses_are_grouped_as_the_legacy_groups_them() {
     let address = "bcrt1qvux25709r4uw6rzc8wyl7wwecjdhrx08uce287";
     assert_eq!(
-        format_addr(address, 3),
+        format_addr(address, 6, 3),
         format!(
             "bcrt1q vux257 09r4uw \n6rzc8w yl7wwe cjdhrx \n08uce2 87{}",
             " ".repeat(12)
         )
     );
     assert_eq!(
-        format_addr(address, 4),
+        format_addr(address, 6, 4),
         format!(
             "bcrt1q vux257 09r4uw 6rzc8w \nyl7wwe cjdhrx 08uce2 87{}",
             " ".repeat(5)
         )
     );
     assert_eq!(
-        format_addr("6a0568656c6c6f", 4),
+        format_addr("6a0568656c6c6f", 6, 4),
         format!("6a0568 656c6c 6f{}", " ".repeat(12))
     );
-    assert_eq!(format_addr("short", 3), format!("short{}", " ".repeat(16)));
+    assert_eq!(
+        format_addr("short", 6, 3),
+        format!("short{}", " ".repeat(16))
+    );
 }
 
 /// The sequence numbers the legacy names, and the relative locktimes in words.
