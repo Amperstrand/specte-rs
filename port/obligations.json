@@ -18171,7 +18171,8 @@
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust#specte-model::the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each"
+    "rust#specte-model::the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each",
+    "rust#specte-device::a_tap_on_the_arrow_beside_the_code_takes_the_next_address"
    ],
    "kind": "finding",
    "between": [
@@ -32787,7 +32788,8 @@
    "kind": "finding",
    "closes_when": "A box of a template is drawn inactive where the legacy sets its button inactive, under the condition its row already has, and a tap on it sends nothing (specte-rs #594); or the owner accepts the active arrow.",
    "evidence": [
-    "rust#specte-model::the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each"
+    "rust#specte-model::the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each",
+    "rust#specte-device::a_tap_on_the_arrow_beside_the_code_takes_the_next_address"
    ],
    "issue": "#594",
    "about": [],

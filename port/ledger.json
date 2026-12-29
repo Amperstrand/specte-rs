@@ -2252,6 +2252,10 @@
         {
           "file": "rust/model/src/tests/widgets.rs",
           "test": "the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each"
+        },
+        {
+          "file": "rust/board/device/tests/wallet_address_line.rs",
+          "test": "a_tap_on_the_arrow_beside_the_code_takes_the_next_address"
         }
       ],
       "issue": "#594",

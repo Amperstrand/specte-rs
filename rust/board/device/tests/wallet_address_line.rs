@@ -123,8 +123,26 @@ fn took(out: &[String]) -> Vec<bool> {
 /// (specte-rs #584: the arrows were not drawn, and a tap there hit nothing).
 #[test]
 fn a_tap_on_the_arrow_beside_the_code_takes_the_next_address() {
-    let (mut session, _) = on_the_wallet(true);
+    let (mut session, pixels) = on_the_wallet(true);
     let first = session.model().str_var("address");
+    // the panel drew an arrow in each box, read back from the pixels: a button is a solid panel
+    // of its colour, so inside its box, off the rounded corners, a pixel of another colour is
+    // of its glyph (`button`, rust/board/render/src/draw.rs)
+    for (x, y) in [(0usize, 253usize), (410, 253)] {
+        let panel = parse_color(
+            &session
+                .screen()
+                .buttons
+                .iter()
+                .find(|b| b.x as usize == x && b.y as usize == y)
+                .expect("the box of an arrow")
+                .color,
+        );
+        assert!(
+            ink_in(&pixels, (x + 12, y + 12, 70 - 24, 70 - 24), panel) > 0,
+            "an arrow drawn in the box at ({x}, {y})"
+        );
+    }
     let mut out = Vec::new();
     // the centres of the boxes `next` [410, 253, 70, 70] and `prev` [0, 253, 70, 70] of the
     // template

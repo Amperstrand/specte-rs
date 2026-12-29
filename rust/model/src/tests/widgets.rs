@@ -335,7 +335,7 @@ fn the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each() 
 /// nothing leaves three drawn and no box stacked (specte-rs #584: the count was read from the
 /// boxes left with a text, and `Close` came a second time at the bottom).
 #[test]
-fn the_buttons_after_one_that_drews_nothing_are_not_stacked_a_second_time() {
+fn the_buttons_after_one_that_draws_nothing_are_not_stacked_a_second_time() {
     let (mut model, _) = vm_of("wallet.address");
     model.vars.insert(
         "address".into(),
