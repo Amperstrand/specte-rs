@@ -1318,7 +1318,29 @@ fn widgets_of(
         let [x, _, ww, h] = box_of(w);
         for (i, (row, text)) in controls.iter().enumerate() {
             let (at, hint) = places[i];
+            let switch_top = first_label + at + 30 + hint + 10;
             match s(w, "type").as_str() {
+                // the label over the switch of the control, centred on it
+                // (`lbl.align(switch, lv.ALIGN.CENTER, 0, 0)`, settings.py:27): 24 px in a
+                // switch of 30, 3 px under its top; its text as the template writes it, the
+                // run of spaces included, which folds no label of the port otherwise: it
+                // puts OFF at one end of the row and ON at the other
+                "label" if role_of(w) == "switch_label" => {
+                    let (size, color, _) = style_of(w["style"].as_str().unwrap_or("body"));
+                    out.labels.push(Lbl {
+                        x,
+                        y: switch_top + 3,
+                        w: ww,
+                        h,
+                        text: without_markup(w["text"].as_str().unwrap_or("")),
+                        size,
+                        color,
+                        center: true,
+                        wrap: false,
+                        char_wrap: false,
+                        opacity: 100,
+                    });
+                }
                 "label" => {
                     let is_hint = role_of(w) == "control_hint";
                     let field = if is_hint { "hint" } else { "label" };
@@ -1345,7 +1367,7 @@ fn widgets_of(
                 }
                 "sw" => out.switches.push(SwVm {
                     x,
-                    y: first_label + at + 30 + hint + 10,
+                    y: switch_top,
                     w: ww,
                     h: h.max(30),
                     on: switch_is_on(Some(row)),

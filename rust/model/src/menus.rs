@@ -232,6 +232,10 @@ impl Model {
                 if matches!(row["role"].as_str(), Some("title" | "note")) {
                     continue;
                 }
+                // the label over the switch of a control is said with the controls, one each
+                if row["role"].as_str() == Some("switch_label") {
+                    continue;
+                }
                 if row["style"].as_str() == Some("plain") {
                     continue;
                 }
@@ -290,6 +294,21 @@ impl Model {
         // the controls of a screen of settings are labels on the legacy, their hints too
         // (`add_label(control["label"])`, `add_label(control.get("hint", ""), ...)`,
         // src/gui/screens/settings.py:17-23), and the simulator of the legacy lists them
+        // the label the legacy puts over the switch of each control
+        // (`add_label(" OFF ... ON ", scr=self.page)`, settings.py:26), where the template
+        // of the screen has its row: said as the registry of the simulator lists it, the
+        // text as it was given, its run of spaces included
+        let over_switch: Option<String> = st
+            .screen
+            .as_deref()
+            .and_then(|screen| self.spec.templates.get(screen))
+            .and_then(|t| t["widgets"].as_array())
+            .and_then(|rows| {
+                rows.iter()
+                    .find(|w| w["role"].as_str() == Some("switch_label"))
+                    .and_then(|w| w["text"].as_str())
+            })
+            .map(without_markup);
         for control in &st.controls {
             for field in ["label", "hint"] {
                 if let Some(text) = control.get(field).and_then(J::as_str) {
@@ -298,6 +317,9 @@ impl Model {
                         out.push(text);
                     }
                 }
+            }
+            if let Some(text) = &over_switch {
+                out.push(text.clone());
             }
         }
         out

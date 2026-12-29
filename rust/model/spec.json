@@ -26025,6 +26025,18 @@
     {
      "box": [
       20,
+      161,
+      440,
+      24
+     ],
+     "repeat": "controls",
+     "role": "switch_label",
+     "text": " OFF                              ON  ",
+     "type": "label"
+    },
+    {
+     "box": [
+      20,
       700,
       210,
       70

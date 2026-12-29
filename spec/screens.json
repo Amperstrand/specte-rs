@@ -557,6 +557,19 @@
            "note": "ON/OFF switch with an ' OFF ... ON ' label centred over it (the label text is the literal at src/gui/screens/settings.py:26); one switch per control, 10 px under its hint (switch.align(hint, lv.ALIGN.OUT_BOTTOM_MID, 0, 10), settings.py:24-25); the box is that of the first control with a hint of one line"
          },
         {
+          "role": "switch_label",
+          "type": "label",
+          "box": [
+            20,
+            161,
+            440,
+            24
+          ],
+          "text": " OFF                              ON  ",
+          "repeat": "controls",
+          "note": "the label over the switch of each control, centred on it (lbl.align(switch, lv.ALIGN.CENTER, 0, 0), src/gui/screens/settings.py:26-27); its text as the code of the legacy writes it, the run of spaces included: they put OFF at one end of the row and ON at the other. The box is that of the first control with a hint of one line, its switch at 158"
+         },
+        {
           "role": "cancel",
           "type": "btn",
           "style": "button",

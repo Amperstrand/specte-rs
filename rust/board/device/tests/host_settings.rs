@@ -25,6 +25,10 @@ impl Clock for Still {
 
 const USB_HINT: &str = "This setting will completely enable or disable this communication channel and remove corresponding button from the main menu";
 
+/// The label the legacy puts over the switch of a control, as its code writes it
+/// (src/gui/screens/settings.py:26).
+const OFF_ON: &str = " OFF                              ON  ";
+
 /// The device on the screen of the USB setting, and its screen as the panel drew it.
 fn on_the_setting() -> (Session, Vec<Rgb888>) {
     let spec = Spec::load();
@@ -57,15 +61,40 @@ fn ink_in(pixels: &[Rgb888], cell: (usize, usize, usize, usize), ground: Rgb888)
 #[test]
 fn the_screen_of_a_setting_shows_the_hint_of_its_control() {
     let (session, pixels) = on_the_setting();
-    // the device says the label and the hint
+    // the device says the label, the hint, and the label over the switch
     assert_eq!(
         session.model().snapshot().labels,
-        ["Enable USB communication", USB_HINT]
+        ["Enable USB communication", USB_HINT, OFF_ON]
     );
     // and the panel draws the hint in the box the spec gives its row
     let ground = parse_color(&session.screen().background);
     assert!(
         ink_in(&pixels, (20, 130, 440, 36), ground) > 40,
         "the hint is drawn under the label of the control"
+    );
+}
+
+#[test]
+fn the_label_over_the_switch_of_a_control_is_on_the_panel_at_both_ends_of_the_row() {
+    // `add_label(" OFF ... ON ")` centred on the switch (settings.py:26-27): with the
+    // bitmap font of the renderer (10 px a character at 22) the text of 38 characters is
+    // 380 px wide in the row of 440, so OFF stands near the left end and ON near the
+    // right one, at the height of the switch
+    let (session, pixels) = on_the_setting();
+    let ground = parse_color(&session.screen().background);
+    let over = session.screen();
+    let label = over
+        .labels
+        .iter()
+        .find(|l| l.text == OFF_ON)
+        .expect("the label over the switch");
+    assert_eq!((label.x, label.y, label.w, label.h), (20, 197, 440, 24));
+    assert!(
+        ink_in(&pixels, (20, 197, 120, 24), ground) > 0,
+        "OFF is drawn near the left end of the row"
+    );
+    assert!(
+        ink_in(&pixels, (360, 197, 100, 24), ground) > 0,
+        "ON is drawn near the right end of the row"
     );
 }
