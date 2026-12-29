@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
+from .browser import BrowserSim
 from .expectations import snapshot_template
 from .images import ImageDiff, compare_images
 from .legacy_sim import LegacySim
@@ -204,8 +205,20 @@ class DeviceSession:
             self._backend = dev
             self.gui = dev.gui
             self.usb = dev.usb
+        elif target == "browser":
+            # the legacy firmware in the web simulator's browser build, through its trace
+            # bridge: the channels of the legacy simulator on two free ports of 127.0.0.1
+            # (python/specter_harness/browser.py); SPECTER_WEB_SIMULATOR names the checkout,
+            # SPECTER_BROWSER_SD=absent takes the card out
+            sim = BrowserSim(network=network, fresh=fresh, screenshots=screenshots,
+                             log_path=log_path or (self.artifacts / "browser.log"),
+                             sd=os.environ.get("SPECTER_BROWSER_SD", "present") != "absent")
+            sim.start()
+            self._backend = sim
+            self.gui = sim.gui
+            self.usb = sim.usb
         else:
-            raise ValueError(f"unknown target {target!r}; implemented: spec, legacy_sim, serial, loopback")
+            raise ValueError(f"unknown target {target!r}; implemented: spec, legacy_sim, serial, loopback, browser")
 
     # ------------------------------------------------------------------ core
     def close(self) -> None:
@@ -227,7 +240,8 @@ class DeviceSession:
                     raise
                 return {"ok": True, "cmd": cmd.get("cmd"), "rebooted": True}
             if ack.get("ok"):
-                if self.target == "legacy_sim" and isinstance(ack.get("seq"), int) and getattr(self, "_action_marker", None) is not None:
+                if self.target in ("legacy_sim", "browser") and isinstance(ack.get("seq"), int) \
+                        and getattr(self, "_action_marker", None) is not None:
                     self._action_marker = max(self._action_marker, ack["seq"])
                 return ack
             err = str(ack.get("error"))
@@ -274,6 +288,13 @@ class DeviceSession:
         if sim is None:
             return False
         if self.target == "legacy_sim" and sim.exited():
+            sim.restart()
+            self.gui, self.usb = sim.gui, sim.usb
+            self._action_marker = None
+            self._reboot_marker = None
+            return True
+        if self.target == "browser" and sim.exited():
+            # the browser build has no reboot: this is a bridge that ended (a crashed page)
             sim.restart()
             self.gui, self.usb = sim.gui, sim.usb
             self._action_marker = None

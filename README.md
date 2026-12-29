@@ -98,6 +98,7 @@ Everything is data in `spec/`. The same generated Robot suites run against every
 | `spec` | pure-Python interpreter of the spec (`python/specter_harness/spec.py`) | the generated suites replay in the model |
 | `legacy_sim` | the real legacy firmware (MicroPython unix port + LVGL 6) under instrumentation, run from the bytecode frozen into its unix build: the oracle | the same suites, on a private network namespace |
 | `loopback` | `rust/board/device/examples/loopback.rs`: the device application itself on a host, the real wallet, a card in each | the same suites as a Robot executor (`SPECTER_TARGET=loopback`, `python/specter_harness/loopback.py`, no port and no board), and the same stories on four loopbacks at once (`rust/board/tools/loopback_shadow.py`) |
+| `browser` | the legacy firmware frozen into the web simulator's MicroPython wasm, one headless Chromium page (Amperstrand/specter-diy-web-simulator, a trace build of it) | the same suites through its trace bridge (`SPECTER_TARGET=browser`, `python/specter_harness/browser.py`): 9 of the 10 stories of `legacy_v1` W1 named on 2026-12-29; `wipe.confirm` waits for a reboot the page does not have |
 | `serial` | the STM32F469I-DISCO board over its console (`tools/run_stories.py`, `rust/board/tools/journey.py`) | by hand, when the owner runs the board; not in the gate |
 
 The legacy simulator runs the application from the bytecode that `mpy-cross` froze into its unix
