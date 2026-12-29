@@ -221,6 +221,13 @@ class TheTarget(_WithFake):
             browser.BrowserSim(self.checkout, bridge=self.fake).command()
         self.assertEqual(commands, [False, True])
 
+    def test_the_bridge_log_path_is_absolute(self) -> None:
+        """The bridge runs in the checkout's web/: a log path relative to the harness's cwd
+        would be one it cannot write (its logger is silent about that)."""
+        sim = browser.BrowserSim(self.checkout, bridge=self.fake, log_path=Path("artifacts/browser.log"))
+        argv = sim.argv()
+        self.assertTrue(Path(argv[argv.index("--log") + 1]).is_absolute())
+
 
 class TheGeneratedConsole(unittest.TestCase):
     def test_it_is_the_launcher_s_with_the_bridge_transport(self) -> None:

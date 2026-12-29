@@ -93,6 +93,11 @@ class BrowserSim:
             raise RuntimeError("node is not on PATH: the trace bridge of the web simulator is a node program")
         return [node, str(self.bridge), "--web", "."] + ([] if self.sd else ["--no-sd"])
 
+    def argv(self) -> list[str]:
+        """What is started: the bridge, with the log of what it saw — an absolute path, as the
+        bridge runs in the checkout's web/ and not where the harness was called."""
+        return self.command() + (["--log", str(Path(self.log_path).resolve()) + ".bridge"] if self.log_path else [])
+
     def start(self) -> None:
         if self.root is None:
             raise RuntimeError("no web simulator: set SPECTER_WEB_SIMULATOR to a built checkout of "
@@ -102,7 +107,8 @@ class BrowserSim:
             raise RuntimeError("the web simulator at " + str(self.root) + ": " + "; ".join(missing))
         if self._log is None:
             self._log = open(self.log_path, "ab") if self.log_path else subprocess.DEVNULL
-        cmd = self.command() + (["--log", str(self.log_path) + ".bridge"] if self.log_path else [])
+        # the bridge runs in the checkout's web/: it is given paths that mean the same there
+        cmd = self.argv()
         try:
             self.proc = subprocess.Popen(cmd, cwd=str(self.root / "web"), stdin=subprocess.DEVNULL,
                                          stdout=subprocess.PIPE, stderr=self._log, text=True)
@@ -133,9 +139,10 @@ class BrowserSim:
             self.boot_seconds = time.monotonic() - began
 
     def _tail(self) -> str:
-        if self.log_path is None or not Path(str(self.log_path) + ".bridge").exists():
+        if self.log_path is None:
             return ""
-        return "\n" + Path(str(self.log_path) + ".bridge").read_text(errors="replace")[-1500:]
+        bridge_log = Path(str(Path(self.log_path).resolve()) + ".bridge")
+        return "\n" + bridge_log.read_text(errors="replace")[-1500:] if bridge_log.exists() else ""
 
     def identity(self) -> dict:
         """What this browser build runs, as the device says it and as the build says of itself:
