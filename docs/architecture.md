@@ -36,7 +36,8 @@ Two cargo workspaces, because they build for two targets:
 - `rust/` is built for the host: `model`, `wallet`, `wallet-vectors`, `crypto`,
   `qr-encode`, `smartcard`, `satochip` (`sim` was deleted in #381, D16).
 - `rust/board/` is built for `thumbv7em-none-eabihf` by default: `card`, `device`,
-  `render`, `firmware`, and `wasm`, which is built for `wasm32-unknown-unknown` (the device
+  `expect` (the reader of the expectations of a story step, `no_std`, for the tests and the
+  module alone), `render`, `firmware`, and `wasm`, which is built for `wasm32-unknown-unknown` (the device
   application as a browser module; a crate of its own on the lib of the device crate, with
   the real wallet — the entropy is the browser's, or a pool a host seeds where there is no
   browser). The crates that touch no hardware also build for the host, where their tests run

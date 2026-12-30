@@ -3,36 +3,53 @@
 `specte-wasm` (`rust/board/wasm`) is the device application of the board as a browser
 module: the same `specte-device::Session` the window and the loopback run, built for
 `wasm32-unknown-unknown` behind wasm-bindgen. Its README (`rust/board/wasm/README.md`) says
-what it is and what it is not; this directory is what builds, drives and packs it.
+what it is and what it is not; this directory is what builds, drives and packs it. The JS of
+it all is TypeScript, checked by `tsc --noEmit` under `strict` against the types wasm-bindgen
+writes for the module (`specte_wasm.d.ts`), with every dependency pinned in `package-lock.json`.
 
 | file | what it does |
 |---|---|
-| `build.sh` | `cargo build -p specte-wasm --target wasm32-unknown-unknown --release --locked`, then `wasm-bindgen` twice: `--target nodejs` (the harnesses) and `--target no-modules` (the page), into `build/wasm-emulator/` |
-| `harness/smoke.js` | boot, PIN setup, mnemonic recovery, the host protocol, the flash, the card, a render, a poll: `ALL OK` or a list |
-| `harness/stories.js` | replays every story of `spec/stories/*.json` on the module with the expectation rules of the harness (`python/specter_harness/expectations.py`, ported): `N passed, M failed` |
-| `harness/trace.js` | one story step by step, every screen and acknowledgement printed |
-| `web/app.js`, `web/template.html` | the page: the panel as a canvas, persistence (flash in localStorage, card in IndexedDB), a console tab, a stories tab, a scan tab (jsQR, a paste, a file), a storage tab |
-| `pack_emulator.py` | the page, the glue, the wasm as base64, jsQR 1.4.0 (pinned by its sha256) and every story, in one HTML file that opens from `file://` |
+| `build.sh` | `cargo build -p specte-wasm --target wasm32-unknown-unknown --release --locked`, then `wasm-bindgen` twice (`--target nodejs` for the harnesses, `--target no-modules` for the page), each with its `specte_wasm.d.ts`; then `npm ci`, `npm run check` (`tsc --noEmit`) and esbuild, which bundles the page and jsQR from npm into `build/wasm-emulator/web/app.bundle.js` |
+| `src/module.ts` | the module's surface as wasm-bindgen typed it (`Module`), the wire events, `isModule` that refuses a file that is not the module |
+| `src/device.ts` | the typed `Device`: command, touch, tap, scan, poll, the card and the flash; every answer (`OpResult`) is read and freed, a trap is said where it is thrown and thrown on; `free()` |
+| `src/runner.ts` | replays one story on a device: the step as the line the device takes (as `line_for` of the Rust story test), the first screen a driven request opened on, the screen read once more on a failure — and judges nothing itself |
+| `src/node.ts` | under node: the glue where the build put it (or `SPECTE_WASM_GLUE`), the root (or `SPECTE_ROOT`), the story files, a device for one story |
+| `harness/smoke.ts` | boot, PIN setup, mnemonic recovery, the host protocol, the flash, the card, a render, a poll, the module reading one expectation: `ALL OK` or a list |
+| `harness/stories.ts` | replays every story of `spec/stories/*.json` on the module: `N passed, M failed` |
+| `harness/expectations.ts` | the proof, on the module, that the twelfth key is compared: the story that signs passes by its signatures and fails on another signature, on a placeholder, on a key nothing reads |
+| `harness/trace.ts` | one story step by step, every screen and acknowledgement printed |
+| `web/app.ts`, `web/template.html` | the page: the panel as a canvas, persistence (flash in localStorage, card in IndexedDB), a console tab, a stories tab, a scan tab (jsQR, a paste, a file), a storage tab |
+| `pack_emulator.py` | the page's bundle, the glue, the wasm as base64 and every story, in one HTML file that opens from `file://` |
 | `verify_browser.py`, `verify_stories_browser.py` | the packed page in a headless chromium (playwright): the interactive path, and N stories of the suite in the page's own player |
+| `package.json`, `package-lock.json`, `tsconfig.json` | the pinned dependencies (jsqr, for the page; typescript, esbuild and `@types/node`, for the build), and the strict check |
 
 **Research build, not a wallet: for testing only, never for real funds.** The page is deployed
 by `.github/workflows/pages.yml` to https://amperstrand.github.io/specte-rs/ when the module's
-harnesses pass on the runner (the smoke test and every story); a modal on every load and a
-banner say what it is.
+harnesses pass on the runner (the smoke test, the proof of the reader, and every story with
+nothing left unread); a modal on every load and a banner say what it is.
+
+**The expectations are read in Rust, once.** The twelve keys a story step can carry
+(`buttons`, `buttons_exact`, `message`, `note`, `note_prefix`, `response`,
+`response_psbt_sigs_like`, `response_regex`, `screen`, `title`, `title_contains`,
+`title_prefix`) are read by `rust/board/expect` (`specte-expect`), the reader the story test of
+the device crate uses; the module exports it as `check_expectation(story, step, event, expect,
+response)`, and the runner hands it the screen and the answer. Nothing in TypeScript holds a
+rule of a story, and nothing in JS parses a PSBT: the twelfth key compares the partial
+signatures of two PSBTs through `bitcoin`, the crate the wallet signs with, as the Python
+harness compares them through embit (`keywords.py::_psbt_signatures`) — never byte for byte,
+since the story's vector carries the signature alone where the device answers the witness UTXO
+with it. An expectation nothing reads is a failure of the step, in the module as in the Rust
+runner. (The model's own replay, `rust/model/tests/stories.rs`, reads its `Snapshot` with its
+own copy of the keys: the third reader, out of this module's way.)
 
 Paths are the tree's: the harnesses resolve the root and the glue from their own place, and
-the environment names another (`SPECTE_ROOT`, `SPECTE_WASM_GLUE`). Nothing here is the
-gate's judge; `rust/board/tools/test_wasm_emulator.py` is the test of this directory.
+the environment names another (`SPECTE_ROOT`, `SPECTE_WASM_GLUE`). Node runs the harnesses as
+the TypeScript they are (22.18 or later; nothing is built for node), and only the page is
+bundled. Nothing here is the gate's judge; `rust/board/tools/test_wasm_emulator.py` is the test
+of this directory.
 
-The two story runners (the page's and the node harness's) follow the project's own rules:
-click labels expand through `symbol_aliases` before a named click (`{"cmd":"click","text":…}`),
-never a coordinate tap; a driven host request (`confirm`) is judged by the first screen it
-opened on; on an expect failure the screen is read once more with `{"cmd":"screen"}`;
-`checkExpectation` ports `expectations.py::check_expectation` (normalize_label, the symbol
-aliases, note-in-labels, `note_prefix`, buttons subset or exact, response, response_regex).
-They read eleven of the twelve keys the Rust runner does (`rust/board/device/tests/stories.rs`);
-the twelfth, `response_psbt_sigs_like` (the partial signatures of a signed PSBT), is counted
-as **not read** and said in the result — never passed in silence — until the typed runner
-compares it with `@scure/btc-signer` (the owner's direction of 2026-12-30: TypeScript and the
-scure libraries for anything that touches signing or cryptography in JS; one typed
-expectations module for both runners instead of two copies).
+The story runner follows the project's own rules, as the Python harness drives a device: a
+step that only looks at the screen sends nothing; a click is spoken by the label of the story
+(the model resolves the caption); a driven host request (`confirm`) is judged by the first
+screen it opened on; on a failed expectation the screen is read once more with
+`{"cmd":"screen"}`.
