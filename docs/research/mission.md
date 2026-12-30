@@ -40,7 +40,7 @@ chosen on 2026-12-06, with the reason:
 
 ### Rules for a wake that works on this mission
 
-- Never write into `/root/src/specter-diy`, into another lane's worktree, or into a
+- Never write into `$HOME/src/specter-diy`, into another lane's worktree, or into a
   file that judges the work (`tools/gate.sh`, `tools/supervisor.py`,
   `tools/validate_spec.py`, `tools/compile_spec.py`, `tools/gen_robot.py`,
   `python/specter_harness/`). Propose such a change as a PR.

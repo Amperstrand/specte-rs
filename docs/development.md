@@ -27,12 +27,12 @@ refuses an older compiler before it reads the code. The tools and the tests of t
 | `bwrap` (or docker) | the image of the firmware, built the same way on every host |
 
 The legacy tree is read, never changed: `SPECTER_LEGACY_ROOT` names a checkout of
-specter-diy at the commit the spec names (`/root/src/specter-diy` on the lab host).
+specter-diy at the commit the spec names (`$HOME/src/specter-diy` on the lab host).
 
 ## A target directory of your own
 
 On the lab host `~/.cargo/config.toml` points every cargo build at one shared directory,
-`/root/.cargo-target`. **A lane never builds there.** In every shell that runs cargo, or a
+`$HOME/.cargo-target`. **A lane never builds there.** In every shell that runs cargo, or a
 tool that runs it for you (`journey.py`, `loopback_console.py`, the `test_*.py` of the
 board), set:
 

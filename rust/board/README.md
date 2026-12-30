@@ -889,7 +889,7 @@ needs the bench.
   and ai-legion-small as a user without privileges, in the container; the ELF was the same
   everywhere (`1453d80a…`, 13,251,644 bytes). Four things were learnt on the way. (1) The
   home of cargo of the record's box was reached through two links, and rustc names the
-  directory it runs in by the path behind a link: its ELF carried `/root/.cargo/registry/…`
+  directory it runs in by the path behind a link: its ELF carried `$HOME/.cargo/registry/…`
   in 34 places (`DW_AT_comp_dir`), so it was the same on one host only; the tool binds it.
   (2) The sources of the standard library (`rust-src`) are an input of the image: with them
   the panic locations of code of the standard library name the files on disk, without them
