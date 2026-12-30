@@ -83,7 +83,7 @@ fn the_screen_of_a_wallet_shows_its_address_in_groups_of_six() {
 const A3: &str = "bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3";
 
 /// The warning the legacy shows under an address beyond the gap of its wallet
-/// (`update_address`, src/apps/wallets/screens.py:114-118).
+/// (`update_address`, src/apps/wallets/screens.py:113-117).
 const GAP: &str = "This address exceeds the gap limit.\nYour watching wallet may not track balance received to it!";
 
 /// The model on the screen of a wallet that shows `address`, with the warning of a gap.
@@ -132,6 +132,21 @@ fn the_warning_stands_under_the_address_by_the_height_the_address_takes() {
     // three lines: the label grows to 72, and the warning follows it, over no line of the
     // address; its two lines (36) end above the button of Settings (610), as on the legacy
     assert_eq!(address_and_warning(&vm, A3), ((478, 72), (565, 36)));
+    // the legacy's side, by its rule, read on its simulator by the second reader of #601:
+    // the mono font of 22 is 25 px a line and LVGL keeps 2 px between the lines of a label
+    // (`DIV.label-lines-without-the-space-between`); the numbers of the row are these
+    assert_eq!(
+        (478 + 2 * 25 + 2 + 15, 478 + 3 * 25 + 2 * 2 + 15),
+        (545, 572)
+    );
+    // one line: the label is as high as that line, and the warning follows it; the legacy
+    // gives a line 25 px and the warning 518. No address takes one line at 27 letters a
+    // line (the shortest are 34 letters), and the template's box is no floor
+    const A1: &str = "bcrt1qabcdef";
+    let one = on_the_wallet_beyond_the_gap(A1);
+    let vm = snapshot_widgets(&one.spec, &one, &one.snapshot());
+    assert_eq!(address_and_warning(&vm, A1), ((478, 24), (517, 36)));
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
     let warning = vm
         .labels
         .iter()
@@ -152,6 +167,46 @@ fn the_warning_stands_under_the_address_by_the_height_the_address_takes() {
         model.snapshot().labels,
         [format_addr(A3, 6, 4), GAP.to_string()]
     );
+}
+
+#[test]
+fn the_warning_of_the_gap_is_cut_where_the_legacy_wraps_it() {
+    // the second line of the warning is 58 characters. In the legacy's font of 16, which
+    // is proportional, it is 407 px and one line (src/apps/wallets/screens.py:116-117);
+    // the port's font is a mono bitmap of 10 px a glyph (rust/board/render/src/text.rs,
+    // `font_for`), and a label of a row does not wrap: the line is cut with three dots.
+    // Pinned here until a row wraps; the ledger says it
+    // (`DIV.label-cut-where-the-legacy-wraps`, specte-rs #623)
+    let model = on_the_wallet_beyond_the_gap(A3);
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let warning = vm
+        .labels
+        .iter()
+        .find(|l| l.text == GAP)
+        .expect("the warning");
+    assert!(!warning.wrap);
+    let long = GAP.lines().nth(1).expect("two lines").chars().count() as i64;
+    assert_eq!((long, long * 10, warning.w), (58, 580, 440));
+}
+
+#[test]
+fn a_row_follows_the_message_alone() {
+    // `follows` and `gap` are carried into the compiled spec for any label
+    // (tools/compile_spec.py), and the model knows one value: a row that follows another
+    // row, or a misspelt one, would compile and place nothing. The validator of the spec
+    // is a file of D1; the templates are read here instead
+    let (model, _) = vm_of("wallet.address");
+    for (name, tpl) in &model.spec.templates {
+        for w in tpl["widgets"].as_array().into_iter().flatten() {
+            if let Some(follows) = w.get("follows") {
+                assert_eq!(
+                    follows.as_str(),
+                    Some("message"),
+                    "{name}: a row follows {follows}"
+                );
+            }
+        }
+    }
 }
 
 #[test]

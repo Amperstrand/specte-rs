@@ -1588,7 +1588,9 @@ fn widgets_of(
                 );
                 if !text.is_empty() && !text.contains("{{") {
                     // by the lines the text says, one line each where they fit the width
-                    // (the address of a wallet: groups of six, four to a line)
+                    // (the address of a wallet: groups of six, four to a line), and the box
+                    // of the template is no floor: a label of the legacy is as high as its
+                    // lines, one line too (25 px on its simulator, the warning at 518)
                     let style = &s(w, "style");
                     let h = if message_followed {
                         let (size, _, _) = style_of(style);
@@ -1600,7 +1602,7 @@ fn widgets_of(
                             size,
                         );
                         let lines = plain_lines(&text).lines().count() as i64;
-                        (lines * line_h).max(h)
+                        lines * line_h
                     } else {
                         h
                     };
