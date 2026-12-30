@@ -119,8 +119,10 @@ fn took(out: &[String]) -> Vec<bool> {
 
 /// The arrows beside the code are buttons of the screen, and a tap on the one to the right takes
 /// the next address: the panel sends the glyph it drew, and the model reads it as the symbol the
-/// row names. On the first address the arrow to the left has no row, and the tap is refused
-/// (specte-rs #584: the arrows were not drawn, and a tap there hit nothing).
+/// row names. On the first address the arrow to the left is inactive, as the legacy sets its
+/// button (`set_state(lv.btn.STATE.INA)`, src/apps/wallets/screens.py:53-54, :99-104), drawn
+/// half transparent, and a tap on it sends nothing (specte-rs #584: the arrows were not drawn,
+/// and a tap there hit nothing; #594: it was drawn active and the tap refused).
 #[test]
 fn a_tap_on_the_arrow_beside_the_code_takes_the_next_address() {
     let (mut session, pixels) = on_the_wallet(true);
@@ -151,9 +153,29 @@ fn a_tap_on_the_arrow_beside_the_code_takes_the_next_address() {
     assert_ne!(session.model().str_var("address"), first);
     session.tap(35, 288, &mut out);
     assert_eq!(session.model().str_var("address"), first);
+    assert_eq!(session.model().vars.get("index"), Some(&Var::Int(0)));
+    assert_eq!(took(&out), [true, true]);
+    // back on the first address the arrow to the left is not a button that can be pressed:
+    // the box is half transparent, and a tap on it is not a click at all -- nothing is sent
+    let left = session
+        .screen()
+        .buttons
+        .iter()
+        .find(|b| b.x == 0 && b.y == 253)
+        .expect("the box of the arrow to the left")
+        .clone();
+    assert!(!left.enabled);
+    let ground = parse_color(&session.screen().background);
+    let solid = parse_color(&left.color);
+    assert_ne!(
+        pixels[288 * 480 + 12],
+        solid,
+        "the box is drawn half transparent"
+    );
+    assert_ne!(pixels[288 * 480 + 12], ground, "and it is drawn");
     session.tap(35, 288, &mut out);
     assert_eq!(session.model().vars.get("index"), Some(&Var::Int(0)));
-    assert_eq!(took(&out), [true, true, false]);
+    assert_eq!(took(&out), [true, true], "nothing was sent for the tap");
 }
 
 /// The warning the legacy shows under an address beyond the gap of its wallet

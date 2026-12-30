@@ -2347,13 +2347,55 @@
       "closed_by": "lane ledger-507 (2026-12-25, #507: the decision of the coordinator's lane in comment 8051774202, corrected in 8052715132, under the owner's word quoted there: \"i will leave the decisions up to you if you think you know whats best\"); carried to five more commands by the lane of #553 (2026-12-26, under the same word: nothing new is decided there); carried to `verify_address` by the lane of #559 (2026-12-26, under the same word: nothing new is decided there)"
     },
     {
+      "id": "menu-item-enabled-when-not-read",
+      "what": "Eight items of the menus carry `enabled_when` (`spec/menus.json`: `wallet.export` \"Save to SD card\"; `storage.smartcard` \"Save key to the card\", \"Load key from the card\", \"Delete key from the card\", \"Use a different card\", \"Get card info\"; `storage.media` \"Internal flash\", \"SD card\"). The legacy draws such an item inactive, with no callback (`src/gui/screens/menu.py:28-35`; `(2, \"Save to SD card\", platform.sdcard.is_present)`, `src/apps/wallets/wallet.py:75`). The model deserializes the word (`MenuItem.enabled_when`, rust/model/src/compiled_spec.rs) and reads it nowhere: `menu_items` filters on `when` alone (rust/model/src/menus.rs) and `widgets_of` pushes the box of an item with `enabled: true` (rust/model/src/lib.rs). Measured on the head of specte-rs #605 by its reader (2026-12-30): on `wallet.export` with `sd_present` false the item \"Save to SD card\" is `enabled: true`.",
+      "between": [
+        "the legacy: an item whose `enabled_when` is false is drawn inactive, and a press on it does nothing",
+        "the port: the item is drawn active, and a tap on it is refused by its row's guard or answered"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "`enabled_when` of a menu item is read into `enabled` of its box, as the box of a template is since specte-rs #605, with a test per screen of the menus that carry the word; or the owner accepts the active item, and the row closes as a decision with his word.",
+      "evidence": [
+        {
+          "file": "rust/model/src/tests/widgets.rs",
+          "test": "a_menu_item_the_legacy_draws_inactive_is_active_in_the_port"
+        }
+      ],
+      "issue": "#635",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "inactive-button-look",
+      "what": "The look of a box that cannot be pressed. The legacy's inactive button is the night theme's `btn_ina` (`lv_theme_night.c:142-146`; the legacy overrides `rel` and `pr` only, src/gui/common.py:45-55): a body `rgb(45,48,51)` opaque, a glyph `rgb(170,170,170)` opaque, a border of 1 px `rgb(17,17,17)` at opa 178, a radius of 6, no shadow (measured on the oracle by the reader of specte-rs #605, 2026-12-30). The port draws the box of `#506072` at alpha 127 over the ground `#192432` (`#344252`), its glyph `#eeeeee` at alpha 127 (`#9198a0`), a radius of 10 (rust/board/render/src/draw.rs, `button`: the panel and the text at alpha 127 where the box is not enabled).",
+      "between": [
+        "the legacy: an opaque body of its own colour, a grey glyph, a border",
+        "the port: the active box and its glyph at half transparency"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The box that cannot be pressed is drawn in the inactive style of the legacy, with a test of the device that reads its colours; or the owner accepts the half-transparent box under D11, and the row closes as a decision with his word.",
+      "evidence": [
+        {
+          "file": "rust/board/device/tests/wallet_address_line.rs",
+          "test": "a_tap_on_the_arrow_beside_the_code_takes_the_next_address"
+        }
+      ],
+      "issue": "#635",
+      "about": [],
+      "tier": ""
+    },
+    {
       "id": "wallet-address-left-arrow-active",
       "what": "On `wallet_address` the port draws the arrow to the left like its other buttons, active, on the first address of a wallet as on the others (`widgets_of`, rust/model/src/lib.rs), and a tap on it there is refused as any click without a row: the row of the arrow has `when index > 0` (spec/flows/wallets.json; src/apps/wallets/screens.py:93). The legacy sets the button inactive on the first address (`self.prv.set_state(lv.btn.STATE.INA)`, src/apps/wallets/screens.py:53-54 and :99-104): drawn in its inactive style; a click on it moves nothing because its callback returns at once on the first address (`if self.idx == 0: return`, src/apps/wallets/screens.py:94-95). At the first address nothing moves on either side; the difference is what the person sees and what the device answers to the tap. It became visible with the change that draws the two arrows (specte-rs #584).",
       "between": [
         "the legacy draws the arrow to the left of the first address inactive",
         "the port draws it active, and refuses the tap"
       ],
-      "status": "open",
+      "status": "closed",
       "registry": "",
       "kind": "finding",
       "closes_when": "A box of a template is drawn inactive where the legacy sets its button inactive, under the condition its row already has, and a tap on it sends nothing (specte-rs #594); or the owner accepts the active arrow.",
@@ -2363,13 +2405,22 @@
           "test": "the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each"
         },
         {
+          "file": "rust/model/src/tests/widgets.rs",
+          "test": "the_arrow_to_the_left_is_inactive_on_the_first_address_of_a_wallet"
+        },
+        {
+          "file": "rust/model/src/tests/widgets.rs",
+          "test": "the_condition_of_the_box_of_the_arrow_is_that_of_its_row"
+        },
+        {
           "file": "rust/board/device/tests/wallet_address_line.rs",
           "test": "a_tap_on_the_arrow_beside_the_code_takes_the_next_address"
         }
       ],
       "issue": "#594",
       "about": [],
-      "tier": ""
+      "tier": "",
+      "closed_by": "lane #433 (2026-12-29, specte-rs #594): the box of the arrow carries the condition of its row (`enabled_when: index > 0`, spec/screens.json), the model reads it into `enabled` of the box, the panel draws the box half transparent where it does not hold, and a tap on it is no click: nothing is sent."
     }
 ,
     {
