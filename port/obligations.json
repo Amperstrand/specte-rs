@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py#find=SIGNED-PSBT-PLACEHOLDER",
  "counts": {
-  "not_waived": 369,
-  "open": 359,
+  "not_waived": 370,
+  "open": 360,
   "in_course": 10,
   "waived": 0,
   "by_category": {
@@ -61,8 +61,8 @@
     "waived": 0
    },
    "divergence": {
-    "total": 30,
-    "open": 30,
+    "total": 31,
+    "open": 31,
     "in_course": 0,
     "waived": 0
    }
@@ -2939,7 +2939,7 @@
    "n": 144
   },
   {
-   "title": "On `wallet_address` the port draws the arrow to the left like its other buttons, active, on the first address of a wallet as on the others (`widgets_of`, rust/model/src/lib.rs), and a tap on it there is refused as any click without a row: the row of the arrow has `when index > 0` (spec/flows/wallets.json; src/apps/wallets/screens.py:93). The legacy sets the button inactive on the first address (`self.prv.set_state(lv.btn.STATE.INA)`, src/apps/wallets/screens.py:53-54 and :99-104): drawn in its inactive style, sending no event. At the first address nothing moves on either side; the difference is what the person sees and what the device answers to the tap. It became visible with the change that draws the two arrows (specte-rs #584).",
+   "title": "On `wallet_address` the port draws the arrow to the left like its other buttons, active, on the first address of a wallet as on the others (`widgets_of`, rust/model/src/lib.rs), and a tap on it there is refused as any click without a row: the row of the arrow has `when index > 0` (spec/flows/wallets.json; src/apps/wallets/screens.py:93). The legacy sets the button inactive on the first address (`self.prv.set_state(lv.btn.STATE.INA)`, src/apps/wallets/screens.py:53-54 and :99-104): drawn in its inactive style; a click on it moves nothing because its callback returns at once on the first address (`if self.idx == 0: return`, src/apps/wallets/screens.py:94-95). At the first address nothing moves on either side; the difference is what the person sees and what the device answers to the tap. It became visible with the change that draws the two arrows (specte-rs #584).",
    "closes": [
     "DIV.wallet-address-left-arrow-active"
    ],
@@ -2951,6 +2951,20 @@
    "claimed": "",
    "kind": "divergence",
    "n": 145
+  },
+  {
+   "title": "A button of the legacy whose text is an LVGL symbol followed by words keeps its symbol: the Settings button of a wallet is `lv.SYMBOL.SETTINGS + \" Settings\"` (src/apps/wallets/screens.py:62-64). The port draws the words alone: `plain` drops every private-use glyph (rust/model/src/text.rs:12-15, `without_markup`), and the standard Unicode of a symbol is drawn only where the symbol is the whole text of a button (`layout.symbol_glyphs` of spec/theme.json, read in rust/model/src/lib.rs). The difference is the missing glyph; no tap differs. It was on the tree before the two arrows were drawn (specte-rs #584) and is recorded with the read of that change.",
+   "closes": [
+    "DIV.symbol-kept-with-text-dropped"
+   ],
+   "why": "between the legacy draws the symbol and then the words of such a button and the port draws the words alone",
+   "acceptance": "The port draws the symbol a button keeps before its words (the gear of Settings, the arrow of a Back button) as it draws a button that is a symbol alone; or the owner accepts the words alone.",
+   "verification": "as the entry says",
+   "tier": "",
+   "executors": [],
+   "claimed": "",
+   "kind": "divergence",
+   "n": 146
   }
  ],
  "journeys": [
@@ -18162,7 +18176,7 @@
   {
    "id": "DIV.wallet-address-left-arrow-active",
    "category": "divergence",
-   "title": "On `wallet_address` the port draws the arrow to the left like its other buttons, active, on the first address of a wallet as on the others (`widgets_of`, rust/model/src/lib.rs), and a tap on it there is refused as any click without a row: the row of the arrow has `when index > 0` (spec/flows/wallets.json; src/apps/wallets/screens.py:93). The legacy sets the button inactive on the first address (`self.prv.set_state(lv.btn.STATE.INA)`, src/apps/wallets/screens.py:53-54 and :99-104): drawn in its inactive style, sending no event. At the first address nothing moves on either side; the difference is what the person sees and what the device answers to the tap. It became visible with the change that draws the two arrows (specte-rs #584).",
+   "title": "On `wallet_address` the port draws the arrow to the left like its other buttons, active, on the first address of a wallet as on the others (`widgets_of`, rust/model/src/lib.rs), and a tap on it there is refused as any click without a row: the row of the arrow has `when index > 0` (spec/flows/wallets.json; src/apps/wallets/screens.py:93). The legacy sets the button inactive on the first address (`self.prv.set_state(lv.btn.STATE.INA)`, src/apps/wallets/screens.py:53-54 and :99-104): drawn in its inactive style; a click on it moves nothing because its callback returns at once on the first address (`if self.idx == 0: return`, src/apps/wallets/screens.py:94-95). At the first address nothing moves on either side; the difference is what the person sees and what the device answers to the tap. It became visible with the change that draws the two arrows (specte-rs #584).",
    "status": "open",
    "tier": "",
    "executors": [],
@@ -18182,6 +18196,29 @@
    "issue": "#594",
    "about": [],
    "why": "between the legacy draws the arrow to the left of the first address inactive and the port draws it active, and refuses the tap"
+  },
+  {
+   "id": "DIV.symbol-kept-with-text-dropped",
+   "category": "divergence",
+   "title": "A button of the legacy whose text is an LVGL symbol followed by words keeps its symbol: the Settings button of a wallet is `lv.SYMBOL.SETTINGS + \" Settings\"` (src/apps/wallets/screens.py:62-64). The port draws the words alone: `plain` drops every private-use glyph (rust/model/src/text.rs:12-15, `without_markup`), and the standard Unicode of a symbol is drawn only where the symbol is the whole text of a button (`layout.symbol_glyphs` of spec/theme.json, read in rust/model/src/lib.rs). The difference is the missing glyph; no tap differs. It was on the tree before the two arrows were drawn (specte-rs #584) and is recorded with the read of that change.",
+   "status": "open",
+   "tier": "",
+   "executors": [],
+   "acceptance": "The port draws the symbol a button keeps before its words (the gear of Settings, the arrow of a Back button) as it draws a button that is a symbol alone; or the owner accepts the words alone.",
+   "verification": "as the entry says",
+   "dependencies": [],
+   "source": "an open finding or decision of the research registry",
+   "evidence": [
+    "rust#specte-model::the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each"
+   ],
+   "kind": "finding",
+   "between": [
+    "the legacy draws the symbol and then the words of such a button",
+    "the port draws the words alone"
+   ],
+   "issue": "",
+   "about": [],
+   "why": "between the legacy draws the symbol and then the words of such a button and the port draws the words alone"
   }
  ],
  "stories": {
@@ -32778,7 +32815,7 @@
   },
   {
    "id": "wallet-address-left-arrow-active",
-   "what": "On `wallet_address` the port draws the arrow to the left like its other buttons, active, on the first address of a wallet as on the others (`widgets_of`, rust/model/src/lib.rs), and a tap on it there is refused as any click without a row: the row of the arrow has `when index > 0` (spec/flows/wallets.json; src/apps/wallets/screens.py:93). The legacy sets the button inactive on the first address (`self.prv.set_state(lv.btn.STATE.INA)`, src/apps/wallets/screens.py:53-54 and :99-104): drawn in its inactive style, sending no event. At the first address nothing moves on either side; the difference is what the person sees and what the device answers to the tap. It became visible with the change that draws the two arrows (specte-rs #584).",
+   "what": "On `wallet_address` the port draws the arrow to the left like its other buttons, active, on the first address of a wallet as on the others (`widgets_of`, rust/model/src/lib.rs), and a tap on it there is refused as any click without a row: the row of the arrow has `when index > 0` (spec/flows/wallets.json; src/apps/wallets/screens.py:93). The legacy sets the button inactive on the first address (`self.prv.set_state(lv.btn.STATE.INA)`, src/apps/wallets/screens.py:53-54 and :99-104): drawn in its inactive style; a click on it moves nothing because its callback returns at once on the first address (`if self.idx == 0: return`, src/apps/wallets/screens.py:94-95). At the first address nothing moves on either side; the difference is what the person sees and what the device answers to the tap. It became visible with the change that draws the two arrows (specte-rs #584).",
    "between": [
     "the legacy draws the arrow to the left of the first address inactive",
     "the port draws it active, and refuses the tap"
@@ -32792,6 +32829,24 @@
     "rust#specte-device::a_tap_on_the_arrow_beside_the_code_takes_the_next_address"
    ],
    "issue": "#594",
+   "about": [],
+   "tier": ""
+  },
+  {
+   "id": "symbol-kept-with-text-dropped",
+   "what": "A button of the legacy whose text is an LVGL symbol followed by words keeps its symbol: the Settings button of a wallet is `lv.SYMBOL.SETTINGS + \" Settings\"` (src/apps/wallets/screens.py:62-64). The port draws the words alone: `plain` drops every private-use glyph (rust/model/src/text.rs:12-15, `without_markup`), and the standard Unicode of a symbol is drawn only where the symbol is the whole text of a button (`layout.symbol_glyphs` of spec/theme.json, read in rust/model/src/lib.rs). The difference is the missing glyph; no tap differs. It was on the tree before the two arrows were drawn (specte-rs #584) and is recorded with the read of that change.",
+   "between": [
+    "the legacy draws the symbol and then the words of such a button",
+    "the port draws the words alone"
+   ],
+   "status": "open",
+   "registry": "",
+   "kind": "finding",
+   "closes_when": "The port draws the symbol a button keeps before its words (the gear of Settings, the arrow of a Back button) as it draws a button that is a symbol alone; or the owner accepts the words alone.",
+   "evidence": [
+    "rust#specte-model::the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each"
+   ],
+   "issue": "",
    "about": [],
    "tier": ""
   }
