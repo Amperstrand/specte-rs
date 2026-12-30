@@ -441,13 +441,25 @@ mod tests {
     /// the person sees the bytes, never a decoding the standard forbids. A divergence on
     /// purpose, recorded in the ledger (`message-not-strict-utf8`, #581). (`base64:7YCg`,
     /// the vector #581 named for the surrogate, is `ed 80 a0`: a character of Hangul, text
-    /// on both.)
+    /// on both.) The whole class, measured on the oracle by the reader of #604
+    /// (2026-12-30), in three tables: what the legacy takes as text and the port as hex;
+    /// what both take as hex; what both take as text. The port is held to its three rows
+    /// of the first table and to every row of the other two, so that a mirror of the loose
+    /// check, or a stricter check than the standard's, is seen.
     #[test]
     fn a_message_the_loose_check_of_the_legacy_lets_pass_is_hex_here() {
+        // the lead bytes 0xc0 to 0xf7 with their continuation bytes: an overlong form, a
+        // surrogate, a code point above U+10FFFF (the last two, 0xf5 to 0xf7, reach
+        // U+1FFFFF on the legacy)
         for (request, hex) in [
             ("m/0/1 base64:7aCA", "eda080"),
             ("m/0/1 base64:wIA=", "c080"),
             ("m/0/1 base64:9JCAgA==", "f4908080"),
+            ("m/0/1 base64:wb8=", "c1bf"),
+            ("m/0/1 base64:4ICA", "e08080"),
+            ("m/0/1 base64:8ICAgA==", "f0808080"),
+            ("m/0/1 base64:9YCAgA==", "f5808080"),
+            ("m/0/1 base64:97+/vw==", "f7bfbfbf"),
         ] {
             assert_eq!(
                 show(None, request).map(|shown| shown.message),
@@ -455,11 +467,47 @@ mod tests {
                 "{request}"
             );
         }
+        // a lead byte 0xf8 or more, a truncated sequence, a stray continuation byte, a
+        // byte that is no lead: hex on the legacy too
+        for (request, hex) in [
+            ("m/0/1 base64:+IiAgIA=", "f888808080"),
+            ("m/0/1 base64:/oSAgIA=", "fe84808080"),
+            ("m/0/1 base64:wA==", "c0"),
+            ("m/0/1 base64:4IA=", "e080"),
+            ("m/0/1 base64:8JCA", "f09080"),
+            ("m/0/1 base64:wEE=", "c041"),
+            ("m/0/1 base64:gA==", "80"),
+            ("m/0/1 base64:AP8A", "00ff00"),
+        ] {
+            assert_eq!(
+                show(None, request).map(|shown| shown.message),
+                Ok(format!("Hex message:\n\n{hex}")),
+                "{request}"
+            );
+        }
+        // text on both: the last character of the plane, the two the standard leaves out
+        // of characters but admits of encodings, a NUL, the empty message, an emoji, the
+        // ends of the surrogate range, the character the issue named
         let framed = |text: &str| format!("Message:\n\n{RULE}\n{text}\n{RULE}");
-        assert_eq!(
-            show(None, "m/0/1 base64:7YCg").map(|shown| shown.message),
-            Ok(framed("\u{D020}"))
-        );
+        for (request, text) in [
+            ("m/0/1 base64:7YCg", "\u{D020}"),
+            ("m/0/1 base64:9I+/vw==", "\u{10FFFF}"),
+            ("m/0/1 base64:77++", "\u{FFFE}"),
+            ("m/0/1 base64:77+/", "\u{FFFF}"),
+            ("m/0/1 base64:AA==", "\0"),
+            ("m/0/1 base64:YQBi", "a\0b"),
+            ("m/0/1 base64:", ""),
+            ("m/0/1 base64:8J+YgA==", "\u{1F600}"),
+            ("m/0/1 base64:7Z+/", "\u{D7FF}"),
+            ("m/0/1 base64:7oCA", "\u{E000}"),
+            ("m/0/1 base64:wr8=", "\u{BF}"),
+        ] {
+            assert_eq!(
+                show(None, request).map(|shown| shown.message),
+                Ok(framed(text)),
+                "{request}"
+            );
+        }
     }
 
     /// The blinding key is answered as a WIF, compressed, with the prefix of the network:
