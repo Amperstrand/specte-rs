@@ -56,6 +56,8 @@ function download(name: string, bytes: Uint8Array): void {
 interface Settings {
   network?: string;
   wallet?: string;
+  /** Whether the side panel stood open at the last visit (a wide page keeps it as it was). */
+  drawer?: boolean;
 }
 
 function walletOf(name: string | undefined): Wallet {
@@ -68,6 +70,7 @@ function settingsOf(parsed: unknown): Settings {
   return {
     network: typeof o['network'] === 'string' ? o['network'] : undefined,
     wallet: typeof o['wallet'] === 'string' ? o['wallet'] : undefined,
+    drawer: typeof o['drawer'] === 'boolean' ? o['drawer'] : undefined,
   };
 }
 
@@ -189,8 +192,9 @@ function showDevice(d: Device): void {
   const old = device;
   device = d;
   if (old && old !== d && old !== mainDeviceKeep) old.free();
-  const canvas = $<HTMLCanvasElement>('#panel');
-  d.ctx = canvas.getContext('2d');
+  PanelView.bind($<HTMLCanvasElement>('#panel'));
+  d.ctx = PanelView.surface();
+  d.onFrame = () => PanelView.blit();
   d.render();
 }
 
@@ -355,6 +359,57 @@ function logEvent(ev: WireEvent): void {
 
 /* ------------------------------------------------------------------ the panel */
 
+/** The panel canvas of the page (one canvas, whatever device it shows): the device draws its
+ * 480×800 frame on an offscreen canvas, and the page puts that on the panel at the size the
+ * page gives it, on a backing store as fine as the display is — a crisp panel on a hi-dpi
+ * screen, and no pass over the pixels in JS: the module hands them as the canvas takes them. */
+const PanelView: {
+  canvas: HTMLCanvasElement | null;
+  ctx: CanvasRenderingContext2D | null;
+  off: HTMLCanvasElement | null;
+  offCtx: CanvasRenderingContext2D | null;
+  bind(canvas: HTMLCanvasElement): void;
+  surface(): CanvasRenderingContext2D;
+  blit(): void;
+} = {
+  canvas: null,
+  ctx: null,
+  off: null,
+  offCtx: null,
+  bind(canvas: HTMLCanvasElement): void {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+  },
+  /** The 480×800 surface a device draws on: one offscreen canvas, kept between screens. */
+  surface(): CanvasRenderingContext2D {
+    if (!this.off || !this.offCtx) {
+      this.off = document.createElement('canvas');
+      this.off.width = WIDTH;
+      this.off.height = HEIGHT;
+      const c = this.off.getContext('2d');
+      if (!c) throw new Error('the page has no 2d context for the surface of the panel');
+      this.offCtx = c;
+    }
+    return this.offCtx;
+  },
+  blit(): void {
+    if (!this.ctx || !this.canvas || !this.off) return;
+    // the backing store as fine as the display, whenever the page moves the panel
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const r = this.canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(r.width * dpr));
+    const h = Math.max(1, Math.round(r.height * dpr));
+    if (this.canvas.width !== w || this.canvas.height !== h) {
+      this.canvas.width = w;
+      this.canvas.height = h;
+    }
+    this.ctx.imageSmoothingEnabled = true;
+    this.ctx.imageSmoothingQuality = 'high';
+    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    this.ctx.drawImage(this.off, 0, 0, this.canvas.width, this.canvas.height);
+  },
+};
+
 function bindPointer(canvas: HTMLCanvasElement, getDevice: () => Device): void {
   let down = false;
   const toPanel = (e: PointerEvent): [number, number] => {
@@ -400,8 +455,9 @@ let STORY_DATA: Record<string, StoryFile> = {};
 const SPEEDS: Record<string, number> = { slow: 850, normal: 320, fast: 60 };
 let storyRun: { stop: boolean } | null = null;
 
-/** Plays one story on a device of its own, at the pace the page is set to. */
-async function playStory(story: Story): Promise<void> {
+/** Plays one story on a device of its own, at the pace the page is set to, and says how it
+ * went: the suite's "play all" counts the outcomes. */
+async function playStory(story: Story): Promise<StoryResult> {
   const dev = new Device(MOD, {
     name: 'story: ' + story.id,
     network: networkOf(setupNetwork(story)),
@@ -426,22 +482,21 @@ async function playStory(story: Story): Promise<void> {
       stopped: () => storyRun?.stop === true,
     });
     storyUI.done(r);
+    return r;
   } finally {
     storyRun = null; // a story that broke gives the play buttons back
   }
 }
+
+/** The groups a visitor closed by hand stay closed while the filter re-types the list. */
+const storyGroupsClosed = new Set<string>();
 
 function buildStoryList(): void {
   const box = $('#story-list');
   box.innerHTML = '';
   const filter = ($<HTMLInputElement>('#story-filter').value || '').toLowerCase();
   for (const [file, data] of Object.entries(STORY_DATA)) {
-    const group = document.createElement('div');
-    group.className = 'story-group';
-    const head = document.createElement('div');
-    head.className = 'story-file';
-    head.textContent = file + ' — ' + (data.description || '');
-    group.appendChild(head);
+    const rows: HTMLDivElement[] = [];
     for (const story of data.stories || []) {
       const hay = (story.id + ' ' + story.title + ' ' + (story.tags || []).join(' ')).toLowerCase();
       if (filter && !hay.includes(filter)) continue;
@@ -454,10 +509,10 @@ function buildStoryList(): void {
       b.textContent = '▶';
       b.title = 'play this story on the device';
       b.addEventListener('click', () => {
-        if (storyRun) return;
+        if (storyRun || suiteRun) return;
         // a story on the heels of another keeps the device the visitor had, not the story's
         if (!storyDevice || storyDevice.freed) mainDeviceKeep = device;
-        playStory(story).catch((err: unknown) => {
+        void playStory(story).catch((err: unknown) => {
           $('#story-status').textContent = 'the story broke: ' + (err instanceof Error ? err.message : String(err));
         });
       });
@@ -483,21 +538,195 @@ function buildStoryList(): void {
       }
       meta.appendChild(tags);
       row.appendChild(meta);
-      group.appendChild(row);
+      rows.push(row);
     }
-    if (group.children.length > 1) box.appendChild(group);
+    if (!rows.length) continue;
+    // one collapsible group a file: nine groups, not a wall of a hundred and seventy rows
+    const group = document.createElement('details');
+    group.className = 'story-group';
+    group.dataset.file = file;
+    const head = document.createElement('summary');
+    const name = document.createElement('span');
+    name.className = 'file-name';
+    name.textContent = file + (data.description ? ' — ' + data.description : '');
+    const count = document.createElement('span');
+    count.className = 'count';
+    count.textContent = String(rows.length);
+    head.appendChild(name);
+    head.appendChild(count);
+    group.appendChild(head);
+    for (const row of rows) group.appendChild(row);
+    const closed = storyGroupsClosed.has(file) && !filter;
+    group.open = !closed;
+    group.addEventListener('toggle', () => {
+      if (group.open) storyGroupsClosed.delete(file);
+      else storyGroupsClosed.add(file);
+    });
+    box.appendChild(group);
   }
+}
+
+/** The stories the filter leaves, in the order the list shows them: what "play all" runs. */
+function visibleStories(): Array<{ file: string; story: Story }> {
+  const out: Array<{ file: string; story: Story }> = [];
+  for (const [file, data] of Object.entries(STORY_DATA)) {
+    const filter = ($<HTMLInputElement>('#story-filter').value || '').toLowerCase();
+    for (const story of data.stories || []) {
+      const hay = (story.id + ' ' + story.title + ' ' + (story.tags || []).join(' ')).toLowerCase();
+      if (!filter || hay.includes(filter)) out.push({ file, story });
+    }
+  }
+  return out;
+}
+
+let suiteRun: { stop: boolean } | null = null; // while "play all" walks the list
+
+/** Runs every story the filter leaves, one after another, on fresh devices of their own — the
+ * page's own replay of the suite, with the module's own reading of every expectation and a
+ * running count. */
+async function playAllVisible(): Promise<void> {
+  const list = visibleStories();
+  if (!list.length) return;
+  mainDeviceKeep = device;
+  suiteRun = { stop: false };
+  $('#story-player').hidden = false;
+  $('#story-picker').hidden = true;
+  $('#btn-stop-suite').style.display = '';
+  $<HTMLButtonElement>('#btn-play-all').disabled = true;
+  $('#story-log').textContent = '';
+  $('#story-result').textContent = '';
+  hudShow('the suite', 0, '');
+  showDrawer(false); // the panel is the point; the log is one click away
+  let passed = 0;
+  let failed = 0;
+  let stopped = false;
+  const failures: string[] = [];
+  try {
+    for (let i = 0; i < list.length; i++) {
+      if (suiteRun.stop) {
+        stopped = true;
+        break;
+      }
+      const item = list[i];
+      if (!item) break;
+      const { story } = item;
+      hudShow(story.id, (100 * i) / list.length, `suite ${i + 1}/${list.length}`);
+      storyLogLine('sl-dim', `— ${story.id} (${i + 1} of ${list.length})`);
+      let r: StoryResult;
+      try {
+        r = await playStory(story);
+      } catch (err) {
+        storyLogLine('sl-err', '  the story broke: ' + (err instanceof Error ? err.message : String(err)));
+        r = { ok: false, at: 0, steps: story.steps.length, errors: [err instanceof Error ? err.message : String(err)], last: null };
+      }
+      if (!r.ok) {
+        failed++;
+        failures.push(story.id);
+        storyLogLine('sl-err', `  ✗ ${story.id}: ${r.errors[0] ?? 'failed'}`);
+      } else if (r.stopped) {
+        stopped = true;
+        break;
+      } else {
+        passed++;
+        storyLogLine('sl-ok', `  ✓ ${story.id} ran whole`);
+      }
+    }
+  } finally {
+    suiteRun = null;
+    $('#btn-stop-suite').style.display = 'none';
+    $<HTMLButtonElement>('#btn-play-all').disabled = false;
+  }
+  const head = `suite: ${passed} passed${failed ? `, ${failed} failed` : ''}${stopped ? ', stopped' : ''} of ${list.length}`;
+  $('#story-status').textContent = head;
+  const box = $('#story-result');
+  box.textContent = '';
+  const line = document.createElement('div');
+  line.className = 'suite-line';
+  line.textContent = head + (failed ? ' — the failed ones:' : ' — every screen of every story as it says.');
+  box.appendChild(line);
+  for (const id of failures) {
+    const f = document.createElement('div');
+    f.className = 'fail-line';
+    f.textContent = '· ' + id;
+    box.appendChild(f);
+  }
+  hudShow('the suite', 100, head, failed ? 'err' : 'ok');
+}
+
+/** One line in the log of the player: what happened, as the suite walks. */
+function storyLogLine(cls: string, text: string): void {
+  const log = $('#story-log');
+  const line = document.createElement('div');
+  line.className = cls;
+  line.textContent = text;
+  log.appendChild(line);
+  while (log.children.length > 800 && log.firstChild) log.removeChild(log.firstChild);
+  log.scrollTop = log.scrollHeight;
+}
+
+/** The playback HUD under the panel: what plays, where it is, and how to stop it — with the
+ * whole panel in view the whole time. */
+function hudShow(id: string | null, pct?: number | string | null, status?: string, cls?: string): void {
+  const hud = $('#hud');
+  if (id === null) {
+    hud.hidden = true;
+    return;
+  }
+  hud.hidden = false;
+  if (id !== undefined && id !== '') $('#hud-id').textContent = id;
+  if (pct !== undefined && pct !== null) $('#hud-progress').style.width = typeof pct === 'number' ? pct + '%' : pct;
+  const st = $('#hud-status');
+  st.textContent = status || '';
+  st.className = cls || '';
+}
+
+/* ----------------------------------------------------------------- the drawer */
+
+/** The active tab of the drawer, as the tab buttons and the panes show it. */
+function openTab(tab: string): void {
+  for (const b of document.querySelectorAll<HTMLElement>('.tab-btn')) b.classList.toggle('active', b.dataset.tab === tab);
+  for (const t of document.querySelectorAll('.tab')) t.classList.toggle('active', t.id === 'tab-' + tab);
+}
+
+/** Whether the narrow-sheet media query is the one in force. */
+function sheetMode(): boolean {
+  return window.matchMedia('(max-width: 1000px)').matches;
+}
+
+/** Shows or hides the drawer: a side panel on a wide page (kept as the visitor left it), a
+ * sheet from the bottom on a narrow one. A story that starts closes it either way, so the
+ * panel is the whole stage while it plays. */
+function showDrawer(show: boolean): void {
+  const drawer = $('#drawer');
+  const settings = Store.settings();
+  if (sheetMode()) {
+    drawer.classList.toggle('open', show);
+  } else {
+    drawer.classList.toggle('closed', !show);
+    settings.drawer = show;
+    Store.saveSettings(settings);
+  }
+}
+
+function drawerVisible(): boolean {
+  const drawer = $('#drawer');
+  return sheetMode() ? drawer.classList.contains('open') : !drawer.classList.contains('closed');
 }
 
 const storyUI = {
   speed: (): string => $<HTMLSelectElement>('#story-speed').value,
   begin(story: Story): void {
+    $('#story-player').hidden = false;
+    $('#story-picker').hidden = true;
     $('#story-status').textContent = 'playing ' + story.id + ' · ' + story.steps.length + ' steps';
     $('#story-progress').style.width = '0%';
     $('#story-step').textContent = '';
     $('#story-result').textContent = '';
     $('#btn-stop-story').style.display = '';
     $('#btn-close-story').style.display = 'none';
+    hudShow(story.id, 0, story.steps.length + ' steps');
+    // the story plays on the panel: the drawer steps aside, and the HUD carries the progress
+    if (!suiteRun) showDrawer(false);
   },
   step(i: number, step: Story['steps'][number]): void {
     const what = step.action
@@ -505,8 +734,12 @@ const storyUI = {
       : '(check)';
     $('#story-step').textContent = `step ${i + 1}: ${what}`;
   },
-  pass(_i: number): void {},
+  pass(i: number): void {
+    storyLogLine('sl-ok', `  ✓ step ${i + 1} passed`);
+  },
   fail(i: number, step: Story['steps'][number], errors: string[]): void {
+    storyLogLine('sl-err', `  ✗ step ${i + 1} failed`);
+    for (const e of errors) storyLogLine('sl-err', '      ' + e);
     const box = $('#story-result');
     box.innerHTML = '';
     const head = document.createElement('div');
@@ -519,17 +752,21 @@ const storyUI = {
       line.textContent = '· ' + e;
       box.appendChild(line);
     }
+    hudShow($('#hud-id').textContent, $<HTMLElement>('#story-progress').style.width, `failed at step ${i + 1}`, 'err');
   },
   done(r: StoryResult): void {
     $('#btn-stop-story').style.display = 'none';
     $('#btn-close-story').style.display = '';
     if (!r.ok) {
       $('#story-status').textContent = `failed at step ${r.at + 1} of ${r.steps}`;
+      hudShow($('#hud-id').textContent, 100, `failed at step ${r.at + 1}`, 'err');
     } else if (r.stopped) {
       $('#story-status').textContent = `stopped after ${r.at} of ${r.steps} steps`;
+      hudShow($('#hud-id').textContent, 100, 'stopped', '');
     } else {
       $('#story-status').textContent = `✓ the story ran whole: ${r.steps} steps, every expectation as it says`;
       $('#story-result').innerHTML = '<div class="ok-line">Every screen matched, every answer checked — by the firmware\'s own reader of the stories, in the module. This is the real wallet replaying the acceptance suite of the firmware.</div>';
+      hudShow($('#hud-id').textContent, 100, 'ran whole', 'ok');
     }
     $('#story-progress').style.width = '100%';
   },
@@ -545,6 +782,7 @@ interface CamLoop {
   lastCode: string | null;
   raf: number;
   reset: ReturnType<typeof setTimeout> | undefined;
+  busy: boolean;
 }
 let camLoop: CamLoop | null = null;
 
@@ -558,15 +796,43 @@ function decodeFrame(data: Uint8ClampedArray, width: number, height: number): st
   }
 }
 
+/** The browser's own barcode reader, where the platform has one. */
+interface BarcodeDetectorLike {
+  detect(source: CanvasImageSource): Promise<Array<{ rawValue?: string }>>;
+}
+
+/** Reads a QR code off a canvas: the browser's own `BarcodeDetector` where it has one (the
+ * platform's reader, in hardware where the device has one), and jsQR where it has not — the
+ * same answer either way, or `null` when no code is in view. */
+let qrDetector: BarcodeDetectorLike | null = null;
+async function readQR(cv: HTMLCanvasElement): Promise<string | null> {
+  const ctor = (window as unknown as { BarcodeDetector?: new (o?: { formats?: string[] }) => BarcodeDetectorLike }).BarcodeDetector;
+  if (ctor) {
+    try {
+      qrDetector = qrDetector ?? new ctor({ formats: ['qr_code'] });
+      const found = await qrDetector.detect(cv);
+      if (found.length && found[0]?.rawValue) return found[0].rawValue;
+    } catch {
+      // a detector that refuses to build: jsQR below
+    }
+  }
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  if (!cx) return null;
+  const img = cx.getImageData(0, 0, cv.width, cv.height);
+  return decodeFrame(img.data, cv.width, cv.height);
+}
+
 /** A code the page read — the camera, a pasted line, an image — goes to the device, and the
  *  status says what became of it: taken (whole, or as a part of a code), or not, and why
- *  (#613). */
-function scanFromPage(text: string): void {
-  if (!device) return;
+ *  (#613). The camera passes the device it read for: an `await` of the frame's read sits
+ *  between the read and the scan, and a story can swap the device in it. */
+function scanFromPage(text: string, dev?: Device): void {
+  const d = dev ?? device;
+  if (!d) return;
   try {
     let taken = false;
     let said = '';
-    for (const ev of device.scan(text)) {
+    for (const ev of d.scan(text)) {
       if (ev.event !== 'ack' || ev['cmd'] !== 'qr') continue;
       taken = ev['ok'] === true;
       if (taken) {
@@ -597,30 +863,36 @@ async function camStart(): Promise<void> {
       if (!camStream) return;
       const v = $<HTMLVideoElement>('#cam');
       const cv = $<HTMLCanvasElement>('#cam-frame');
-      if (v.videoWidth && cv) {
+      if (v.videoWidth && cv && camLoop && !camLoop.busy) {
         const s = Math.min(640 / v.videoWidth, 480 / v.videoHeight, 1);
         cv.width = Math.round(v.videoWidth * s);
         cv.height = Math.round(v.videoHeight * s);
         const cx = cv.getContext('2d', { willReadFrequently: true });
         if (!cx) return;
         cx.drawImage(v, 0, 0, cv.width, cv.height);
-        const img = cx.getImageData(0, 0, cv.width, cv.height);
-        const code = decodeFrame(img.data, cv.width, cv.height);
-        if (code && camLoop) {
-          $('#cam-code').textContent = code.length > 200 ? code.slice(0, 200) + '…' : code;
-          if (device && code !== camLoop.lastCode) {
-            camLoop.lastCode = code;
-            scanFromPage(code);
-            clearTimeout(camLoop.reset);
-            camLoop.reset = setTimeout(() => {
-              if (camLoop) camLoop.lastCode = null;
-            }, 1200);
-          }
-        }
+        camLoop.busy = true; // one read at a time: a frame that arrives late is dropped
+        void readQR(cv)
+          .then((data) => {
+            if (data && camLoop) {
+              $('#cam-code').textContent = data.length > 200 ? data.slice(0, 200) + '…' : data;
+              const target = device;
+              if (target && data !== camLoop.lastCode) {
+                camLoop.lastCode = data;
+                scanFromPage(data, target); // the ack of the frame says the status, not the wish
+                clearTimeout(camLoop.reset);
+                camLoop.reset = setTimeout(() => {
+                  if (camLoop) camLoop.lastCode = null;
+                }, 1200);
+              }
+            }
+          })
+          .finally(() => {
+            if (camLoop) camLoop.busy = false;
+          });
       }
       if (camLoop) camLoop.raf = requestAnimationFrame(tick);
     };
-    camLoop = { lastCode: null, raf: 0, reset: undefined };
+    camLoop = { lastCode: null, raf: 0, reset: undefined, busy: false };
     tick();
   } catch (e) {
     $('#cam-status').textContent = 'camera unavailable here (' + (e instanceof Error ? e.message : String(e)) + ') — paste a code or use a file below';
@@ -764,8 +1036,7 @@ function wireUI(): void {
     const cx = cv.getContext('2d');
     if (!cx) return;
     cx.drawImage(img, 0, 0, cv.width, cv.height);
-    const id = cx.getImageData(0, 0, cv.width, cv.height);
-    const code = decodeFrame(id.data, cv.width, cv.height);
+    const code = await readQR(cv);
     if (code) {
       $<HTMLTextAreaElement>('#paste-box').value = code;
       scanFromPage(code);
@@ -779,7 +1050,30 @@ function wireUI(): void {
   $('#btn-stop-story').addEventListener('click', () => {
     if (storyRun) storyRun.stop = true;
   });
+  $('#btn-stop-suite').addEventListener('click', () => {
+    if (storyRun) storyRun.stop = true;
+    if (suiteRun) suiteRun.stop = true;
+  });
   $('#btn-close-story').addEventListener('click', () => closeStoryDevice());
+  $('#btn-back-list').addEventListener('click', () => {
+    if (storyRun) return; // while a story runs, its log stays
+    $('#story-player').hidden = true;
+    $('#story-picker').hidden = false;
+  });
+  $('#btn-play-all').addEventListener('click', () => {
+    if (storyRun || suiteRun) return;
+    void playAllVisible();
+  });
+
+  // the HUD of a playing story
+  $('#hud-stop').addEventListener('click', () => {
+    if (storyRun) storyRun.stop = true;
+    if (suiteRun) suiteRun.stop = true;
+  });
+  $('#hud-details').addEventListener('click', () => {
+    openTab('stories');
+    showDrawer(true);
+  });
 
   // tabs
   for (const btn of document.querySelectorAll<HTMLElement>('.tab-btn')) {
@@ -790,17 +1084,27 @@ function wireUI(): void {
     });
   }
   // drawer
-  const drawer = $('#drawer');
   for (const id of ['btn-console', 'btn-stories', 'btn-scan', 'btn-storage', 'btn-help']) {
     $('#' + id).addEventListener('click', () => {
-      drawer.classList.add('open');
-      const tab = id.replace('btn-', '');
-      for (const b of document.querySelectorAll<HTMLElement>('.tab-btn')) b.classList.toggle('active', b.dataset.tab === tab);
-      for (const t of document.querySelectorAll('.tab')) t.classList.toggle('active', t.id === 'tab-' + tab);
-      document.body.classList.toggle('drawer-forced', window.innerWidth <= 1000);
+      openTab(id.replace('btn-', ''));
+      showDrawer(true);
     });
   }
-  $('#btn-drawer-close').addEventListener('click', () => drawer.classList.remove('open'));
+  $('#btn-drawer-close').addEventListener('click', () => showDrawer(false));
+  $('#btn-drawer-toggle').addEventListener('click', () => showDrawer(!drawerVisible()));
+  // Esc closes the drawer, / finds a story
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && drawerVisible()) showDrawer(false);
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const el = document.activeElement;
+      const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT');
+      if (typing) return;
+      openTab('stories');
+      showDrawer(true);
+      $<HTMLInputElement>('#story-filter').focus();
+      e.preventDefault();
+    }
+  });
   $('#btn-copy-qr').addEventListener('click', () => {
     const codes: QrCode[] = theDevice().qrPayloads();
     if (codes.length) navigator.clipboard.writeText(codes.map((c) => c.text || c.hex).join('\n')).catch(() => {});
@@ -818,6 +1122,9 @@ function sendConsole(): void {
 function closeStoryDevice(): void {
   storyDevice?.free();
   storyDevice = null;
+  hudShow(null);
+  $('#story-player').hidden = true;
+  $('#story-picker').hidden = false;
   bootMainAgain();
 }
 
@@ -873,6 +1180,15 @@ async function main(): Promise<void> {
   showMain(d, true);
   buildStoryList();
   $('#story-filter').addEventListener('input', buildStoryList);
+  // the drawer where the visitor left it (the sheet of a narrow page starts closed)
+  if (!sheetMode() && settings.drawer === false) $('#drawer').classList.add('closed');
+  // the panel re-draws its backing store whenever the page moves it — a rotation, a drawer
+  // that opens, a window that grows — not only when the window as a whole is resized
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => device?.render()).observe($<HTMLCanvasElement>('#panel'));
+  } else {
+    window.addEventListener('resize', () => device?.render());
+  }
   setInterval(() => {
     if (device && !document.hidden) {
       try {
@@ -882,7 +1198,6 @@ async function main(): Promise<void> {
       }
     }
   }, 300);
-  window.addEventListener('resize', () => device?.render());
 }
 
 main().catch((err: unknown) => {
