@@ -8,13 +8,14 @@
 # (rust/board/rust-toolchain.toml, 1.100.1) and the C of secp256k1-sys by clang, makes the glue
 # of the page with the wasm-bindgen the lock names, runs the smoke test and the whole story
 # suite on the module under node (the deploy's own gate: a red suite publishes nothing), packs
-# the page, and deploys it with GitHub Pages. From `main`, and from the lane's branch while it
-# is open; by hand with workflow_dispatch. docs/development.md, "Build the browser module".
+# the page, and deploys it with GitHub Pages. From `main` on a push that touches what the
+# module is made of; by hand with workflow_dispatch. docs/development.md, "Build the browser
+# module".
 name: Pages · the browser module as a research page
 
 on:
   push:
-    branches: [main, wasm/emulator]
+    branches: [main]
     paths:
       - .github/workflows/pages.yml
       - rust/board/Cargo.toml

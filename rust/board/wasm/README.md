@@ -91,10 +91,12 @@ unaffected: it always has real randomness.
 - **Not in the browser module:** the Satochip smartcard slot, the USB wire transport (the
   console `{"cmd":"host"}` carrier is wired, so the USB stories pass), and the
   `--scanner=<host:port>` TCP source (the webcam, a paste or a file replace it).
-- **Overlapping rectangles.** On the Settings screen, a tap in the middle of the rect of
-  "About this device" resolves, by the model's hit-test, to a different button: a quirk of
-  the template the desktop window shows too. The page keeps the panel's real semantics; the
-  stories click by name and are unaffected. Worth an issue on the spec template.
+- **Overlapping rectangles.** Two screens of the tree draw a button over another: the
+  address of a wallet (`Settings` and `Close`, #584, whose fix is in course) and the menu of
+  the master public keys (`Export multiple accounts` over `Back`, by 30 px). A tap by
+  coordinates in the overlap can land on the other button, as a finger can on the panel; the
+  stories click by name and are unaffected. (`screen_widgets()` gives the rectangles; the
+  handover reported a third one on the settings screen that the tree no longer has.)
 - **Panics trap.** The board profile builds with `panic = "abort"`: a trapped module stops
   answering, the page says so, and Reset boots it again. No panic path was hit in the suite
   nor in interactive probing, but it is the honest failure mode.
