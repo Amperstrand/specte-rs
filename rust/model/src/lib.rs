@@ -1229,8 +1229,93 @@ fn widgets_of(
             )
         })
         .collect();
+    // The rows a text takes at a font size of the theme, in a width: its lines one under
+    // the other (a label of the legacy breaks its line at a newline), a long one broken as
+    // a page breaks its lines.
+    let rows_of = |text: &str, size: i64, width: i64| {
+        page_rows(
+            &text.split('\n').map(String::from).collect::<Vec<_>>(),
+            (width / char_px(size)).max(1) as usize,
+        )
+        .len() as i64
+    };
     let switch_on = s(colors, "success");
     let knob = s(colors, "text");
+    // the label and the hint of a control are the ones the state lists for it
+    // (`add_label(control["label"])`, `add_label(control.get("hint", ""), ...)`,
+    // src/gui/screens/settings.py:17-23); the argument of the toggle stands in only
+    // where the state lists no control at this rank
+    let control_text = |field: &str, i: usize, argued: &str| {
+        spec.states
+            .get(&snap.state)
+            .and_then(|st| st.controls.get(i))
+            .map(|control| {
+                control
+                    .get(field)
+                    .and_then(J::as_str)
+                    .map(|text| template(text, &model.vars, spec))
+                    .unwrap_or_default()
+            })
+            .unwrap_or_else(|| argued.to_string())
+    };
+    // The controls one under the other, as the legacy places them (settings.py:17-31):
+    // the label of the first where the template puts the row of the labels; the hint of
+    // a control 30 px under its label, wrapped in the width of the row and as high as the
+    // lines it takes (a label of the legacy breaks its line at the width and grows with
+    // it, common.py:132-133), with 2 px between two lines and one line without a text;
+    // the switch 10 px under the hint, as tall as the hint is;
+    // and the next control 80 px under the top of the label "OFF ... ON" the legacy
+    // centres on the switch, which stands 3 px under the top of the switch with the
+    // fonts of the theme (24 in a switch of 30 in the port; the legacy's switch is 33
+    // high and its label 4 px under its top). The template keeps no pitch: neither does
+    // the legacy. Where the column starts is the template's: the legacy's screen starts
+    // it at 91, under a page that begins at the bottom of the title, and lowers it by the
+    // height of a note: `DIV.page-of-a-prompt-nine-px-lower`
+    // and `DIV.a-note-does-not-move-the-controls`.
+    // (For each control: where its label stands from the first, and the height of its
+    // hint.)
+    let control_row = |role: &str| {
+        widgets
+            .iter()
+            .find(|w| w["repeat"].as_str() == Some("controls") && role_of(w) == role)
+            .map(box_of)
+    };
+    let first_label = control_row("control_label").map_or(100, |[_, y, _, _]| y);
+    let (hint_px, hint_width) = match control_row("control_hint") {
+        Some([_, _, ww, _]) => (style_of("hint").0, ww),
+        None => (style_of("hint").0, 440),
+    };
+    let hint_line = jint(
+        &theme["fonts"][theme["styles"]["hint"]["font"]
+            .as_str()
+            .unwrap_or("roboto_16")],
+        "line_height",
+        18,
+    );
+    // The height of the label of a hint is the legacy's: a line of its font, 18, and 2 px
+    // more between two lines (`text.line_space` of a label's style in the legacy; the
+    // theme of the port carries no such field, `DIV.label-lines-without-the-space-between`),
+    // and one line for a label with no text, which LVGL keeps as high as a line. Measured
+    // on the oracle (2026-12-30): an empty hint 18, one line 18, three lines 58.
+    const LINE_SPACE: i64 = 2;
+    let hint_height = |hint: &str| {
+        let rows = if hint.is_empty() {
+            1
+        } else {
+            rows_of(&plain_lines(hint), hint_px, hint_width).max(1)
+        };
+        rows * hint_line + (rows - 1) * LINE_SPACE
+    };
+    let places: Vec<(i64, i64)> = {
+        let mut places = Vec::with_capacity(controls.len());
+        let mut at = 0;
+        for (i, (_, text)) in controls.iter().enumerate() {
+            let hint = hint_height(&control_text("hint", i, text));
+            places.push((at, hint));
+            at += 30 + hint + 10 + 3 + 80;
+        }
+        places
+    };
     for (wi, w) in widgets
         .iter()
         .enumerate()
@@ -1244,35 +1329,19 @@ fn widgets_of(
             true,
             !controls.is_empty(),
         );
-        let [x, y, ww, h] = box_of(w);
-        let pitch = w["pitch"].as_i64().unwrap_or(0);
-        // the label and the hint of a control are the ones the state lists for it
-        // (`add_label(control["label"])`, `add_label(control.get("hint", ""), ...)`,
-        // src/gui/screens/settings.py:17-23); the argument of the toggle stands in only
-        // where the state lists no control at this rank
-        let control_text = |field: &str, i: usize, argued: &str| {
-            spec.states
-                .get(&snap.state)
-                .and_then(|st| st.controls.get(i))
-                .map(|control| {
-                    control
-                        .get(field)
-                        .and_then(J::as_str)
-                        .map(|text| template(text, &model.vars, spec))
-                        .unwrap_or_default()
-                })
-                .unwrap_or_else(|| argued.to_string())
-        };
+        let [x, _, ww, h] = box_of(w);
         for (i, (row, text)) in controls.iter().enumerate() {
-            let y = y + i as i64 * pitch;
+            let (at, hint) = places[i];
             match s(w, "type").as_str() {
                 "label" => {
-                    let field = if role_of(w) == "control_hint" {
-                        "hint"
-                    } else {
-                        "label"
-                    };
+                    let is_hint = role_of(w) == "control_hint";
+                    let field = if is_hint { "hint" } else { "label" };
                     let text = control_text(field, i, text);
+                    let (y, h) = if is_hint {
+                        (first_label + at + 30, hint)
+                    } else {
+                        (first_label + at, h)
+                    };
                     // a control without a hint makes an empty label on the legacy: nothing
                     // is drawn in the row, and the label is not repeated in it
                     if !text.is_empty() {
@@ -1284,13 +1353,13 @@ fn widgets_of(
                             h,
                             &text,
                             w["style"].as_str().unwrap_or("body"),
-                            false,
+                            is_hint,
                         )
                     }
                 }
                 "sw" => out.switches.push(SwVm {
                     x,
-                    y,
+                    y: first_label + at + 30 + hint + 10,
                     w: ww,
                     h: h.max(30),
                     on: switch_is_on(Some(row)),
@@ -1396,16 +1465,6 @@ fn widgets_of(
     // for every box of a button, whether the screen marks it optional (see how the buttons
     // of the state take the boxes, after the loop)
     let mut optional_box: Vec<bool> = Vec::new();
-    // The rows a text takes at a font size of the theme, in a width: its lines one under
-    // the other (a label of the legacy breaks its line at a newline), a long one broken as
-    // a page breaks its lines.
-    let rows_of = |text: &str, size: i64, width: i64| {
-        page_rows(
-            &text.split('\n').map(String::from).collect::<Vec<_>>(),
-            (width / char_px(size)).max(1) as usize,
-        )
-        .len() as i64
-    };
     // A title says more lines than its box holds, and grows, as the label of the legacy
     // does (lv.label keeps its width in LONG.BREAK and grows with its text,
     // common.py:131-134). The legacy lays a screen out from its title: what the template

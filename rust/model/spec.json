@@ -25993,7 +25993,6 @@
       440,
       24
      ],
-     "pitch": 140,
      "repeat": "controls",
      "role": "control_label",
      "text": "{{label}}",
@@ -26004,9 +26003,8 @@
       20,
       130,
       440,
-      36
+      18
      ],
-     "pitch": 140,
      "repeat": "controls",
      "role": "control_hint",
      "style": "hint",
@@ -26016,11 +26014,10 @@
     {
      "box": [
       190,
-      180,
+      158,
       100,
       30
      ],
-     "pitch": 140,
      "repeat": "controls",
      "role": "switch",
      "type": "sw"

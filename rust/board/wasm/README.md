@@ -31,7 +31,9 @@ a pointer interface, and the real wallet — the shape the owner chose for it on
 emulator of a research firmware, for testing only; it is not safe to use other than for
 testing. Treat every key it shows as a test key, on every network, main included. The flash
 image (PIN-protected keystore) and the card live in the browser's localStorage and IndexedDB,
-readable by anything on that origin; the entropy of a generated key is
+under keys namespaced to the page's address (#615: a sibling project page of the shared origin
+reads and writes none of them) but readable by anything on that origin; the entropy of a
+generated key is
 `crypto.getRandomValues`: fine for a demo, not a claim of hardware-grade entropy. The packed
 page (https://amperstrand.github.io/specte-rs/, deployed by `.github/workflows/pages.yml`)
 shows this warning as a modal on every load and keeps a banner up; the source of the modal is
@@ -51,7 +53,7 @@ a device that starts over boots again with what they hold, as the board does):
 | `touch(x, y, down)` | one reading of the touch controller |
 | `tap_text(label)` | a tap in the middle of the button of that text (the symbols and the whitespace of a caption do not part two captions of one name) |
 | `scan(frame)` | a frame the scanner read |
-| `poll()`, `render()` | the turn of the loop between events; the panel as RGBA, 480 by 800 |
+| `poll()`, `render()` | the turn of the loop between events; the panel as RGBA, 480 by 800, ready for an `ImageData` with no pass over the pixels in JS (the framebuffer the `!fb` line reads stays the ARGB8888 of the board) |
 | `screen_widgets()`, `qr_payloads()` | the geometry of the screen that is up (buttons, keys, codes), and what the codes say |
 | `flash_dump()`, `flash_dirty()`, `card_dump()`, `card_dirty()` | what the page persists, and whether it changed since it last saved |
 | `insert_card(size_blocks)`, `remove_card()` | a card in the slot, formatted FAT, or out of it: the device boots again |
@@ -60,7 +62,10 @@ a device that starts over boots again with what they hold, as the board does):
 
 Every call that drives the device answers an `OpResult`: the lines the device said, whether
 the panel is to be drawn again, and whether the device started over (a `quit`, a `!reset`,
-a `!wipe`), in which case the emulator booted it afresh.
+a `!wipe`), in which case the emulator booted it afresh. The commit the spec was compiled
+from is parsed once for the process, not once a device; the figures of the wallet's timings
+are kept for the life of the emulator (`TimedCrypto` takes them by `&'static`), a bounded
+few hundred bytes a device.
 
 ## Build and test
 

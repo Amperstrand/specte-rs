@@ -17,8 +17,10 @@ a card in IndexedDB that is a FAT volume); the Storage tab's confirmations and r
 module and Reset (the device boots again and still reports to the console); the webcam path
 (jsQR decodes a frame, the scan takes it, the wallet verifies the address); the page's own
 player (a story, two in a row, and back to the device the visitor had); a phone's touch;
-Firefox and WebKit (if their browsers are installed). Lines in parentheses are measured,
-not judged. Needs a Python with playwright and its browsers. Nothing of this is the gate's;
+Firefox and WebKit (if their browsers are installed); the storage of the page namespaced to its
+address (#615: the keys the page had before are moved once, another tab's change of the stored
+image is said visibly, and nothing is replaced under the visitor until they decide). Lines in
+parentheses are measured, not judged. Needs a Python with playwright and its browsers. Nothing of this is the gate's;
 the suite under node is.
 """
 import asyncio, base64, json, pathlib, sys, time
@@ -88,6 +90,28 @@ async def chip(page):
     return await page.text_content('#chip-screen')
 
 
+FLASH_KEY = "specte.store.keys.flash"          # the page's own key (#615): read from the page, never written here
+
+
+async def flash_get(page):
+    return await page.evaluate(f"localStorage.getItem({FLASH_KEY})")
+
+
+async def flash_set(page, b64):
+    await page.evaluate("([k, v]) => localStorage.setItem(k, v)", [await page.evaluate(FLASH_KEY), b64])
+
+
+async def b64_of(page, expr):
+    """A Uint8Array the page holds (EXPR answers a promise of it), as base64; chunked: the card is MiB."""
+    return await page.evaluate(
+        "(e) => eval(e).then(c => { if (!c) return null; let s = ''; for (let i = 0; i < c.length; i += 0x8000)"
+        " s += String.fromCharCode(...c.subarray(i, i + 0x8000)); return btoa(s); })", expr)
+
+
+async def unlock(page, pin='1234'):
+    await send(page, json.dumps({'cmd': 'pin', 'value': pin}))
+
+
 async def counted(page, needle):
     """How many console lines carry the text; one the page counted as repeated, by its count."""
     return await page.evaluate(
@@ -105,14 +129,31 @@ async def recover(page):
 
 
 async def play_story(page, story_id):
-    """One story in the page's own player at fast speed: how it ended and how long it took."""
+    """One story in the page's own player at fast speed: how it ended and how long it took. Since
+    #630 the player hides the list while a story's log is up: back to the list first (the story's
+    device is not closed by it)."""
     before = await page.text_content('#story-status')
+    if not await page.is_visible('#story-filter'):
+        if not await page.is_visible('#btn-back-list'):
+            await page.click('#hud-details'); await asyncio.sleep(0.3)   # the drawer stepped aside while the story played
+        await page.click('#btn-back-list'); await asyncio.sleep(0.2)
     await page.fill('#story-filter', story_id); await asyncio.sleep(0.3)
     await page.locator('.story-row').first.locator('button.play').click()
     t0 = time.monotonic()
     await page.wait_for_function("(prev) => document.querySelector('#story-status').textContent !== prev", arg=before, timeout=30000)
     await page.wait_for_function("() => /ran whole|failed|stopped|broke/.test(document.querySelector('#story-status').textContent)", timeout=240000)
     return await page.text_content('#story-status'), time.monotonic() - t0
+
+
+async def put_card_legacy(page, b64):
+    """A card where the page kept it before #615: the database without the namespace, store blobs, key card."""
+    await page.evaluate("""async (b64) => {
+        const bin = atob(b64); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        await new Promise((res, rej) => { const rq = indexedDB.open('specte-emu', 1);
+          rq.onupgradeneeded = () => rq.result.createObjectStore('blobs');
+          rq.onsuccess = () => { const db = rq.result; const tx = db.transaction('blobs', 'readwrite'); tx.objectStore('blobs').put(bytes, 'card');
+            tx.oncomplete = () => { db.close(); res(); }; tx.onerror = () => rej(tx.error); };
+          rq.onerror = () => rej(rq.error); }); }""", b64)
 
 
 async def main():
@@ -195,29 +236,85 @@ async def main():
         card = await page.evaluate("specte.store.idbGet('card').then(c => c ? {len: c.length, sig: Array.from(c.slice(510, 512))} : null)")
         say('a card inserted is a FAT volume (55 AA at 510)', card is not None and card['len'] >= 512 and card['sig'] == [0x55, 0xAA], f"{card}")
         await send(page, '!identity'); say('!identity says the card is an image', 'image' in (await log(page)))
-        flash_before = await page.evaluate("localStorage.getItem('specte.flash')")
-        say('the flash image is saved in localStorage', bool(flash_before) and len(base64.b64decode(flash_before)) == 96 * 1024)
+        flash_before = await flash_get(page)
+        say('the flash image is saved in localStorage under the key of this page', bool(flash_before) and len(base64.b64decode(flash_before)) == 96 * 1024)
+        keys = await page.evaluate("[specte.store.keys.flash, specte.store.keys.settings, specte.store.keys.db]")
+        page_dir = await page.evaluate("location.pathname.replace(/[^/]*$/, '')")   # as the page names its directory
+        say('the keys are namespaced to the address of this page, and the key of the page before #615 holds nothing',
+            keys[0] == 'specte:' + page_dir + 'flash' and keys[2] == 'specte-emu:' + page_dir
+            and await page.evaluate("localStorage.getItem('specte.flash')") is None, f'{keys} for {page_dir}')
+        say('the Storage tab names the keys of this page', 'specte:' + page_dir in (await page.text_content('#storage-keys')), await page.text_content('#storage-keys'))
+
+        # --- the keys of the page before #615 (no namespace), moved once; the card taken (#615)
+        cm, pm, _, _ = await open_page(chromium)
+        card_b64 = await b64_of(page, "specte.store.idbGet('card')")
+        await pm.add_init_script(f"localStorage.setItem('specte.flash', {json.dumps(flash_before)});"
+                                 " localStorage.setItem('specte.settings', JSON.stringify({network: 'regtest', wallet: 'real'}));")
+        await pm.reload(); await pm.wait_for_selector('#warn-modal:not(.hidden)', timeout=30000); await accept(pm)
+        t = await log(pm)
+        say('the image the page saved before #615 boots the device from the key of this page, and the old key is gone',
+            'Enter your PIN' in (await chip(pm)) and await flash_get(pm) == flash_before
+            and await pm.evaluate("localStorage.getItem('specte.flash')") is None and 'moved to the keys of this page' in t, f'{await chip(pm)} | {t[-200:]}')
+        # the card: put where the page kept it before #615 (a database without the namespace) while this page is open, then reload
+        await put_card_legacy(pm, card_b64)
+        await pm.reload(); await pm.wait_for_selector('#warn-modal:not(.hidden)', timeout=30000); await accept(pm); await asyncio.sleep(0.5)
+        moved = await b64_of(pm, "specte.store.idbGet('card')")
+        dbs = await pm.evaluate("indexedDB.databases().then(l => l.map(d => d.name))")
+        say('the card the page saved before #615 is taken into the database of this page, and the old database is gone',
+            moved == card_b64 and dbs is not None and 'specte-emu' not in dbs and keys[2] in dbs, f'{None if moved is None else len(base64.b64decode(moved))} bytes; databases {dbs}')
+        await cm.close()
+
+        # --- another tab of this page changes the stored image (#615): said, and nothing replaced under the visitor
+        await unlock(page)                   # the card above booted the device again: it asks for its PIN
+        pb = await ctx.new_page()
+        await pb.goto(URL, wait_until='load', timeout=90000); await pb.wait_for_selector('#warn-modal:not(.hidden)', timeout=30000); await accept(pb)
+        await unlock(pb)
+        say('a second tab of this page boots from the same stored image', (await chip(pb)).startswith('menu'), await chip(pb))
+        pb.on('dialog', lambda d: asyncio.ensure_future(d.accept()))
+        await pb.click('#btn-storage'); await pb.click('#btn-flash-wipe'); await asyncio.sleep(0.6)
+        await page.wait_for_selector('#stored-changed:not(.hidden)', timeout=10000)
+        say('a wipe in the other tab: this tab shows the notice, and its device is not replaced', await page.is_visible('#stored-changed')
+            and (await chip(page)).startswith('menu'), f'{await chip(page)}')
+        await send(page, '!status'); t = await log(page)
+        say('the console says the stored image was changed by another tab, and the device here still answers', 'changed by another tab' in t and 'status' in t[-800:], f'{t.count("changed by another tab")} lines; tail {t[-160:]}')
+        notice = await page.text_content('#stored-changed')
+        say('the notice says what this tab keeps and what a reload takes', all(m in notice for m in ('keeps the device', 'Reload', 'other tab')), notice)
+        await page.click('#stored-changed-keep'); await asyncio.sleep(0.2)
+        say('Keep this tab: the notice goes, the device stays', not await page.is_visible('#stored-changed') and (await chip(page)).startswith('menu'))
+        for _ in range(2):
+            await send(pb, '{"cmd":"pin","value":"9999"}')
+        await page.wait_for_selector('#stored-changed:not(.hidden)', timeout=10000)
+        say('a PIN set in the other tab: the notice comes back here', await page.is_visible('#stored-changed'))
+        await page.click('#stored-changed-reload'); await page.wait_for_selector('#warn-modal:not(.hidden)', timeout=30000); await accept(page)
+        await unlock(page, '9999')
+        say("Reload takes the other tab's image: its PIN opens the menu here", (await chip(page)).startswith('menu'), await chip(page))
+        await pb.close(); await asyncio.sleep(0.6)   # the device of this tab has saved what its unlock wrote
+        await flash_set(page, flash_before)           # the image of this visit, under the page's key, with no device of this tab live over it
+        await page.reload(); await page.wait_for_selector('#warn-modal:not(.hidden)', timeout=30000); await accept(page); await unlock(page)
+        say('back to the image of this visit: a reload boots it, its PIN opens the menu', (await chip(page)).startswith('menu'), await chip(page))
+        errs.clear()                        # the reload ended the device of this tab: nothing of it is a page error
+        await asyncio.sleep(0.6); flash_before = await flash_get(page)   # the image as it is now, its unlock written and saved
 
         # --- the Storage tab: confirmations and refusals
         page.on('dialog', lambda d: asyncio.ensure_future(d.dismiss()))
         await page.click('#btn-storage')     # the console line above put the Console tab in front
         await page.click('#btn-flash-wipe'); await asyncio.sleep(0.3)
-        say('a wipe the visitor dismisses erases nothing', await page.evaluate("localStorage.getItem('specte.flash')") == flash_before)
+        say('a wipe the visitor dismisses erases nothing', await flash_get(page) == flash_before)
         await page.click('#btn-storage'); await page.click('#btn-card-out'); await asyncio.sleep(0.3)
         card2 = await page.evaluate("specte.store.idbGet('card').then(c => c ? {len: c.length, sig: Array.from(c.slice(510, 512))} : null)")
         say('card out, dismissed: the card stays', card2 == card)
         wrong = base64.b64encode(b'\x00' * 1000).decode()
-        await page.evaluate(f"localStorage.setItem('specte.flash','{wrong}')")   # a corrupt stored image
+        await flash_set(page, wrong)        # a corrupt stored image
         await page.reload(); await page.wait_for_selector('#warn-modal:not(.hidden)', timeout=30000); await accept(page)
         t = await log(page)
-        say('a stored image of another size is refused and left as it is', 'does not replace it' in t and await page.evaluate("localStorage.getItem('specte.flash')") == wrong, t[-200:])
-        await page.evaluate(f"localStorage.setItem('specte.flash','{flash_before}')")
+        say('a stored image of another size is refused and left as it is', 'does not replace it' in t and await flash_get(page) == wrong, t[-200:])
+        await flash_set(page, flash_before)
         await page.click('#btn-reset'); await asyncio.sleep(0.5)
         say('Reset boots the saved device again: the chip says its PIN screen', 'Enter your PIN' in (await chip(page)), await chip(page))
         await page.click('#btn-storage')
         await page.set_input_files('#file-flash', {'name': 'x.bin', 'mimeType': 'application/octet-stream', 'buffer': b'\x01' * 1000})
         await asyncio.sleep(0.4); t = await log(page)
-        say('a wrong-size flash file is refused, nothing replaced', 'not a flash image' in t and await page.evaluate("localStorage.getItem('specte.flash')") == flash_before, t[-160:])
+        say('a wrong-size flash file is refused, nothing replaced', 'not a flash image' in t and await flash_get(page) == flash_before, t[-160:])
         await page.set_input_files('#file-card', {'name': 'x.img', 'mimeType': 'application/octet-stream', 'buffer': b'\x01' * 1000})
         await asyncio.sleep(0.4); t = await log(page)
         say('a wrong-size card file is refused, nothing replaced', 'not a card image' in t, t[-160:])
@@ -240,6 +337,11 @@ async def main():
             await recover(p2)
             await send(p2, '{"cmd":"click","text":"Scan QR code"}')
             say('the device opens its scan from the main menu', 'Scanning' in (await chip(p2)), await chip(p2))
+            # every status the camera tab says from here on is kept by the page itself: which status
+            # it shows when a driver looks is a matter of milliseconds (#613), and a host that carries
+            # other builds looks late
+            await p2.evaluate("window.__camStatusSeen = []; new MutationObserver(() => window.__camStatusSeen.push(document.getElementById('cam-status').textContent))"
+                              ".observe(document.getElementById('cam-status'), {childList: true})")
             await p2.click('#btn-scan'); await p2.click('#btn-cam-start')
             await p2.wait_for_function("document.getElementById('cam-code').textContent.length > 10", timeout=20000)
             code = await p2.text_content('#cam-code')
@@ -247,11 +349,9 @@ async def main():
             await p2.wait_for_function("/ack qr ok/.test(document.getElementById('console-log').textContent)", timeout=15000)
             t = await log(p2); c2 = await chip(p2)
             say('the scan took the frame, and the wallet shows the address it verified', c2.startswith('wallet_address') and 'Default' in c2, f'{c2} | {t[-160:]}')
-            # the code is still in view: 1.2 s after the scan took it, the page shows it again and the scan is over.
-            # Which of the two the status says when we look is a matter of milliseconds: watch it for a while.
-            seen = set()
-            for _ in range(30):
-                seen.add(await p2.text_content('#cam-status')); await asyncio.sleep(0.1)
+            # the code is still in view: 1.2 s after the scan took it, the page shows it again and the scan is over
+            await asyncio.sleep(1.5)
+            seen = set(await p2.evaluate('window.__camStatusSeen'))
             say('the camera status says the frame went and the code is whole, then of the next one that the device took none',
                 'a frame went to the device (the code is whole)' in seen and 'the device took no frame: no scan' in seen, ' | '.join(sorted(seen)))
             say('the webcam leg: no page error', not errs2, [e[:120] for e in errs2[:2]])
@@ -264,7 +364,9 @@ async def main():
         say('a story plays whole in the page', 'ran whole' in status, status)
         print(f'     (wallets.browse_default, 27 steps, at fast: {story_s:.1f} s in the page)')
         status, _ = await play_story(page, 'crawl.038')
-        say('a second story, without going back in between, plays whole', 'ran whole' in status, status)
+        say('a second story, the first one\'s device never closed in between, plays whole', 'ran whole' in status, status)
+        if not await page.is_visible('#btn-close-story'):
+            await page.click('#hud-details'); await asyncio.sleep(0.3)
         await page.click('#btn-close-story'); await asyncio.sleep(0.5)
         say('back to my device after two stories in a row: it is the device the visitor had', (await chip(page)) == mine, f'{await chip(page)} | was {mine}')
 

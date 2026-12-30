@@ -39,6 +39,14 @@ pub const WIDTH: usize = 480;
 pub const HEIGHT: usize = 800;
 const PIXELS: usize = WIDTH * HEIGHT * 4;
 
+/// The commit the spec was compiled from, parsed once for the process: every identity of every
+/// device says the same one, and a page that boots device after device (a suite of stories)
+/// must not parse the spec's JSON again for each of them only to read it.
+fn spec_commit() -> &'static str {
+    static COMMIT: OnceLock<String> = OnceLock::new();
+    COMMIT.get_or_init(|| Spec::load().legacy_commit.clone())
+}
+
 // ----------------------------------------------------------------- web seams
 
 /// The clock of the model: the wall clock of the browser, as `Wallclock` is the host's.
@@ -242,7 +250,14 @@ impl Sectors for RamSectors {
 /// The panel of the board: the framebuffer the renderer fills, and what `!status` and
 /// `!identity` say of the board, as the `Panel` of the window is.
 struct Panel {
+    /// The framebuffer of the board, as `!fb` reads it: ARGB8888 words, which on the web's
+    /// little-endian memory are the bytes B, G, R, A.
     pixels: Vec<u8>,
+    /// What `render` hands the page: the same pixels as the canvas takes them, R, G, B, A.
+    /// Kept between calls so a blit allocates nothing.
+    rgba: Vec<u8>,
+    /// The drawing surface of `show`, kept between screens for the same reason.
+    drawn: Vec<Rgb888>,
     boot_ms: f64,
     spec_commit: &'static str,
     wallet_stats: Option<&'static Stats>,
@@ -260,6 +275,8 @@ impl Panel {
     ) -> Panel {
         Panel {
             pixels: vec![0; PIXELS],
+            rgba: vec![0; PIXELS],
+            drawn: vec![Rgb888::BLACK; WIDTH * HEIGHT],
             boot_ms: js_sys::Date::now(),
             spec_commit,
             wallet_stats,
@@ -272,15 +289,28 @@ impl Panel {
     /// What the panel draws for the screen the session holds, as `Panel::show` of the window
     /// draws it.
     fn show(&mut self, session: &Session) {
-        let mut drawn = vec![Rgb888::BLACK; WIDTH * HEIGHT];
         let size = Size::new(WIDTH as u32, HEIGHT as u32);
-        if let Some(mut canvas) = Canvas::new(&mut drawn, size) {
+        if let Some(mut canvas) = Canvas::new(&mut self.drawn, size) {
             draw_screen(&mut canvas, session.screen());
         }
         let (pixels, _) = self.pixels.as_chunks_mut::<4>();
-        for (pixel, bytes) in drawn.iter().zip(pixels) {
+        for (pixel, bytes) in self.drawn.iter().zip(pixels) {
             *bytes = [pixel.b(), pixel.g(), pixel.r(), 255];
         }
+    }
+
+    /// `self.pixels` as the canvas takes them: R and B trade places, once, in a buffer that
+    /// stays. The framebuffer itself keeps the ARGB8888 of the board for `!fb`.
+    fn rgba_bytes(&mut self) -> Vec<u8> {
+        let (to, _) = self.rgba.as_chunks_mut::<4>();
+        let (from, _) = self.pixels.as_chunks::<4>();
+        for (to, from) in to.iter_mut().zip(from) {
+            to[0] = from[2];
+            to[1] = from[1];
+            to[2] = from[0];
+            to[3] = from[3];
+        }
+        self.rgba.clone()
     }
 
     fn keeps_of_scanner(&mut self, told: ScannerTold) {
@@ -535,11 +565,12 @@ impl Emulator {
         };
         let storage: &'static str = if card.is_some() { "image" } else { "absent" };
         let keystore: &'static str = if flash.is_some() { "flash" } else { "absent" };
-        // the stats of the wallet live as long as the emulator: leaked once here, not per boot
+        // the stats of the wallet live as long as the emulator: TimedCrypto takes them by
+        // `&'static` (the model holds the wallet, the board reads the figures), so they are
+        // leaked once per emulator and never freed — a bounded few hundred bytes a device,
+        // the price of the device's own signature, kept small and said here.
         let stats: Option<&'static Stats> = wallet_real.then(|| &*Box::leak(Box::default()));
-        // the commit the spec was compiled from, said once by every identity
-        let spec_commit: &'static str =
-            Box::leak(Spec::load().legacy_commit.clone().into_boxed_str());
+        let spec_commit: &'static str = spec_commit();
         let mut emulator = Emulator {
             session: None,
             pointer: Pointer::new(MOVE_PX),
@@ -700,11 +731,13 @@ impl Emulator {
     }
 
     /// Draws the screen the device holds into the framebuffer of the panel, and hands the
-    /// bytes to the JS side: RGBA, one byte a channel, 480 by 800 pixels.
+    /// bytes to the JS side: RGBA, one byte a channel, 480 by 800 pixels, ready for an
+    /// `ImageData` without another pass on the JS side (the framebuffer the `!fb` line reads
+    /// stays the ARGB8888 of the board).
     pub fn render(&mut self) -> Vec<u8> {
         let session = self.session.as_ref().expect("a booted device");
         self.panel.show(session);
-        self.panel.pixels.clone()
+        self.panel.rgba_bytes()
     }
 
     /// The bytes of the keystore at rest, as the chip's flash holds them.

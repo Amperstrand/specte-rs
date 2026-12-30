@@ -27,12 +27,12 @@ refuses an older compiler before it reads the code. The tools and the tests of t
 | `bwrap` (or docker) | the image of the firmware, built the same way on every host |
 
 The legacy tree is read, never changed: `SPECTER_LEGACY_ROOT` names a checkout of
-specter-diy at the commit the spec names (`/root/src/specter-diy` on the lab host).
+specter-diy at the commit the spec names (`$HOME/src/specter-diy` on the lab host).
 
 ## A target directory of your own
 
 On the lab host `~/.cargo/config.toml` points every cargo build at one shared directory,
-`/root/.cargo-target`. **A lane never builds there.** In every shell that runs cargo, or a
+`$HOME/.cargo-target`. **A lane never builds there.** In every shell that runs cargo, or a
 tool that runs it for you (`journey.py`, `loopback_console.py`, the `test_*.py` of the
 board), set:
 
@@ -48,7 +48,7 @@ registry. A `heavy` inside a heavy job does not queue again.
 
 The tests of the tools are files of `unittest` that run alone, `.venv/bin/python <file>`; the
 gate runs the fast ones as its last step, with `SPECTE_LOOPBACK` naming the loopback it built,
-and the nightly the slow ones (`docs/verification.md`, step 17).
+and the nightly the slow ones (`docs/verification.md`, step 18).
 
 ```
 cd rust       && heavy cargo test --locked --offline
@@ -237,8 +237,10 @@ by coordinate taps, the console protocol, persistence across a reload, the Stora
 confirmations and refusals, an induced crash of the module and Reset, the webcam through
 chromium's fake camera (a Y4M as the second argument; the full chromium, `channel="chromium"`,
 which the headless shell is not), a story and two in a row in the page's own player, a phone's
-touch, and Firefox where it is installed — `ok` or `FAIL` a line, the timings in parentheses; it
-reads the page's handle, `window.specte`.
+touch, and Firefox where it is installed; the keys of the page namespaced to its address and the
+keys of the page before moved once; another tab of the page changing the stored image, said and
+nothing replaced (#615) — `ok` or `FAIL` a line, the timings in parentheses; it reads the page's
+handle, `window.specte`.
 What it found on 2026-12-30 and what became of it: `docs/research/experiments/2026-12-30-browser-module-live.md`.
 
 ## The tools over a console
