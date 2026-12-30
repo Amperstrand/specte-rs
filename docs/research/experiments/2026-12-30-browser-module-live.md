@@ -211,3 +211,63 @@ asks), none for the TCP source (the webcam is the browser's shape of a camera).
   too, by accident of the stale chip; it is a real check only since #613.
 - A pan of the page under a slow network and a cold cache was not taken: the 7.8 MB of the page
   are one file, and the first screen waits for all of it (the wasm is inlined as base64).
+
+## 8. The WebKit leg in a job VM on the HP (2026-12-30, #627)
+
+Written 2026-12-30, 10:59Z to 11:14Z, by the lane `specte-rs-lift` (ops #653), on the owner's
+decision of #627: *"test and fix it autonomously on the HP — in a disposable job VM on hp-tg01
+(the agent-dev profile, the session runner's door), where the libraries can be installed without a
+word, and the page reached over https."* An addition to this report, dated; sections 1 to 7 say what
+was true at the commits they name and are not rewritten. The driver is `tools/wasm-emulator/verify_live.py`
+at `c5268fa` (the branch of #627: the option `--engine=webkit` is its change), run by
+`tools/wasm-emulator/webkit_on_hp.sh`; the page is the live page, deployed from `main` `fb4871b`
+(#633, 2026-12-30).
+
+**Where it ran.** Not on a workstation: a job VM of the session host's factory
+(`kali-live-headless` `tools/ci-jobvm.sh`, the `shell` mode — one VM, a copy of a checkout in, the
+egress proxy of a job, the VM's layer in memory and gone with it). The VM user has no sudo there, as
+in a job, so the libraries are an image's: a layer on the factory's core image, `specte-webkit`, built
+by the script in a build VM (154 s, cold, once) with pip, the 56 packages of Playwright's own
+`install-deps webkit` for `debian13-x64` plus its 8 fonts (read from the bundle of playwright 1.66.1,
+`coreBundle.js`), and nothing else: a build VM reaches `deb.debian.org` alone, and the list the host
+installed for builds has no PyPI (the first build, which pip-installed in the build VM, was refused:
+`DENY pypi.org:443 not on the allowlist`). In the VM, as its user, the script installs playwright 1.66.1
+from PyPI and WebKit 27.2 (`webkit-debian-13.zip`, 103.9 MiB) from `cdn.playwright.dev`, through the
+run's own allowlist (the tree's default plus `github.io` and Playwright's two download hosts); the
+factory's default list and its store are not touched, and the VM has no token and imports nothing.
+The VM: Debian 13 (trixie), Linux 6.12.118, 4 vCPU, 3921 MiB.
+
+**The WebKit column.** The leg of the engine as the driver writes it (`ok`/`FAIL`, verbatim):
+
+```
+ok   webkit: boots, recovers the vector, fingerprint 73c5da0a
+ok   webkit: no page error
+     (webkit: load 1.2 s, boot 0.9 s, recovered in 4.2 s)
+
+2 ok, 0 failed
+```
+
+So, beside chromium and Firefox of section 2: on WebKit the page loads over https, the warning is
+accepted, the device boots, the public vector is recovered by the console, the fingerprint is the
+documented one, and no error reaches the console of the page. No defect was found in the leg.
+
+**Timings.** Cold, from the script's first line to the end of the leg with the image to build: the
+image 154 s (the build VM's boot, apt over the proxy, the capture, and the tool's own `image verify`),
+then the warm part below; warm, the image in the store: **37 s** wall, of which the VM's wall is 32 s
+(boot 6.5 s of the guest's uptime; the leg 23 s in the VM: pip 7 s, the download of WebKit 10 s, the
+leg itself 4.2 s to recover). In the VM, per the driver's lines: load 1.2 s, boot 0.9 s.
+
+**What was not done.**
+
+- The leg of WebKit is the engine's leg alone (two checks): the warning, the boot, the recovery, the
+  fingerprint, the page's errors. The fifty checks of the whole visit — the PIN by taps, the console
+  protocol, persistence, the Storage tab, the player, the two tabs — ran on chromium and Firefox
+  (section 2), not on WebKit: the driver's whole visit begins with chromium's launch. Giving WebKit
+  the whole visit is the driver's next change, not this one.
+- The webcam path is chromium's fake camera and the phone leg chromium's emulation: neither has a
+  WebKit form in the driver.
+- One run on the live page at `fb4871b`; not a second run for a repeat, not the packed page of a branch.
+- The layer was built once; a Playwright of another version may name other packages (`playwright
+  install-deps webkit --dry-run` prints its list), and the image says which version it was made for.
+- Firefox was not run in the VM: the image has no Firefox libraries, and the sweep of the driver
+  skips it there.
