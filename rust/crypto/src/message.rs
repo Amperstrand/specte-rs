@@ -438,14 +438,16 @@ mod tests {
     /// U+10FFFF is text there, and stands between the rules. Measured on the oracle on
     /// 2026-12-29 (`bin/micropython_unix`): `ed a0 80` gives one character, U+D800; `c0 80`
     /// gives U+0000; `f4 90 80 80` gives U+110000. The port keeps the check of the standard:
-    /// the person sees the bytes, never a decoding the standard forbids. A divergence on
-    /// purpose, recorded in the ledger (`message-not-strict-utf8`, #581). (`base64:7YCg`,
+    /// the person sees the bytes, never a decoding the standard forbids. A divergence
+    /// recorded as an open decision (`message-not-strict-utf8`, #581). (`base64:7YCg`,
     /// the vector #581 named for the surrogate, is `ed 80 a0`: a character of Hangul, text
     /// on both.) The whole class, measured on the oracle by the reader of #604
     /// (2026-12-30), in three tables: what the legacy takes as text and the port as hex;
-    /// what both take as hex; what both take as text. The port is held to its three rows
-    /// of the first table and to every row of the other two, so that a mirror of the loose
-    /// check, or a stricter check than the standard's, is seen.
+    /// what both take as hex; what both take as text. The port is held to every row of the
+    /// three tables: a mirror of the loose check is seen, and the kinds of a stricter check
+    /// that the third table holds (U+FFFE and U+FFFF, a NUL, the empty message, a leading
+    /// and a trailing space, a tab, DEL, U+FEFF). A check stricter in another way (a
+    /// control character, a length limit) is held by no test of the crate.
     #[test]
     fn a_message_the_loose_check_of_the_legacy_lets_pass_is_hex_here() {
         // the lead bytes 0xc0 to 0xf7 with their continuation bytes: an overlong form, a
@@ -468,7 +470,8 @@ mod tests {
             );
         }
         // a lead byte 0xf8 or more, a truncated sequence, a stray continuation byte, a
-        // byte that is no lead: hex on the legacy too
+        // byte that is no lead, a lead byte followed by one that is no continuation
+        // (`c0 41`): hex on the legacy too
         for (request, hex) in [
             ("m/0/1 base64:+IiAgIA=", "f888808080"),
             ("m/0/1 base64:/oSAgIA=", "fe84808080"),
@@ -487,7 +490,9 @@ mod tests {
         }
         // text on both: the last character of the plane, the two the standard leaves out
         // of characters but admits of encodings, a NUL, the empty message, an emoji, the
-        // ends of the surrogate range, the character the issue named
+        // ends of the surrogate range, the character the issue named, the smallest lead the
+        // standard admits (U+00BF, `c2 bf`, against the overlong `c1 bf` of the first
+        // table), a space before and after, a tab, DEL, U+FEFF
         let framed = |text: &str| format!("Message:\n\n{RULE}\n{text}\n{RULE}");
         for (request, text) in [
             ("m/0/1 base64:7YCg", "\u{D020}"),
@@ -501,6 +506,11 @@ mod tests {
             ("m/0/1 base64:7Z+/", "\u{D7FF}"),
             ("m/0/1 base64:7oCA", "\u{E000}"),
             ("m/0/1 base64:wr8=", "\u{BF}"),
+            ("m/0/1 base64:IGE=", " a"),
+            ("m/0/1 base64:YSA=", "a "),
+            ("m/0/1 base64:CQ==", "\t"),
+            ("m/0/1 base64:fw==", "\u{7F}"),
+            ("m/0/1 base64:77u/", "\u{FEFF}"),
         ] {
             assert_eq!(
                 show(None, request).map(|shown| shown.message),

@@ -122,8 +122,8 @@ address as `format_addr` groups it, a request as MicroPython prints its bytes.
   whatever the name it is given; its check is the loose `utf8_check`, so an overlong
   form, a surrogate or a code point above U+10FFFF is text there, and hex here: a
   divergence recorded as an open decision, `DIV.message-not-strict-utf8` in
-  `port/ledger.json`). The
-  wallet reads the request before the screen opens; a request it cannot read gets no
+  `port/ledger.json`). The wallet reads the request before the screen opens; a request it
+  cannot read gets no
   screen. The device needs no key to show a request that
   names its path with `m`, as the legacy does; a path behind a fingerprint on a device
   without a key is refused with `Device is locked` (the legacy cannot be asked anything

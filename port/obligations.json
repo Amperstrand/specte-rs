@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py#find=SIGNED-PSBT-PLACEHOLDER",
  "counts": {
-  "not_waived": 378,
-  "open": 368,
+  "not_waived": 379,
+  "open": 369,
   "in_course": 10,
   "waived": 0,
   "by_category": {
@@ -61,8 +61,8 @@
     "waived": 0
    },
    "divergence": {
-    "total": 39,
-    "open": 39,
+    "total": 40,
+    "open": 40,
     "in_course": 0,
     "waived": 0
    }
@@ -3009,18 +3009,32 @@
    "n": 149
   },
   {
-   "title": "The prompt of a message signature shows a message its bytes decode to as text between two rules, or `Hex message:` with their hex when they do not. What counts as a decoding differs. The MicroPython of the legacy checks UTF-8 with `utf8_check` (f469-disco/micropython/py/unicode.c:177-202), and `decode(\"ascii\")` asks for no other check (py/objstr.c:156-168): any lead byte from 0xc0 to 0xf7 followed by the right count of continuation bytes passes, so an overlong form (`c0 80`), a surrogate (`ed a0 80`) or a code point above U+10FFFF (`f4 90 80 80`) is text on the device and stands between the rules. Measured on the oracle on 2026-12-29 (`bin/micropython_unix`): the three give U+0000, U+D800 and U+110000. The port asks `core::str::from_utf8` in `message::show` (rust/crypto/src/message.rs), the check of the standard: the three are `Hex message:` with their hex. The port has checked so since `119dd53b` (2026-12-08); #573 kept the choice and wrote it down in rust/crypto/README.md; no row recorded the choice until #581 asked for one (landed under D-27).",
+   "title": "The prompt of a message signature shows a message its bytes decode to as text between two rules, or `Hex message:` with their hex when they do not. What counts as a decoding differs. The MicroPython of the legacy checks UTF-8 with `utf8_check` (f469-disco/micropython/py/unicode.c:177-202), and `decode(\"ascii\")` asks for no other check (py/objstr.c:156-168): any lead byte from 0xc0 to 0xf7 followed by the right count of continuation bytes passes, so an overlong form (`c0 80`), a surrogate (`ed a0 80`) or a code point above U+10FFFF (`f4 90 80 80`) is text on the device and stands between the rules. Measured on the oracle on 2026-12-29 (`bin/micropython_unix`): the three give U+0000, U+D800 and U+110000. The port asks `core::str::from_utf8` in `message::show` (rust/crypto/src/message.rs), the check of the standard: the three are `Hex message:` with their hex. The port has checked so since `119dd53b` (2026-12-08); #573 kept the choice, wrote it down in rust/crypto/README and landed under D-27; no row recorded it until #581 asked for one.md; no row recorded the choice until #581 asked for one (landed under D-27).",
    "closes": [
     "DIV.message-not-strict-utf8"
    ],
    "why": "between the loose `utf8_check` of the legacy: an overlong form, a surrogate or a code point above U+10FFFF is text on the device and the strict check of the port (`core::str::from_utf8`): the three are shown as hex",
    "acceptance": "The owner's word, or the coordinator's under it (the DECISIONS issue, Amperstrand/amperstrand-ops#291, where the item is proposed as D-86): (a) the strict check is kept, because the person sees the bytes and never a decoding the standard forbids, and nothing that a font shows as a blank or a replacement stands between the rules of a message to sign; or (b) `show` mirrors `utf8_check`, and the test cited here is replaced by one that says so. The row closes with that word, or with that change.",
    "verification": "as the entry says",
-   "tier": "A, D",
+   "tier": "A",
    "executors": [],
    "claimed": "",
    "kind": "divergence",
    "n": 150
+  },
+  {
+   "title": "How the base64 of a message is read. The legacy decodes it with `ubinascii.a2b_base64` (src/apps/signmessage/signmessage.py:57), which drops what is outside its alphabet and a surplus of padding: `base64:YQBi!`, `base64:YQBi==`, `base64:YQBi===` and `base64:YQ Bi===` give the message `61 00 62`, shown as text between the rules, and `base64:====` the empty message. The port's `read` (rust/crypto/src/message.rs, the base64 arm) refuses each with `error: Invalid message encoding!`. Where `a2b_base64` raises `ValueError: incorrect padding` (`base64:YQ`, `base64:YQ=`, `base64:-_-y`, `base64:=YQ`, `base64:YQBi=A`), outside the app's `try`, the legacy re-raises it (src/specter.py:716-722) and the port answers the same error. Measured on the oracle by the second reader of #604 (2026-12-30): 24 requests, 11 differ, the rest equal.",
+   "closes": [
+    "DIV.message-base64-lenient-on-the-legacy"
+   ],
+   "why": "between the legacy: `a2b_base64` drops what is outside its alphabet and a surplus of padding; four spellings of one message and `base64:====` are a message and the port: `error: Invalid message encoding!` for each",
+   "acceptance": "The port reads the base64 of a message as the legacy's `a2b_base64` does, with a test for each leniency measured on the oracle; or the owner accepts the stricter reading under D11, and the row closes as a decision with his word.",
+   "verification": "as the entry says",
+   "tier": "",
+   "executors": [],
+   "claimed": "",
+   "kind": "divergence",
+   "n": 151
   },
   {
    "title": "Eight items of the menus carry `enabled_when` (`spec/menus.json`: `wallet.export` \"Save to SD card\"; `storage.smartcard` \"Save key to the card\", \"Load key from the card\", \"Delete key from the card\", \"Use a different card\", \"Get card info\"; `storage.media` \"Internal flash\", \"SD card\"). The legacy draws such an item inactive, with no callback (`src/gui/screens/menu.py:28-35`; `(2, \"Save to SD card\", platform.sdcard.is_present)`, `src/apps/wallets/wallet.py:75`). The model deserializes the word (`MenuItem.enabled_when`, rust/model/src/compiled_spec.rs) and reads it nowhere: `menu_items` filters on `when` alone (rust/model/src/menus.rs) and `widgets_of` pushes the box of an item with `enabled: true` (rust/model/src/lib.rs). Measured on the head of specte-rs #605 by its reader (2026-12-30): on `wallet.export` with `sd_present` false the item \"Save to SD card\" is `enabled: true`.",
@@ -3034,7 +3048,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 151
+   "n": 152
   },
   {
    "title": "The look of a box that cannot be pressed. The legacy's inactive button is the night theme's `btn_ina` (`lv_theme_night.c:142-146`; the legacy overrides `rel` and `pr` only, src/gui/common.py:45-55): a body `rgb(45,48,51)` opaque, a glyph `rgb(170,170,170)` opaque, a border of 1 px `rgb(17,17,17)` at opa 178, a radius of 6, no shadow (measured on the oracle by the reader of specte-rs #605, 2026-12-30). The port draws the box of `#506072` at alpha 127 over the ground `#192432` (`#344252`), its glyph `#eeeeee` at alpha 127 (`#9198a0`), a radius of 10 (rust/board/render/src/draw.rs, `button`: the panel and the text at alpha 127 where the box is not enabled).",
@@ -3048,7 +3062,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 152
+   "n": 153
   },
   {
    "title": "A button of the legacy whose text is an LVGL symbol followed by words keeps its symbol: the Settings button of a wallet is `lv.SYMBOL.SETTINGS + \" Settings\"` (src/apps/wallets/screens.py:62-64). The port draws the words alone: `plain` drops every private-use glyph (rust/model/src/text.rs:12-15, `without_markup`), and the standard Unicode of a symbol is drawn only where the symbol is the whole text of a button (`layout.symbol_glyphs` of spec/theme.json, read in rust/model/src/lib.rs). The difference is the missing glyph; no tap differs. It was on the tree before the two arrows were drawn (specte-rs #584) and is recorded with the read of that change.",
@@ -3062,7 +3076,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 153
+   "n": 154
   },
   {
    "title": "The menu of the legacy is a page that scrolls: its rows stand in an `lv.page` that begins under the note (`y += self.note.get_height()`, src/gui/screens/menu.py:14-17), ends 20 px above a Back button that is pinned (`set_height(h - 100)`, menu.py:52-54; the button at 700, src/gui/common.py:140) and cuts what runs past it; a row below the fold is reached by a slide of the finger. The port draws the rows of a menu from 60 whatever the note, with no page that moves, and cuts a row at the bottom of the page: `Export multiple accounts` on `xpubs.menu`, `Liquid Regtest` on `settings.network` and `About this device` on `settings` are drawn 20, 20 and 15 px tall, their words inside what is left of them, and a tap there takes the row; a row that begins below the page draws nothing and is reached by no tap (`widgets_of`, rust/model/src/lib.rs). Before specte-rs #608 these three rows were drawn 70 px tall under the Back button. Nothing is drawn under a Back button since; what stays is the scroll, and the 18 px the legacy's rows move down under a note.",
@@ -3076,7 +3090,7 @@
    "executors": [],
    "claimed": "",
    "kind": "divergence",
-   "n": 154
+   "n": 155
   }
  ],
  "journeys": [
@@ -18404,9 +18418,9 @@
   {
    "id": "DIV.message-not-strict-utf8",
    "category": "divergence",
-   "title": "The prompt of a message signature shows a message its bytes decode to as text between two rules, or `Hex message:` with their hex when they do not. What counts as a decoding differs. The MicroPython of the legacy checks UTF-8 with `utf8_check` (f469-disco/micropython/py/unicode.c:177-202), and `decode(\"ascii\")` asks for no other check (py/objstr.c:156-168): any lead byte from 0xc0 to 0xf7 followed by the right count of continuation bytes passes, so an overlong form (`c0 80`), a surrogate (`ed a0 80`) or a code point above U+10FFFF (`f4 90 80 80`) is text on the device and stands between the rules. Measured on the oracle on 2026-12-29 (`bin/micropython_unix`): the three give U+0000, U+D800 and U+110000. The port asks `core::str::from_utf8` in `message::show` (rust/crypto/src/message.rs), the check of the standard: the three are `Hex message:` with their hex. The port has checked so since `119dd53b` (2026-12-08); #573 kept the choice and wrote it down in rust/crypto/README.md; no row recorded the choice until #581 asked for one (landed under D-27).",
+   "title": "The prompt of a message signature shows a message its bytes decode to as text between two rules, or `Hex message:` with their hex when they do not. What counts as a decoding differs. The MicroPython of the legacy checks UTF-8 with `utf8_check` (f469-disco/micropython/py/unicode.c:177-202), and `decode(\"ascii\")` asks for no other check (py/objstr.c:156-168): any lead byte from 0xc0 to 0xf7 followed by the right count of continuation bytes passes, so an overlong form (`c0 80`), a surrogate (`ed a0 80`) or a code point above U+10FFFF (`f4 90 80 80`) is text on the device and stands between the rules. Measured on the oracle on 2026-12-29 (`bin/micropython_unix`): the three give U+0000, U+D800 and U+110000. The port asks `core::str::from_utf8` in `message::show` (rust/crypto/src/message.rs), the check of the standard: the three are `Hex message:` with their hex. The port has checked so since `119dd53b` (2026-12-08); #573 kept the choice, wrote it down in rust/crypto/README and landed under D-27; no row recorded it until #581 asked for one.md; no row recorded the choice until #581 asked for one (landed under D-27).",
    "status": "open",
-   "tier": "A, D",
+   "tier": "A",
    "executors": [],
    "acceptance": "The owner's word, or the coordinator's under it (the DECISIONS issue, Amperstrand/amperstrand-ops#291, where the item is proposed as D-86): (a) the strict check is kept, because the person sees the bytes and never a decoding the standard forbids, and nothing that a font shows as a blank or a replacement stands between the rules of a message to sign; or (b) `show` mirrors `utf8_check`, and the test cited here is replaced by one that says so. The row closes with that word, or with that change.",
    "verification": "as the entry says",
@@ -18422,8 +18436,34 @@
     "the strict check of the port (`core::str::from_utf8`): the three are shown as hex"
    ],
    "issue": "#581",
-   "about": [],
+   "about": [
+    "LEGACY.apps.signmessage.signmessage.MessageApp",
+    "STANDIN.host.signmessage"
+   ],
    "why": "between the loose `utf8_check` of the legacy: an overlong form, a surrogate or a code point above U+10FFFF is text on the device and the strict check of the port (`core::str::from_utf8`): the three are shown as hex"
+  },
+  {
+   "id": "DIV.message-base64-lenient-on-the-legacy",
+   "category": "divergence",
+   "title": "How the base64 of a message is read. The legacy decodes it with `ubinascii.a2b_base64` (src/apps/signmessage/signmessage.py:57), which drops what is outside its alphabet and a surplus of padding: `base64:YQBi!`, `base64:YQBi==`, `base64:YQBi===` and `base64:YQ Bi===` give the message `61 00 62`, shown as text between the rules, and `base64:====` the empty message. The port's `read` (rust/crypto/src/message.rs, the base64 arm) refuses each with `error: Invalid message encoding!`. Where `a2b_base64` raises `ValueError: incorrect padding` (`base64:YQ`, `base64:YQ=`, `base64:-_-y`, `base64:=YQ`, `base64:YQBi=A`), outside the app's `try`, the legacy re-raises it (src/specter.py:716-722) and the port answers the same error. Measured on the oracle by the second reader of #604 (2026-12-30): 24 requests, 11 differ, the rest equal.",
+   "status": "open",
+   "tier": "",
+   "executors": [],
+   "acceptance": "The port reads the base64 of a message as the legacy's `a2b_base64` does, with a test for each leniency measured on the oracle; or the owner accepts the stricter reading under D11, and the row closes as a decision with his word.",
+   "verification": "as the entry says",
+   "dependencies": [],
+   "source": "an open finding or decision of the research registry",
+   "evidence": [
+    "issue #641"
+   ],
+   "kind": "finding",
+   "between": [
+    "the legacy: `a2b_base64` drops what is outside its alphabet and a surplus of padding; four spellings of one message and `base64:====` are a message",
+    "the port: `error: Invalid message encoding!` for each"
+   ],
+   "issue": "#641",
+   "about": [],
+   "why": "between the legacy: `a2b_base64` drops what is outside its alphabet and a surplus of padding; four spellings of one message and `base64:====` are a message and the port: `error: Invalid message encoding!` for each"
   },
   {
    "id": "DIV.menu-item-enabled-when-not-read",
@@ -33174,7 +33214,7 @@
   },
   {
    "id": "message-not-strict-utf8",
-   "what": "The prompt of a message signature shows a message its bytes decode to as text between two rules, or `Hex message:` with their hex when they do not. What counts as a decoding differs. The MicroPython of the legacy checks UTF-8 with `utf8_check` (f469-disco/micropython/py/unicode.c:177-202), and `decode(\"ascii\")` asks for no other check (py/objstr.c:156-168): any lead byte from 0xc0 to 0xf7 followed by the right count of continuation bytes passes, so an overlong form (`c0 80`), a surrogate (`ed a0 80`) or a code point above U+10FFFF (`f4 90 80 80`) is text on the device and stands between the rules. Measured on the oracle on 2026-12-29 (`bin/micropython_unix`): the three give U+0000, U+D800 and U+110000. The port asks `core::str::from_utf8` in `message::show` (rust/crypto/src/message.rs), the check of the standard: the three are `Hex message:` with their hex. The port has checked so since `119dd53b` (2026-12-08); #573 kept the choice and wrote it down in rust/crypto/README.md; no row recorded the choice until #581 asked for one (landed under D-27).",
+   "what": "The prompt of a message signature shows a message its bytes decode to as text between two rules, or `Hex message:` with their hex when they do not. What counts as a decoding differs. The MicroPython of the legacy checks UTF-8 with `utf8_check` (f469-disco/micropython/py/unicode.c:177-202), and `decode(\"ascii\")` asks for no other check (py/objstr.c:156-168): any lead byte from 0xc0 to 0xf7 followed by the right count of continuation bytes passes, so an overlong form (`c0 80`), a surrogate (`ed a0 80`) or a code point above U+10FFFF (`f4 90 80 80`) is text on the device and stands between the rules. Measured on the oracle on 2026-12-29 (`bin/micropython_unix`): the three give U+0000, U+D800 and U+110000. The port asks `core::str::from_utf8` in `message::show` (rust/crypto/src/message.rs), the check of the standard: the three are `Hex message:` with their hex. The port has checked so since `119dd53b` (2026-12-08); #573 kept the choice, wrote it down in rust/crypto/README and landed under D-27; no row recorded it until #581 asked for one.md; no row recorded the choice until #581 asked for one (landed under D-27).",
    "between": [
     "the loose `utf8_check` of the legacy: an overlong form, a surrogate or a code point above U+10FFFF is text on the device",
     "the strict check of the port (`core::str::from_utf8`): the three are shown as hex"
@@ -33188,8 +33228,29 @@
     "rust/crypto/README.md#find=its check is the loose `utf8_check`"
    ],
    "issue": "#581",
+   "about": [
+    "LEGACY.apps.signmessage.signmessage.MessageApp",
+    "STANDIN.host.signmessage"
+   ],
+   "tier": "A"
+  },
+  {
+   "id": "message-base64-lenient-on-the-legacy",
+   "what": "How the base64 of a message is read. The legacy decodes it with `ubinascii.a2b_base64` (src/apps/signmessage/signmessage.py:57), which drops what is outside its alphabet and a surplus of padding: `base64:YQBi!`, `base64:YQBi==`, `base64:YQBi===` and `base64:YQ Bi===` give the message `61 00 62`, shown as text between the rules, and `base64:====` the empty message. The port's `read` (rust/crypto/src/message.rs, the base64 arm) refuses each with `error: Invalid message encoding!`. Where `a2b_base64` raises `ValueError: incorrect padding` (`base64:YQ`, `base64:YQ=`, `base64:-_-y`, `base64:=YQ`, `base64:YQBi=A`), outside the app's `try`, the legacy re-raises it (src/specter.py:716-722) and the port answers the same error. Measured on the oracle by the second reader of #604 (2026-12-30): 24 requests, 11 differ, the rest equal.",
+   "between": [
+    "the legacy: `a2b_base64` drops what is outside its alphabet and a surplus of padding; four spellings of one message and `base64:====` are a message",
+    "the port: `error: Invalid message encoding!` for each"
+   ],
+   "status": "open",
+   "registry": "",
+   "kind": "finding",
+   "closes_when": "The port reads the base64 of a message as the legacy's `a2b_base64` does, with a test for each leniency measured on the oracle; or the owner accepts the stricter reading under D11, and the row closes as a decision with his word.",
+   "evidence": [
+    "issue #641"
+   ],
+   "issue": "#641",
    "about": [],
-   "tier": "A, D"
+   "tier": ""
   },
   {
    "id": "keyless-answer",
