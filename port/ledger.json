@@ -1738,6 +1738,27 @@
       "tier": ""
     },
     {
+      "id": "label-lines-without-the-space-between",
+      "what": "A label of more lines than one. The legacy's LVGL label keeps its lines `line_height` apart and 2 px more between them (`line_space` of LVGL 6), and its mono font of 22 is 25 px a line: the message of a wallet address is 52 px high in two lines and 79 in three, and the warning under it stands at 545 and at 572, its two lines in the font of 16 ending at 610, the top of the button of Settings (read by the independent reader of #601 on the legacy's simulator, 2026-12-29; no record of it is in the tree). The port's label is as high as its lines times the line height of the theme (24 px for the mono font of 22, 18 for 16), with nothing between the lines, and a row that follows a label stands by that height: 48 and 72, the warning at 541 and at 565.",
+      "between": [
+        "the legacy: n x 25 + (n - 1) x 2 px for a label in the mono font of 22, 18 + 20 x (n - 1) in 16",
+        "the port: n x the line height of the theme (24 for the mono font of 22, 18 for 16), nothing between the lines"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The theme carries the line metrics of the legacy (the height of a line and the space between the lines, a font each), and a label and what follows it stand by them; or the owner accepts the metrics of the theme under D11, and the row closes as a decision with his word.",
+      "evidence": [
+        {
+          "file": "rust/model/src/tests/wallet_address_line.rs",
+          "test": "the_warning_stands_under_the_address_by_the_height_the_address_takes"
+        }
+      ],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    },
+    {
       "id": "smartcard-hexid-form",
       "what": "Until #276 the fingerprint of a smartcard (`hexid`) hashed the 65-byte uncompressed public key as the card answers it (`rust/board/tools/card_record.py`, `J3R180_HEXID` in `rust/model/src/smartcard.rs`: `bca4e01f` for the J3R180 transcript of 2026-12-10). The legacy hashes the 64 bytes kept by `secp256k1.ec_pubkey_parse` (x then y, each little-endian; `src/keystore/javacard/applets/securechannel.py:57`, `src/keystore/memorycard.py:356-358`), which gives `016149f8` for that card.",
       "between": [

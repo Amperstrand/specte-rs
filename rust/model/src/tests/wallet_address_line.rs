@@ -123,7 +123,9 @@ fn the_warning_stands_under_the_address_by_the_height_the_address_takes() {
     // high as its lines (add_label sets its width alone, src/gui/common.py:131-134)
     let model = on_the_wallet_beyond_the_gap(A0);
     let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
-    // two lines: the address fills its box of 48, the warning 15 px under it
+    // two lines: the address fills its box of 48, the warning 15 px under it. The places
+    // are the theme's, 24 px a line; the legacy's simulator measures the warning at 545
+    // and at 572 (`DIV.label-lines-without-the-space-between`)
     assert_eq!(address_and_warning(&vm, A0), ((478, 48), (541, 36)));
     let model = on_the_wallet_beyond_the_gap(A3);
     let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
@@ -137,6 +139,14 @@ fn the_warning_stands_under_the_address_by_the_height_the_address_takes() {
         .expect("the warning");
     assert_eq!((warning.x, warning.w), (20, 440));
     assert!(warning.y + warning.h <= 610);
+    // as the legacy styles it: in the font of the note above the code (16 px), in the
+    // colour of a warning, centred as every label of add_label (screens.py:41-47,
+    // common.py:135); a row of no style drew it in the size of the body, in no colour
+    // named, from the left
+    assert_eq!(
+        (warning.size, warning.color.as_str(), warning.center),
+        (16, "#FF9A00", true)
+    );
     // and the device says the address as the legacy writes it, padded, then the warning
     assert_eq!(
         model.snapshot().labels,
