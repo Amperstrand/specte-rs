@@ -53,6 +53,10 @@ async def main():
         await page.screenshot(path=str(SHOTS / 'emu-02-pin-typed.png'))
         downs = await page.evaluate("[...document.querySelectorAll('#console-log .log-line')].filter(l => l.textContent.includes('touch down')).length")
         assert downs >= 4, f'the keypad took {downs} presses by coordinates'
+        # a press is one thing, a digit the device took is another: the firmware counts a press only
+        # after the panel was read with no finger on it (#535), and the page must give it that reading
+        typed = await page.evaluate("[...document.querySelectorAll('#console-log .log-line')].filter(l => l.textContent.includes('ack digits ok')).length")
+        assert typed == 4, f'of 4 taps on the keypad the device took {typed}'
         # confirm with the OK key (right column, third row down is usually OK)
         await tap(0.75, 0.835)
         await asyncio.sleep(0.4)
