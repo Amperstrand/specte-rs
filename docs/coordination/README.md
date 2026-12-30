@@ -221,7 +221,7 @@ stricter: a test that was skipped is a red nightly, as it is for the Robot legs.
 
     SPECTE_LOOPBACK=<loopback binary> .venv/bin/python rust/board/tools/test_usb_wire.py -v
 
-The fast ones are the gate's: step 17, `docs/verification.md`.
+The fast ones are the gate's: step 18, `docs/verification.md`.
 
 ## Banking
 
