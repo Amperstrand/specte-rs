@@ -37,10 +37,10 @@ Two cargo workspaces, because they build for two targets:
   `qr-encode`, `smartcard`, `satochip` (`sim` was deleted in #381, D16).
 - `rust/board/` is built for `thumbv7em-none-eabihf` by default: `card`, `device`,
   `render`, `firmware`, and `wasm`, which is built for `wasm32-unknown-unknown` (the device
-  application as a browser module; the shape the owner chose for it, D-79 of
-  `Amperstrand/amperstrand-ops#291`: a crate of its own on the lib of the device crate,
-  with the real wallet on an entropy source the host feeds). The crates that touch no
-  hardware also build for the host, where their tests run (`cargo host-test`). Its toolchain
+  application as a browser module; a crate of its own on the lib of the device crate, with
+  the real wallet — the entropy is the browser's, or a pool a host seeds where there is no
+  browser). The crates that touch no hardware also build for the host, where their tests run
+  (`cargo host-test`). Its toolchain
   is pinned (`rust-toolchain.toml`, 1.100.1); `rust/board/.cargo/config.toml` defines the
   aliases `host-test` and `host-run`.
 

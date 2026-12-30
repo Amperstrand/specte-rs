@@ -186,8 +186,11 @@ impl BlockDevice for MemBlocks {
     }
 }
 
-/// The internal flash of the board over bytes: NOR semantics on sectors 2, 3 and 4, as
-/// `ImageSectors` is a file of the host.
+/// The internal flash of the board over bytes: NOR semantics on sectors 2, 3 and 4. It is the
+/// hardware's own behaviour, where `ImageSectors`, the image of the host, fails closed: a
+/// program that would set a bit reads as the chip reads it, the bit stays `0`, and no
+/// `BitSet` is answered — the host suite catches a keystore that tries it, the emulator shows
+/// what the board would do.
 struct RamSectors {
     flash: SharedBytes,
 }
@@ -365,6 +368,25 @@ fn normalize_label(label: &str) -> String {
     if out.is_empty() { label.to_string() } else { out }
 }
 
+/// Whether `bytes` can be a card the browser holds: whole 512-byte blocks, 32 of them to 4 MiB,
+/// as `insert_card` makes one.
+fn is_card_sized(bytes: &[u8]) -> bool {
+    !bytes.is_empty() && bytes.len() % 512 == 0 && bytes.len() <= 4 * 1024 * 1024
+}
+
+/// The size of the flash image of the board (the sectors 2 to 4) in bytes: what `new` takes
+/// and `flash_dump` gives, so the page does not write the number itself.
+#[wasm_bindgen]
+pub fn flash_size() -> usize {
+    specte_card::FLASH_FS_SIZE
+}
+
+/// The most a card the browser holds can be, in bytes: what `new` and `insert_card` take.
+#[wasm_bindgen]
+pub fn card_max_bytes() -> usize {
+    4 * 1024 * 1024
+}
+
 fn phase_name(phase: specte_device::pointer::Phase) -> &'static str {
     use specte_device::pointer::Phase::*;
     match phase {
@@ -413,7 +435,7 @@ pub struct Emulator {
     scanner: Scanner,
     panel: Panel,
     network: String,
-    wallet_real: bool,
+    stats: Option<&'static Stats>,
     card: Option<SharedBytes>,
     flash: Option<SharedBytes>,
     random: JsRandom,
@@ -458,20 +480,34 @@ impl Emulator {
                 "the variables are a JSON object, as {\"usb_pre_enabled\":true}",
             ));
         }
-        let flash = flash.map(|bytes| {
-            let mut bytes = bytes;
-            if bytes.len() != specte_card::FLASH_FS_SIZE {
-                // what is not the flash of the board is a chip that was never written: erased
-                bytes.clear();
-                bytes.resize(specte_card::FLASH_FS_SIZE, 0xFF);
+        // A flash that is not the size of the board's sectors is refused, never erased: the page
+        // keeps a visitor's keystore there, and a file of the wrong size, or a stored image gone
+        // corrupt, must not silently take its place. `None` is the chip that was never written.
+        let flash = match flash {
+            None => None,
+            Some(bytes) if bytes.len() == specte_card::FLASH_FS_SIZE => Some(SharedBytes::new(bytes)),
+            Some(bytes) => {
+                return Err(JsValue::from_str(&format!(
+                    "the flash image is {} bytes, not the {} of the board's sectors: nothing was erased",
+                    bytes.len(),
+                    specte_card::FLASH_FS_SIZE
+                )));
             }
-            SharedBytes::new(bytes)
-        });
-        let card = card
-            .filter(|bytes| bytes.len() >= 512 && bytes.len() % 512 == 0)
-            .map(SharedBytes::new);
+        };
+        // a card the browser can hold: 512-byte blocks, as `insert_card` makes one
+        let card = match card {
+            None => None,
+            Some(bytes) if is_card_sized(&bytes) => Some(SharedBytes::new(bytes)),
+            Some(bytes) => {
+                return Err(JsValue::from_str(&format!(
+                    "a card image is 512-byte blocks, 32 of them to 4 MiB, not {} bytes",
+                    bytes.len()
+                )));
+            }
+        };
         let storage: &'static str = if card.is_some() { "image" } else { "absent" };
         let keystore: &'static str = if flash.is_some() { "flash" } else { "absent" };
+        // the stats of the wallet live as long as the emulator: leaked once here, not per boot
         let stats: Option<&'static Stats> = wallet_real.then(|| &*Box::leak(Box::default()));
         // the commit the spec was compiled from, said once by every identity
         let spec_commit: &'static str =
@@ -483,7 +519,7 @@ impl Emulator {
             scanner: Scanner::new(),
             panel: Panel::new(spec_commit, stats, storage, keystore),
             network: network.to_string(),
-            wallet_real,
+            stats,
             card,
             flash,
             random: JsRandom::default(),
@@ -544,7 +580,8 @@ impl Emulator {
     /// finger on it (#535), so one reading with no finger comes first, as the loop of the
     /// firmware reads the panel between a draw and a finger; and under a request of the host
     /// a press counts only once the screen has been up for its settle, which the clock of
-    /// the browser measures in real time.
+    /// the browser measures in real time. It cannot hold Confirm (the screens that sign want
+    /// a hold, and a hold is a finger that stays); both are said with `ok: false`.
     pub fn tap_text(&mut self, label: &str) -> OpResult {
         let at = {
             // a label matches the way the model matches a click: the symbols and the
@@ -707,7 +744,7 @@ impl Emulator {
     /// volume, and the device booted with it. What a card that is pulled and put back is.
     pub fn insert_card(&mut self, size_blocks: u32) -> Result<(), JsValue> {
         let len = (size_blocks as usize) * 512;
-        if size_blocks < 32 || size_blocks > 4 * 1024 * 1024 / 512 {
+        if size_blocks < 32 || size_blocks as usize > card_max_bytes() / 512 {
             return Err(JsValue::from_str(
                 "a card of 32 blocks to 4 MiB is what the browser makes",
             ));
@@ -790,7 +827,7 @@ impl Emulator {
             }
         }
 
-        let stats: Option<&'static Stats> = self.wallet_real.then(|| &*Box::leak(Box::default()));
+        let stats = self.stats;
         let wallet: Box<dyn specte_model::Crypto> = match stats {
             Some(stats) => {
                 let real = RealCrypto::with_entropy(network, Box::new(self.random.clone()));

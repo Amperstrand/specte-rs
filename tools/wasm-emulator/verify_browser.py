@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
-"""Open the packed emulator in headless chromium, boot it, drive it, play a story,
-and screenshot the stages of it."""
-"""Open the packed emulator in headless chromium, boot it, drive it, play a story,
-and screenshot the stages of it.
+"""Open the packed emulator in headless chromium: the warning, a boot, the keypad by
+coordinate taps, the console, a story, a card; a screenshot of each stage.
 
     tools/wasm-emulator/verify_browser.py [the-packed.html]
         (default: build/wasm-emulator/specte-emulator.html; the screenshots go beside it)
 
-Needs a Python with playwright and its chromium: the tree's .venv has it or
-`uv pip install playwright && playwright install chromium`. Nothing of this is the gate's.
+Needs a Python with playwright and its chromium (`uv run --with playwright python ...`,
+then `python -m playwright install chromium` once). Nothing of this is the gate's.
 """
 import asyncio, pathlib, sys
 from playwright.async_api import async_playwright
@@ -36,6 +34,7 @@ async def main():
         assert not await page.is_visible('#warn-modal'), 'the modal is still up after its button'
         # the module is ~5 MB of wasm: give the boot a moment
         await page.wait_for_function("document.querySelector('#chip-screen') && document.querySelector('#chip-screen').textContent !== 'booting…'", timeout=30000)
+        assert not await page.evaluate("document.getElementById('page-header').hasAttribute('inert')"), 'the page is still inert after the warning'
         chip = await page.text_content('#chip-screen')
         print('boot chip:', chip)
         await page.screenshot(path=str(SHOTS / 'emu-01-boot.png'))
@@ -52,6 +51,8 @@ async def main():
         for fx, fy in [(0.25, 0.535), (0.5, 0.535), (0.75, 0.535), (0.25, 0.635)]:
             await tap(fx, fy)
         await page.screenshot(path=str(SHOTS / 'emu-02-pin-typed.png'))
+        downs = await page.evaluate("[...document.querySelectorAll('#console-log .log-line')].filter(l => l.textContent.includes('touch down')).length")
+        assert downs >= 4, f'the keypad took {downs} presses by coordinates'
         # confirm with the OK key (right column, third row down is usually OK)
         await tap(0.75, 0.835)
         await asyncio.sleep(0.4)

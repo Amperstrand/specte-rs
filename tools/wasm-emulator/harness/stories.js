@@ -33,6 +33,7 @@ function checkExpectation(snap, expect, response, aliases) {
   if ('title_contains' in expect && !(snap.title || '').includes(expect.title_contains)) errors.push(`title_contains ${JSON.stringify(expect.title_contains)}`);
   if ('title_prefix' in expect && !(snap.title || '').trimStart().startsWith(expect.title_prefix)) errors.push(`title_prefix ${JSON.stringify(expect.title_prefix)} got ${JSON.stringify(snap.title)}`);
   if ('note' in expect && (snap.note || '') !== expect.note && !(snap.labels || []).includes(expect.note)) errors.push(`note: want ${JSON.stringify(expect.note)} got ${JSON.stringify(snap.note)}`);
+  if ('note_prefix' in expect && !(snap.note || '').trimStart().startsWith(expect.note_prefix) && !(snap.labels || []).some(l => (l || '').trimStart().startsWith(expect.note_prefix))) errors.push(`note should start with ${JSON.stringify(expect.note_prefix)}, got ${JSON.stringify(snap.note)}`);
   if ('message' in expect) {
     const texts = [snap.title, snap.note, snap.message].filter(Boolean).concat(snap.labels || []);
     if (!texts.includes(expect.message)) errors.push(`message ${JSON.stringify(expect.message)} not on screen`);
@@ -57,6 +58,17 @@ function checkExpectation(snap, expect, response, aliases) {
   return errors;
 }
 
+// The one expectation key this runner does not read yet: counted per story, never passed in
+// silence (the comparison of the partial signatures of a signed PSBT waits for the typed runner).
+const UNREAD_KEYS = ['response_psbt_sigs_like'];
+const READ_KEYS = ['screen', 'title', 'title_prefix', 'title_contains', 'buttons', 'buttons_exact', 'note', 'note_prefix', 'message', 'response', 'response_regex'];
+function unreadExpectations(expect) {
+  let n = 0;
+  for (const k of UNREAD_KEYS) if (k in expect) n++;
+  for (const k of Object.keys(expect)) if (!READ_KEYS.includes(k) && !UNREAD_KEYS.includes(k)) throw new Error('a key of an expectation no runner knows: ' + k);
+  return n;
+}
+
 function setupVarsJson(story) {
   const v = (story && story.setup && story.setup.vars) || {};
   const out = {};
@@ -66,7 +78,7 @@ function setupVarsJson(story) {
 
 async function runStory(emu, story, aliases) {
   const steps = story.steps || [];
-  let last = null;
+  let last = null, unread = 0;
   for (const ev of evs({ lines: emu.opening() })) if (ev.event === 'screen') last = ev;
   let response = null;
   const track = (op) => { for (const ev of evs(op)) if (ev.event === 'screen') last = ev; return op; };
@@ -99,7 +111,7 @@ async function runStory(emu, story, aliases) {
       }
       // the harness judges a driven request by the screen it opened on, not the one it left
       if (step.expect && ('screen' in step.expect) && firstScreen) last = firstScreen;
-    }
+    } else if (action != null) return { ok: false, at: i, step, errors: ['unknown action ' + JSON.stringify(action)], last };   // a step with no action only looks
     if (step.expect) {
       let errors = checkExpectation(last, step.expect, response, aliases);
       if (errors.length) {
@@ -110,9 +122,10 @@ async function runStory(emu, story, aliases) {
         errors = checkExpectation(last, step.expect, response, aliases);
       }
       if (errors.length) return { ok: false, at: i, step, errors, last };
+      unread += unreadExpectations(step.expect);
     }
   }
-  return { ok: true, at: steps.length };
+  return { ok: true, at: steps.length, unread };
 }
 
 async function main() {
@@ -137,7 +150,7 @@ async function main() {
     }
   }
 
-  let pass = 0, fail = 0;
+  let pass = 0, fail = 0, notRead = 0;
   for (const [file, story] of picks) {
     const setup = story.setup || {};
     const network = (setup.vars && setup.vars.network) || 'regtest';
@@ -149,7 +162,7 @@ async function main() {
     emu.seed_entropy(seed);
     emu.opening();
     const r = await runStory(emu, story, aliases);
-    if (r.ok) { pass++; console.log(`  ok   ${story.id} (${r.at} steps)`); }
+    if (r.ok) { pass++; notRead += r.unread || 0; console.log(`  ok   ${story.id} (${r.at} steps${r.unread ? `, ${r.unread} expectation${r.unread > 1 ? 's' : ''} not read` : ''})`); }
     else {
       fail++;
       console.log(`  FAIL ${story.id} at step ${r.at + 1} (${r.step.action})`);
@@ -158,6 +171,7 @@ async function main() {
     }
     try { emu.free(); } catch { }
   }
+  if (notRead) console.log(`\n${notRead} expectation${notRead > 1 ? 's' : ''} not read (response_psbt_sigs_like: the partial signatures of a signed PSBT are not compared in this runner yet)`);
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
 }

@@ -22,10 +22,10 @@ The wallet behind the model's `Crypto` seam is the real one (`specte-crypto` wit
 there too, as on the loopback with `--wallet=recorded`.
 
 The crate is a cdylib of its own in the board workspace on the **lib** of the device crate
-(never an example: the examples pull their dev-dependencies into the build), the shape the
-owner chose in D-79 of `Amperstrand/amperstrand-ops#291`: console input, a pointer
-interface, and the real wallet on an entropy source the host feeds. No device crate is
-touched by it; everything device-side flows through the same `Session`.
+(never an example: the examples pull their dev-dependencies into the build): console input,
+a pointer interface, and the real wallet — the shape the owner chose for it on 2026-12-29
+(D-79). No device crate is touched by it; everything device-side flows through the same
+`Session`.
 
 **⚠ Research build — absolutely not production ready, never for real funds.** This is an
 emulator of a research firmware, for testing only; it is not safe to use other than for
@@ -44,7 +44,8 @@ a device that starts over boots again with what they hold, as the board does):
 
 | export | what |
 |---|---|
-| `new(network, wallet, flash, card, vars_json)` | boots a device: `network` one of main, test, signet, regtest; `wallet` `real` or `recorded`; `flash` the bytes of the keystore at rest (`None`: erased, as a new chip); `card` the bytes of the card (`None`: the slot is empty); `vars_json` the model's variables over the defaults, as the setup of a story brings them |
+| `new(network, wallet, flash, card, vars_json)` | boots a device: `network` one of main, test, signet, regtest; `wallet` `real` or `recorded`; `flash` the bytes of the keystore at rest — `None` is a chip that was never written, an image of another size is refused and nothing is erased; `card` the bytes of the card (`None`: the slot is empty; 512-byte blocks to 4 MiB); `vars_json` the model's variables over the defaults, as the setup of a story brings them |
+| `flash_size()`, `card_max_bytes()` | the sizes `new` takes, so the page writes no number of its own |
 | `opening()` | the first screen the console comes up on |
 | `command(line)` | one line of the console, as the harness speaks it: a command object, a bare value of the legacy protocol, or `!status`, `!identity`, `!reset`, `!wipe`, `!fb` |
 | `touch(x, y, down)` | one reading of the touch controller |
@@ -97,8 +98,9 @@ unaffected: it always has real randomness.
   coordinates in the overlap can land on the other button, as a finger can on the panel; the
   stories click by name and are unaffected. (`screen_widgets()` gives the rectangles; the
   handover reported a third one on the settings screen that the tree no longer has.)
-- **Panics trap.** The board profile builds with `panic = "abort"`: a trapped module stops
-  answering, the page says so, and Reset boots it again. No panic path was hit in the suite
-  nor in interactive probing, but it is the honest failure mode.
+- **Panics trap.** The board profile builds with `panic = "abort"`: a trap in the module
+  throws out of the call that made it; the page says "the device stopped answering — press
+  Reset", and Reset boots a fresh module. No panic path was hit in the suite nor in
+  interactive probing, but it is the honest failure mode.
 - **The packed page is large** (the wasm as base64, jsQR and the stories): a deliverable that
   `pack_emulator.py` rebuilds from the tree, not a file of the tree.

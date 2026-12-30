@@ -102,8 +102,9 @@ class TheTree(unittest.TestCase):
             self.assertIn("process.env.SPECTE_WASM_GLUE", text, name)
         for name in ("harness/stories.js", "harness/trace.js"):
             self.assertIn("process.env.SPECTE_ROOT", (TOOLS / name).read_text(), name)
-        for name in ("pack_emulator.py", "verify_browser.py", "verify_stories_browser.py"):
-            self.assertNotRegex((TOOLS / name).read_text(), r"/home/|/tmp/|/root/", name)
+        for name in ("pack_emulator.py", "verify_browser.py", "verify_stories_browser.py",
+                     "build.sh", "web/app.js", "web/template.html", "README.md"):
+            self.assertNotRegex((TOOLS / name).read_text(), r"/home/|/tmp/|/root/|ai-legion|hp-tg01|x280|192\.168\.", name)
 
     def test_the_page_packs_from_markers_the_packer_fills(self) -> None:
         template = (TOOLS / "web" / "template.html").read_text()
@@ -166,6 +167,9 @@ class ThePacker(unittest.TestCase):
         self.assertEqual(sum(len(d.get("stories", [])) for d in packed.values()), stories_in_the_tree())
         self.assertIn("specte_wasm_bg.wasm", html)  # the glue of the page, inlined
         self.assertIn("<\\/script>x", html)  # a script text cannot close the tag early
+        # the warning of the research build is part of the page: the modal, the banner, and the page inert behind it
+        for must in ('id="warn-modal"', 'id="research-banner"', 'id="page-header" inert', 'id="page-main" inert', "throw new Error('the warning of the research build is missing"):
+            self.assertIn(must, html, must)
 
     @unittest.skipUnless(JSQR.exists(), f"no jsQR of the pin at {JSQR} (the packer fetches it once)")
     def test_the_jsqr_of_the_pin_passes(self) -> None:
@@ -181,6 +185,31 @@ class AgainstTheModule(unittest.TestCase):
         done = run("node", str(TOOLS / "harness" / "smoke.js"), env=glue_env())
         self.assertEqual(done.returncode, 0, done.stdout[-2000:] + done.stderr[-2000:])
         self.assertTrue(done.stdout.rstrip().endswith("ALL OK"), done.stdout[-500:])
+
+    def test_a_flash_of_the_wrong_size_is_refused_never_erased(self) -> None:
+        """The keystore of a visitor is not replaced by an erased chip because a file, or a
+        stored image, has another length: the module refuses it and says so."""
+        script = (
+            "const wasm = require(process.env.SPECTE_WASM_GLUE_TEST);"
+            "(async () => { await wasm;"
+            "  const n = wasm.flash_size();"
+            "  if (!(n > 0) || n % 1024 !== 0) throw new Error('flash_size says ' + n);"
+            "  for (const len of [n - 1, n + 1, 1000, 0]) {"
+            "    let refused = false;"
+            "    try { new wasm.Emulator('regtest', 'real', new Uint8Array(len), null, ''); }"
+            "    catch (e) { refused = /nothing was erased/.test(String(e)); }"
+            "    if (!refused) throw new Error('a flash of ' + len + ' bytes was taken');"
+            "  }"
+            "  const emu = new wasm.Emulator('regtest', 'real', new Uint8Array(n).fill(0xFF), null, ''); emu.free();"
+            "  let card = false;"
+            "  try { new wasm.Emulator('regtest', 'real', null, new Uint8Array(wasm.card_max_bytes() + 512), ''); } catch (e) { card = true; }"
+            "  if (!card) throw new Error('an oversized card was taken');"
+            "  console.log('OK ' + n);"
+            "})().catch(e => { console.error(String(e)); process.exit(1); });"
+        )
+        done = run("node", "-e", script, env={"SPECTE_WASM_GLUE_TEST": str(GLUE)})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertTrue(done.stdout.startswith("OK "), done.stdout)
 
     def test_every_story_of_the_suite_replays(self) -> None:
         began = time.monotonic()

@@ -211,7 +211,7 @@
 <body>
 <div id="research-banner" role="note">
   <b>RESEARCH BUILD — not production ready, never for real funds.</b>
-  This page runs an experimental port of a wallet firmware for testing only. Every key it shows is a test key.
+  This page runs an experimental port of a wallet firmware for testing only. Treat every key it shows as a test key — a key it generates or recovers can hold real funds, and must not.
 </div>
 <div id="warn-modal" role="dialog" aria-modal="true" aria-labelledby="warn-title">
   <div class="box">
@@ -219,7 +219,7 @@
     <p>This is an emulator of an <b>experimental research firmware</b>, compiled to WebAssembly and running in your browser. It is <b>absolutely not production ready</b> and it is <b>not safe to use other than for testing</b>.</p>
     <ul>
       <li><b>Never use it for real funds.</b> Do not generate, recover, import or sign with a key that holds value — on any network, including mainnet.</li>
-      <li>Its storage lives in <b>this browser</b> (localStorage and IndexedDB): the flash image with its PIN-protected keystore and the card image are readable by anything that runs on this origin. That is not how a hardware wallet keeps a secret.</li>
+      <li>Its storage lives in <b>this browser</b> (localStorage and IndexedDB): the flash image with its PIN-protected keystore and the card image are readable by anything that runs on this origin — and, for a project page, the origin is shared with every other project page of this account. That is not how a hardware wallet keeps a secret.</li>
       <li>Its entropy is the browser's <code>crypto.getRandomValues</code>; its wallet code is unreviewed research; nothing here has been audited.</li>
       <li>Use it to explore the screens, the flows and the host protocol of the Specter-DIY port, with the public test vector (<i>abandon&nbsp;…&nbsp;about</i>) or throwaway keys only.</li>
     </ul>
@@ -227,7 +227,7 @@
     <p class="fine">The source: <a href="https://github.com/Amperstrand/specte-rs" target="_blank" rel="noopener">Amperstrand/specte-rs</a> — a research project, not a wallet product. This notice is shown on every load.</p>
   </div>
 </div>
-<header>
+<header id="page-header" inert>
   <h1>specte-rs <small>RESEARCH BUILD — the STM32F469I-DISCO wallet firmware, as a browser module</small></h1>
   <span class="chip" id="chip-screen">booting…</span>
   <span class="grow"></span>
@@ -238,7 +238,7 @@
   <button id="btn-storage">Storage</button>
   <button id="btn-help">?</button>
 </header>
-<main>
+<main id="page-main" inert>
   <div id="stage"><canvas id="panel" width="480" height="800"></canvas></div>
   <div id="drawer">
     <div class="tabs">
@@ -277,7 +277,7 @@
       <div id="story-step"></div>
       <div id="story-result"></div>
       <div id="story-list"></div>
-      <p class="note">The stories are the acceptance suite of the firmware (<code>spec/stories</code>): the same journeys the gate replays against the board, the legacy simulator and the loopback. Every screen on the way is checked against what the story says. At <b>fast</b> the whole suite runs in a couple of minutes.</p>
+      <p class="note">The stories are the acceptance suite of the firmware (<code>spec/stories</code>): the same journeys the project's harness replays on every executor. Every screen on the way is checked against what the story says, with the expectation rules of the harness — except the partial signatures of a signed PSBT, which this runner counts as not read. At <b>fast</b> the whole suite runs in a couple of minutes.</p>
     </div>
 
     <div class="tab" id="tab-scan">

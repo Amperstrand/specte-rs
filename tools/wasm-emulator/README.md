@@ -24,9 +24,15 @@ Paths are the tree's: the harnesses resolve the root and the glue from their own
 the environment names another (`SPECTE_ROOT`, `SPECTE_WASM_GLUE`). Nothing here is the
 gate's judge; `rust/board/tools/test_wasm_emulator.py` is the test of this directory.
 
-The page's story runner is a port of the project's own rules, line by line: click labels
-expand through `symbol_aliases` before a named click (`{"cmd":"click","text":…}`), never a
-coordinate tap; a driven host request (`confirm`) is judged by the first screen it opened
-on; on an expect failure the screen is read once more with `{"cmd":"screen"}`;
-`checkExpectation` is `expectations.py::check_expectation` (normalize_label, the symbol
-aliases, note-in-labels, buttons subset or exact, response, response_regex).
+The two story runners (the page's and the node harness's) follow the project's own rules:
+click labels expand through `symbol_aliases` before a named click (`{"cmd":"click","text":…}`),
+never a coordinate tap; a driven host request (`confirm`) is judged by the first screen it
+opened on; on an expect failure the screen is read once more with `{"cmd":"screen"}`;
+`checkExpectation` ports `expectations.py::check_expectation` (normalize_label, the symbol
+aliases, note-in-labels, `note_prefix`, buttons subset or exact, response, response_regex).
+They read eleven of the twelve keys the Rust runner does (`rust/board/device/tests/stories.rs`);
+the twelfth, `response_psbt_sigs_like` (the partial signatures of a signed PSBT), is counted
+as **not read** and said in the result — never passed in silence — until the typed runner
+compares it with `@scure/btc-signer` (the owner's direction of 2026-12-30: TypeScript and the
+scure libraries for anything that touches signing or cryptography in JS; one typed
+expectations module for both runners instead of two copies).
