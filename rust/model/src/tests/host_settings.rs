@@ -289,7 +289,10 @@ fn the_rows_of_the_controls_agree_with_the_rule_that_places_them() {
     let over = row("switch_label");
     assert_eq!((over[0], over[2], over[3]), (20, 440, 24));
     // and the rule reads the template, not the same numbers written twice: with the label
-    // of the first control moved to 90 and the hint narrowed to 180, the column follows
+    // of the first control moved to 90, the hint narrowed to 180 and the switch moved and
+    // made the legacy's height, the column follows, and the label over the switch is
+    // centred on the switch as it is now: (33 - 24) / 2 = 4 px under its top, its centre
+    // on the switch's (150 + 100 / 2 - 440 / 2 = -20)
     let (mut model, _) = vm_of("host.settings.usb");
     let widgets = model.spec.templates.get_mut("host_settings").unwrap()["widgets"]
         .as_array_mut()
@@ -298,6 +301,7 @@ fn the_rows_of_the_controls_agree_with_the_rule_that_places_them() {
         match w["role"].as_str() {
             Some("control_label") => w["box"] = serde_json::json!([20, 90, 440, 24]),
             Some("control_hint") => w["box"] = serde_json::json!([20, 120, 180, 18]),
+            Some("switch") => w["box"] = serde_json::json!([150, 158, 100, 33]),
             _ => {}
         }
     }
@@ -323,8 +327,18 @@ fn the_rows_of_the_controls_agree_with_the_rule_that_places_them() {
     );
     assert_eq!(
         switches(&vm),
-        [(190, 120 + hint.h + 10, 100, 30)],
+        [(150, 120 + hint.h + 10, 100, 33)],
         "the switch 10 px under the hint, wherever it ends"
+    );
+    let over = vm
+        .labels
+        .iter()
+        .find(|l| l.text == OFF_ON)
+        .expect("the label over the switch");
+    assert_eq!(
+        (over.x, over.y, over.w, over.h),
+        (-20, 120 + hint.h + 10 + 4, 440, 24),
+        "centred on the switch as the template now has it, not on the numbers of the rule"
     );
 }
 

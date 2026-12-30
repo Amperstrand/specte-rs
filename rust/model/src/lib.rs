@@ -1319,6 +1319,10 @@ fn widgets_of(
         for (i, (_, text)) in controls.iter().enumerate() {
             let hint = hint_height(&control_text("hint", i, text));
             places.push((at, hint));
+            // the 3 is the label over the switch under its top, which the label's rule reads
+            // as (sh - h) / 2: the same while the switch is 30 high, as the templates of the
+            // tree have it; with the legacy's 33 (the open row asks for it) the label would
+            // stand 4 under the top and the next control 79 under the label, not 80
             at += 30 + hint + 10 + 3 + 80;
         }
         places
