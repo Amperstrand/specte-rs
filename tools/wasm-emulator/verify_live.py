@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """The live page, as a visitor meets it — the deployment test of the research page.
 
-    uv run --with playwright python tools/wasm-emulator/verify_live.py [URL] [qr.y4m]
+    uv run --with playwright python tools/wasm-emulator/verify_live.py [URL] [qr.y4m] [--engine=NAME]
         (URL default: https://amperstrand.github.io/specte-rs/, or a packed .html of a branch, opened
         from file://; with a Y4M, the webcam path
         is driven through chromium's fake camera — the full chromium, not the headless
-        shell, which has no camera: `channel="chromium"`)
+        shell, which has no camera: `channel="chromium"`. `--engine=firefox` or `--engine=webkit`
+        runs that engine's leg alone, with no chromium: the leg a host has that engine for and
+        nothing else — a job VM with WebKit's libraries and WebKit (#627); an engine named so is
+        judged, and one that is not installed is a FAIL, where the sweep below skips it)
 
 What it checks, each line `ok` or `FAIL`: the warning (shown, the page inert behind it,
 shown again on reload) and the banner; a PIN set by coordinate taps at a person's pace, and
@@ -32,6 +35,11 @@ URL = next((a for a in sys.argv[1:] if a.startswith('http')), None) or next(
 LOCAL = URL.startswith('file:')     # a packed page of a branch, before it is deployed
 Y4M = next((a for a in sys.argv[1:] if a.endswith('.y4m')), None)
 VECTOR = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about'
+# one engine's leg alone (`--engine=firefox`, `--engine=webkit`), or the whole visit with the sweep
+ENGINE = next((a.partition('=')[2] for a in sys.argv[1:] if a.startswith('--engine=')), None)
+OTHER_ENGINES = ('firefox', 'webkit')
+if ENGINE is not None and ENGINE not in OTHER_ENGINES:
+    sys.exit(f'--engine takes one of {OTHER_ENGINES}, not {ENGINE!r}')
 results = []
 
 
@@ -156,8 +164,45 @@ async def put_card_legacy(page, b64):
           rq.onerror = () => rej(rq.error); }); }""", b64)
 
 
+async def other_engine(pw, name):
+    """The leg of an engine other than chromium: the page loads, boots, recovers the public vector and
+    answers the fingerprint, with no page error; the load, the boot and the recovery timed. In the
+    sweep (no `--engine`) an engine that is not installed is skipped; named by `--engine`, it is
+    judged: a FAIL says so (#627)."""
+    try:
+        b = await getattr(pw, name).launch()
+    except Exception as e:  # not installed
+        if ENGINE:
+            say(f'{name}: installed and launched', False, str(e)[:200])
+        else:
+            print(f'skip {name}: not installed ({str(e)[:60]})')
+        return
+    try:
+        t0 = time.monotonic()
+        c, p, es, loadx = await open_page(b)
+        bootx = await accept(p)
+        await recover(p)
+        say(f'{name}: boots, recovers the vector, fingerprint 73c5da0a', '73c5da0a' in (await log(p)))
+        say(f'{name}: no page error', not es, [e[:120] for e in es[:2]])
+        print(f'     ({name}: load {loadx:.1f} s, boot {bootx:.1f} s, recovered in {time.monotonic() - t0:.1f} s)')
+        await c.close()
+    except Exception as e:
+        say(f'{name}: boots and recovers the vector', False, str(e)[:160])
+    finally:
+        await b.close()
+
+
+def verdict():
+    failed = [r for r in results if not r]
+    print(f'\n{len(results) - len(failed)} ok, {len(failed)} failed')
+    return 1 if failed else 0
+
+
 async def main():
     async with async_playwright() as pw:
+        if ENGINE:
+            await other_engine(pw, ENGINE)
+            return verdict()
         channel = None
         if Y4M:
             try:
@@ -385,29 +430,10 @@ async def main():
         await chromium.close()
 
         # --- other engines, where they are installed
-        for name in ('firefox', 'webkit'):
-            try:
-                b = await getattr(pw, name).launch()
-            except Exception as e:  # not installed
-                print(f'skip {name}: not installed ({str(e)[:60]})')
-                continue
-            try:
-                t0 = time.monotonic()
-                c, p, es, loadx = await open_page(b)
-                bootx = await accept(p)
-                await recover(p)
-                say(f'{name}: boots, recovers the vector, fingerprint 73c5da0a', '73c5da0a' in (await log(p)))
-                say(f'{name}: no page error', not es, [e[:120] for e in es[:2]])
-                print(f'     ({name}: load {loadx:.1f} s, boot {bootx:.1f} s, recovered in {time.monotonic() - t0:.1f} s)')
-                await c.close()
-            except Exception as e:
-                say(f'{name}: boots and recovers the vector', False, str(e)[:160])
-            finally:
-                await b.close()
+        for name in OTHER_ENGINES:
+            await other_engine(pw, name)
 
-    failed = [r for r in results if not r]
-    print(f'\n{len(results) - len(failed)} ok, {len(failed)} failed')
-    return 1 if failed else 0
+    return verdict()
 
 
 sys.exit(asyncio.run(main()))
