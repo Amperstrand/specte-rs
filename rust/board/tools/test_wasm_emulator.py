@@ -208,6 +208,30 @@ class TheTree(unittest.TestCase):
         self.assertIn("new Device(MOD", app)
         self.assertIn("runStory(MOD, dev, story", app, "the page's player is the runner, which judges by the module")
 
+    def test_the_storage_of_the_page_is_namespaced_to_its_address_and_another_tab_is_said(self) -> None:
+        """#615: every key of the page carries the directory of its address — a project page shares
+        its origin with every other project page of the account, and a sibling reads and writes
+        none of this page's; the keys of the page before are read once and moved; a `storage`
+        event on the page's image shows a notice and replaces nothing under the visitor."""
+        app = (TOOLS / "web" / "app.ts").read_text()
+        uses = set(re.findall(r"localStorage\.(?:getItem|setItem|removeItem)\(\s*([A-Za-z_.]+)", app))
+        self.assertEqual(uses, {"KEYS.settings", "KEYS.flash", "legacy", "key"}, "only the page's keys, and the old ones to move them")
+        self.assertEqual(re.findall(r"indexedDB\.open\(([\w.]+)", app), ["KEYS.db", "KEYS.legacyDb"])
+        self.assertEqual(re.findall(r"indexedDB\.deleteDatabase\(([\w.]+)", app), ["KEYS.legacyDb"])
+        self.assertIn("const PAGE_DIR = location.pathname.replace(/[^/]*$/, '')", app, "the namespace is the directory of the page")
+        self.assertIn("Store.migrateLegacyKeys();", app)
+        self.assertIn("await Store.takeLegacyCard();", app)
+        listener = app[app.index("window.addEventListener('storage'"):app.index("$('#stored-changed-reload')")]
+        code = re.sub(r"//[^\n]*", "", re.sub(r"'(?:\\.|[^'\\])*'", "''", listener))  # its code: no strings, no comments
+        for not_there in ("reload(", "showMain(", "makeMainDevice(", "startOver(", "bootFromStore(", "free("):
+            self.assertNotIn(not_there, code, "the event replaces nothing: the visitor decides")
+        self.assertEqual(app.count("location.reload()"), 1, "one reload, the notice's button")
+        template = (TOOLS / "web" / "template.html").read_text()
+        for must in ('namespaced to this page', 'Two tabs of this page write the same image', 'id="stored-changed"',
+                     'id="stored-changed-reload"', 'id="stored-changed-keep"', 'never for real funds',
+                     'not safe to use other than for testing', 'anything that runs on this origin can still read'):
+            self.assertIn(must, template, must)
+
     def test_the_page_keeps_one_handle_for_its_console_and_its_live_test(self) -> None:
         """The bundle is one IIFE: nothing of the page is global unless it is put there. The
         classic page had `device` and `Store` as globals by the accident of a classic script, and
@@ -263,7 +287,8 @@ class ThePacker(unittest.TestCase):
         self.assertIn("window.__specte_bundle = true", html)  # the bundle of the page, inlined
         self.assertIn("<\\/script>x", html)  # a script text cannot close the tag early
         # the warning of the research build is part of the page: the modal, the banner, and the page inert behind it
-        for must in ('id="warn-modal"', 'id="research-banner"', 'id="page-header" inert', 'id="page-main" inert'):
+        for must in ('id="warn-modal"', 'id="research-banner"', 'id="page-header" inert', 'id="page-main" inert',
+                     'id="stored-changed"', 'namespaced to this page'):
             self.assertIn(must, html, must)
         # the scripts come in the order the page needs: the glue, which defines wasm_bindgen, then the bundle
         self.assertLess(html.index("function wasm_bindgen"), html.index("window.__specte_bundle"))

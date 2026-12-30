@@ -31,7 +31,9 @@ a pointer interface, and the real wallet — the shape the owner chose for it on
 emulator of a research firmware, for testing only; it is not safe to use other than for
 testing. Treat every key it shows as a test key, on every network, main included. The flash
 image (PIN-protected keystore) and the card live in the browser's localStorage and IndexedDB,
-readable by anything on that origin; the entropy of a generated key is
+under keys namespaced to the page's address (#615: a sibling project page of the shared origin
+reads and writes none of them) but readable by anything on that origin; the entropy of a
+generated key is
 `crypto.getRandomValues`: fine for a demo, not a claim of hardware-grade entropy. The packed
 page (https://amperstrand.github.io/specte-rs/, deployed by `.github/workflows/pages.yml`)
 shows this warning as a modal on every load and keeps a banner up; the source of the modal is

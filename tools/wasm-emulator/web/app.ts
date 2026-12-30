@@ -79,16 +79,88 @@ function inputOf(e: Event): HTMLInputElement {
 
 let idb: IDBDatabase | null = null; // the database of the browser the card is kept in
 
+/** The page's own place in the storage of its origin (#615). A project page shares its origin
+ *  with every other project page of the account, and localStorage and IndexedDB know no page:
+ *  every key is namespaced by the directory of the page's address, so a sibling page reads and
+ *  writes nothing of this page's. `legacy` names what the page used before: read once at every
+ *  boot, moved, and removed (`migrateLegacyKeys`, `takeLegacyCard`). */
+const PAGE_DIR = location.pathname.replace(/[^/]*$/, ''); // the directory of the page, with its slash
+const KEYS = {
+  flash: `specte:${PAGE_DIR}flash`,
+  settings: `specte:${PAGE_DIR}settings`,
+  db: `specte-emu:${PAGE_DIR}`,
+  legacyFlash: 'specte.flash',
+  legacySettings: 'specte.settings',
+  legacyDb: 'specte-emu',
+};
+
 const Store = {
+  keys: KEYS,
   async open(): Promise<IDBDatabase> {
     if (idb) return idb;
     idb = await new Promise<IDBDatabase>((res, rej) => {
-      const rq = indexedDB.open('specte-emu', 1);
+      const rq = indexedDB.open(KEYS.db, 1);
       rq.onupgradeneeded = () => rq.result.createObjectStore('blobs');
       rq.onsuccess = () => res(rq.result);
       rq.onerror = () => rej(rq.error);
     });
     return idb;
+  },
+  /** The flash and the settings as the page kept them before #615, without the namespace: what
+   *  the page's own key lacks is taken from the old one, and the old key goes — the origin is
+   *  shared, and the old place is not this page's. Said once on the console when it ran. */
+  migrateLegacyKeys(): void {
+    const pairs = [
+      [KEYS.flash, KEYS.legacyFlash, 'the saved device image'],
+      [KEYS.settings, KEYS.legacySettings, 'the settings'],
+    ] as const;
+    for (const [key, legacy, what] of pairs) {
+      const old = localStorage.getItem(legacy);
+      if (old === null) continue;
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, old);
+      localStorage.removeItem(legacy);
+      logEvent({ event: 'storage', said: what + ' moved to the keys of this page (' + key + ')' });
+    }
+  },
+  /** The card as the page kept it before #615, in the database without the namespace: taken
+   *  into the page's own database when it has none, and the old database deleted. Where another
+   *  tab still holds the old database open the deletion waits for the next boot. */
+  async takeLegacyCard(): Promise<void> {
+    if (indexedDB.databases) {
+      // where the browser can say: nothing to open where the old database is not (opening it
+      // would make an empty one)
+      const names = (await indexedDB.databases()).map((d) => d.name);
+      if (!names.includes(KEYS.legacyDb)) return;
+    }
+    const legacy = await new Promise<IDBDatabase | null>((res) => {
+      const rq = indexedDB.open(KEYS.legacyDb, 1);
+      rq.onsuccess = () => res(rq.result);
+      rq.onerror = () => res(null);
+      rq.onblocked = () => res(null);
+    });
+    if (!legacy) return;
+    let taken: Uint8Array | null = null;
+    if (legacy.objectStoreNames.contains('blobs')) {
+      taken = await new Promise<Uint8Array | null>((res) => {
+        const rq = legacy.transaction('blobs', 'readonly').objectStore('blobs').get('card');
+        rq.onsuccess = () => res(rq.result instanceof Uint8Array ? new Uint8Array(rq.result) : null);
+        rq.onerror = () => res(null);
+      });
+    }
+    legacy.close();
+    if (taken && (await this.idbGet('card')) === null) {
+      await this.idbPut('card', taken);
+      logEvent({ event: 'storage', said: 'the saved card moved to the database of this page (' + KEYS.db + ')' });
+    }
+    await new Promise<void>((res) => {
+      const rq = indexedDB.deleteDatabase(KEYS.legacyDb);
+      rq.onsuccess = () => res();
+      rq.onerror = () => res();
+      rq.onblocked = () => {
+        console.warn('the card image of the page before its keys were namespaced is still open in another tab: it is removed at the next boot');
+        res();
+      };
+    });
   },
   async idbGet(key: string): Promise<Uint8Array | null> {
     const db = await this.open();
@@ -110,21 +182,21 @@ const Store = {
   },
   settings(): Settings {
     try {
-      const parsed: unknown = JSON.parse(localStorage.getItem('specte.settings') || '{}');
+      const parsed: unknown = JSON.parse(localStorage.getItem(KEYS.settings) || '{}');
       return settingsOf(parsed);
     } catch {
       return {};
     }
   },
   saveSettings(s: Settings): void {
-    localStorage.setItem('specte.settings', JSON.stringify(s));
+    localStorage.setItem(KEYS.settings, JSON.stringify(s));
   },
   flashB64(): string | null {
-    return localStorage.getItem('specte.flash');
+    return localStorage.getItem(KEYS.flash);
   },
   saveFlashB64(b64: string): boolean {
     try {
-      localStorage.setItem('specte.flash', b64);
+      localStorage.setItem(KEYS.flash, b64);
       return true;
     } catch (e) {
       logEvent({ event: 'ack', cmd: 'storage', ok: false, error: 'the flash image could not be saved in this browser (' + (e instanceof Error ? e.name : String(e)) + '): what the device writes now lives in its memory only' });
@@ -132,7 +204,7 @@ const Store = {
     }
   },
   clearFlash(): void {
-    localStorage.removeItem('specte.flash');
+    localStorage.removeItem(KEYS.flash);
   },
 };
 
@@ -267,8 +339,10 @@ function makeMainDevice(card: Uint8Array | null = null): Device {
   });
 }
 
-/** Boots the main device with the card the browser saved, as the board would boot with it. */
+/** Boots the main device with the card the browser saved, as the board would boot with it — the
+ *  card the page saved before its keys were namespaced taken first (#615). */
 async function bootFromStore(): Promise<Device> {
+  await Store.takeLegacyCard();
   const card = await Store.idbGet('card');
   const whole = card !== null && card.length >= 512 && card.length % 512 === 0 && card.length <= MOD.card_max_bytes();
   return makeMainDevice(whole && card ? card : null);
@@ -828,6 +902,34 @@ function bootMainAgain(): void {
   showMain(d, !kept);
 }
 
+/* ------------------------------------------------------ another tab of this page */
+
+/** Another tab of this page changed the stored device image (#615): every tab saves the whole
+ *  image whenever its own device's flash is dirty, so two tabs of one page write the same image
+ *  and the last to save won without a word — a wipe made in one tab was undone by the other.
+ *  Here nothing is replaced under the visitor: this tab keeps the device it shows, the console
+ *  says what happened, and a notice stays until the visitor decides — reload (the other tab's
+ *  image), or keep this tab (whose next save replaces that image, knowingly). */
+function wireStoredImageChanged(): void {
+  let shown = false;
+  const show = (): void => {
+    if (shown) return;
+    shown = true;
+    $('#stored-changed').classList.remove('hidden');
+  };
+  window.addEventListener('storage', (e) => {
+    if (e.storageArea !== localStorage) return;
+    if (e.key !== KEYS.flash && e.key !== null) return; // null: the storage was cleared
+    logEvent({ event: 'storage', said: 'the saved device image was changed by another tab of this page: this tab keeps the device it shows, and its next save would replace that image — reload to take it, or keep this tab' });
+    show();
+  });
+  $('#stored-changed-reload').addEventListener('click', () => location.reload());
+  $('#stored-changed-keep').addEventListener('click', () => {
+    shown = false;
+    $('#stored-changed').classList.add('hidden');
+  });
+}
+
 /* ---------------------------------------------------------------------- boot */
 
 // The warning of the research build: the modal is on every load, only its button puts it away,
@@ -860,6 +962,8 @@ async function main(): Promise<void> {
   if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') {
     throw new Error('this browser has no crypto.getRandomValues: the device cannot draw entropy, and does not boot');
   }
+  Store.migrateLegacyKeys(); // before anything reads the settings or the image (#615)
+  $('#storage-keys').textContent = KEYS.flash.replace(/flash$/, '') + '*, ' + KEYS.db;
   const wasmB64 = (document.getElementById('specte-wasm-b64')?.textContent ?? '').trim();
   await wasm_bindgen({ module_or_path: b64ToBytes(wasmB64) });
   const storiesText = document.getElementById('specte-stories')?.textContent ?? '{}';
@@ -868,6 +972,7 @@ async function main(): Promise<void> {
   $<HTMLSelectElement>('#network').value = settings.network || 'regtest';
   $<HTMLSelectElement>('#wallet').value = settings.wallet || 'real';
   wireUI();
+  wireStoredImageChanged();
   await accepted; // nothing of the device runs before the warning is acknowledged
   const d = await bootFromStore();
   showMain(d, true);
