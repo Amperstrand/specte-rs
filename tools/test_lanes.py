@@ -33,6 +33,7 @@ SHORT = "a lane whose last commit is short"  # 33 characters
 LONG = "the row of a worktree stays one line, whatever the length of the subject of its last commit"
 ROW = r"^\| `wt-lane` \| `lane/one` \| {} / 0 \| 0 / 0 \| - ago \| \d\d-\d\d \d\d:\d\dZ "
 GH = "gh is not run by this test"  # the stderr of the stub of `gh`
+ANOTHER_REPOSITORY = ("-C", "--git-dir", "--work-tree")  # the arguments of `git` that name one
 NOT_FETCHED = ("the remote was not fetched ({}): the ahead / behind of every row is as of "
                "the last fetch.")
 NOT_ON_REMOTE = ("`wt-lane` is on `lane/one`, 1 ahead of `origin/main`; the branch is not on the "
@@ -82,16 +83,23 @@ class ThePage(unittest.TestCase):
         commit(self.lane, SHORT, "b.txt")
         self.ran: list[list[str]] = []
         run = subprocess.run
+        bound = self.repo.parent.resolve()
 
         def no_gh(cmd, *args, **kwargs):
             cmd = list(cmd)
             self.ran.append(cmd)
             if cmd[0] == "gh":
                 return subprocess.CompletedProcess(cmd, 1, "", GH)
-            # no command of the tool runs outside the repository made for the purpose
-            self.assertIn("cwd", kwargs, cmd)
+            # No command of the tool reaches outside the repository made for the purpose: neither by
+            # an argument that names another repository, nor by the directory it runs in (#616).
+            command = " ".join(cmd)
+            self.assertEqual([], [a for a in cmd[1:] if a.split("=")[0] in ANOTHER_REPOSITORY],
+                             f"{command}: an argument names a repository of its own")
+            self.assertIn("cwd", kwargs, f"{command}: names no directory; it would run in the "
+                                         f"one of the test, not under {bound}")
             where = Path(kwargs["cwd"]).resolve()
-            self.assertTrue(where.is_relative_to(self.repo.parent.resolve()), cmd)
+            self.assertTrue(where.is_relative_to(bound),
+                            f"{command}: runs in {where}, not under {bound}")
             return run(cmd, *args, **kwargs)
 
         patcher = mock.patch.object(lanes.subprocess, "run", no_gh)
