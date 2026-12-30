@@ -46,12 +46,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
-      - name: The pinned toolchain, with the wasm target and llvm-ar (the pin names 1.100.1; the target is not in the pin, D-79)
-        uses: dtolnay/rust-toolchain@master
+      - name: The toolchain of the pin (1.100.1), with the wasm target and llvm-ar (the target is not in the pin, D-79)
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b  # 1.100.1
         with:
-          toolchain: 1.100.1
           targets: wasm32-unknown-unknown
           components: rust-src, rustfmt, llvm-tools
 
@@ -61,13 +60,13 @@ jobs:
           echo "AR_wasm32_unknown_unknown=$(rustc --print sysroot)/lib/rustlib/$(rustc -vV | sed -n 's/host: //p')/bin/llvm-ar" >> "$GITHUB_ENV"
 
       - name: The build cache of the module (where tools/wasm-emulator/build.sh puts it)
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2
         with:
           workspaces: rust/board -> build/wasm-emulator/target
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: The wasm-bindgen CLI at the version the lock resolved for the crate
-        uses: taiki-e/install-action@wasm-bindgen-cli
+        uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd  # v2
         with:
           tool: wasm-bindgen-cli@$(awk '/^name = "wasm-bindgen"$/{getline; print $3}' rust/board/Cargo.lock | tr -d '"')
 
@@ -88,12 +87,12 @@ jobs:
           grep -q 'never for real funds' build/wasm-emulator/site/index.html
 
       - name: Pages
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5
 
       - name: Upload the page
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3
         with:
           path: build/wasm-emulator/site
 
       - name: Deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e  # v4
