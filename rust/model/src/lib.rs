@@ -1270,8 +1270,8 @@ fn widgets_of(
     // high and its label 4 px under its top). The template keeps no pitch: neither does
     // the legacy. Where the column starts is the template's: the legacy's screen starts
     // it at 91, under a page that begins at the bottom of the title, and lowers it by the
-    // height of a note (`DIV.page-of-a-prompt-nine-px-lower`, `DIV.a-note-does-not-move-
-    // the-controls`).
+    // height of a note: `DIV.page-of-a-prompt-nine-px-lower`
+    // and `DIV.a-note-does-not-move-the-controls`.
     // (For each control: where its label stands from the first, and the height of its
     // hint.)
     let control_row = |role: &str| {

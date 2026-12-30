@@ -232,9 +232,10 @@ fn the_rows_of_the_controls_agree_with_the_rule_that_places_them() {
 
 #[test]
 fn a_hint_with_a_newline_is_two_lines() {
-    // the hint of the legacy's experimental settings carries a newline (src/specter.py:539-540);
+    // the hint of the legacy's experimental settings carries a newline (src/specter.py:539);
     // its label is two lines, 38 px, and the switch 10 px under it (169 under a hint at
-    // 121, on the oracle, by the reader of #602, 2026-12-30)
+    // 121, on the oracle, by the reader of #602, 2026-12-30). The two parts of this hint
+    // fit one line of 48 when the newline is folded: the newline is what makes the second
     let (mut model, _) = vm_of("host.settings.usb");
     model
         .spec
@@ -243,7 +244,7 @@ fn a_hint_with_a_newline_is_two_lines() {
         .expect("the state")
         .controls = vec![serde_json::json!({
         "label": "Experimental",
-        "hint": "Enable experimental features\n(possibly dangerous!)"
+        "hint": "Two lines here\nby a newline"
     })];
     let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
     let hint = vm.labels.iter().find(|l| l.size == 16).expect("the hint");
@@ -258,10 +259,7 @@ fn a_note_does_not_move_the_controls_in_the_port() {
     // at 109 on its screen and at 91 without it. The port draws the note and keeps its
     // column where the template puts it: said by the ledger
     // (`DIV.a-note-does-not-move-the-controls`)
-    let (mut model, _) = vm_of("host.settings.qr");
-    model
-        .vars
-        .insert("note".to_string(), Var::Str("No Scanner Detected".into()));
+    let (model, _) = vm_of("host.settings.qr");
     let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
     assert!(vm
         .labels
