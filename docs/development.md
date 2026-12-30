@@ -231,6 +231,16 @@ with the warning of the research build on every load. The page keeps one handle 
 deployment test (`verify_live.py`, #624); its bundle is one IIFE, and nothing else of the page
 is global.
 
+`verify_live.py` tests the page as a visitor meets it, deployed or packed (its argument is
+the URL, or a packed `.html`): the warning on every load and the page inert behind it, a PIN
+by coordinate taps, the console protocol, persistence across a reload, the Storage tab's
+confirmations and refusals, an induced crash of the module and Reset, the webcam through
+chromium's fake camera (a Y4M as the second argument; the full chromium, `channel="chromium"`,
+which the headless shell is not), a story and two in a row in the page's own player, a phone's
+touch, and Firefox where it is installed — `ok` or `FAIL` a line, the timings in parentheses; it
+reads the page's handle, `window.specte`.
+What it found on 2026-12-30 and what became of it: `docs/research/experiments/2026-12-30-browser-module-live.md`.
+
 ## The tools over a console
 
 All of them take `--port <console>` for a board and `--loopback` for the device of the host.
