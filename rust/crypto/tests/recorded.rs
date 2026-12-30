@@ -680,6 +680,48 @@ fn two_wallets_of_one_device_sign_their_own_inputs() {
     page.push(shown(&address(&pay(5_000)), 3));
     page.push("Fee: 1000 satoshi (20.00%)".to_string());
     assert_eq!(review.page, page);
+
+    // the third form of a label: an output of a wallet of two branches, on its second, while
+    // another wallet spends too. It is not change, the legacy's rule being one wallet alone
+    // (`len(wallets) == 1`, apps/wallets/manager.py:561), so it is named with its branch
+    // (`This wallet (%s) branch %d #%d`, manager.py:609-610) and is a payment on the first
+    // page, four groups under its label
+    let own = spend(&crypto, &LEGACY, 1, 7, 0);
+    let mut psbt = psbt::decode_base64(&request(
+        &[
+            spend(&crypto, &DEFAULT, 1, 0, 10_000),
+            spend(&crypto, &LEGACY, 0, 0, 5_000),
+        ],
+        &[
+            TxOut {
+                value: Amount::from_sat(4_000),
+                script_pubkey: own.script.clone(),
+            },
+            pay(10_800),
+        ],
+    ))
+    .expect("psbt");
+    belongs(&mut psbt, 0, &own);
+    let mut crypto = wallet();
+    crypto
+        .add_wallet(
+            "Legacy",
+            &format!("wpkh([73c5da0a/44h/1h/0h]{TPUB44}/{{0,1}}/*)"),
+        )
+        .expect("added");
+    let review = crypto
+        .review(&psbt::encode_base64(&psbt), "regtest")
+        .expect("reviewed");
+    let mut page = warned("Mixed inputs from different wallets!");
+    page.push("0.00004000 tBTC to".to_string());
+    page.push("This wallet (Legacy) branch 1 #7".to_string());
+    // the address as the legacy writes it under a label: four groups of six to a line, the
+    // last line padded to the width of a full one
+    page.push("bcrt1q hpqaf3 mwmkje vx5j68 \ndcermd 3rmfwm 6xhy4a 00     ".to_string());
+    page.push("0.00010800 tBTC to".to_string());
+    page.push(shown(&address(&pay(10_800)), 3));
+    page.push("Fee: 200 satoshi (1.35%)".to_string());
+    assert_eq!(review.page, page);
 }
 
 /// Two wallets of the device that place the same input: it is shown once, under the
