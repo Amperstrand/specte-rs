@@ -81,8 +81,10 @@ class ThePage(unittest.TestCase):
             self.ran.append(cmd)
             if cmd[0] == "gh":
                 return subprocess.CompletedProcess(cmd, 1, "", GH)
-            if cmd[0] != "gh":
-                self.assertIn("cwd", kwargs, cmd)  # no command of the tool runs in the real tree
+            # no command of the tool runs outside the repository made for the purpose
+            self.assertIn("cwd", kwargs, cmd)
+            where = Path(kwargs["cwd"]).resolve()
+            self.assertTrue(where.is_relative_to(self.repo.parent.resolve()), cmd)
             return run(cmd, *args, **kwargs)
 
         patcher = mock.patch.object(lanes.subprocess, "run", no_gh)
@@ -141,7 +143,7 @@ class ThePage(unittest.TestCase):
         text = self.page()
         self.assertEqual([], self.asked("fetch", "ls-remote"),
                          "under --no-fetch the tool asked the remote")
-        self.assertIn("| `lane/one` | 1 / 0 |", text,
+        self.assertIn("| `lane/one` | 1 / 0 |", section(text, "Branches on the remote"),
                       "the tracking ref of the branch is not in the table of the remote")
         self.assertEqual([], [f for f in flags(text) if "is not on the remote" in f], flags(text))
         git("update-ref", "-d", "refs/remotes/origin/lane/one", cwd=self.repo)
@@ -184,7 +186,7 @@ class ThePage(unittest.TestCase):
         git("update-ref", "refs/remotes/origin/lane/one", "lane/one", cwd=self.repo)
         git("branch", "origin/lane/one", "lane/one", cwd=self.repo)
         text = self.page()
-        self.assertIn("| `lane/one` | 1 / 0 |", text,
+        self.assertIn("| `lane/one` | 1 / 0 |", section(text, "Branches on the remote"),
                       "the tracking ref left the table of the remote")
         self.assertEqual([], [f for f in flags(text) if "is not on the remote" in f], flags(text))
 
