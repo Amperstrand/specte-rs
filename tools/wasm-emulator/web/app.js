@@ -312,6 +312,11 @@ function bindPointer(canvas, getDevice) {
     down = true;
     try { canvas.setPointerCapture(e.pointerId); } catch { }
     const [x, y] = toPanel(e);
+    // the panel read with no finger on it, as the loop of the firmware reads it after a draw: a
+    // press counts only after that reading (#535). The page gave it only on a pointer-up, so on
+    // every new screen the first tap was dropped, and on a screen that redraws at each key every
+    // second one. The finger was up until this very press, so the reading is true.
+    guard(() => getDevice().touch(0, 0, false));
     guard(() => getDevice().touch(x, y, true));
   });
   canvas.addEventListener('pointermove', (e) => {
