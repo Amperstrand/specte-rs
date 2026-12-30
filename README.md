@@ -278,8 +278,9 @@ firmware check PASS, 110 of 110 stories on each of `spec`, `legacy_sim` and `loo
   template of the spec is read by the test `rendered` of `specte-render` into `port/rendered.json`,
   the one place the count of templates fully drawn comes from (D20); `tools/status.py` prints it
   with the label rows no state gives their text (17 over 11 templates).
-- **The ledger.** 367 obligations are owed (359 open, 8 in course), none waived, in 139 work
-  units: among them 29 open divergences from the legacy and 6 security invariants in course.
+- **The ledger.** Read from the tree on 2026-12-30, at the head of #596 with its read: 370
+  obligations are owed (360 open, 10 in course), none waived, in 146 work units: among them
+  31 open divergences from the legacy and 7 security invariants in course.
 - **Persistence.** On the loopback with a card image (`--sd`) and internal flash image
   (`--flash`), wallets from the host (#345), wallets made on the device (#374), and the device
   label survive a power cycle on the card; the PIN-protected keystore at rest (#384, S5) keeps

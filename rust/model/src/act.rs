@@ -232,6 +232,8 @@ impl Model {
             flags.insert("$text".into(), Val::Str(v.clone()));
         }
         if let Action::Click(l) = action {
+            // `$label` is the text as sent, the glyph a tap drew included: no row a glyph can
+            // take reads it, as the row of a click is chosen by its symbol (`find_transition`)
             flags.insert("$label".into(), Val::Str(l.clone()));
         }
         self.wallet_before(&t, value.as_ref())?;

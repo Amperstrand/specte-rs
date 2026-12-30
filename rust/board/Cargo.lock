@@ -1802,11 +1802,22 @@ dependencies = [
  "serde_json",
  "specte-card",
  "specte-crypto",
+ "specte-expect",
  "specte-model",
  "specte-qr-encode",
  "specte-render",
  "specte-satochip",
  "specte-wallet",
+]
+
+[[package]]
+name = "specte-expect"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "bitcoin",
+ "serde_json",
+ "specte-model",
 ]
 
 [[package]]
@@ -1894,6 +1905,7 @@ dependencies = [
  "specte-card",
  "specte-crypto",
  "specte-device",
+ "specte-expect",
  "specte-model",
  "specte-render",
  "wasm-bindgen",

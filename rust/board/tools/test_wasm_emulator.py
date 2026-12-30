@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """The wasm module of the board (`specte-wasm`, the device application as a browser module)
-and what packs and drives it: the tree says what it says, the scripts refuse what is not
-theirs, and against a built module the harnesses replay the whole suite.
+and what builds, drives and packs it: the tree says what it says, the scripts refuse what is
+not theirs, and against a built module the harnesses replay the whole suite.
 
-  .venv/bin/python rust/board/tools/test_wasm_emulator.py
+  python3 rust/board/tools/test_wasm_emulator.py -v
 
 The first classes read the tree and run the scripts on stand-ins: they need the tree and the
 interpreter only. The last class needs the glue of the node target, which
 `tools/wasm-emulator/build.sh` makes under `build/wasm-emulator/nodejs/` (or `SPECTE_WASM_GLUE`
 names): with no glue there, each of its tests is skipped with the reason, and the file passes on
-its other tests; with a glue there, the smoke test says `ALL OK` and the suite replays every
-story of `spec/stories/*.json`, the count read from the tree, never written here.
+its other tests; with a glue there, the smoke test says `ALL OK`, the reader of the
+expectations is proven on the module, and the suite replays every story of `spec/stories/*.json`
+— the count read from the tree, never written here — with nothing said to be unread.
 """
 
 from __future__ import annotations
@@ -32,9 +33,10 @@ TOOLS = ROOT / "tools" / "wasm-emulator"
 STORIES = ROOT / "spec" / "stories"
 BUILD = ROOT / "build" / "wasm-emulator"
 GLUE = Path(os.environ.get("SPECTE_WASM_GLUE") or BUILD / "nodejs" / "specte_wasm.js")
-JSQR = Path(os.environ.get("SPECTE_JSQR") or BUILD / "jsQR-1.4.0.js")
+WEB = BUILD / "web"
 
-MARKERS = ("__WASM_B64__", "__STORIES_JSON__", "__JSQR_JS__", "__GLUE_JS__", "__APP_JS__")
+MARKERS = ("__WASM_B64__", "__STORIES_JSON__", "__GLUE_JS__", "__APP_JS__")
+HARNESSES = ("harness/smoke.ts", "harness/stories.ts", "harness/trace.ts", "harness/expectations.ts")
 
 
 def stories_in_the_tree() -> int:
@@ -59,16 +61,24 @@ def glue_env() -> dict:
     return {} if not os.environ.get("SPECTE_WASM_GLUE") else {"SPECTE_WASM_GLUE": str(GLUE)}
 
 
+def node_major_minor() -> tuple[int, int] | None:
+    """The Node of the host: the harnesses are TypeScript it runs itself (22.18 or later)."""
+    done = run("node", "--version")
+    found = re.match(r"v(\d+)\.(\d+)", done.stdout)
+    return (int(found.group(1)), int(found.group(2))) if found else None
+
+
 class TheTree(unittest.TestCase):
     def test_the_crate_is_a_member_of_the_board_workspace(self) -> None:
         members = re.search(r"^members\s*=\s*\[(.*?)\]", (BOARD / "Cargo.toml").read_text(), re.S | re.M)
         self.assertIsNotNone(members)
         self.assertIn('"wasm"', members.group(1))
+        self.assertIn('"expect"', members.group(1), "the reader of the expectations is a crate of the board workspace")
         self.assertTrue((BOARD / "wasm" / "src" / "lib.rs").is_file())
 
     def test_the_lock_carries_the_member_and_its_glue(self) -> None:
         lock = (BOARD / "Cargo.lock").read_text()
-        for name in ("specte-wasm", "wasm-bindgen", "js-sys", "web-sys"):
+        for name in ("specte-wasm", "specte-expect", "wasm-bindgen", "js-sys", "web-sys"):
             self.assertIn(f'name = "{name}"', lock, f"the lock of the board has no {name}")
 
     def test_the_crate_links_the_device_application_and_no_example_of_it(self) -> None:
@@ -76,12 +86,30 @@ class TheTree(unittest.TestCase):
         model and the wallet in their firmware form, and nothing of the examples."""
         manifest = (BOARD / "wasm" / "Cargo.toml").read_text()
         self.assertIn('specte-device = { path = "../device" }', manifest)
+        self.assertIn('specte-expect = { path = "../expect" }', manifest)
         self.assertIn('specte-crypto = { path = "../../crypto", default-features = false }', manifest)
         self.assertIn('specte-model = { workspace = true }', manifest)
         self.assertNotIn("[dev-dependencies]", manifest)
         self.assertIn('crate-type = ["cdylib", "rlib"]', manifest)
         source = (BOARD / "wasm" / "src" / "lib.rs").read_text()
         self.assertIn("#![forbid(unsafe_code)]", source)
+
+    def test_the_reader_of_the_expectations_is_in_rust_once(self) -> None:
+        """The twelve keys are read in `specte-expect`, and nowhere else but the Python judge:
+        not in the device crate's tests by hand, not in the TypeScript. The story test of the
+        device crate and the module both call it."""
+        source = (BOARD / "expect" / "src" / "lib.rs").read_text()
+        self.assertIn('pub const READ_KEYS: [&str; 12]', source)
+        for key in ("buttons_exact", "note_prefix", "response_psbt_sigs_like", "response_regex", "title_prefix"):
+            self.assertIn(f'"{key}"', source)
+        self.assertNotIn("fn check(", (BOARD / "device" / "tests" / "stories.rs").read_text(), "the story test calls specte-expect::check")
+        self.assertIn("specte_expect::check(", (BOARD / "wasm" / "src" / "lib.rs").read_text())
+        self.assertIn("pub fn check_expectation(", (BOARD / "wasm" / "src" / "lib.rs").read_text())
+        for name in ("web/app.ts", "web/jsqr.ts", "src/device.ts", "src/runner.ts", "src/module.ts", "src/node.ts") + HARNESSES:
+            text = (TOOLS / name).read_text()
+            self.assertNotRegex(text, r"READ_KEYS\b.*=|checkExpectation\s*=|function checkExpectation|UNREAD_KEYS", name)
+            self.assertNotRegex(text, r"normalizeLabel|symbol_aliases\[", name)
+        self.assertNotRegex((TOOLS / "package.json").read_text(), r"scure", "no PSBT is read in TypeScript")
 
     def test_the_target_is_not_in_the_pin(self) -> None:
         """The pin is the owner's (W3, D-79): the target is added to the toolchain by hand,
@@ -92,72 +120,127 @@ class TheTree(unittest.TestCase):
         self.assertIn("rustup target add $TARGET --toolchain $TOOLCHAIN", build)
         self.assertIn("--locked", build)
 
+    def test_the_build_makes_the_types_and_the_page_is_checked_and_bundled(self) -> None:
+        """wasm-bindgen writes the `.d.ts` of each glue; the page is TypeScript checked by
+        `tsc --noEmit` under `strict` and bundled by esbuild after `npm ci`; the dependencies
+        are pinned with a lockfile; node_modules is of no commit."""
+        build = (TOOLS / "build.sh").read_text()
+        self.assertNotIn("--no-typescript", build)
+        self.assertIn("npm ci --no-audit --no-fund && npm run check && npm run build:web", build)
+        package = json.loads((TOOLS / "package.json").read_text())
+        self.assertEqual(package["private"], True)
+        self.assertEqual(package["scripts"]["check"], "tsc --noEmit -p tsconfig.json")
+        self.assertIn("--format=iife", package["scripts"]["build:web"])
+        self.assertIn("esbuild", package["scripts"]["build:web"])
+        self.assertIn("app.bundle.js", package["scripts"]["build:web"])
+        self.assertEqual(package["dependencies"], {"jsqr": "1.4.0"})
+        for group in ("dependencies", "devDependencies"):
+            for name, version in package[group].items():
+                self.assertRegex(version, r"^\d+\.\d+\.\d+$", f"{name} is pinned exactly")
+        lock = json.loads((TOOLS / "package-lock.json").read_text())
+        self.assertEqual(lock["packages"][""]["dependencies"], package["dependencies"])
+        self.assertEqual(lock["packages"][""]["devDependencies"], package["devDependencies"])
+        tsconfig = json.loads((TOOLS / "tsconfig.json").read_text())
+        self.assertTrue(tsconfig["compilerOptions"]["strict"])
+        self.assertTrue(tsconfig["compilerOptions"]["noEmit"])
+        self.assertIn("../../build/wasm-emulator/web/specte_wasm.d.ts", tsconfig["include"], "the module's types are the generated ones")
+        self.assertNotIn("noImplicitAny", tsconfig["compilerOptions"], "strict covers it")
+        self.assertRegex((ROOT / ".gitignore").read_text(), r"(?m)^node_modules/$")
+
     def test_the_harnesses_and_the_page_know_the_tree_from_their_own_place(self) -> None:
         """No path of a host is written in them: the root and the glue are resolved from the
         file's own place, and the environment names another."""
-        for name in ("harness/smoke.js", "harness/stories.js", "harness/trace.js"):
+        for name in HARNESSES:
             text = (TOOLS / name).read_text()
             self.assertNotRegex(text, r"/home/|/tmp/|/root/", name)
-            self.assertIn("path.resolve(__dirname", text, name)
-            self.assertIn("process.env.SPECTE_WASM_GLUE", text, name)
-        for name in ("harness/stories.js", "harness/trace.js"):
-            self.assertIn("process.env.SPECTE_ROOT", (TOOLS / name).read_text(), name)
-        for name in ("pack_emulator.py", "verify_browser.py", "verify_stories_browser.py",
-                     "build.sh", "web/app.js", "web/template.html", "README.md"):
+            self.assertIn("from '../src/", text, name)
+        for name in ("src/node.ts", "src/runner.ts", "src/device.ts", "src/module.ts", "web/app.ts", "web/jsqr.ts",
+                     "pack_emulator.py", "verify_browser.py", "verify_stories_browser.py",
+                     "build.sh", "web/template.html", "README.md", "tsconfig.json", "package.json"):
             self.assertNotRegex((TOOLS / name).read_text(), r"/home/|/tmp/|/root/|ai-legion|hp-tg01|x280|192\.168\.", name)
+        node = (TOOLS / "src" / "node.ts").read_text()
+        self.assertIn("import.meta.dirname", node, "the harnesses resolve the tree from where they are")
+        self.assertIn("path.resolve(import.meta.dirname, '../../..')", node)
+        self.assertIn("process.env.SPECTE_WASM_GLUE", node)
+        self.assertIn("process.env.SPECTE_ROOT", node)
+        self.assertEqual(node.count("as unknown as"), 0, "no cast where the module is loaded: isModule refuses what is not the module")
+
+    def test_every_cast_in_the_typescript_is_one_the_pull_request_defends(self) -> None:
+        """`strict` is the default: no `any` anywhere, and every cast (`as T`, `x as unknown as
+        T`) reads JSON of a shape the TypeScript cannot know — the targets here are the
+        defended ones, per file; a cast of another target, or one in another file, is red."""
+        defended = {
+            # what the module said on the wire, and the value it was asked of
+            "src/module.ts": {"Record<string, unknown>", "{ event?: unknown }", "WireEvent"},
+            # the codes the module answers as JSON
+            "src/device.ts": {"{ codes?: unknown }", "QrCode[]"},
+            # a story file read from the tree, as the packer and the Python harness read it
+            "src/node.ts": {"StoryFile"},
+            "harness/expectations.ts": {"Story", "string"},
+            # the page's settings and its stories: JSON the browser kept, or the packer wrote
+            "web/app.ts": {"Record<string, unknown>", "Node", "Record<string, StoryFile>"},
+            # jsQR's types are an ES module written over a UMD library (web/jsqr.ts says it)
+            "web/jsqr.ts": {"{ default: Decode }"},
+        }
+        cast = re.compile(r"\bas\s+(?:unknown\s+as\s+)?(const|Record<[^>\n]*>|[A-Za-z_]\w*(?:\[\])?|\{[^}\n]*\})")
+
+        def code_of(text: str) -> str:
+            """The file without its comments, its strings and its import lines: a cast is code,
+            and the `as` of an import is a name."""
+            text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+            text = re.sub(r"//[^\n]*", "", text)
+            text = re.sub(r"^\s*import\b[^;]*;|^\s*export\s*\{[^}]*\}\s*from\b[^;]*;", "", text, flags=re.M)
+            return re.sub(r"'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"|`(?:\\.|[^`\\])*`", "''", text)
+
+        for name in tuple(defended) + ("src/runner.ts", "harness/smoke.ts", "harness/stories.ts", "harness/trace.ts"):
+            text = (TOOLS / name).read_text()
+            self.assertNotRegex(text, r":\s*any\b|<any>|\bas any\b", name)
+            targets = {m.group(1) for m in cast.finditer(code_of(text))} - {"const"}
+            self.assertEqual(targets, defended.get(name, set()), f"{name}: the casts are not the defended ones")
 
     def test_the_page_packs_from_markers_the_packer_fills(self) -> None:
         template = (TOOLS / "web" / "template.html").read_text()
         for marker in MARKERS:
             self.assertEqual(template.count(marker), 1, marker)
-        self.assertIn("wasm_bindgen(", (TOOLS / "web" / "app.js").read_text())
-        self.assertIn("wasm_bindgen.Emulator(", (TOOLS / "web" / "app.js").read_text())
+        self.assertNotIn("__JSQR_JS__", template, "jsQR comes through the page's bundle")
+        app = (TOOLS / "web" / "app.ts").read_text()
+        self.assertIn("await wasm_bindgen({ module_or_path:", app)
+        self.assertIn("new Device(MOD", app)
+        self.assertIn("runStory(MOD, dev, story", app, "the page's player is the runner, which judges by the module")
 
 
 class ThePacker(unittest.TestCase):
-    def pack(self, glue: Path, jsqr: Path, out: Path) -> subprocess.CompletedProcess:
-        return run(sys.executable, str(TOOLS / "pack_emulator.py"), "--glue", str(glue),
-                   "--jsqr", str(jsqr), "--out", str(out))
+    def pack(self, glue: Path, out: Path) -> subprocess.CompletedProcess:
+        return run(sys.executable, str(TOOLS / "pack_emulator.py"), "--glue", str(glue), "--out", str(out))
 
     def stand_ins(self, where: Path) -> Path:
         glue = where / "web"
         glue.mkdir()
         (glue / "specte_wasm_bg.wasm").write_bytes(b"\0asm" + bytes(60))
         (glue / "specte_wasm.js").write_text('function wasm_bindgen() { return "specte_wasm_bg.wasm"; }\n</script>x\n')
+        (glue / "app.bundle.js").write_text('/* the page and jsQR, bundled: a stand-in */\n;window.__specte_bundle = true;\n')
         return glue
 
     def test_it_refuses_a_glue_that_is_not_there(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
-            done = self.pack(Path(tmp) / "nowhere", Path(tmp) / "no.js", Path(tmp) / "out.html")
+            done = self.pack(Path(tmp) / "nowhere", Path(tmp) / "out.html")
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("build.sh --web", done.stderr)
 
-    def test_it_refuses_a_jsqr_that_is_not_the_pin(self) -> None:
+    def test_it_refuses_a_glue_without_the_page_bundle(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             glue = self.stand_ins(Path(tmp))
-            jsqr = Path(tmp) / "jsqr.js"
-            jsqr.write_text("// not the pin\n")
-            done = self.pack(glue, jsqr, Path(tmp) / "out.html")
+            (glue / "app.bundle.js").unlink()
+            done = self.pack(glue, Path(tmp) / "out.html")
         self.assertNotEqual(done.returncode, 0)
-        self.assertIn("not jsQR 1.4.0", done.stderr)
+        self.assertIn("app.bundle.js", done.stderr)
+        self.assertIn("build.sh --web", done.stderr)
 
     def test_it_packs_every_story_of_the_suite_and_leaves_no_marker(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             glue = self.stand_ins(Path(tmp))
-            jsqr = Path(tmp) / "pin.js"
-            jsqr.write_bytes(b"// jsQR 1.4.0, a stand-in for the test\n")
             out = Path(tmp) / "out.html"
-            # the packer compares the digest of the file with its pin: the pin is set to the
-            # stand-in's for this one run, so the test packs without the 400 KB of the real file
-            script = (
-                "import hashlib, importlib.util, sys\n"
-                f"spec = importlib.util.spec_from_file_location('pack_emulator', {str(TOOLS / 'pack_emulator.py')!r})\n"
-                "m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)\n"
-                "m.JSQR_SHA256 = hashlib.sha256(open(sys.argv[3], 'rb').read()).hexdigest()\n"
-                "sys.argv = ['pack_emulator.py', '--glue', sys.argv[1], '--jsqr', sys.argv[3], '--out', sys.argv[2]]\n"
-                "sys.exit(m.main())\n"
-            )
-            done = run(sys.executable, "-c", script, str(glue), str(out), str(jsqr))
+            done = self.pack(glue, out)
             self.assertEqual(done.returncode, 0, done.stderr)
             html = out.read_text()
         for marker in MARKERS:
@@ -166,23 +249,30 @@ class ThePacker(unittest.TestCase):
                                       html, re.S).group(1).replace("<\\/", "</"))
         self.assertEqual(sum(len(d.get("stories", [])) for d in packed.values()), stories_in_the_tree())
         self.assertIn("specte_wasm_bg.wasm", html)  # the glue of the page, inlined
+        self.assertIn("window.__specte_bundle = true", html)  # the bundle of the page, inlined
         self.assertIn("<\\/script>x", html)  # a script text cannot close the tag early
         # the warning of the research build is part of the page: the modal, the banner, and the page inert behind it
-        for must in ('id="warn-modal"', 'id="research-banner"', 'id="page-header" inert', 'id="page-main" inert', "throw new Error('the warning of the research build is missing"):
+        for must in ('id="warn-modal"', 'id="research-banner"', 'id="page-header" inert', 'id="page-main" inert'):
             self.assertIn(must, html, must)
+        # the scripts come in the order the page needs: the glue, which defines wasm_bindgen, then the bundle
+        self.assertLess(html.index("function wasm_bindgen"), html.index("window.__specte_bundle"))
 
-    @unittest.skipUnless(JSQR.exists(), f"no jsQR of the pin at {JSQR} (the packer fetches it once)")
-    def test_the_jsqr_of_the_pin_passes(self) -> None:
-        with tempfile.TemporaryDirectory() as tmp:
-            glue = self.stand_ins(Path(tmp))
-            done = self.pack(glue, JSQR, Path(tmp) / "out.html")
-        self.assertEqual(done.returncode, 0, done.stderr)
+    @unittest.skipUnless(WEB.joinpath("app.bundle.js").exists(), f"no page bundle at {WEB}: build.sh --web makes it")
+    def test_the_page_bundle_of_the_build_carries_the_warning_and_the_runner(self) -> None:
+        """The real bundle (minified): the page refuses to run without the warning of the
+        research build, and its player goes through the module's reader."""
+        bundle = WEB.joinpath("app.bundle.js").read_text()
+        self.assertIn("the warning of the research build is missing from the page", bundle)
+        self.assertIn("check_expectation", bundle)
+        self.assertIn("stopped answering", bundle)
+        self.assertIn("jsQR", bundle)  # the library's name survives the minifier in its own banner
 
 
 @unittest.skipUnless(GLUE.exists(), f"no glue at {GLUE}: tools/wasm-emulator/build.sh makes it")
+@unittest.skipUnless((node_major_minor() or (0, 0)) >= (22, 18), "node 22.18 or later runs the TypeScript of the harnesses")
 class AgainstTheModule(unittest.TestCase):
     def test_the_smoke_test_says_all_ok(self) -> None:
-        done = run("node", str(TOOLS / "harness" / "smoke.js"), env=glue_env())
+        done = run("node", str(TOOLS / "harness" / "smoke.ts"), env=glue_env())
         self.assertEqual(done.returncode, 0, done.stdout[-2000:] + done.stderr[-2000:])
         self.assertTrue(done.stdout.rstrip().endswith("ALL OK"), done.stdout[-500:])
 
@@ -191,9 +281,8 @@ class AgainstTheModule(unittest.TestCase):
         stored image, has another length: the module refuses it and says so."""
         script = (
             "const wasm = require(process.env.SPECTE_WASM_GLUE_TEST);"
-            "(async () => { await wasm;"
-            "  const n = wasm.flash_size();"
-            "  if (!(n > 0) || n % 1024 !== 0) throw new Error('flash_size says ' + n);"
+            "const n = wasm.flash_size();"
+            "if (!(n > 0) || n % 1024 !== 0) throw new Error('flash_size says ' + n);"
             "  for (const len of [n - 1, n + 1, 1000, 0]) {"
             "    let refused = false;"
             "    try { new wasm.Emulator('regtest', 'real', new Uint8Array(len), null, ''); }"
@@ -205,28 +294,46 @@ class AgainstTheModule(unittest.TestCase):
             "  try { new wasm.Emulator('regtest', 'real', null, new Uint8Array(wasm.card_max_bytes() + 512), ''); } catch (e) { card = true; }"
             "  if (!card) throw new Error('an oversized card was taken');"
             "  console.log('OK ' + n);"
-            "})().catch(e => { console.error(String(e)); process.exit(1); });"
         )
         done = run("node", "-e", script, env={"SPECTE_WASM_GLUE_TEST": str(GLUE)})
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertTrue(done.stdout.startswith("OK "), done.stdout)
 
-    def test_every_story_of_the_suite_replays(self) -> None:
+    def test_every_story_of_the_suite_replays_with_nothing_unread(self) -> None:
         began = time.monotonic()
-        done = run("node", str(TOOLS / "harness" / "stories.js"), env=glue_env())
+        done = run("node", str(TOOLS / "harness" / "stories.ts"), env=glue_env())
         took = time.monotonic() - began
         self.assertEqual(done.returncode, 0, done.stdout[-4000:] + done.stderr[-2000:])
         count = stories_in_the_tree()
         self.assertRegex(done.stdout.rstrip().splitlines()[-1], rf"^{count} passed, 0 failed$")
+        self.assertNotIn("not read", done.stdout, "every expectation is read, by the module")
+        self.assertNotIn("FAIL", done.stdout)
         print(f"\n  {count} stories in {took:.1f} s under node", file=sys.stderr)
+
+    def test_the_twelfth_key_is_compared_on_the_module(self) -> None:
+        """The story that checks signing passes by its signatures, and fails on another
+        signature, on a placeholder and on a key nothing reads: said by the harness."""
+        done = run("node", str(TOOLS / "harness" / "expectations.ts"), env=glue_env())
+        self.assertEqual(done.returncode, 0, done.stdout[-2000:] + done.stderr[-2000:])
+        self.assertTrue(done.stdout.rstrip().endswith("ALL OK"), done.stdout[-500:])
+        self.assertIn("the story as it is: passes", done.stdout)
+        for said in ("a vector with another signature: fails", "a vector that is a placeholder: fails", "a key nothing reads: fails"):
+            self.assertIn(said, done.stdout)
 
     def test_a_story_traces_step_by_step(self) -> None:
         legacy = json.loads((STORIES / "legacy_v1.json").read_text(encoding="utf-8"))
         story = next(s for s in legacy["stories"] if s["id"] == "onboarding.recover")
-        done = run("node", str(TOOLS / "harness" / "trace.js"), f"legacy_v1.json#{story['id']}",
+        done = run("node", str(TOOLS / "harness" / "trace.ts"), f"legacy_v1.json#{story['id']}",
                    env=glue_env())
         self.assertEqual(done.returncode, 0, done.stdout[-2000:] + done.stderr[-2000:])
         self.assertIn("screen: menu", done.stdout)
+
+    @unittest.skipUnless(WEB.joinpath("app.bundle.js").exists(), "no page bundle: build.sh --web makes it")
+    def test_the_typescript_of_the_tree_type_checks_strictly(self) -> None:
+        """`tsc --noEmit` under `strict`, against the types wasm-bindgen wrote: needs the
+        dependencies (`npm ci` under tools/wasm-emulator) and the d.ts of the build."""
+        done = run("npm", "run", "check", cwd=TOOLS)
+        self.assertEqual(done.returncode, 0, done.stdout[-3000:] + done.stderr[-2000:])
 
 
 if __name__ == "__main__":
