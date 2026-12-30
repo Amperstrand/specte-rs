@@ -51,6 +51,16 @@ for t in $(awk '/^tools_tests=\(/{p = 1; next} p && /^\)/{exit} p' "$work/tools/
   fi
 done
 printf '#!/usr/bin/env bash\nexec "$@"\n' > "$work/tools/netns-exec"   # without the namespace
+# the build of the glue of the browser module (#607): a stand-in that keeps what it was asked,
+# prints what a case tells it to and ends as told (the real script ends with 3, naming the tool
+# the host has not). tools/test_gate_wasm_step.sh tries the step alone, with more cases.
+mkdir -p "$work/tools/wasm-emulator"
+cat > "$work/tools/wasm-emulator/build.sh" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "${FAKE_WASM_ASKED:-/dev/null}"
+printf '%s\n' "${FAKE_WASM_OUT:-1234567 bytes: build/wasm-emulator/target/wasm32-unknown-unknown/release/specte_wasm.wasm}"
+exit "${FAKE_WASM_EXIT:-0}"
+EOF
 cat > "$work/.venv/bin/python" <<'EOF'
 #!/usr/bin/env bash
 # the interpreter of the checkout, answering for every tool the gate calls by its name
@@ -130,7 +140,7 @@ esac
 echo "cargo: not asked for this: $*" >&2
 exit 2
 EOF
-chmod +x "$work/.venv/bin/python" "$work/.venv/bin/robot" "$tmp/bin/cargo" "$work/tools/netns-exec"
+chmod +x "$work/.venv/bin/python" "$work/.venv/bin/robot" "$tmp/bin/cargo" "$work/tools/netns-exec" "$work/tools/wasm-emulator/build.sh"
 printf '#!/bin/sh\necho stand-in for the loopback the build made\n' > "$work/target/debug/loopback"
 chmod +x "$work/target/debug/loopback"
 # two suites and their story files: the step of the loopback takes its stories from the suites
@@ -174,8 +184,8 @@ spec names: 8eab8c3db924: drift' FAKE_IDENTITY_EXIT=0
 run_gate() {
   (
     cd "$work" || exit 2
-    export PATH="$tmp/bin:$PATH" FAKE_PY_ASKED="$tmp/py.asked" FAKE_ROBOT_ASKED="$tmp/robot.asked" FAKE_CARGO_ASKED="$tmp/cargo.asked"
-    : > "$tmp/py.asked"; : > "$tmp/robot.asked"; : > "$tmp/cargo.asked"
+    export PATH="$tmp/bin:$PATH" FAKE_PY_ASKED="$tmp/py.asked" FAKE_ROBOT_ASKED="$tmp/robot.asked" FAKE_CARGO_ASKED="$tmp/cargo.asked" FAKE_WASM_ASKED="$tmp/wasm.asked"
+    : > "$tmp/py.asked"; : > "$tmp/robot.asked"; : > "$tmp/cargo.asked"; : > "$tmp/wasm.asked"
     if [[ $# -eq 0 ]]; then
       bash tools/gate.sh > "$tmp/console" 2>&1
     else
@@ -235,6 +245,35 @@ if grep -qF "skipped, because the gate builds no loopback in mode quick: rust/bo
   echo "ok   mode quick says of each file of the tests of the tools that needs the loopback or the oracle that it was skipped, and why"
 else
   bad=$((bad + 1)); echo "FAIL mode quick does not say why the files of the tests of the tools that need the loopback or the oracle were skipped"
+fi
+# the glue of the browser module (#607): built in mode all where the host can; a build that fails
+# with the tools there is red; a host that cannot says why and passes, the file of the module's
+# tests running on the tree; no build of it in the other modes
+FAKE_WASM_EXIT=1 FAKE_WASM_OUT='error: could not compile `specte-wasm` (lib) due to 3 previous errors' \
+  check "the build of the glue fails with the tools there: the gate is red" all 1 FAIL spec legacy_sim
+cases=$((cases + 1))
+if grep -qF "GATE FAILED: wasm glue (build.sh --nodejs exit status 1)" "$work/build/gate.log" \
+    && grep -qF 'error: could not compile `specte-wasm`' "$work/build/gate.log"; then
+  echo "ok   the log of the gate names the build of the glue that failed, and its error"
+else
+  bad=$((bad + 1)); echo "FAIL the log of the gate does not name the build of the glue that failed"
+fi
+FAKE_WASM_EXIT=3 FAKE_WASM_OUT='no clang for the C of secp256k1-sys: set CC_wasm32_unknown_unknown' \
+  check "the host cannot build the glue: the step says why, and the gate passes" all 0 PASS spec legacy_sim
+cases=$((cases + 1))
+if grep -qF 'skipped, no clang for the C of secp256k1-sys: set CC_wasm32_unknown_unknown: the glue of the browser module' "$work/build/gate.log" \
+    && grep -qE '^ok +rust/board/tools/test_wasm_emulator\.py \(3 tests, ' "$work/build/gate.log"; then
+  echo "ok   without the glue the file of the module's tests still runs, on the tree"
+else
+  bad=$((bad + 1)); echo "FAIL without the glue the step does not say why, or the file of the module's tests does not run"
+fi
+unset FAKE_WASM_EXIT FAKE_WASM_OUT
+run_gate quick
+cases=$((cases + 1))
+if [[ ! -s $tmp/wasm.asked ]] && ! grep -qF '== wasm: ' "$work/build/gate.log"; then
+  echo "ok   mode quick builds no glue of the browser module"
+else
+  bad=$((bad + 1)); echo "FAIL mode quick builds the glue of the browser module"
 fi
 FAKE_ROBOT_LEGACY=${SUITES}$'\n72 tests, 71 passed, 1 failed' check "a story fails on legacy_sim" all 1 FAIL spec -rust_sim legacy_sim
 if grep -qF "GATE FAILED: robot legacy_sim" "$work/build/gate.log"; then

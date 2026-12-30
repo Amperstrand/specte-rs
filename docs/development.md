@@ -48,7 +48,7 @@ registry. A `heavy` inside a heavy job does not queue again.
 
 The tests of the tools are files of `unittest` that run alone, `.venv/bin/python <file>`; the
 gate runs the fast ones as its last step, with `SPECTE_LOOPBACK` naming the loopback it built,
-and the nightly the slow ones (`docs/verification.md`, step 17).
+and the nightly the slow ones (`docs/verification.md`, step 18).
 
 ```
 cd rust       && heavy cargo test --locked --offline

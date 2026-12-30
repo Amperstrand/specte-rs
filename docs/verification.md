@@ -35,7 +35,7 @@ in the nightly suite (`tests/robot/nightly/`: 59 in `recorded_edges.json` and 1 
 a lane never runs it on its own work. A landing is the tree the gate ran on: `tools/land.sh
 merge` compares, before anything is merged, the tree the squash will give with the tree of
 the gated union, and refuses when `main` moved between the two (#525). In mode `all` the
-gate takes seventeen steps, in this order:
+gate takes eighteen steps, in this order:
 
 | # | step | what it holds |
 |---|---|---|
@@ -55,12 +55,13 @@ gate takes seventeen steps, in this order:
 | 14 | Robot, target `legacy_sim` | the real legacy firmware, up to four Robots at once, each in a netns of its own (`tools/robot_shards.py`); one union, written only when every story ran exactly once |
 | 15 | the loopback replays what the spec model and the legacy simulator judged | `rust/board/tools/loopback_shadow.py`: every story of the suites on four loopbacks at once, the real wallet, a fresh card in each (`--pacing events`); its build of `loopback` is judged as the build of `specte-sim` was (#166), and the step runs no stale binary |
 | 16 | the port map rows are what this gate run proves | `tools/gen_port_map.py --check` |
-| 17 | the fast tests of the tools, each alone | the list `tools_tests` in `tools/gate.sh` (since 2026-12-14, #342): the `test_*.py` of `rust/board/tools/`, of `tools/differential/`, of `tools/specgen/` and of `tools/`, and the `tools/test_*.sh`; one line per file (`ok`, `FAILED`, or `skipped, because ...`), judged by the exit status of unittest, its `Ran N tests` line and its last line, under a timeout of 120 s; what each file said is kept in `build/gate-tools-tests.log`, which no tool reads. The step runs in every mode; where the mode gives nothing of what a file needs (the loopback, built in mode `all` only; the oracle, not asked in mode `quick`) the file is skipped, and the log says why |
+| 17 | the glue of the browser module for node, where the host can build it | `tools/wasm-emulator/build.sh --nodejs` (since 2026-12-30, #607): the target `wasm32-unknown-unknown` in the pinned toolchain, a clang with an `llvm-ar`, the `wasm-bindgen` CLI the lock names; where the host has not one of them the step says which and passes, and the file of the module's tests runs on the tree; a build that fails with them there fails the gate |
+| 18 | the fast tests of the tools, each alone | the list `tools_tests` in `tools/gate.sh` (since 2026-12-14, #342): the `test_*.py` of `rust/board/tools/`, of `tools/differential/`, of `tools/specgen/` and of `tools/`, and the `tools/test_*.sh`; one line per file (`ok`, `FAILED`, or `skipped, because ...`), judged by the exit status of unittest, its `Ran N tests` line and its last line, under a timeout of 120 s; what each file said is kept in `build/gate-tools-tests.log`, which no tool reads. The step runs in every mode; where the mode gives nothing of what a file needs (the loopback, built in mode `all` only; the oracle, not asked in mode `quick`) the file is skipped, and the log says why. The glue of the browser module for node (`wasm`, since 2026-12-30, #607) is built by the step "wasm:" in mode `all` where the host has what the pin does not give (the wasm target, a clang with an `llvm-ar`, the `wasm-bindgen` CLI the lock names), and the step says why where it has not: a file that needs it runs in every mode all the same — on the module where the glue is, on the tree otherwise, its tests of the module skipping with their reason |
 
 The gate, the nightly run and the specgen ladder run no leg of `rust_sim`: the `rust_sim`
 target was removed from the harness on 2026-12-13, and its crate, `rust/sim`, is deleted (D16).
 Steps 13 and 14 are left out in mode `quick`,
-and 15 and 16 with them; step 17 runs in each mode, and skips there, saying why, the files that
+and 15 to 17 with them; step 18 runs in each mode, and skips there, saying why, the files that
 need what the mode does not give. The last full 17-step gate
 on the tree of `main` (`tools/land.sh gate 402`, merged at 11:54:54Z as `2dafb20`) passed on
 2026-12-14 (10:56:36–11:01:14Z): 2,933 cargo tests in 48 targets in `rust/`, 293 passed and
@@ -252,7 +253,7 @@ Since 2026-12-14 (#342/#382, `docs/coordination/DECISIONS.md` D17), the tests of
 run in the gate and nightly, each file alone, and every `test_*.py` of `rust/board/tools/`,
 `tools/` and `python/` is in one of three places:
 
-- the gate's, step 17: the list `tools_tests` of `tools/gate.sh`, 67 files (53 `test_*.py` of
+- the gate's, step 18: the list `tools_tests` of `tools/gate.sh`, 67 files (53 `test_*.py` of
   `rust/board/tools/`, `tools/differential/`, `tools/specgen/` and `tools/`, and 14
   `tools/test_*.sh`), 880 tests (878 passed, 2 skipped by a test) at `671252f4`, read by the
   gate of #508; the files that joined are the two of the differential tool
@@ -264,7 +265,12 @@ run in the gate and nightly, each file alone, and every `test_*.py` of `rust/boa
   decide", to the lane that reported them; the lane `reader/place-loopback`):
   `rust/board/tools/test_vsatochip_runner.py` (17 tests, 2.1 s / 2.1 s) and
   `rust/board/tools/test_trusted_reader_library.py` (2 tests, 0.1 s / 0.1 s) — the list is 69
-  files, 899 tests (897 passed, 2 skipped by a test).
+  files, 899 tests (897 passed, 2 skipped by a test). On 2026-12-30, on the owner's word for
+  #607, `rust/board/tools/test_wasm_emulator.py` joined with the token `wasm` (21 tests: 3 s on
+  the tree alone; 41 s to 95 s where the step "wasm:" built the glue, the whole story suite on
+  the module dominating; 150 s was seen on a host that carried other builds, over the limit of
+  the step for a file) and `tools/test_gate_wasm_step.sh`, the step alone (15 cases) — the list
+  is 71 files.
 - the nightly's: the list `NIGHTLY_TOOLS` of `tools/supervisor.py`, 2026-12-14:
   `rust/board/tools/test_usb_wire.py` (195 s to 200 s), `rust/board/tools/test_scanner_sign.py`
   (31 s to 36 s), `tools/research/test_mutate_model.py` (51 s to 65 s).
