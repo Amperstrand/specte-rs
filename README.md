@@ -130,7 +130,7 @@ story then ends as skipped before its first step that needs a card, as it does o
 map or ledger (`quick` leaves out the legacy simulator and the loopback). Its leg on the legacy
 simulator runs on up to four Robots at once, each in a netns of its own (`tools/robot_shards.py`,
 #186): one output stands for them all, and it is written only when every story of the suites ran
-exactly once. `docs/verification.md` lists the seventeen steps and the four tiers of evidence
+exactly once. `docs/verification.md` lists the eighteen steps and the four tiers of evidence
 (A: the gate; B: the simulator with the real wallet; C: the loopback; D: the board).
 `tools/status.py` prints the current numbers of each executor and each map; the counts in this
 file are dated and go stale, that tool does not. `tools/timings.py` says what the last gate run

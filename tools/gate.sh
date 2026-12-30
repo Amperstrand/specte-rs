@@ -68,6 +68,8 @@
 # why. The slow ones are the nightly's (NIGHTLY_TOOLS in tools/supervisor.py). The lines of the
 # step are in no shape a reader of build/gate.log takes for a Robot summary, and its own log,
 # build/gate-tools-tests.log, is read by no tool. tools/test_gate_tools_step.sh tries the step.
+# Before them, in mode all, the step "wasm:" builds the glue of the browser module for node where
+# the host can (#607), and says why where it cannot. tools/test_gate_wasm_step.sh tries the step.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 mode="${1-all}"
@@ -164,7 +166,10 @@ TOOLS_TEST_TIMEOUT=120
 # line each, with the median and the worst of three runs alone (2026-12-14, a host that carried
 # the build of another lane) and, after the name of the file, what it takes from the gate:
 # `loopback` is the binary the step "Loopback:" built, `oracle` the legacy simulator the gate
-# names (SPECTER_LEGACY_ROOT); a file with neither needs the tree and the interpreter only.
+# names (SPECTER_LEGACY_ROOT), `wasm` the glue of the browser module for node that the step
+# "wasm:" built in mode all where the host could (#607; the file finds it under
+# build/wasm-emulator/nodejs itself, and its tests of the module skip where it is not); a file
+# with none of them needs the tree and the interpreter only.
 # Never a glob: a new file is weighed before it grows the gate.
 tools_tests=(
   "rust/board/tools/test_animated_redraw.py loopback oracle"  # 13.2 s / 13.3 s: Xvfb, zbarimg, the oracle
@@ -191,6 +196,8 @@ tools_tests=(
   "rust/board/tools/test_trusted_reader_library.py"            # 0.1 s / 0.1 s: the interpreter with Robot, nothing else
   "rust/board/tools/test_usb_sign.py"                         # 1.1 s / 1.1 s
   "rust/board/tools/test_vsatochip_runner.py"                  # 2.1 s / 2.1 s: the runner of the lane with stand-ins on the PATH; sockets on the loopback, no card
+  "rust/board/tools/test_wasm_emulator.py wasm"                # 3 s / 3 s on the tree; 41 s / 95 s with the glue the step "wasm:" built (the whole suite on the module; 150 s seen on a host that carried other builds): node; the owner's word of 2026-12-30, #607
+  "tools/test_gate_wasm_step.sh"                              # 0.1 s / 0.1 s: this step, tried as the others are
   "tools/differential/test_orchestrator.py"                  # 8.8 s / 9.0 s: the verdicts, the ledger, the tags, the cases and the curve, on answers made in the test
   "tools/differential/test_orchestrator_run.py oracle"       # 6.7 s / 6.9 s: the driver of the port, which `cargo test` builds, and the oracle, on a fixed handful of cases
   "tools/legacy_sim/test_fb_dump.py oracle"                   # 3.2 s / 3.2 s
@@ -568,9 +575,34 @@ if [[ "$mode" == all ]]; then
   .venv/bin/python tools/gen_port_map.py --check | tee -a "$LOG" || fail "gen_port_map --check"
 fi
 
+# The glue of the browser module for node (#607, the owner's word of 2026-12-30): where the host
+# can build it, the step builds it before the tests of the tools, and test_wasm_emulator.py replays
+# the whole story suite on the module; where it cannot, the step says why and passes — the file
+# runs on the tree, and its tests of the module skip with their reason. tools/wasm-emulator/
+# build.sh --nodejs needs what the pin does not give: the target wasm32-unknown-unknown in the
+# pinned toolchain, a clang with an llvm-ar for the C of secp256k1-sys, and the wasm-bindgen CLI
+# at the version the lock names; it names the one that is missing and ends with 3. A build that
+# fails with all of them there fails the gate, as a build of the loopback does. RUSTUP_TOOLCHAIN
+# is taken away, as for the loopback (#268). tools/test_gate_wasm_step.sh tries this step alone.
+if [[ "$mode" == all ]]; then
+  step "wasm: the glue of the browser module for node, where this host can build it (tools/wasm-emulator/build.sh --nodejs; the tests of the tools replay the suite on it)"
+  wasm_out=$(env -u RUSTUP_TOOLCHAIN tools/wasm-emulator/build.sh --nodejs 2>&1); wasm_rc=$?
+  wasm_why=$(printf '%s\n' "$wasm_out" | grep -v '^== ' | grep -v '^$' | tail -1)
+  if [[ $wasm_rc -eq 0 ]]; then
+    printf 'wasm glue: built (%s)\n' "$(printf '%s\n' "$wasm_out" | sed -n 's/^\([0-9]* bytes\): .*/\1/p' | tail -1)" | tee -a "$LOG"
+  elif [[ $wasm_rc -eq 3 ]]; then
+    printf 'skipped, %s: the glue of the browser module (test_wasm_emulator.py runs on the tree; its tests of the module skip)\n' "${wasm_why:-it said nothing}" | tee -a "$LOG"
+  else
+    printf '%s\n' "$wasm_out" | grep -v '^== ' | tail -20 | tee -a "$LOG"
+    fail "wasm glue (build.sh --nodejs exit status $wasm_rc)"
+  fi
+fi
+
 # The tests of the tools (#342), in the three modes: the fast ones, each alone. A file that needs
 # the loopback runs in mode all, where the step above built it; a file that needs the oracle runs
-# where the gate names one; elsewhere the step skips the file, and the log says so.
+# where the gate names one; elsewhere the step skips the file, and the log says so. A file that
+# needs the glue of the browser module (`wasm`) runs in every mode: on the module where the step
+# above built it, on the tree otherwise.
 if [[ "$mode" == all || "$mode" == quick || "$mode" == legacy ]]; then
   step "tools tests: the fast tests of the tools, each alone (${#tools_tests[@]} files, at most ${TOOLS_TEST_TIMEOUT} s each)"
   tools_tests_run
