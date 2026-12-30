@@ -1,0 +1,99 @@
+# The browser module of the board, published as a static page: https://amperstrand.github.io/specte-rs/
+#
+# A RESEARCH page, for testing only, never for real funds: the page shows that warning as a
+# modal on every load (tools/wasm-emulator/web/template.html), and this workflow refuses to
+# publish a page that does not carry it.
+#
+# What it does: builds `specte-wasm` for wasm32-unknown-unknown with the tree's pin
+# (rust/board/rust-toolchain.toml, 1.100.1) and the C of secp256k1-sys by clang, makes the glue
+# of the page with the wasm-bindgen the lock names, runs the smoke test and the whole story
+# suite on the module under node (the deploy's own gate: a red suite publishes nothing), packs
+# the page, and deploys it with GitHub Pages. From `main`, and from the lane's branch while it
+# is open; by hand with workflow_dispatch. docs/development.md, "Build the browser module".
+name: Pages · the browser module as a research page
+
+on:
+  push:
+    branches: [main, wasm/emulator]
+    paths:
+      - .github/workflows/pages.yml
+      - rust/board/Cargo.toml
+      - rust/board/Cargo.lock
+      - rust/board/rust-toolchain.toml
+      - rust/board/wasm/**
+      - rust/board/device/**
+      - rust/board/card/**
+      - rust/board/render/**
+      - rust/model/**
+      - rust/crypto/**
+      - rust/wallet/**
+      - rust/qr-encode/**
+      - tools/wasm-emulator/**
+      - spec/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: The pinned toolchain, with the wasm target and llvm-ar (the pin names 1.100.1; the target is not in the pin, D-79)
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.100.1
+          targets: wasm32-unknown-unknown
+          components: rust-src, rustfmt, llvm-tools
+
+      - name: clang for the C of secp256k1-sys, llvm-ar from the toolchain
+        run: |
+          echo "CC_wasm32_unknown_unknown=$(command -v clang)" >> "$GITHUB_ENV"
+          echo "AR_wasm32_unknown_unknown=$(rustc --print sysroot)/lib/rustlib/$(rustc -vV | sed -n 's/host: //p')/bin/llvm-ar" >> "$GITHUB_ENV"
+
+      - name: The build cache of the module (where tools/wasm-emulator/build.sh puts it)
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust/board -> build/wasm-emulator/target
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+
+      - name: The wasm-bindgen CLI at the version the lock resolved for the crate
+        uses: taiki-e/install-action@wasm-bindgen-cli
+        with:
+          tool: wasm-bindgen-cli@$(awk '/^name = "wasm-bindgen"$/{getline; print $3}' rust/board/Cargo.lock | tr -d '"')
+
+      - name: Build the module and its two glues (locked)
+        run: tools/wasm-emulator/build.sh
+
+      - name: The smoke test, then every story of spec/stories on the module — the deploy's gate
+        run: |
+          node tools/wasm-emulator/harness/smoke.js | tail -3
+          node tools/wasm-emulator/harness/stories.js | tail -1 | tee suite.txt
+          grep -E '^[1-9][0-9]* passed, 0 failed$' suite.txt
+
+      - name: Pack the page, and refuse one without the warning of the research build
+        run: |
+          python3 tools/wasm-emulator/pack_emulator.py --out build/wasm-emulator/site/index.html
+          grep -q 'id="warn-modal"' build/wasm-emulator/site/index.html
+          grep -q 'id="research-banner"' build/wasm-emulator/site/index.html
+          grep -q 'never for real funds' build/wasm-emulator/site/index.html
+
+      - name: Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the page
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/wasm-emulator/site
+
+      - name: Deploy
+        uses: actions/deploy-pages@v4

@@ -23,6 +23,7 @@ async def main():
         page.on('pageerror', lambda e: errs.append(str(e)))
         await page.goto(HTML)
         await page.wait_for_function("document.querySelector('#chip-screen').textContent !== 'booting…'", timeout=30000)
+        await page.click('#warn-accept')   # the warning of the research build, on every load
         await page.click('#btn-stories')
         await page.select_option('#story-speed', 'fast')
         # collect the play buttons of every story row

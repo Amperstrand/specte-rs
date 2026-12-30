@@ -27,9 +27,15 @@ owner chose in D-79 of `Amperstrand/amperstrand-ops#291`: console input, a point
 interface, and the real wallet on an entropy source the host feeds. No device crate is
 touched by it; everything device-side flows through the same `Session`.
 
-**Research, not a wallet.** This is an emulator of a research firmware. Treat every key it
-shows as a test key, on every network, main included. The entropy of a generated key is
-`crypto.getRandomValues`: fine for a demo, not a claim of hardware-grade entropy.
+**⚠ Research build — absolutely not production ready, never for real funds.** This is an
+emulator of a research firmware, for testing only; it is not safe to use other than for
+testing. Treat every key it shows as a test key, on every network, main included. The flash
+image (PIN-protected keystore) and the card live in the browser's localStorage and IndexedDB,
+readable by anything on that origin; the entropy of a generated key is
+`crypto.getRandomValues`: fine for a demo, not a claim of hardware-grade entropy. The packed
+page (https://amperstrand.github.io/specte-rs/, deployed by `.github/workflows/pages.yml`)
+shows this warning as a modal on every load and keeps a banner up; the source of the modal is
+in `tools/wasm-emulator/web/template.html`.
 
 ## What it exports
 

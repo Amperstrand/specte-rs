@@ -26,6 +26,14 @@ async def main():
         page.on('console', lambda m: errors.append(f'console.{m.type}: {m.text}') if m.type in ('error',) else None)
         page.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
         await page.goto(HTML)
+        # the warning of the research build is on every load: it is there, and only its button puts it away
+        await page.wait_for_selector('#warn-modal:not(.hidden)', timeout=15000)
+        await page.screenshot(path=str(SHOTS / 'emu-00-warning.png'))
+        warning = await page.text_content('#warn-modal .box')
+        assert 'not production ready' in warning and 'real funds' in warning, warning
+        assert await page.is_visible('#research-banner')
+        await page.click('#warn-accept')
+        assert not await page.is_visible('#warn-modal'), 'the modal is still up after its button'
         # the module is ~5 MB of wasm: give the boot a moment
         await page.wait_for_function("document.querySelector('#chip-screen') && document.querySelector('#chip-screen').textContent !== 'booting…'", timeout=30000)
         chip = await page.text_content('#chip-screen')

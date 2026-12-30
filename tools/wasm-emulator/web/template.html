@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>specte-rs in the browser — the STM32F469 wallet firmware as a module</title>
+<title>specte-rs in the browser — RESEARCH BUILD, not a wallet, never for real funds</title>
 <style>
   :root {
     --bg: #0e1116;
@@ -180,11 +180,55 @@
     #btn-drawer-close { display: inline-block; }
     .story-tags { display: none; }
   }
+  /* the warning: a banner that stays, and a modal every load asks to be acknowledged */
+  #research-banner {
+    background: #3b1113; color: #ffd9d9; border-bottom: 1px solid #a3262b;
+    padding: 7px 16px; font-size: 13px; line-height: 1.4; text-align: center;
+  }
+  #research-banner b { color: #fff; }
+  #warn-modal {
+    position: fixed; inset: 0; z-index: 1000;
+    background: rgba(4, 6, 10, 0.86);
+    display: flex; align-items: center; justify-content: center;
+    padding: 16px;
+  }
+  #warn-modal.hidden { display: none; }
+  #warn-modal .box {
+    background: var(--panel); border: 2px solid #a3262b; border-radius: 10px;
+    max-width: 560px; width: 100%; padding: 22px 26px;
+    color: var(--text); font-size: 14px; line-height: 1.55;
+    box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6);
+  }
+  #warn-modal h2 { margin: 0 0 10px; font-size: 17px; color: #ff8f8f; }
+  #warn-modal p { margin: 8px 0; }
+  #warn-modal ul { margin: 8px 0 12px 18px; padding: 0; }
+  #warn-modal li { margin: 4px 0; }
+  #warn-modal button { display: block; width: 100%; margin-top: 14px; padding: 10px; }
+  #warn-modal .fine { color: var(--dim); font-size: 12px; margin-top: 10px; }
+  #warn-modal a { color: var(--accent); }
 </style>
 </head>
 <body>
+<div id="research-banner" role="note">
+  <b>RESEARCH BUILD — not production ready, never for real funds.</b>
+  This page runs an experimental port of a wallet firmware for testing only. Every key it shows is a test key.
+</div>
+<div id="warn-modal" role="dialog" aria-modal="true" aria-labelledby="warn-title">
+  <div class="box">
+    <h2 id="warn-title">⚠ Research build — read this before you touch it</h2>
+    <p>This is an emulator of an <b>experimental research firmware</b>, compiled to WebAssembly and running in your browser. It is <b>absolutely not production ready</b> and it is <b>not safe to use other than for testing</b>.</p>
+    <ul>
+      <li><b>Never use it for real funds.</b> Do not generate, recover, import or sign with a key that holds value — on any network, including mainnet.</li>
+      <li>Its storage lives in <b>this browser</b> (localStorage and IndexedDB): the flash image with its PIN-protected keystore and the card image are readable by anything that runs on this origin. That is not how a hardware wallet keeps a secret.</li>
+      <li>Its entropy is the browser's <code>crypto.getRandomValues</code>; its wallet code is unreviewed research; nothing here has been audited.</li>
+      <li>Use it to explore the screens, the flows and the host protocol of the Specter-DIY port, with the public test vector (<i>abandon&nbsp;…&nbsp;about</i>) or throwaway keys only.</li>
+    </ul>
+    <button id="warn-accept" class="primary" autofocus>I understand: this is a test build, and I will not use it for real funds</button>
+    <p class="fine">The source: <a href="https://github.com/Amperstrand/specte-rs" target="_blank" rel="noopener">Amperstrand/specte-rs</a> — a research project, not a wallet product. This notice is shown on every load.</p>
+  </div>
+</div>
 <header>
-  <h1>specte-rs <small>the STM32F469I-DISCO wallet firmware, as a browser module</small></h1>
+  <h1>specte-rs <small>RESEARCH BUILD — the STM32F469I-DISCO wallet firmware, as a browser module</small></h1>
   <span class="chip" id="chip-screen">booting…</span>
   <span class="grow"></span>
   <button id="btn-reset" title="reboot the device (its storage stays)">⏻ Reset</button>

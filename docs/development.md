@@ -213,7 +213,10 @@ packer on stand-ins without a build; the smoke test and the whole suite against 
 when a build put the glue under `build/wasm-emulator/nodejs/` (skipped with the reason
 otherwise). The packed page is a deliverable, rebuilt from the tree and not committed;
 `verify_browser.py` and `verify_stories_browser.py` drive it headlessly (a Python with
-playwright).
+playwright). `.github/workflows/pages.yml` builds the module on a hosted runner, runs the smoke
+test and the whole suite on it, and publishes the packed page to GitHub Pages
+(https://amperstrand.github.io/specte-rs/, from `main`) — a research page for testing only,
+with the warning of the research build on every load.
 
 ## The tools over a console
 

@@ -762,7 +762,20 @@ const storyUI = {
 
 /* ---------------------------------------------------------------------- boot */
 
+// The warning of the research build: the modal is on every load, and only its button puts it away.
+function wireWarning() {
+  const modal = document.getElementById('warn-modal');
+  const accept = document.getElementById('warn-accept');
+  if (!modal || !accept) return;
+  accept.addEventListener('click', () => {
+    modal.classList.add('hidden');
+    modal.setAttribute('aria-hidden', 'true');
+    logEvent({ event: 'warning', said: 'the research build was acknowledged', at: new Date().toISOString() });
+  });
+}
+
 async function main() {
+  wireWarning();
   const wasmB64 = document.getElementById('specte-wasm-b64').textContent.trim();
   await wasm_bindgen(b64ToBytes(wasmB64));
   STORY_DATA = JSON.parse(document.getElementById('specte-stories').textContent);

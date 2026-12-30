@@ -15,6 +15,11 @@ what it is and what it is not; this directory is what builds, drives and packs i
 | `pack_emulator.py` | the page, the glue, the wasm as base64, jsQR 1.4.0 (pinned by its sha256) and every story, in one HTML file that opens from `file://` |
 | `verify_browser.py`, `verify_stories_browser.py` | the packed page in a headless chromium (playwright): the interactive path, and N stories of the suite in the page's own player |
 
+**Research build, not a wallet: for testing only, never for real funds.** The page is deployed
+by `.github/workflows/pages.yml` to https://amperstrand.github.io/specte-rs/ when the module's
+harnesses pass on the runner (the smoke test and every story); a modal on every load and a
+banner say what it is.
+
 Paths are the tree's: the harnesses resolve the root and the glue from their own place, and
 the environment names another (`SPECTE_ROOT`, `SPECTE_WASM_GLUE`). Nothing here is the
 gate's judge; `rust/board/tools/test_wasm_emulator.py` is the test of this directory.
