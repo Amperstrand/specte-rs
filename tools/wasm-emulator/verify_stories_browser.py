@@ -22,8 +22,11 @@ async def main():
         errs = []
         page.on('pageerror', lambda e: errs.append(str(e)))
         await page.goto(HTML)
+        # the warning of the research build is on every load, and the device boots only once it
+        # is acknowledged: the button first, then the boot
+        await page.wait_for_selector('#warn-modal:not(.hidden)', timeout=15000)
+        await page.click('#warn-accept')
         await page.wait_for_function("document.querySelector('#chip-screen').textContent !== 'booting…'", timeout=30000)
-        await page.click('#warn-accept')   # the warning of the research build, on every load
         await page.click('#btn-stories')
         await page.select_option('#story-speed', 'fast')
         # collect the play buttons of every story row
