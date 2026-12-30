@@ -22,7 +22,7 @@ writes for the module (`specte_wasm.d.ts`), with every dependency pinned in `pac
 | `pack_emulator.py` | the page's bundle, the glue, the wasm as base64 and every story, in one HTML file that opens from `file://` |
 | `verify_browser.py`, `verify_stories_browser.py` | the packed page in a headless chromium (playwright): the interactive path, and N stories of the suite in the page's own player |
 | `package.json`, `package-lock.json`, `tsconfig.json` | the pinned dependencies (jsqr, for the page; typescript, esbuild and `@types/node`, for the build), and the strict check |
-| `verify_live.py` | the page as a visitor meets it, deployed or packed: the warning and the page inert behind it, a PIN by taps, the console protocol, persistence, the Storage tab, an induced crash and Reset, the webcam through chromium's fake camera, the player, a phone, Firefox — `ok` or `FAIL` a line (`docs/research/experiments/2026-12-30-browser-module-live.md`) |
+| `verify_live.py` | the page as a visitor meets it, deployed or packed: the warning and the page inert behind it, a PIN by taps, the console protocol, persistence, the Storage tab, an induced crash and Reset, the webcam through chromium's fake camera, the player, a phone, Firefox — `ok` or `FAIL` a line; it reads the page's handle, `window.specte` (`docs/research/experiments/2026-12-30-browser-module-live.md`) |
 
 **Research build, not a wallet: for testing only, never for real funds.** The page is deployed
 by `.github/workflows/pages.yml` to https://amperstrand.github.io/specte-rs/ when the module's

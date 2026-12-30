@@ -60,7 +60,7 @@ async def accept(page):
 
 
 async def widgets(page):
-    return await page.evaluate('JSON.parse(device.emu.screen_widgets())')
+    return await page.evaluate('JSON.parse(specte.device.emu.screen_widgets())')
 
 
 async def tap(page, kind, text, pause=0.4):
@@ -192,7 +192,7 @@ async def main():
         await send(page, '{"cmd":"pin","value":"1234"}')
         say('the PIN unlocks to the menu', (await chip(page)).startswith('menu'), await chip(page))
         await page.click('#btn-storage'); await page.click('#btn-card-in'); await asyncio.sleep(0.8)
-        card = await page.evaluate("Store.idbGet('card').then(c => c ? {len: c.length, sig: Array.from(c.slice(510, 512))} : null)")
+        card = await page.evaluate("specte.store.idbGet('card').then(c => c ? {len: c.length, sig: Array.from(c.slice(510, 512))} : null)")
         say('a card inserted is a FAT volume (55 AA at 510)', card is not None and card['len'] >= 512 and card['sig'] == [0x55, 0xAA], f"{card}")
         await send(page, '!identity'); say('!identity says the card is an image', 'image' in (await log(page)))
         flash_before = await page.evaluate("localStorage.getItem('specte.flash')")
@@ -204,7 +204,7 @@ async def main():
         await page.click('#btn-flash-wipe'); await asyncio.sleep(0.3)
         say('a wipe the visitor dismisses erases nothing', await page.evaluate("localStorage.getItem('specte.flash')") == flash_before)
         await page.click('#btn-storage'); await page.click('#btn-card-out'); await asyncio.sleep(0.3)
-        card2 = await page.evaluate("Store.idbGet('card').then(c => c ? {len: c.length, sig: Array.from(c.slice(510, 512))} : null)")
+        card2 = await page.evaluate("specte.store.idbGet('card').then(c => c ? {len: c.length, sig: Array.from(c.slice(510, 512))} : null)")
         say('card out, dismissed: the card stays', card2 == card)
         wrong = base64.b64encode(b'\x00' * 1000).decode()
         await page.evaluate(f"localStorage.setItem('specte.flash','{wrong}')")   # a corrupt stored image
@@ -223,8 +223,8 @@ async def main():
         say('a wrong-size card file is refused, nothing replaced', 'not a card image' in t, t[-160:])
 
         # --- an induced failure of the module, and Reset
-        await page.evaluate('device.emu.free()')
-        await page.evaluate('try { device.command("!identity") } catch (e) {}')
+        await page.evaluate('specte.device.emu.free()')
+        await page.evaluate('try { specte.device.command("!identity") } catch (e) {}')
         t = await log(page)
         say('a module that cannot answer is said, with the way back', 'stopped answering' in t and 'Reset' in t, t[-200:])
         await page.click('#btn-reset'); await asyncio.sleep(0.6)

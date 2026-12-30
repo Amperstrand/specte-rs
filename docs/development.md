@@ -237,7 +237,8 @@ by coordinate taps, the console protocol, persistence across a reload, the Stora
 confirmations and refusals, an induced crash of the module and Reset, the webcam through
 chromium's fake camera (a Y4M as the second argument; the full chromium, `channel="chromium"`,
 which the headless shell is not), a story and two in a row in the page's own player, a phone's
-touch, and Firefox where it is installed — `ok` or `FAIL` a line, the timings in parentheses.
+touch, and Firefox where it is installed — `ok` or `FAIL` a line, the timings in parentheses; it
+reads the page's handle, `window.specte`.
 What it found on 2026-12-30 and what became of it: `docs/research/experiments/2026-12-30-browser-module-live.md`.
 
 ## The tools over a console
