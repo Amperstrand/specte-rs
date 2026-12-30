@@ -1306,6 +1306,13 @@ fn widgets_of(
         };
         rows * hint_line + (rows - 1) * LINE_SPACE
     };
+    // the box of the switch, on which the label over it is centred as the legacy centres
+    // the box of the label on the box of the switch (`lbl.align(switch, lv.ALIGN.CENTER,
+    // 0, 0)`, settings.py:27): read, not 3 and 440 written again
+    let switch_box: Option<[i64; 4]> = widgets
+        .iter()
+        .find(|w| w["type"].as_str() == Some("sw") && w["repeat"].as_str() == Some("controls"))
+        .map(box_of);
     let places: Vec<(i64, i64)> = {
         let mut places = Vec::with_capacity(controls.len());
         let mut at = 0;
@@ -1337,13 +1344,14 @@ fn widgets_of(
                 // the label over the switch of the control, centred on it
                 // (`lbl.align(switch, lv.ALIGN.CENTER, 0, 0)`, settings.py:27): 24 px in a
                 // switch of 30, 3 px under its top; its text as the template writes it, the
-                // run of spaces included, which folds no label of the port otherwise: it
-                // puts OFF at one end of the row and ON at the other
+                // run of spaces included, which folds no label of the port: the run of
+                // spaces keeps OFF left of the switch and ON right of it
                 "label" if role_of(w) == "switch_label" => {
                     let (size, color, _) = style_of(w["style"].as_str().unwrap_or("body"));
+                    let [sx, _, sw, sh] = switch_box.unwrap_or([x, switch_top, 100, 30]);
                     out.labels.push(Lbl {
-                        x,
-                        y: switch_top + 3,
+                        x: sx + sw / 2 - ww / 2,
+                        y: switch_top + (sh - h) / 2,
                         w: ww,
                         h,
                         text: without_markup(w["text"].as_str().unwrap_or("")),

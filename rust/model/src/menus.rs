@@ -293,11 +293,11 @@ impl Model {
         }
         // the controls of a screen of settings are labels on the legacy, their hints too
         // (`add_label(control["label"])`, `add_label(control.get("hint", ""), ...)`,
-        // src/gui/screens/settings.py:17-23), and the simulator of the legacy lists them
-        // the label the legacy puts over the switch of each control
-        // (`add_label(" OFF ... ON ", scr=self.page)`, settings.py:26), where the template
-        // of the screen has its row: said as the registry of the simulator lists it, the
-        // text as it was given, its run of spaces included
+        // src/gui/screens/settings.py:17-23), and the simulator of the legacy lists them.
+        // The label the legacy puts over the switch of each control (`add_label(" OFF ...
+        // ON ", scr=self.page)`, settings.py:26), where the template of the screen has its
+        // row, is said as the registry of the simulator lists it: the text as it was
+        // given, its run of spaces included
         let over_switch: Option<String> = st
             .screen
             .as_deref()

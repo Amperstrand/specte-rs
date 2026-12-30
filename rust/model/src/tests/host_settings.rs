@@ -159,6 +159,7 @@ fn the_label_over_each_switch_is_drawn_as_the_legacy_writes_it() {
                     l.color.clone(),
                     l.center,
                     l.wrap,
+                    l.opacity,
                 )
             })
             .collect::<Vec<_>>()
@@ -180,7 +181,8 @@ fn the_label_over_each_switch_is_drawn_as_the_legacy_writes_it() {
             control.size,
             control.color.clone(),
             true,
-            false
+            false,
+            100
         )]
     );
     let (model, _) = vm_of("host.settings.qr");
@@ -201,7 +203,17 @@ fn the_label_over_each_switch_is_drawn_as_the_legacy_writes_it() {
     let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
     assert_eq!(
         over(&vm),
-        [(20, 161, 440, 24, 22, "#FFFFFF".to_string(), true, false)]
+        [(
+            20,
+            161,
+            440,
+            24,
+            22,
+            "#FFFFFF".to_string(),
+            true,
+            false,
+            100
+        )]
     );
 }
 
@@ -272,8 +284,10 @@ fn the_rows_of_the_controls_agree_with_the_rule_that_places_them() {
     assert_eq!(row("control_label"), [20, 100, 440, 24]);
     assert_eq!(row("control_hint"), [20, 130, 440, 18]);
     assert_eq!(row("switch"), [190, 158, 100, 30]);
-    // the label over the switch, centred on it: 3 px under its top
-    assert_eq!(row("switch_label"), [20, 161, 440, 24]);
+    // the label over the switch: the rule reads its x, its width and its height, and
+    // centres it on the switch; its y in the template is the catalogue's, unread
+    let over = row("switch_label");
+    assert_eq!((over[0], over[2], over[3]), (20, 440, 24));
     // and the rule reads the template, not the same numbers written twice: with the label
     // of the first control moved to 90 and the hint narrowed to 180, the column follows
     let (mut model, _) = vm_of("host.settings.usb");

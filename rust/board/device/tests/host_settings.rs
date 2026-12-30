@@ -91,8 +91,10 @@ fn the_screen_of_a_setting_shows_the_hint_of_its_control() {
 fn the_label_over_the_switch_of_a_control_is_on_the_panel_at_both_ends_of_the_row() {
     // `add_label(" OFF ... ON ")` centred on the switch (settings.py:26-27): with the
     // bitmap font of the renderer (10 px a character at 22) the text of 38 characters is
-    // 380 px wide in the row of 440, so OFF stands near the left end and ON near the
-    // right one, at the height of the switch
+    // 380 px wide in the row of 440: OFF stands at 60-90 and ON at 390-410, at the height
+    // of the switch. The cells are where the font of the port puts the words, not where
+    // the legacy's roboto_22 puts them (OFF at 128-167 and ON at 317-347 over a switch at
+    // 207-273, on the oracle: the row `switch-of-a-control-of-the-settings`)
     let (session, pixels) = on_the_setting();
     let ground = parse_color(&session.screen().background);
     let over = session.screen();
@@ -103,11 +105,11 @@ fn the_label_over_the_switch_of_a_control_is_on_the_panel_at_both_ends_of_the_ro
         .expect("the label over the switch");
     assert_eq!((label.x, label.y, label.w, label.h), (20, 201, 440, 24));
     assert!(
-        ink_in(&pixels, (20, 201, 120, 24), ground) > 0,
-        "OFF is drawn near the left end of the row"
+        ink_in(&pixels, (50, 201, 50, 24), ground) > 10,
+        "OFF is drawn at 60-90"
     );
     assert!(
-        ink_in(&pixels, (360, 201, 100, 24), ground) > 0,
-        "ON is drawn near the right end of the row"
+        ink_in(&pixels, (380, 201, 40, 24), ground) > 10,
+        "ON is drawn at 390-410"
     );
 }

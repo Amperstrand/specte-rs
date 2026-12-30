@@ -567,7 +567,7 @@
           ],
           "text": " OFF                              ON  ",
           "repeat": "controls",
-          "note": "the label over the switch of each control, centred on it (lbl.align(switch, lv.ALIGN.CENTER, 0, 0), src/gui/screens/settings.py:26-27); its text as the code of the legacy writes it, the run of spaces included: they put OFF at one end of the row and ON at the other. The box is that of the first control with a hint of one line, its switch at 158"
+          "note": "the label over the switch of each control, centred on it (lbl.align(switch, lv.ALIGN.CENTER, 0, 0), src/gui/screens/settings.py:26-27); its text as the code of the legacy writes it, the run of spaces included: the run of spaces keeps OFF left of the switch and ON right of it. The box is that of the first control with a hint of one line, its switch at 158"
          },
         {
           "role": "cancel",

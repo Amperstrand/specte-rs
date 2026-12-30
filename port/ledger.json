@@ -2020,7 +2020,7 @@
     },
     {
       "id": "switch-of-a-control-of-the-settings",
-      "what": "The switch of a control and the label under it. The legacy's `lv.sw` is 66 by 33 at `[207, 189]` under a hint that ends at 179 (the real `HostSettings` on the oracle, the reader of #602, 2026-12-30), and its label ` OFF ... ON `, 24 px high, stands 4 px under the top of the switch, so the next control is 124 + hint px under the label (80 from the top of that label). The template of the port gives the switch `[190, 158, 100, 30]`, the catalogue's reading of the port's own widget, and the rule puts the next label 3 px under the top of the switch, as (30 - 24) / 2 gives: 123 + hint. The label ` OFF ... ON ` is not drawn at all (specte-rs #582).",
+      "what": "The switch of a control and the label under it. The legacy's `lv.sw` is 66 by 33 at `[207, 189]` under a hint that ends at 179 (the real `HostSettings` on the oracle, the reader of #602, 2026-12-30), and its label ` OFF ... ON `, 24 px high, stands 4 px under the top of the switch, so the next control is 124 + hint px under the label (80 from the top of that label). The template of the port gives the switch `[190, 158, 100, 30]`, the catalogue's reading of the port's own widget, and the rule puts the next label 3 px under the top of the switch, as (30 - 24) / 2 gives: 123 + hint. The label ` OFF ... ON ` is drawn since specte-rs #603 (2026-12-30), 24 px high, centred on the switch as the legacy centres the box of the label on the box of the switch (`lbl.align(switch, lv.ALIGN.CENTER, 0, 0)`, settings.py:27: (30 - 24) / 2 = 3 px under its top). Its words stand where the mono font of the port puts them: OFF at 60-90 and ON at 390-410 over a switch at 190-290, 100 px from it, where the roboto_22 of the legacy, 234 px for the literal, puts OFF at 128-167 and ON at 317-347 over a switch at 207-273, 40 and 44 px from it (the reader of #603 on the oracle, 2026-12-30).",
       "between": [
         "the legacy: a switch 66 by 33 at x 207; the label ` OFF ... ON ` 4 px under its top",
         "the port: a switch 100 by 30 at x 190; 3 px under its top"
@@ -2033,6 +2033,10 @@
         {
           "file": "rust/model/src/tests/host_settings.rs",
           "test": "the_rows_of_the_controls_agree_with_the_rule_that_places_them"
+        },
+        {
+          "file": "rust/model/src/tests/host_settings.rs",
+          "test": "the_label_over_each_switch_is_drawn_as_the_legacy_writes_it"
         }
       ],
       "issue": "#629",
