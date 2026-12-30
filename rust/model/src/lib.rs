@@ -1262,12 +1262,16 @@ fn widgets_of(
     // the label of the first where the template puts the row of the labels; the hint of
     // a control 30 px under its label, wrapped in the width of the row and as high as the
     // lines it takes (a label of the legacy breaks its line at the width and grows with
-    // it, common.py:131-134), with 2 px between two lines and one line without a text;
+    // it, common.py:132-133), with 2 px between two lines and one line without a text;
     // the switch 10 px under the hint, as tall as the hint is;
     // and the next control 80 px under the top of the label "OFF ... ON" the legacy
     // centres on the switch, which stands 3 px under the top of the switch with the
-    // fonts of the theme (24 in a switch of 30). The template keeps no pitch: neither
-    // does the legacy.
+    // fonts of the theme (24 in a switch of 30 in the port; the legacy's switch is 33
+    // high and its label 4 px under its top). The template keeps no pitch: neither does
+    // the legacy. Where the column starts is the template's: the legacy's screen starts
+    // it at 91, under a page that begins at the bottom of the title, and lowers it by the
+    // height of a note (`DIV.page-of-a-prompt-nine-px-lower`, `DIV.a-note-does-not-move-
+    // the-controls`).
     // (For each control: where its label stands from the first, and the height of its
     // hint.)
     let control_row = |role: &str| {
