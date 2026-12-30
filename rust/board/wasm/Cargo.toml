@@ -1,0 +1,40 @@
+[package]
+name = "specte-wasm"
+description = "The device application of the board, as a browser module: the session of specte-device behind wasm-bindgen, with the board's seams on the web APIs"
+version.workspace = true
+edition = "2021"
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+wasm-bindgen = "0.2.107"
+js-sys = "0.3.107"
+web-sys = { version = "0.3.107", features = ["Window", "Crypto"] }
+serde_json = { workspace = true }
+# The device application itself, untouched: the same `Session` the window and the loopback run.
+specte-device = { path = "../device" }
+# The reader of the expectations of a story step, shared with the story test of the device
+# crate: exported as `check_expectation`, so the JS side holds no rule of a story.
+specte-expect = { path = "../expect" }
+# The parts of the model the keystore at rest is built of (default features off, as the firmware links it).
+specte-model = { workspace = true }
+# The real wallet behind the model's `Crypto` seam (no `std` features, as the firmware links it).
+specte-crypto = { path = "../../crypto", default-features = false }
+# The card: a FAT volume over a block device in memory (the image the browser keeps).
+specte-card = { path = "../card" }
+# The renderer: embedded-graphics into a canvas of pixels.
+specte-render = { path = "../render" }
+embedded-graphics = { workspace = true }
+# `format_volume` for a card the browser makes empty (the same commit the card crate builds against).
+fatfs = { workspace = true }
+
+[lints]
+workspace = true

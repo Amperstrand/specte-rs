@@ -19,8 +19,21 @@ Pixel identity is not a goal. Same text and same UX with a different rendering t
 target (`docs/parity.md`). Since 2026-12-12 (`docs/coordination/DECISIONS.md`, D11) the one
 renderer is `embedded-graphics` (`specte-render`); Slint is deferred to a later pass.
 
-Private while it is a research project. The behaviour mirrors specter-diy (MIT); the spec and
-screen frames are derived from it and would be published under the same license.
+> **⚠ Research project — never for real funds.** specte-rs is an experiment in porting and
+> auditing a wallet firmware, not a wallet product. **No build of it is production ready, and
+> none is safe for a key of value**: not the firmware for the board, not the desktop window, not
+> the loopback, and not the browser module below. Treat every key it shows as a test key, on
+> every network, mainnet included. Nothing here has been audited. Do not use it to hold, move
+> or sign for real funds.
+
+It runs in a browser as well, since 2026-12-30: the same device application compiled to
+WebAssembly, at **https://amperstrand.github.io/specte-rs/** — a research emulator for testing
+and exploration only (`rust/board/wasm/README.md`). The page says so on every load: it is
+absolutely not production ready, and its storage lives in the browser that shows it.
+
+Public since 2026-12-30, as a research project (it was private until then). The behaviour
+mirrors specter-diy (MIT); the spec and screen frames are derived from it and are published
+under the same license.
 
 Two documents say where the work is going: `docs/playbook/README.md` is the programme (eleven
 parts, what each owns, what done means, and a status log); `docs/research/mission.md` is the
@@ -56,7 +69,8 @@ upstream project moves.
   computer is shown on the device too.
 
 **This is not a wallet to use on mainnet.** It is research: no secret of value belongs on any
-build of it.
+build of it. The browser module is the least safe of them: it keeps its flash image and its
+card in the browser's own storage, and is for testing only.
 
 ## Quick start
 
@@ -116,7 +130,7 @@ story then ends as skipped before its first step that needs a card, as it does o
 map or ledger (`quick` leaves out the legacy simulator and the loopback). Its leg on the legacy
 simulator runs on up to four Robots at once, each in a netns of its own (`tools/robot_shards.py`,
 #186): one output stands for them all, and it is written only when every story of the suites ran
-exactly once. `docs/verification.md` lists the seventeen steps and the four tiers of evidence
+exactly once. `docs/verification.md` lists the eighteen steps and the four tiers of evidence
 (A: the gate; B: the simulator with the real wallet; C: the loopback; D: the board).
 `tools/status.py` prints the current numbers of each executor and each map; the counts in this
 file are dated and go stale, that tool does not. `tools/timings.py` says what the last gate run
@@ -264,8 +278,9 @@ firmware check PASS, 110 of 110 stories on each of `spec`, `legacy_sim` and `loo
   template of the spec is read by the test `rendered` of `specte-render` into `port/rendered.json`,
   the one place the count of templates fully drawn comes from (D20); `tools/status.py` prints it
   with the label rows no state gives their text (17 over 11 templates).
-- **The ledger.** 367 obligations are owed (359 open, 8 in course), none waived, in 139 work
-  units: among them 29 open divergences from the legacy and 6 security invariants in course.
+- **The ledger.** Read from the tree on 2026-12-30, at the head of #596 with its read: 370
+  obligations are owed (360 open, 10 in course), none waived, in 146 work units: among them
+  31 open divergences from the legacy and 7 security invariants in course.
 - **Persistence.** On the loopback with a card image (`--sd`) and internal flash image
   (`--flash`), wallets from the host (#345), wallets made on the device (#374), and the device
   label survive a power cycle on the card; the PIN-protected keystore at rest (#384, S5) keeps

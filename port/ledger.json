@@ -1738,6 +1738,52 @@
       "tier": ""
     },
     {
+      "id": "label-lines-without-the-space-between",
+      "what": "A label of more lines than one. The legacy's LVGL label keeps its lines `line_height` apart and 2 px more between them (`line_space` of its LVGL), and its mono font of 22 is 25 px a line: the message of a wallet address is 52 px high in two lines and 79 in three, and the warning under it stands at 545 and at 572, its two lines in the font of 16 ending at 610, the top of the button of Settings (read by the independent reader of #601 on the legacy's simulator, 2026-12-29; no record of it is in the tree). The port's label is as high as its lines times the line height of the theme (24 px for the mono font of 22, 18 for 16), with nothing between the lines, and a row that follows a label stands by that height: 48 and 72, the warning at 541 and at 565. The mono font of 28 goes the other way: 30 px a line on the oracle where the theme says 31 (spec/theme.json).",
+      "between": [
+        "the legacy: n x 25 + (n - 1) x 2 px for a label in the mono font of 22, 18 + 20 x (n - 1) in 16",
+        "the port: n x the line height of the theme (24 for the mono font of 22, 18 for 16), nothing between the lines"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The theme carries the line metrics of the legacy (the height of a line and the space between the lines, a font each), and a label and what follows it stand by them; or the owner accepts the metrics of the theme under D11, and the row closes as a decision with his word.",
+      "evidence": [
+        {
+          "file": "rust/model/src/tests/wallet_address_line.rs",
+          "test": "the_warning_stands_under_the_address_by_the_height_the_address_takes"
+        }
+      ],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "label-cut-where-the-legacy-wraps",
+      "what": "A label of a row longer than the width of its row. The legacy's `add_label` sets `LONG.BREAK` on every label (src/gui/common.py:131-134) and its font of 16 is proportional: the second line of the warning of the gap, `Your watching wallet may not track balance received to it!` (58 characters, src/apps/wallets/screens.py:116-117), is 407 px wide and shows whole; the warning takes two lines and ends at 610 under an address of three lines, the top of the button of Settings. The port draws a label of a row without wrapping (the arm of a label, `widgets_of`, rust/model/src/lib.rs) in a mono bitmap font of 9 px a glyph (`font_for`, rust/board/render/src/text.rs): the line is 522 px in a row of 440 and is cut with three dots, after `balance re`. Measured by the second reader of #601 on the oracle and on the renderer of the port (2026-12-30). In the font of the port the warning would take three lines and end at 619, nine px over the button of Settings, if it wrapped. Nothing sets that warning today: the port keeps no `gaps` (rust/model/src/kept.rs:32-33).",
+      "between": [
+        "the legacy shows the line whole: 407 px in its proportional font of 16, one line of the two",
+        "the port cuts it with three dots: `Your watching wallet may not track balance re...`"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "A label of a row wraps at the width of its row and its height follows the lines it takes, as the message does and the hints of the settings will (specte-rs #602, once it lands), with a test that fails before it, and the ledger says where three lines end in the font of the port; or the owner accepts the cut.",
+      "evidence": [
+        {
+          "file": "rust/model/src/tests/wallet_address_line.rs",
+          "test": "the_warning_of_the_gap_is_cut_where_the_legacy_shows_it_whole"
+        },
+        {
+          "file": "rust/board/device/tests/wallet_address_line.rs",
+          "test": "the_warning_of_the_gap_is_cut_with_three_dots_on_the_panel"
+        }
+      ],
+      "issue": "#623",
+      "about": [],
+      "tier": ""
+    },
+    {
       "id": "smartcard-hexid-form",
       "what": "Until #276 the fingerprint of a smartcard (`hexid`) hashed the 65-byte uncompressed public key as the card answers it (`rust/board/tools/card_record.py`, `J3R180_HEXID` in `rust/model/src/smartcard.rs`: `bca4e01f` for the J3R180 transcript of 2026-12-10). The legacy hashes the 64 bytes kept by `secp256k1.ec_pubkey_parse` (x then y, each little-endian; `src/keystore/javacard/applets/securechannel.py:57`, `src/keystore/memorycard.py:356-358`), which gives `016149f8` for that card.",
       "between": [
@@ -1929,6 +1975,69 @@
       ],
       "tier": "B",
       "closed_by": "device/animated-redraw (Closes #303; closed by the coordinator of the lane, w16:p4S, on the owner's standing word to merge with what did not run written)"
+    },
+    {
+      "id": "page-of-a-prompt-nine-px-lower",
+      "what": "Where the page of a prompt begins. The legacy's `Prompt` sets its page under the title (`self.page.align(self.title, lv.ALIGN.OUT_BOTTOM_MID, 0, 0)`, src/gui/screens/prompt.py:16-19): the title's label is 31 px high from 20, so the page begins at 51, and a screen that lays its content from `y = 40` in the page puts its first row at 91 (`HostSettings`, src/gui/screens/settings.py:6-9). The template of the port gives the page of a prompt the box `[0, 60, 480, 600]`, from the root commit of the spec (`8590dc3d`, 2026-12-05), so the same row stands at 100. Measured on the oracle by the reader of #602 (2026-12-30): the real `HostSettings` puts the label of the first control at `[20, 91, 440, 24]`, the hint at 121, the switch at 189, the label ` OFF ... ON ` at 193. The steps of the column agree (the label to the hint 30, the hint to the switch 10, the next label 80 under the top of ` OFF ... ON `). The rule of the port reads the first label from the template (`widgets_of`, rust/model/src/lib.rs) and the tests pin 100.",
+      "between": [
+        "the legacy: the page of a prompt at the bottom of its title, 51; the first control of the settings at 91",
+        "the port: the page at 60; the first control at 100"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The page of the prompt template begins at the bottom of the title as the legacy's does, with every template that lays its content in the page measured against the oracle or a capture, and the tests say the places that follow; or the owner accepts the 9 px under D11, and the row closes as a decision with his word.",
+      "evidence": [
+        {
+          "file": "rust/model/src/tests/host_settings.rs",
+          "test": "every_control_follows_the_one_before_by_the_height_of_its_hint"
+        }
+      ],
+      "issue": "#629",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "a-note-does-not-move-the-controls",
+      "what": "A note over the controls of a screen of settings. The legacy lowers its column by the height of the note (`y += self.note.get_height()`, src/gui/screens/settings.py:10-13): with `No Scanner Detected` the labels of the QR settings stand at 109, 271, 413 and 555 and the switches at 187, 329, 471 and 613 on the oracle, and at 91, 253, 395 and 537 (the switches 169, 311, 453, 595) without it; the experimental settings, whose note takes three lines (58 px), begin at 149 (the reader of #602, 2026-12-30). The port draws the note in its row (`[20, 56, 440, 18]`, the style of a hint) and keeps the column where the template puts it, with or without it: the first label at 100.",
+      "between": [
+        "the legacy: the column begins lower by the height of the note",
+        "the port: the column stands where it stands without a note"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The first label of the controls stands lower by the height of the note when the state has one, by the height the rule of the hint gives a label of that style, with a test that fails before it; or the owner accepts the fixed column.",
+      "evidence": [
+        {
+          "file": "rust/model/src/tests/host_settings.rs",
+          "test": "a_note_does_not_move_the_controls_in_the_port"
+        }
+      ],
+      "issue": "#629",
+      "about": [],
+      "tier": ""
+    },
+    {
+      "id": "switch-of-a-control-of-the-settings",
+      "what": "The switch of a control and the label under it. The legacy's `lv.sw` is 66 by 33 at `[207, 189]` under a hint that ends at 179 (the real `HostSettings` on the oracle, the reader of #602, 2026-12-30), and its label ` OFF ... ON `, 24 px high, stands 4 px under the top of the switch, so the next control is 124 + hint px under the label (80 from the top of that label). The template of the port gives the switch `[190, 158, 100, 30]`, the catalogue's reading of the port's own widget, and the rule puts the next label 3 px under the top of the switch, as (30 - 24) / 2 gives: 123 + hint. The label ` OFF ... ON ` is not drawn at all (specte-rs #582).",
+      "between": [
+        "the legacy: a switch 66 by 33 at x 207; the label ` OFF ... ON ` 4 px under its top",
+        "the port: a switch 100 by 30 at x 190; 3 px under its top"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The box of the switch of a control is the legacy's, and the label under it by the legacy's 4, with the tests saying both; or the owner accepts the port's switch under D11, and the row closes as a decision with his word.",
+      "evidence": [
+        {
+          "file": "rust/model/src/tests/host_settings.rs",
+          "test": "the_rows_of_the_controls_agree_with_the_rule_that_places_them"
+        }
+      ],
+      "issue": "#629",
+      "about": [],
+      "tier": ""
     },
     {
       "id": "xpub-other-account-stand-in",
@@ -2236,8 +2345,54 @@
       "issue": "#507, #553, #559",
       "tier": "A",
       "closed_by": "lane ledger-507 (2026-12-25, #507: the decision of the coordinator's lane in comment 8051774202, corrected in 8052715132, under the owner's word quoted there: \"i will leave the decisions up to you if you think you know whats best\"); carried to five more commands by the lane of #553 (2026-12-26, under the same word: nothing new is decided there); carried to `verify_address` by the lane of #559 (2026-12-26, under the same word: nothing new is decided there)"
+    },
+    {
+      "id": "wallet-address-left-arrow-active",
+      "what": "On `wallet_address` the port draws the arrow to the left like its other buttons, active, on the first address of a wallet as on the others (`widgets_of`, rust/model/src/lib.rs), and a tap on it there is refused as any click without a row: the row of the arrow has `when index > 0` (spec/flows/wallets.json; src/apps/wallets/screens.py:93). The legacy sets the button inactive on the first address (`self.prv.set_state(lv.btn.STATE.INA)`, src/apps/wallets/screens.py:53-54 and :99-104): drawn in its inactive style; a click on it moves nothing because its callback returns at once on the first address (`if self.idx == 0: return`, src/apps/wallets/screens.py:94-95). At the first address nothing moves on either side; the difference is what the person sees and what the device answers to the tap. It became visible with the change that draws the two arrows (specte-rs #584).",
+      "between": [
+        "the legacy draws the arrow to the left of the first address inactive",
+        "the port draws it active, and refuses the tap"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "A box of a template is drawn inactive where the legacy sets its button inactive, under the condition its row already has, and a tap on it sends nothing (specte-rs #594); or the owner accepts the active arrow.",
+      "evidence": [
+        {
+          "file": "rust/model/src/tests/widgets.rs",
+          "test": "the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each"
+        },
+        {
+          "file": "rust/board/device/tests/wallet_address_line.rs",
+          "test": "a_tap_on_the_arrow_beside_the_code_takes_the_next_address"
+        }
+      ],
+      "issue": "#594",
+      "about": [],
+      "tier": ""
     }
-  ],
+,
+    {
+      "id": "symbol-kept-with-text-dropped",
+      "what": "A button of the legacy whose text is an LVGL symbol followed by words keeps its symbol: the Settings button of a wallet is `lv.SYMBOL.SETTINGS + \" Settings\"` (src/apps/wallets/screens.py:62-64). The port draws the words alone: `plain` drops every private-use glyph (rust/model/src/text.rs:12-15, `without_markup`), and the standard Unicode of a symbol is drawn only where the symbol is the whole text of a button (`layout.symbol_glyphs` of spec/theme.json, read in rust/model/src/lib.rs). The difference is the missing glyph; no tap differs. It was on the tree before the two arrows were drawn (specte-rs #584) and is recorded with the read of that change.",
+      "between": [
+        "the legacy draws the symbol and then the words of such a button",
+        "the port draws the words alone"
+      ],
+      "status": "open",
+      "registry": "",
+      "kind": "finding",
+      "closes_when": "The port draws the symbol a button keeps before its words (the gear of Settings, the arrow of a Back button) as it draws a button that is a symbol alone; or the owner accepts the words alone.",
+      "evidence": [
+        {
+          "file": "rust/model/src/tests/widgets.rs",
+          "test": "the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each"
+        }
+      ],
+      "issue": "",
+      "about": [],
+      "tier": ""
+    }  ],
   "runs": [
     {
       "id": "B-2026-12-10-simulator-real-wallet",

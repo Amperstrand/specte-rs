@@ -66,11 +66,24 @@ fn the_screen_of_a_setting_shows_the_hint_of_its_control() {
         session.model().snapshot().labels,
         ["Enable USB communication", USB_HINT, OFF_ON]
     );
-    // and the panel draws the hint in the box the spec gives its row
+    // and the panel draws the hint in the box the spec gives its row, 58 px high (the
+    // legacy's 2 px between two lines counted in it): three lines 18 px apart on the
+    // pixels of the panel (`DIV.label-lines-without-the-space-between`)
     let ground = parse_color(&session.screen().background);
     assert!(
-        ink_in(&pixels, (20, 130, 440, 36), ground) > 40,
+        ink_in(&pixels, (20, 130, 440, 58), ground) > 40,
         "the hint is drawn under the label of the control"
+    );
+    // the third line has ink of its own (the first code drew one line, cut with dots)
+    assert!(
+        ink_in(&pixels, (20, 166, 440, 18), ground) > 100,
+        "the third line of the hint is drawn"
+    );
+    // and nothing under the box until the switch (10 px): no line drawn past it
+    assert_eq!(
+        ink_in(&pixels, (0, 188, 480, 10), ground),
+        0,
+        "the gap under the hint is empty"
     );
 }
 
@@ -88,13 +101,13 @@ fn the_label_over_the_switch_of_a_control_is_on_the_panel_at_both_ends_of_the_ro
         .iter()
         .find(|l| l.text == OFF_ON)
         .expect("the label over the switch");
-    assert_eq!((label.x, label.y, label.w, label.h), (20, 197, 440, 24));
+    assert_eq!((label.x, label.y, label.w, label.h), (20, 201, 440, 24));
     assert!(
-        ink_in(&pixels, (20, 197, 120, 24), ground) > 0,
+        ink_in(&pixels, (20, 201, 120, 24), ground) > 0,
         "OFF is drawn near the left end of the row"
     );
     assert!(
-        ink_in(&pixels, (360, 197, 100, 24), ground) > 0,
+        ink_in(&pixels, (360, 201, 100, 24), ground) > 0,
         "ON is drawn near the right end of the row"
     );
 }
