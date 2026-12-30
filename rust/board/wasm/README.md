@@ -56,6 +56,7 @@ a device that starts over boots again with what they hold, as the board does):
 | `flash_dump()`, `flash_dirty()`, `card_dump()`, `card_dirty()` | what the page persists, and whether it changed since it last saved |
 | `insert_card(size_blocks)`, `remove_card()` | a card in the slot, formatted FAT, or out of it: the device boots again |
 | `seed_entropy(bytes)`, `reboot()` | for a harness on a host: seed the pool, boot again (the browser never calls them) |
+| `check_expectation(story, step, event, expect, response)` | what a screen event and the answer of a host request fail of one expectation of a story step: the twelve keys, read in Rust by `specte-expect` (the reader of the story test of the device crate), so no runner in JS holds a rule of a story or parses a PSBT; the failures, none for a pass |
 
 Every call that drives the device answers an `OpResult`: the lines the device said, whether
 the panel is to be drawn again, and whether the device started over (a `quit`, a `!reset`,
@@ -67,17 +68,22 @@ a `!wipe`), in which case the emulator booted it afresh.
 the browser module"):
 
 ```
-tools/wasm-emulator/build.sh                      # the module and its two glues -> build/wasm-emulator/
-node tools/wasm-emulator/harness/smoke.js         # ALL OK
-node tools/wasm-emulator/harness/stories.js       # every story of spec/stories on the module
+tools/wasm-emulator/build.sh                      # the module, its two glues (with specte_wasm.d.ts) and the page's bundle
+node tools/wasm-emulator/harness/smoke.ts         # ALL OK
+node tools/wasm-emulator/harness/stories.ts       # every story of spec/stories on the module, judged by check_expectation
+node tools/wasm-emulator/harness/expectations.ts  # the twelfth key compared on the module: ALL OK
 python3 tools/wasm-emulator/pack_emulator.py      # one HTML file that opens from file://
 ```
+
+The JS of the page and the harnesses is TypeScript, typed against the `specte_wasm.d.ts`
+wasm-bindgen writes (`tsc --noEmit` under `strict`), bundled for the page by esbuild with jsQR
+from npm; the harnesses are run by Node as they are (22.18 or later).
 
 What the host needs beyond the pin: the target in the pinned toolchain (`rustup target add
 wasm32-unknown-unknown --toolchain 1.100.1`; the pin is not changed for it), a clang with an
 `llvm-ar` for the C of `secp256k1-sys`, and the `wasm-bindgen` CLI at the version the lock
-resolved (`0.2.130` at the commit this was written). The build is `--locked`; the script
-honours `CARGO_TARGET_DIR`. `rust/board/tools/test_wasm_emulator.py` is the test of it.
+resolved (`0.2.130` at the commit this was written), and Node 22.18 or later with npm for
+the page's bundle. The build is `--locked`; the script honours `CARGO_TARGET_DIR`. `rust/board/tools/test_wasm_emulator.py` is the test of it.
 
 ## The one subtlety of a host
 
@@ -102,5 +108,6 @@ unaffected: it always has real randomness.
   throws out of the call that made it; the page says "the device stopped answering — press
   Reset", and Reset boots a fresh module. No panic path was hit in the suite nor in
   interactive probing, but it is the honest failure mode.
-- **The packed page is large** (the wasm as base64, jsQR and the stories): a deliverable that
-  `pack_emulator.py` rebuilds from the tree, not a file of the tree.
+- **The packed page is large** (the wasm as base64, the page's bundle with jsQR, and the
+  stories): a deliverable that `pack_emulator.py` rebuilds from the tree, not a file of the
+  tree.

@@ -97,6 +97,12 @@
       "font": "roboto_22",
       "color": "#FF9A00"
     },
+    "warning_hint": {
+      "font": "roboto_mono_16",
+      "color": "#FF9A00",
+      "align": "center",
+      "width": 440
+    },
     "plain": {
       "font": "roboto_22",
       "color": "#FFFFFF"

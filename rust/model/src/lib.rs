@@ -1473,6 +1473,17 @@ fn widgets_of(
     } else {
         0
     };
+    // A row of the template may follow the message (`follows: "message"`): it stands under
+    // the message by the height the message took, its `gap` px below it, and the message
+    // is as high as the lines its text says. The legacy aligns the warning of a wallet
+    // under its address so (`self.warning.align(self.message, lv.ALIGN.OUT_BOTTOM_MID, 0,
+    // 15)`, wallets/screens.py:44), and the label of the message is as high as its lines
+    // (add_label sets its width alone, common.py:131-134): an address of three lines
+    // moves the warning down.
+    let message_followed = widgets
+        .iter()
+        .any(|w| w["follows"].as_str() == Some("message"));
+    let mut message_bottom: Option<i64> = None;
     for (wi, w) in widgets
         .iter()
         .enumerate()
@@ -1490,6 +1501,12 @@ fn widgets_of(
             raw_y
         } else {
             lowered(raw_y) + follows_note
+        };
+        // a row that follows the message stands under it, `gap` px below the height the
+        // message took; no message drawn before it: its box
+        let y = match (w["follows"].as_str(), message_bottom) {
+            (Some("message"), Some(bottom)) => bottom + jint(w, "gap", 0),
+            _ => y,
         };
         // a page under a title that grew is shorter by the growth
         let h = if s(w, "type") == "page" {
@@ -1570,7 +1587,27 @@ fn widgets_of(
                     !text.is_empty() && !text.contains("{{"),
                 );
                 if !text.is_empty() && !text.contains("{{") {
-                    push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), true)
+                    // by the lines the text says, one line each where they fit the width
+                    // (the address of a wallet: groups of six, four to a line), and the box
+                    // of the template is no floor: a label of the legacy is as high as its
+                    // lines, one line too (25 px on its simulator, the warning at 518)
+                    let style = &s(w, "style");
+                    let h = if message_followed {
+                        let (size, _, _) = style_of(style);
+                        let line_h = jint(
+                            &theme["fonts"][theme["styles"][style]["font"]
+                                .as_str()
+                                .unwrap_or("roboto_22")],
+                            "line_height",
+                            size,
+                        );
+                        let lines = plain_lines(&text).lines().count() as i64;
+                        lines * line_h
+                    } else {
+                        h
+                    };
+                    push_label(&mut out, x, y, ww, h, &text, style, true);
+                    message_bottom = Some(y + h);
                 }
             }
             ("sw", _) => {

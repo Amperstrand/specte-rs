@@ -6,16 +6,20 @@
   python3 tools/lanes.py --write docs/coordination/STATUS.md   # the same, into that file
 
 One line per worktree: its branch, how far it is ahead of and behind origin/main, how many
-files are modified or uncommitted, when it was last touched. Then the branches without a
-worktree, the branches on the remote, and the open pull requests (`gh` when it is logged in).
+files are modified or uncommitted, when its dirty files were last touched. Then the branches
+without a worktree, the branches on the remote, and the open pull requests (`gh` when it is
+logged in).
 Under `--no-fetch` no `git` command asks the remote (`gh` still is): the branches on it are its
 tracking refs, as they are, and the page says so. A source that could not be asked, the remote
 or `gh`, is said `not read`, with the reason, never `none`, and nothing is judged against it.
+A command of `git` that fails is said on the page the same way, with its reason, never as an empty
+answer; a fetch that failed leaves one line under the title and one flag.
 At the end the flags a coordinator acts on: uncommitted work that has been sitting for hours,
-a branch that carries commits nobody has pushed or offered as a pull request.
+a branch that carries commits nobody has pushed or offered as a pull request, and a read of `git` that
+failed.
 
 Reads git and the working trees. Writes only the file `--write` names, and the remote-tracking
-refs when it fetches. It starts no process in any worktree and judges nothing.
+refs when it fetches. It starts no process in any worktree but `git`, and judges nothing.
 """
 from __future__ import annotations
 
@@ -46,8 +50,14 @@ def reason(returncode: int, stderr: str) -> str:
     return (stderr.strip().splitlines() or [f"exit status {returncode}"])[0]
 
 
-def counts(cwd: Path) -> tuple[int, int]:
-    lines = [l for l in git("status", "--porcelain", cwd=cwd).splitlines() if l.strip()]
+def status(cwd: Path) -> tuple[list[str] | None, str]:
+    """The lines of `git status --porcelain` in a worktree, read once; (None, the reason) when it did not answer."""
+    code, out, err = git_rc("status", "--porcelain", cwd=cwd)
+    return ([l for l in out.splitlines() if l.strip()], "") if code == 0 else (None, reason(code, err))
+
+
+def counts(lines: list[str]) -> tuple[int, int]:
+    """Of the lines of a status: the files modified, the files untracked."""
     return len([l for l in lines if not l.startswith("??")]), len([l for l in lines if l.startswith("??")])
 
 
@@ -64,8 +74,8 @@ def last_touched(cwd: Path, paths: list[str]) -> float | None:
     return newest
 
 
-def dirty_paths(cwd: Path) -> list[str]:
-    return [l[3:].strip() for l in git("status", "--porcelain", cwd=cwd).splitlines() if l.strip()]
+def dirty_paths(lines: list[str]) -> list[str]:
+    return [l[3:].strip() for l in lines]
 
 
 def pull_requests() -> tuple[list[dict] | None, str]:
@@ -93,20 +103,32 @@ def age(t: float | None) -> str:
     return "%.0f min" % (h * 60) if h < 1 else "%.1f h" % h
 
 
+def zoned(at: str) -> str:
+    """The time `gh` gives a pull request, to the minute and with its zone: `Z` when it ends in it, as given otherwise."""
+    return at[:16] + "Z" if at.endswith("Z") else at
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--write")
     ap.add_argument("--no-fetch", action="store_true")
     a = ap.parse_args()
+    fetch_code, fetch_err = 0, ""
     if not a.no_fetch:
-        git("fetch", "origin", "-q", "--prune")
+        fetch_code, _, fetch_err = git_rc("fetch", "origin", "-q", "--prune")
 
     out: list[str] = []
     now = time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime())
-    head = git("log", "--oneline", "-1", "origin/main").strip()
+    code, head, err = git_rc("log", "--oneline", "-1", "origin/main")
+    head = f"`{head.strip()}`" if code == 0 else f"not read ({reason(code, err)})"
     out += ["# Lanes, generated from live state", "",
-            f"Written by `tools/lanes.py` at {now}. `origin/main` is `{head}`. Not hand-edited.", ""]
+            f"Written by `tools/lanes.py` at {now}. `origin/main` is {head}. Not hand-edited."]
     flags: list[str] = []
+    if fetch_code != 0:
+        # The page is still written, from the refs as they are: said under the title, and as one flag.
+        flags.append(f"the remote was not fetched ({reason(fetch_code, fetch_err)}): the ahead / behind of every row is as of the last fetch.")
+        out += [flags[-1][0].upper() + flags[-1][1:]]
+    out.append("")
 
     # The branches on the remote, read once: under --no-fetch the tracking refs as they are, by their full names
     # (a short one is lengthened when something local is named like it; origin/HEAD is not a branch); otherwise
@@ -125,9 +147,16 @@ def main() -> int:
     prs, gh_reason = pull_requests()
     with_pr = {p["headRefName"]: p for p in prs or []}
 
-    out += ["## Worktrees", "", "| worktree | branch | ahead / behind `origin/main` | modified / untracked | last touched | last commit |",
-            "|---|---|---|---|---|---|"]
-    blocks = [b for b in git("worktree", "list", "--porcelain").split("\n\n") if b.strip()]
+    out += ["## Worktrees", ""]
+    code, listed, err = git_rc("worktree", "list", "--porcelain")
+    blocks = [b for b in listed.split("\n\n") if b.strip()] if code == 0 else []
+    if code == 0:
+        out += ["| worktree | branch | ahead / behind `origin/main` | modified / untracked | dirty files last touched | last commit |",
+                "|---|---|---|---|---|---|"]
+    else:
+        out.append(f"not read: the worktrees of this repository could not be read ({reason(code, err)})")
+        flags.append(f"the worktrees of this repository could not be read ({reason(code, err)}).")
+    worktrees_reason = "" if code == 0 else reason(code, err)
     names = set()
     for b in blocks:
         info: dict[str, str] = {}
@@ -142,23 +171,36 @@ def main() -> int:
         names.add(branch)
         ab = git("rev-list", "--left-right", "--count", "HEAD...origin/main", cwd=path).split()
         ahead, behind = (ab[0], ab[1]) if len(ab) == 2 else ("?", "?")
-        mod, unt = counts(path)
-        commit = git("log", "-1", "--format=%ct%x09%s", cwd=path).rstrip("\n").split("\t", 1)
+        # A worktree whose files were not read is never said clean, and is not judged for uncommitted work.
+        lines, files_reason = status(path)
+        touched = None
+        if lines is None:
+            mod = unt = "not read"
+            flags.append(f"`{path.name}` is on `{branch}`: its files could not be read ({files_reason}).")
+        else:
+            mod, unt = counts(lines)
+            touched = last_touched(path, dirty_paths(lines))
+        # `-` is not a time: nothing follows it (a clean worktree, or one whose files were not read)
+        cell = age(touched) + (" ago" if touched else "")
+        code, commit, err = git_rc("log", "-1", "--format=%ct%x09%s", cwd=path)
+        commit = commit.rstrip("\n").split("\t", 1)
         when = time.strftime("%m-%d %H:%MZ", time.gmtime(int(commit[0]))) if commit and commit[0].isdigit() else "?"
-        touched = last_touched(path, dirty_paths(path))
-        out.append(f"| `{path.name}` | `{branch}` | {ahead} / {behind} | {mod} / {unt} | {age(touched)} ago | {when} {commit[1][:60] if len(commit) > 1 else ''} |")
+        last = f"{when} {commit[1][:60] if len(commit) > 1 else ''}" if code == 0 else "not read"
+        out.append(f"| `{path.name}` | `{branch}` | {ahead} / {behind} | {mod} / {unt} | {cell} | {last} |")
         if ahead not in ("0", "?") and branch not in ("main", "detached") and remote_heads is not None and branch not in remote_heads:
             if prs is None:
                 flags.append(f"`{path.name}` is on `{branch}`, {ahead} ahead of `origin/main`; the branch is not on the remote (the pull requests were not read).")
             elif branch not in with_pr:
                 flags.append(f"`{path.name}` is on `{branch}`, {ahead} ahead of `origin/main`; the branch is not on the remote and has no pull request.")
-        if mod or unt:
+        if lines is not None and (mod or unt):
             if touched and time.time() - touched > STALE_HOURS * 3600:
                 flags.append(f"`{path.name}` (`{branch}`) holds {mod + unt} uncommitted files, last touched {age(touched)} ago.")
 
     out += ["", "## Local branches without a worktree", ""]
     rows = []
-    for l in git("for-each-ref", "refs/heads", "--format=%(refname:short)%09%(objectname:short)%09%(upstream:short)%09%(upstream:track)").splitlines():
+    code, listed, err = git_rc("for-each-ref", "refs/heads", "--format=%(refname:short)%09%(objectname:short)%09%(upstream:short)%09%(upstream:track)")
+    # Which branches have a worktree is not known when the worktrees were not read: no branch is judged
+    for l in listed.splitlines() if code == 0 and not worktrees_reason else []:
         name, sha, up, track = (l.split("\t") + ["", "", "", ""])[:4]
         if name in names:
             continue
@@ -167,7 +209,13 @@ def main() -> int:
         rows.append(f"| `{name}` | `{sha}` | {up or '-'} {track} | {ahead} / {behind} |")
         if ahead not in ("0", "?") and name != "main":
             flags.append(f"local branch `{name}` is {ahead} ahead of `origin/main` and has no worktree.")
-    out += (["| branch | tip | upstream | ahead / behind |", "|---|---|---|---|"] + rows) if rows else ["none"]
+    if code != 0:
+        out.append(f"not read: the local branches could not be read ({reason(code, err)})")
+        flags.append(f"the local branches could not be read ({reason(code, err)}).")
+    elif worktrees_reason:
+        out.append(f"not read: which branches have a worktree is not known (the worktrees could not be read: {worktrees_reason})")
+    else:
+        out += (["| branch | tip | upstream | ahead / behind |", "|---|---|---|---|"] + rows) if rows else ["none"]
 
     out += ["", "## Branches on the remote", ""]
     if a.no_fetch and remote_heads is not None:
@@ -196,7 +244,7 @@ def main() -> int:
         out.append(f"not read: `gh` did not answer ({gh_reason})")
     elif prs:
         out += ["| PR | branch | updated | title |", "|---|---|---|---|"]
-        out += [f"| #{p['number']} | `{p['headRefName']}` | {p['updatedAt'][:16]} | {p['title'][:70]} |" for p in prs]
+        out += [f"| #{p['number']} | `{p['headRefName']}` | {zoned(p['updatedAt'])} | {p['title'][:70]} |" for p in prs]
     else:
         out.append("none")
 

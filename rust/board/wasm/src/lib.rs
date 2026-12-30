@@ -17,20 +17,20 @@
 
 #![forbid(unsafe_code)]
 
-use std::sync::{atomic::AtomicBool, Arc, Mutex};
+use std::sync::{atomic::AtomicBool, Arc, Mutex, OnceLock};
 
 use embedded_graphics::pixelcolor::{Rgb888, RgbColor};
 use embedded_graphics::prelude::Size;
 use serde_json::{json, Value as J};
-use specte_card::{open_flash, BlockDevice, Fat, NorError, Sectors, Stream};
 use specte_card::nor::{offset_for_range, sector_by_number};
+use specte_card::{open_flash, BlockDevice, Fat, NorError, Sectors, Stream};
 use specte_crypto::{Entropy, Network, RealCrypto};
 use specte_device::pointer::{Pointer, Sample, Slide, MOVE_PX};
 use specte_device::timed::{Stats, TimedCrypto};
 use specte_device::{Board, Flow, Scanner, ScannerSaid, ScannerTold, Session};
 use specte_model::{
-    AbsentCard, AbsentKeyStore, Clock, FlashKeyStore, KeyStore, Model, RandomBytes, Spec, Storage,
-    Var, VectorCrypto,
+    normalize_label, AbsentCard, AbsentKeyStore, Clock, FlashKeyStore, KeyStore, Model,
+    RandomBytes, Spec, Storage, Var, VectorCrypto,
 };
 use specte_render::{draw as draw_screen, Canvas};
 use wasm_bindgen::prelude::*;
@@ -347,27 +347,6 @@ impl Board for Panel {
 
 // ------------------------------------------------------------------ the emulator
 
-/// The comparable form of a button caption, as the model's `normalize_label` is: the LVGL
-/// symbols and every whitespace of it are gone, and a caption that is only symbols stays as
-/// it is.
-fn normalize_label(label: &str) -> String {
-    let mut out = String::with_capacity(label.len());
-    let mut chars = label.chars().peekable();
-    while let Some(c) = chars.next() {
-        if ('\u{F000}'..='\u{F0FF}').contains(&c) {
-            continue;
-        }
-        if c.is_whitespace() {
-            while chars.peek().is_some_and(|n| n.is_whitespace()) {
-                chars.next();
-            }
-            continue;
-        }
-        out.push(c);
-    }
-    if out.is_empty() { label.to_string() } else { out }
-}
-
 /// Whether `bytes` can be a card the browser holds: whole 512-byte blocks, 32 of them to 4 MiB,
 /// as `insert_card` makes one.
 fn is_card_sized(bytes: &[u8]) -> bool {
@@ -394,6 +373,51 @@ fn phase_name(phase: specte_device::pointer::Phase) -> &'static str {
         Move => "move",
         Up => "up",
     }
+}
+
+/// What a screen event and the answer of a host request fail of one expectation of a story
+/// step: the twelve keys the Rust runner reads, read in Rust (`specte-expect`, the reader of
+/// the story test of the device crate), so the runner on the JS side holds no rule of a story
+/// and reads no PSBT. `story` and `step` name the step in the lines of the failures;
+/// `event_json` is the screen event as the device said it on the wire; `expect_json` the
+/// `expect` object of the step; `response` the answer of the host for a step that asked one,
+/// else `None`. What comes back are the failures, none for a pass. (wasm-bindgen takes the
+/// answer as an owned string: the line of a PSBT it is.)
+#[wasm_bindgen]
+pub fn check_expectation(
+    story: &str,
+    step: usize,
+    event_json: &str,
+    expect_json: &str,
+    response: Option<String>,
+) -> Vec<String> {
+    // the spec is read once for the module: its symbol aliases and the captions of buttons
+    static SPEC: OnceLock<Spec> = OnceLock::new();
+    let spec = SPEC.get_or_init(Spec::load);
+    let (Ok(event), Ok(expect)) = (
+        serde_json::from_str::<J>(event_json),
+        serde_json::from_str::<J>(expect_json),
+    ) else {
+        return vec![format!(
+            "{story} step {step}: the runner sent the screen event and the expectation as no JSON"
+        )];
+    };
+    if !event.is_object() || !expect.is_object() {
+        return vec![format!(
+            "{story} step {step}: the runner sent no screen event and no expectation to read"
+        )];
+    }
+    let mut failures = Vec::new();
+    specte_expect::check(
+        story,
+        step,
+        &event,
+        response.as_deref(),
+        &expect,
+        spec,
+        &mut failures,
+    );
+    failures
 }
 
 /// What one call of the JS side is answered with: the lines the device said, whether the
@@ -473,8 +497,10 @@ impl Emulator {
             }
         };
         if !vars_json.is_empty()
-            && serde_json::from_str::<J>(vars_json).map(|j| j.is_object()).unwrap_or(false)
-            == false
+            && serde_json::from_str::<J>(vars_json)
+                .map(|j| j.is_object())
+                .unwrap_or(false)
+                == false
         {
             return Err(JsValue::from_str(
                 "the variables are a JSON object, as {\"usb_pre_enabled\":true}",
@@ -485,7 +511,9 @@ impl Emulator {
         // corrupt, must not silently take its place. `None` is the chip that was never written.
         let flash = match flash {
             None => None,
-            Some(bytes) if bytes.len() == specte_card::FLASH_FS_SIZE => Some(SharedBytes::new(bytes)),
+            Some(bytes) if bytes.len() == specte_card::FLASH_FS_SIZE => {
+                Some(SharedBytes::new(bytes))
+            }
             Some(bytes) => {
                 return Err(JsValue::from_str(&format!(
                     "the flash image is {} bytes, not the {} of the board's sectors: nothing was erased",
@@ -543,11 +571,11 @@ impl Emulator {
     /// `!wipe`, `!fb`). The answer is the `OpResult`.
     pub fn command(&mut self, line: &str) -> OpResult {
         let mut out = Vec::new();
-        let flow = self
-            .session
-            .as_mut()
-            .expect("a booted device")
-            .command(line.as_bytes(), &mut out, &mut self.panel);
+        let flow = self.session.as_mut().expect("a booted device").command(
+            line.as_bytes(),
+            &mut out,
+            &mut self.panel,
+        );
         self.op(out, flow)
     }
 
@@ -586,6 +614,7 @@ impl Emulator {
         let at = {
             // a label matches the way the model matches a click: the symbols and the
             // whitespace of a caption do not part two captions of one name
+            // (`normalize_label` of the model)
             let wanted = normalize_label(label);
             let session = self.session.as_ref().expect("a booted device");
             let buttons = &session.screen().buttons;
@@ -594,10 +623,15 @@ impl Emulator {
                 .iter()
                 .find(|b| matches(b) && b.enabled)
                 .or_else(|| buttons.iter().find(|b| matches(b)))
-                .map(|b| (Sample {
-                    x: (b.x + b.w / 2) as i32,
-                    y: (b.y + b.h / 2) as i32,
-                }, (b.x, b.y, b.w, b.h)))
+                .map(|b| {
+                    (
+                        Sample {
+                            x: (b.x + b.w / 2) as i32,
+                            y: (b.y + b.h / 2) as i32,
+                        },
+                        (b.x, b.y, b.w, b.h),
+                    )
+                })
         };
         let Some((sample, rect)) = at else {
             return self.op(
@@ -710,16 +744,35 @@ impl Emulator {
     pub fn screen_widgets(&self) -> String {
         use serde_json::json;
         let screen = self.session.as_ref().expect("a booted device").screen();
-        let buttons: Vec<J> = screen.buttons.iter().map(|b| json!({
-            "text": b.text, "x": b.x, "y": b.y, "w": b.w, "h": b.h, "enabled": b.enabled,
-        })).collect();
-        let keys: Vec<J> = screen.keys.iter().map(|k| json!({
-            "key": k.key, "text": k.text, "x": k.x, "y": k.y, "w": k.w, "h": k.h,
-        })).collect();
-        let qrs: Vec<J> = screen.qrs.iter().map(|q| json!({
-            "text": q.text, "x": q.x, "y": q.y, "w": q.w, "h": q.h,
-        })).collect();
-        json!({ "template": screen.template, "buttons": buttons, "keys": keys, "qrs": qrs }).to_string()
+        let buttons: Vec<J> = screen
+            .buttons
+            .iter()
+            .map(|b| {
+                json!({
+                    "text": b.text, "x": b.x, "y": b.y, "w": b.w, "h": b.h, "enabled": b.enabled,
+                })
+            })
+            .collect();
+        let keys: Vec<J> = screen
+            .keys
+            .iter()
+            .map(|k| {
+                json!({
+                    "key": k.key, "text": k.text, "x": k.x, "y": k.y, "w": k.w, "h": k.h,
+                })
+            })
+            .collect();
+        let qrs: Vec<J> = screen
+            .qrs
+            .iter()
+            .map(|q| {
+                json!({
+                    "text": q.text, "x": q.x, "y": q.y, "w": q.w, "h": q.h,
+                })
+            })
+            .collect();
+        json!({ "template": screen.template, "buttons": buttons, "keys": keys, "qrs": qrs })
+            .to_string()
     }
 
     /// The codes on the screen that is up: the text and the bytes of every `qrcode` row, so
@@ -791,11 +844,11 @@ impl Emulator {
     /// What the device says of itself, for the panel of the page: the `!identity` event.
     pub fn identity(&mut self) -> String {
         let mut out = Vec::new();
-        let flow = self
-            .session
-            .as_mut()
-            .expect("a booted device")
-            .command(b"!identity", &mut out, &mut self.panel);
+        let flow = self.session.as_mut().expect("a booted device").command(
+            b"!identity",
+            &mut out,
+            &mut self.panel,
+        );
         let _ = flow;
         out.join("\n")
     }
@@ -809,7 +862,8 @@ impl Emulator {
             // the key of the session is let go of before the chip starts over
             old.start_over();
         }
-        let network = Network::from_name(&self.network).expect("the network was checked at the start");
+        let network =
+            Network::from_name(&self.network).expect("the network was checked at the start");
         let spec = Spec::load();
 
         let mut vars = std::collections::BTreeMap::new();
@@ -867,7 +921,13 @@ impl Emulator {
     fn op(&mut self, mut lines: Vec<String>, flow: Flow) -> OpResult {
         let mut redraw = false;
         let mut over = false;
-        if self.session.as_mut().expect("a booted device").take_screen().is_some() {
+        if self
+            .session
+            .as_mut()
+            .expect("a booted device")
+            .take_screen()
+            .is_some()
+        {
             redraw = true;
         }
         if flow != Flow::Open {

@@ -9,3 +9,5 @@ artifacts/
 
 core
 .opencode/
+# the dependencies of the TypeScript of tools/wasm-emulator (npm ci puts them back)
+node_modules/

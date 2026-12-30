@@ -27129,12 +27129,15 @@
     {
      "box": [
       20,
-      526,
+      541,
       440,
       36
      ],
+     "follows": "message",
+     "gap": 15,
      "optional": true,
      "role": "warning",
+     "style": "warning_hint",
      "text": "{{gap limit / reuse warning}}",
      "type": "label"
     },
@@ -27750,6 +27753,12 @@
    "warning": {
     "color": "#FF9A00",
     "font": "roboto_22"
+   },
+   "warning_hint": {
+    "align": "center",
+    "color": "#FF9A00",
+    "font": "roboto_mono_16",
+    "width": 440
    }
   }
  },
