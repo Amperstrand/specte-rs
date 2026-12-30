@@ -447,7 +447,8 @@ mod tests {
     /// three tables: a mirror of the loose check is seen, and the kinds of a stricter check
     /// that the third table holds (U+FFFE and U+FFFF, a NUL, the empty message, a leading
     /// and a trailing space, a tab, DEL, U+FEFF). A check stricter in another way (a
-    /// control character, a length limit) is held by no test of the crate.
+    /// control character other than NUL, line feed, tab and DEL; a length limit) is
+    /// held by no test of the crate.
     #[test]
     fn a_message_the_loose_check_of_the_legacy_lets_pass_is_hex_here() {
         // the lead bytes 0xc0 to 0xf7 with their continuation bytes: an overlong form, a
