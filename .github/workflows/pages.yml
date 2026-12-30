@@ -65,10 +65,14 @@ jobs:
           workspaces: rust/board -> build/wasm-emulator/target
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
-      - name: The wasm-bindgen CLI at the version the lock resolved for the crate
+      - name: The version of wasm-bindgen the lock resolved for the crate
+        id: bindgen
+        run: echo "version=$(awk '/^name = "wasm-bindgen"$/{getline; print $3}' rust/board/Cargo.lock | tr -d '"')" >> "$GITHUB_OUTPUT"
+
+      - name: The wasm-bindgen CLI at that version (a prebuilt binary, checked by its checksum)
         uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd  # v2
         with:
-          tool: wasm-bindgen-cli@$(awk '/^name = "wasm-bindgen"$/{getline; print $3}' rust/board/Cargo.lock | tr -d '"')
+          tool: wasm-bindgen-cli@${{ steps.bindgen.outputs.version }}
 
       - name: Build the module and its two glues (locked)
         run: tools/wasm-emulator/build.sh
