@@ -684,8 +684,8 @@ fn two_wallets_of_one_device_sign_their_own_inputs() {
     // the third form of a label: an output of a wallet of two branches, on its second, while
     // another wallet spends too. It is not change, the legacy's rule being one wallet alone
     // (`len(wallets) == 1`, apps/wallets/manager.py:561), so it is named with its branch
-    // (`This wallet (%s) branch %d #%d`, manager.py:609-610) and is a payment on the first
-    // page, four groups under its label
+    // (`"This wallet (%s) %s#%d"`, with `branch %d ` in its second place, manager.py:609-610)
+    // and is a payment on the first page, four groups under its label
     let own = spend(&crypto, &LEGACY, 1, 7, 0);
     let mut psbt = psbt::decode_base64(&request(
         &[
