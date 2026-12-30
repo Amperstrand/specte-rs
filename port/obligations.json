@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py#find=SIGNED-PSBT-PLACEHOLDER",
  "counts": {
-  "not_waived": 375,
-  "open": 365,
+  "not_waived": 376,
+  "open": 366,
   "in_course": 10,
   "waived": 0,
   "by_category": {
@@ -61,8 +61,8 @@
     "waived": 0
    },
    "divergence": {
-    "total": 36,
-    "open": 36,
+    "total": 37,
+    "open": 37,
     "in_course": 0,
     "waived": 0
    }
@@ -3035,6 +3035,20 @@
    "claimed": "",
    "kind": "divergence",
    "n": 151
+  },
+  {
+   "title": "The menu of the legacy is a page that scrolls: its rows stand in an `lv.page` that begins under the note (`y += self.note.get_height()`, src/gui/screens/menu.py:14-17), ends 20 px above a Back button that is pinned (`set_height(h - 100)`, menu.py:52-54; the button at 700, src/gui/common.py:140) and cuts what runs past it; a row below the fold is reached by a slide of the finger. The port draws the rows of a menu from 60 whatever the note, with no page that moves, and cuts a row at the bottom of the page: `Export multiple accounts` on `xpubs.menu`, `Liquid Regtest` on `settings.network` and `About this device` on `settings` are drawn 20, 20 and 15 px tall, their words inside what is left of them, and a tap there takes the row; a row that begins below the page draws nothing and is reached by no tap (`widgets_of`, rust/model/src/lib.rs). Before specte-rs #608 these three rows were drawn 70 px tall under the Back button. Nothing is drawn under a Back button since; what stays is the scroll, and the 18 px the legacy's rows move down under a note.",
+   "closes": [
+    "DIV.menu-page-does-not-scroll"
+   ],
+   "why": "between the legacy scrolls the page of a menu to the rows below its fold, under a note and the port cuts them at the bottom of the page and nothing scrolls",
+   "acceptance": "A slide of the finger on a menu moves its rows as it moves the review of a transaction (#154), a row below the fold is read and tapped whole and nothing of a row is drawn outside the page, and the rows of a menu with a note begin under the note as in the legacy (specte-rs #631); or the owner accepts the rows as they are cut.",
+   "verification": "as the entry says",
+   "tier": "",
+   "executors": [],
+   "claimed": "",
+   "kind": "divergence",
+   "n": 152
   }
  ],
  "journeys": [
@@ -18405,6 +18419,32 @@
    "issue": "",
    "about": [],
    "why": "between the legacy draws the symbol and then the words of such a button and the port draws the words alone"
+  },
+  {
+   "id": "DIV.menu-page-does-not-scroll",
+   "category": "divergence",
+   "title": "The menu of the legacy is a page that scrolls: its rows stand in an `lv.page` that begins under the note (`y += self.note.get_height()`, src/gui/screens/menu.py:14-17), ends 20 px above a Back button that is pinned (`set_height(h - 100)`, menu.py:52-54; the button at 700, src/gui/common.py:140) and cuts what runs past it; a row below the fold is reached by a slide of the finger. The port draws the rows of a menu from 60 whatever the note, with no page that moves, and cuts a row at the bottom of the page: `Export multiple accounts` on `xpubs.menu`, `Liquid Regtest` on `settings.network` and `About this device` on `settings` are drawn 20, 20 and 15 px tall, their words inside what is left of them, and a tap there takes the row; a row that begins below the page draws nothing and is reached by no tap (`widgets_of`, rust/model/src/lib.rs). Before specte-rs #608 these three rows were drawn 70 px tall under the Back button. Nothing is drawn under a Back button since; what stays is the scroll, and the 18 px the legacy's rows move down under a note.",
+   "status": "open",
+   "tier": "",
+   "executors": [],
+   "acceptance": "A slide of the finger on a menu moves its rows as it moves the review of a transaction (#154), a row below the fold is read and tapped whole and nothing of a row is drawn outside the page, and the rows of a menu with a note begin under the note as in the legacy (specte-rs #631); or the owner accepts the rows as they are cut.",
+   "verification": "as the entry says",
+   "dependencies": [],
+   "source": "an open finding or decision of the research registry",
+   "evidence": [
+    "rust#specte-model::the_last_row_of_a_long_menu_is_cut_at_the_bottom_of_its_page_not_drawn_under_back",
+    "rust#specte-model::a_row_below_the_page_draws_nothing_and_a_menu_without_back_has_a_taller_page",
+    "rust#specte-render::no_two_buttons_of_a_screen_share_a_pixel",
+    "rust#specte-device::the_last_row_of_the_menu_is_cut_above_back_and_their_taps_are_their_own"
+   ],
+   "kind": "finding",
+   "between": [
+    "the legacy scrolls the page of a menu to the rows below its fold, under a note",
+    "the port cuts them at the bottom of the page and nothing scrolls"
+   ],
+   "issue": "#631",
+   "about": [],
+   "why": "between the legacy scrolls the page of a menu to the rows below its fold, under a note and the port cuts them at the bottom of the page and nothing scrolls"
   }
  ],
  "stories": {
@@ -33124,6 +33164,27 @@
     "rust#specte-model::the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each"
    ],
    "issue": "",
+   "about": [],
+   "tier": ""
+  },
+  {
+   "id": "menu-page-does-not-scroll",
+   "what": "The menu of the legacy is a page that scrolls: its rows stand in an `lv.page` that begins under the note (`y += self.note.get_height()`, src/gui/screens/menu.py:14-17), ends 20 px above a Back button that is pinned (`set_height(h - 100)`, menu.py:52-54; the button at 700, src/gui/common.py:140) and cuts what runs past it; a row below the fold is reached by a slide of the finger. The port draws the rows of a menu from 60 whatever the note, with no page that moves, and cuts a row at the bottom of the page: `Export multiple accounts` on `xpubs.menu`, `Liquid Regtest` on `settings.network` and `About this device` on `settings` are drawn 20, 20 and 15 px tall, their words inside what is left of them, and a tap there takes the row; a row that begins below the page draws nothing and is reached by no tap (`widgets_of`, rust/model/src/lib.rs). Before specte-rs #608 these three rows were drawn 70 px tall under the Back button. Nothing is drawn under a Back button since; what stays is the scroll, and the 18 px the legacy's rows move down under a note.",
+   "between": [
+    "the legacy scrolls the page of a menu to the rows below its fold, under a note",
+    "the port cuts them at the bottom of the page and nothing scrolls"
+   ],
+   "status": "open",
+   "registry": "",
+   "kind": "finding",
+   "closes_when": "A slide of the finger on a menu moves its rows as it moves the review of a transaction (#154), a row below the fold is read and tapped whole and nothing of a row is drawn outside the page, and the rows of a menu with a note begin under the note as in the legacy (specte-rs #631); or the owner accepts the rows as they are cut.",
+   "evidence": [
+    "rust#specte-model::the_last_row_of_a_long_menu_is_cut_at_the_bottom_of_its_page_not_drawn_under_back",
+    "rust#specte-model::a_row_below_the_page_draws_nothing_and_a_menu_without_back_has_a_taller_page",
+    "rust#specte-render::no_two_buttons_of_a_screen_share_a_pixel",
+    "rust#specte-device::the_last_row_of_the_menu_is_cut_above_back_and_their_taps_are_their_own"
+   ],
+   "issue": "#631",
    "about": [],
    "tier": ""
   }

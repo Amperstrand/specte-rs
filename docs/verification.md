@@ -132,14 +132,15 @@ with `--card`, fifteen of fifteen pass (including `card`, `sd-host`, and `power-
 What is owed is written down, and read from the tree:
 
 - `port/ledger.json` is the hand-written half: 29 security invariants with the test that is
-  their proof, 47 divergences from the legacy (31 open, 16 closed, including
+  their proof, 53 divergences from the legacy (37 open, 16 closed, including
   `DIV.qr-code-drawn-once` closed by #315 and `DIV.mnemonic-spaces` closed under D21), the
   runs of the tiers, the journeys.
 - `tools/obligations.py` makes the other half from the tree: `port/obligations.json` and
-  `docs/coordination/OBLIGATIONS.md`. Read from the tree on 2026-12-30, at the head of #596
-  with its read: 370 owed (360 open, 10 in course), none waived, in 146 work units. By kind:
-  97 transitions, 85 stand-ins, 46 rows of the port map, 45 items of the legacy, 32 states,
-  31 divergences, 14 renderer rows, 8 host commands, 7 invariants, 5 capabilities.
+  `docs/coordination/OBLIGATIONS.md`. Read from the tree on 2026-12-30, at the head of the
+  change for #608, on `main` at `dca3eca` (after #596, #601 and #602): 376 owed (366 open,
+  10 in course), none waived, in 152 work units. By kind: 97 transitions, 85 stand-ins, 46
+  rows of the port map, 45 items of the legacy, 32 states, 37 divergences, 14 renderer rows,
+  8 host commands, 7 invariants, 5 capabilities.
 
 A pull request that moves what the ledger reads writes it again
 (`tools/obligations.py --write`); the gate refuses a ledger that is not what the tree gives.
