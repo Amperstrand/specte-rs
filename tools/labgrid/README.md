@@ -25,8 +25,9 @@ between `35963` and `35984`, two of them outside any lease.
   coordinator; its resource is the ST-Link's console port, so acquiring it holds the whole board,
   the debug port included. `rust/board/tools/hw_worker.py` takes it under a signed name
   (`--as 'specte-rs#mission~est=1h~wallet-on-board'`). A project never makes a place of its own
-  for a board that has one (the long form: Amperstrand/hackathon-tooling
-  `docs/handbook/one-board-one-place.md`).
+  for a board that has one (the long form: the BSP's
+  [`docs/labgrid.md`](https://github.com/Amperstrand/embassy-stm32f469i-disco/blob/main/docs/labgrid.md),
+  "One board, one place").
 - **Read-only by default.** A session without a window runs `status.sh` and stops there;
   acquiring, flashing, a power cycle or a console need the owner's word for that action.
 - **No backup, and the last image stays.** A labgrid development board is expected to carry
