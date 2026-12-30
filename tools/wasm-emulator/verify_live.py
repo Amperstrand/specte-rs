@@ -337,6 +337,11 @@ async def main():
             await recover(p2)
             await send(p2, '{"cmd":"click","text":"Scan QR code"}')
             say('the device opens its scan from the main menu', 'Scanning' in (await chip(p2)), await chip(p2))
+            # every status the camera tab says from here on is kept by the page itself: which status
+            # it shows when a driver looks is a matter of milliseconds (#613), and a host that carries
+            # other builds looks late
+            await p2.evaluate("window.__camStatusSeen = []; new MutationObserver(() => window.__camStatusSeen.push(document.getElementById('cam-status').textContent))"
+                              ".observe(document.getElementById('cam-status'), {childList: true})")
             await p2.click('#btn-scan'); await p2.click('#btn-cam-start')
             await p2.wait_for_function("document.getElementById('cam-code').textContent.length > 10", timeout=20000)
             code = await p2.text_content('#cam-code')
@@ -344,11 +349,9 @@ async def main():
             await p2.wait_for_function("/ack qr ok/.test(document.getElementById('console-log').textContent)", timeout=15000)
             t = await log(p2); c2 = await chip(p2)
             say('the scan took the frame, and the wallet shows the address it verified', c2.startswith('wallet_address') and 'Default' in c2, f'{c2} | {t[-160:]}')
-            # the code is still in view: 1.2 s after the scan took it, the page shows it again and the scan is over.
-            # Which of the two the status says when we look is a matter of milliseconds: watch it for a while.
-            seen = set()
-            for _ in range(30):
-                seen.add(await p2.text_content('#cam-status')); await asyncio.sleep(0.1)
+            # the code is still in view: 1.2 s after the scan took it, the page shows it again and the scan is over
+            await asyncio.sleep(1.5)
+            seen = set(await p2.evaluate('window.__camStatusSeen'))
             say('the camera status says the frame went and the code is whole, then of the next one that the device took none',
                 'a frame went to the device (the code is whole)' in seen and 'the device took no frame: no scan' in seen, ' | '.join(sorted(seen)))
             say('the webcam leg: no page error', not errs2, [e[:120] for e in errs2[:2]])
