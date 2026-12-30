@@ -234,7 +234,7 @@ test that is their proof, the differences from the legacy, and every row nobody 
 `tools/gate.sh` is the judge of a landing: the coordinator runs it on a pull request
 (`tools/land.sh`), a lane never runs it on its own work. The legacy simulator runs in a private
 network namespace (`tools/netns-exec`): GUI port 8787, USB port 8789. The legacy simulator
-needs the legacy tree at `/root/src/specter-diy` (unix build).
+needs the legacy tree at `$HOME/src/specter-diy` (unix build).
 
 ## Where it stands (2026-12-14)
 
@@ -278,9 +278,10 @@ firmware check PASS, 110 of 110 stories on each of `spec`, `legacy_sim` and `loo
   template of the spec is read by the test `rendered` of `specte-render` into `port/rendered.json`,
   the one place the count of templates fully drawn comes from (D20); `tools/status.py` prints it
   with the label rows no state gives their text (17 over 11 templates).
-- **The ledger.** Read from the tree on 2026-12-30, at the head of #596 with its read: 370
-  obligations are owed (360 open, 10 in course), none waived, in 146 work units: among them
-  31 open divergences from the legacy and 7 security invariants in course.
+- **The ledger.** Read from the tree on 2026-12-30, at the head of the change for #608, on
+  `main` at `dca3eca` (after #596, #601 and #602): 376 obligations are owed (366 open, 10 in
+  course), none waived, in 152 work units: among them 37 open divergences from the legacy and
+  7 security invariants in course.
 - **Persistence.** On the loopback with a card image (`--sd`) and internal flash image
   (`--flash`), wallets from the host (#345), wallets made on the device (#374), and the device
   label survive a power cycle on the card; the PIN-protected keystore at rest (#384, S5) keeps

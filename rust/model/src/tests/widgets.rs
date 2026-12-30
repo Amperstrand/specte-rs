@@ -330,6 +330,129 @@ fn the_screen_of_a_wallet_draws_its_arrows_then_settings_then_close_once_each() 
     assert_eq!(model.vars.get("index"), Some(&Var::Int(1)));
 }
 
+/// The arrow to the left is inactive on the first address of a wallet and active on the
+/// others, as the legacy sets its button (`self.prv.set_state(lv.btn.STATE.INA)`,
+/// src/apps/wallets/screens.py:53-54 and :99-104): the box of the template says so under the
+/// condition its row has (`enabled_when`, spec/screens.json; `when index > 0`,
+/// spec/flows/wallets.json). Before #594 every box was filled active, and a tap on this one
+/// at the first address was refused as any click without a row.
+#[test]
+fn the_arrow_to_the_left_is_inactive_on_the_first_address_of_a_wallet() {
+    let (mut model, _) = vm_of("wallet.address");
+    model.vars.insert(
+        "address".into(),
+        Var::Str("bcrt1q6rz28mcfaxtmd6v789l9rrlrusdprr9pz3cppk".into()),
+    );
+    let left = |vm: &ScreenWidgets| {
+        vm.buttons
+            .iter()
+            .find(|b| b.text == "\u{2190}")
+            .map(|b| b.enabled)
+            .expect("the arrow to the left")
+    };
+    assert!(!left(&snapshot_widgets(
+        &model.spec,
+        &model,
+        &model.snapshot()
+    )));
+    model
+        .act(&Action::Click("\u{2192}".into()))
+        .expect("the next address");
+    assert!(left(&snapshot_widgets(
+        &model.spec,
+        &model,
+        &model.snapshot()
+    )));
+    model
+        .act(&Action::Click("\u{2190}".into()))
+        .expect("the address before");
+    assert!(!left(&snapshot_widgets(
+        &model.spec,
+        &model,
+        &model.snapshot()
+    )));
+}
+
+/// The legacy states the rule of the arrow twice, the state of its button
+/// (src/apps/wallets/screens.py:99-104) and the guard of its handler (:94-95); the spec
+/// does too, and the two stay one condition: the test pins the words of it, as the legacy
+/// states the rule twice in two places.
+#[test]
+fn the_condition_of_the_box_of_the_arrow_is_that_of_its_row() {
+    let spec = Spec::load();
+    let prev = spec.templates["wallet_address"]["widgets"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|w| w["role"].as_str() == Some("prev"))
+        .expect("the box of the arrow to the left");
+    let rows: Vec<&Transition> = spec
+        .transitions
+        .iter()
+        .filter(|t| t.from == "wallet.address" && t.arg.as_deref() == Some("\u{f053}"))
+        .collect();
+    assert_eq!(rows.len(), 1, "one row names the symbol the box draws");
+    assert_eq!(Some(prev["enabled_when"].clone()), rows[0].when.clone());
+}
+
+/// Every box that carries a condition has a row of its screen with that same condition, and
+/// the boxes are counted: the legacy states a rule twice, the state of its button and the
+/// guard of its handler (src/apps/wallets/screens.py:94-95, :99-104), and the spec does too.
+/// One box today. The reader of #605 put the condition on three other boxes (the arrow to
+/// the right, Close and Settings) and no test of the model saw it, the model not reading
+/// `enabled` when it acts (specte-rs #635). The check is loose (a row of the screen, not the
+/// row the box takes: the compiled template has no text for the boxes of the arrows): the
+/// count is what stands in the way of a second box until the row of a box can be named.
+#[test]
+fn every_box_with_a_condition_names_a_row_with_that_condition() {
+    let spec = Spec::load();
+    let mut boxes = 0;
+    for (state, st) in &spec.states {
+        let Some(tpl) = &st.screen else { continue };
+        let Some(widgets) = spec.templates.get(tpl).and_then(|t| t.get("widgets")) else {
+            continue;
+        };
+        for w in widgets.as_array().into_iter().flatten() {
+            let Some(when) = w.get("enabled_when").filter(|c| !c.is_null()) else {
+                continue;
+            };
+            boxes += 1;
+            let named = spec
+                .transitions
+                .iter()
+                .any(|t| &t.from == state && t.when.as_ref() == Some(when));
+            assert!(
+                named,
+                "{state}: the box {:?} carries a condition no row of its screen has",
+                w["role"]
+            );
+        }
+    }
+    assert_eq!(
+        boxes, 1,
+        "the boxes that carry a condition (specte-rs #635)"
+    );
+}
+
+/// A menu item the legacy draws inactive is drawn active in the port: eight items carry
+/// `enabled_when` (spec/menus.json) and the model reads it nowhere. Pinned as the evidence
+/// of the ledger (`DIV.menu-item-enabled-when-not-read`, specte-rs #635), not as wanted.
+#[test]
+fn a_menu_item_the_legacy_draws_inactive_is_active_in_the_port() {
+    // "Save to SD card" is inactive on the legacy without a card (`(2, "Save to SD card",
+    // platform.sdcard.is_present)`, src/apps/wallets/wallet.py:75; drawn inactive with no
+    // callback, src/gui/screens/menu.py:28-35)
+    let (model, _) = vm_of("wallet.export");
+    assert_eq!(model.vars.get("sd_present"), Some(&Var::Bool(false)));
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let item = vm
+        .buttons
+        .iter()
+        .find(|b| b.text == "Save to SD card")
+        .expect("the item");
+    assert!(item.enabled, "the port draws the item active today");
+}
+
 /// A button of the state that draws nothing took its box all the same: the buttons after it
 /// are not stacked a second time from the bottom. The first button of `wallet.address` made
 /// nothing leaves three drawn and no box stacked (specte-rs #584: the count was read from the
@@ -361,6 +484,113 @@ fn the_buttons_after_one_that_draws_nothing_are_not_stacked_a_second_time() {
             (20, 700, 440, 70, "Close"),
         ]
     );
+}
+
+/// The boxes of the buttons of the view model.
+fn boxes(vm: &ScreenWidgets) -> Vec<(i64, i64, i64, i64, &str)> {
+    vm.buttons
+        .iter()
+        .map(|b| (b.x, b.y, b.w, b.h, b.text.as_str()))
+        .collect()
+}
+
+/// Whether two boxes share a pixel. The box of a widget runs from its corner up to, not
+/// including, its far edge.
+fn overlap(a: (i64, i64, i64, i64, &str), b: (i64, i64, i64, i64, &str)) -> bool {
+    let (ax, ay, aw, ah, _) = a;
+    let (bx, by, bw, bh, _) = b;
+    ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah
+}
+
+/// An item of a menu that is a button, as the compiled spec holds one.
+fn item(label: &str, value: i64) -> MenuItem {
+    MenuItem {
+        repeat: None,
+        empty_section: None,
+        section: None,
+        label: Some(label.to_string()),
+        value: Some(serde_json::json!(value)),
+        color: None,
+        when: None,
+        enabled_when: None,
+    }
+}
+
+/// The rows of a menu stand in its page, and the page cuts them, as the legacy's does: with a
+/// Back button pinned the page ends a padding above the button (`set_height(h - 100)`,
+/// src/gui/screens/menu.py:54; the button at 700, src/gui/common.py:140), and a row that runs
+/// past that line is drawn to there, not under the button. The menu of the master public keys
+/// has eight rows and a pinned Back: the last, `Export multiple accounts`, stands at 660 and is
+/// drawn 20 px tall; `Back` is whole at 700 (specte-rs #608: the row was drawn 70 px tall, 30 px
+/// of them under `Back`, and a tap in that strip landed on the button drawn last). No two
+/// buttons of the screen share a pixel, and a click by the name of the row takes it as before:
+/// a story clicks by name, and the row is the model's, wherever the row is drawn.
+#[test]
+fn the_last_row_of_a_long_menu_is_cut_at_the_bottom_of_its_page_not_drawn_under_back() {
+    let (mut model, _) = vm_of("xpubs.menu");
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    assert_eq!(vm.template, "menu");
+    let drawn = boxes(&vm);
+    assert_eq!(
+        drawn,
+        [
+            (20, 105, 440, 70, "Single key"),
+            (20, 190, 440, 70, "Multisig"),
+            (20, 320, 440, 70, "Show more keys"),
+            (20, 405, 440, 70, "Change account number"),
+            (20, 490, 440, 70, "Enter custom derivation"),
+            (20, 575, 440, 70, "Export all keys for this account"),
+            (20, 660, 440, 20, "Export multiple accounts"),
+            (20, 700, 440, 70, "Back"),
+        ]
+    );
+    for (i, a) in drawn.iter().enumerate() {
+        for b in &drawn[i + 1..] {
+            assert!(!overlap(*a, *b), "{a:?} over {b:?}");
+        }
+    }
+    model
+        .act(&Action::Click("Export multiple accounts".into()))
+        .expect("the row of the export, by its name");
+    assert_eq!(model.state, "numeric.account_start");
+}
+
+/// A row that begins below the page of its menu draws nothing: the legacy's page hides it
+/// until the page is scrolled there. Without a pinned Back the page runs to a padding above the
+/// bottom of the screen (`h = 800 - y - 20`, src/gui/screens/menu.py:19): 780, so the same
+/// rows are drawn whole, and a row that runs past that line is cut there.
+#[test]
+fn a_row_below_the_page_draws_nothing_and_a_menu_without_back_has_a_taller_page() {
+    let (mut model, _) = vm_of("xpubs.menu");
+    let menu = model
+        .spec
+        .menus
+        .get_mut("xpubs.menu")
+        .expect("the menu of the master public keys");
+    menu.items.push(item("Below the page", 5));
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let drawn = boxes(&vm);
+    assert_eq!(drawn.len(), 8, "{drawn:?}");
+    assert!(drawn.iter().all(|b| b.4 != "Below the page"), "{drawn:?}");
+    assert_eq!(drawn[6], (20, 660, 440, 20, "Export multiple accounts"));
+
+    model
+        .spec
+        .menus
+        .get_mut("xpubs.menu")
+        .expect("the menu")
+        .back = None;
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let drawn = boxes(&vm);
+    assert_eq!(drawn.len(), 8, "{drawn:?}");
+    assert!(drawn.iter().all(|b| b.4 != "Back"), "{drawn:?}");
+    assert_eq!(drawn[6], (20, 660, 440, 70, "Export multiple accounts"));
+    assert_eq!(drawn[7], (20, 745, 440, 35, "Below the page"));
+    for (i, a) in drawn.iter().enumerate() {
+        for b in &drawn[i + 1..] {
+            assert!(!overlap(*a, *b), "{a:?} over {b:?}");
+        }
+    }
 }
 
 #[test]

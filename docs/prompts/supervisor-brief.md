@@ -31,7 +31,7 @@ __TASK__
 - Never weaken, delete or rewrite a test or a story to make it pass. If a story's
   expectation is wrong, say so in your final message with evidence.
 - Preserve legacy quirks; cite the legacy `file:line` for every spec row you add
-  or change. The legacy tree `/root/src/specter-diy` is outside your sandbox and
+  or change. The legacy tree `$HOME/src/specter-diy` is outside your sandbox and
   cannot be opened; the spec rows carry the citations.
 - Git-ignored paths such as `build/` are rejected by your file-reading tool; use
   bash (`cat`) for them.

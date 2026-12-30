@@ -27157,6 +27157,17 @@
       70,
       70
      ],
+     "enabled_when": [
+      ">",
+      [
+       "var",
+       "index"
+      ],
+      [
+       "lit",
+       0
+      ]
+     ],
      "role": "prev",
      "style": "button",
      "type": "btn"

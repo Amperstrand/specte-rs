@@ -65,19 +65,19 @@ reasons.
 
 ```bash
 # 1. sibling pane in the supervisor's tab, in the part's working directory, focus stays put
-herdr pane split --current --direction right --cwd /root/src/worktrees/specter-diy-testbed --no-focus
+herdr pane split --current --direction right --cwd $HOME/src/worktrees/specter-diy-testbed --no-focus
 #    -> read .result.pane.pane_id
 # 2. start the agent with a unique kebab-case name
 herdr agent start specter-testbed --kind opencode --pane <pane_id>
 # 3. hand it the task file
-herdr agent prompt specter-testbed "Read /root/rewrite/specte-rs/docs/playbook/prompts/01-legacy-testbed.md and carry out the task exactly as written." --wait --timeout 300000
+herdr agent prompt specter-testbed "Read $HOME/rewrite/specte-rs/docs/playbook/prompts/01-legacy-testbed.md and carry out the task exactly as written." --wait --timeout 300000
 ```
 
 ### Plain opencode
 
 ```bash
 cd <the part's working directory>
-opencode "$(cat /root/rewrite/specte-rs/docs/playbook/prompts/<part>.md)"
+opencode "$(cat $HOME/rewrite/specte-rs/docs/playbook/prompts/<part>.md)"
 ```
 
 ### As a sub agent of another session
@@ -135,7 +135,7 @@ should be rare. If it appears, it is a real question, not a permission dialog.
   had missed: with four sessions at a time, 7 of 24 runs silently skipped a test and still exited
   0. The supervisor re-runs every gate, and concurrency gates under at least 16 sessions.
 - `bitcoind -version` is not a read-only query. It rewrites `settings.json` in the datadir it is
-  given, `/root/.bitcoin/` by default, and concurrent calls race on `settings.json.tmp`. Point
+  given, `$HOME/.bitcoin/` by default, and concurrent calls race on `settings.json.tmp`. Point
   every tool at the run's own directory, even for a version check, and let a failed probe raise.
 - A process listing prints other projects' command lines, and those carry their RPC credentials.
   Print pid, executable and start time only.
@@ -183,7 +183,7 @@ should be rare. If it appears, it is a real question, not a permission dialog.
   its task file and found a fifth checkout of the GPL firmware that the clean-room rule had not
   named. Check every path, rule and licence a task file asserts before an agent starts.
 - The host has no spare disk space, and one of its "scratch" places is a trap:
-  - `/root/.local/share/opencode/opencode.db` holds 48.8 GB of live session data (zero free
+  - `$HOME/.local/share/opencode/opencode.db` holds 48.8 GB of live session data (zero free
     pages; it cannot be shrunk in place, and it grows while sessions run).
   - `/srv/opencode_scratch` is a 150 GB sparse image **on the same full disk**. A 200 MB write
     test there cost 200 MB of root space; `fstrim /srv/opencode_scratch` gave it back. Agents

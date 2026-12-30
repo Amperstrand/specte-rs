@@ -82,7 +82,7 @@
             480,
             720
           ],
-          "note": "scrollable; height = 800 - y0 - 20 (- 100 when a Back button is pinned)"
+          "note": "scrollable; height = 800 - y0 - 20 (- 100 when a Back button is pinned): with a Back button the page is [0, 60, 480, 620] and ends at 680. The page cuts its rows, as lv.page does (src/gui/screens/menu.py:18-21, :52-54): a row that runs past its bottom is drawn to there and not under the Back button, and a row below it is reached by scrolling the page there. The port draws the rows from y0 whatever the note (menu.py:17 adds the note's height there)"
         },
         {
           "role": "item",
@@ -1629,7 +1629,8 @@
             70
           ],
           "text": "",
-          "note": "disabled at index 0"
+          "enabled_when": "index > 0",
+          "note": "inactive at index 0: the legacy sets the button inactive on the first address and released on the others (self.prv.set_state(lv.btn.STATE.INA), src/apps/wallets/screens.py:53-54 and :99-104). The condition is that of its row in spec/flows/wallets.json (when index > 0), and where it does not hold the box is drawn half transparent and takes no tap"
         },
         {
           "role": "next",
