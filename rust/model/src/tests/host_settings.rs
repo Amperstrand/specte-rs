@@ -39,11 +39,12 @@ fn a_control_is_drawn_with_its_label_and_its_hint() {
             hint.center,
             hint.wrap
         ),
-        (20, 440, 54, 16, "#8B9AA5", true, true)
+        (20, 440, 58, 16, "#8B9AA5", true, true)
     );
     // the switch 10 px under the hint (`switch.align(hint, lv.ALIGN.OUT_BOTTOM_MID, 0, 10)`,
     // settings.py:24-25)
-    assert_eq!(switches(&vm), [(190, 194, 100, 30)]);
+    // (three lines: 18 and twice 20, the 2 px between two lines included)
+    assert_eq!(switches(&vm), [(190, 198, 100, 30)]);
     // and the device says both, the label first
     assert_eq!(
         model.snapshot().labels,
@@ -75,15 +76,15 @@ fn every_control_follows_the_one_before_by_the_height_of_its_hint() {
         [
             (
                 130,
-                36,
+                38,
                 "Enable or disable QR scanner and remove corresponding button from the main menu"
             ),
-            (289, 18, "To beep or not to beep?"),
-            (430, 18, "Laser eyes!"),
-            (571, 18, "Can create blicks on the screen")
+            (291, 18, "To beep or not to beep?"),
+            (432, 18, "Laser eyes!"),
+            (573, 18, "Can create blicks on the screen")
         ]
     );
-    // the labels of the controls at 100, then 40 + 36 + 83, then twice 40 + 18 + 83 further
+    // the labels of the controls at 100, then 40 + 38 + 83, then twice 40 + 18 + 83 further
     let labels = vm
         .labels
         .iter()
@@ -94,19 +95,19 @@ fn every_control_follows_the_one_before_by_the_height_of_its_hint() {
         labels,
         [
             (100, "Enable QR scanner"),
-            (259, "Sound"),
-            (400, "Aim light"),
-            (541, "Flashlight")
+            (261, "Sound"),
+            (402, "Aim light"),
+            (543, "Flashlight")
         ]
     );
-    // and the switches 10 px under the hints; the last ends at 629, above the buttons (700)
+    // and the switches 10 px under the hints; the last ends at 631, above the buttons (700)
     assert_eq!(
         switches(&vm),
         [
-            (190, 176, 100, 30),
-            (190, 317, 100, 30),
-            (190, 458, 100, 30),
-            (190, 599, 100, 30)
+            (190, 178, 100, 30),
+            (190, 319, 100, 30),
+            (190, 460, 100, 30),
+            (190, 601, 100, 30)
         ]
     );
     assert!(599 + 30 <= 700);
@@ -158,9 +159,10 @@ fn a_control_with_a_label_and_no_hint_draws_no_hint_row() {
         .map(|l| (l.y, l.text.as_str()))
         .collect::<Vec<_>>();
     assert_eq!(rows, [(100, "Sound")]);
-    // an empty label stands for it on the legacy, of no height: the switch is 40 px under
-    // the label of the control, where the hint would stand, and 10 px more
-    assert_eq!(switches(&vm), [(190, 140, 100, 30)]);
+    // an empty label stands for it on the legacy, one line of the font high (LVGL keeps a
+    // label with no text as high as a line: 18 on the oracle), and nothing is drawn in it:
+    // the switch stands where a hint of one line puts it, 58 px under the label
+    assert_eq!(switches(&vm), [(190, 158, 100, 30)]);
 }
 
 #[test]

@@ -65,7 +65,7 @@ fn the_screen_of_a_setting_shows_the_hint_of_its_control() {
     // and the panel draws the hint in the box the spec gives its row
     let ground = parse_color(&session.screen().background);
     assert!(
-        ink_in(&pixels, (20, 130, 440, 36), ground) > 40,
+        ink_in(&pixels, (20, 130, 440, 58), ground) > 40,
         "the hint is drawn under the label of the control"
     );
 }

@@ -1262,13 +1262,14 @@ fn widgets_of(
     // the label of the first where the template puts the row of the labels; the hint of
     // a control 30 px under its label, wrapped in the width of the row and as high as the
     // lines it takes (a label of the legacy breaks its line at the width and grows with
-    // it, common.py:131-134); the switch 10 px under the hint, as tall as the hint is;
+    // it, common.py:131-134), with 2 px between two lines and one line without a text;
+    // the switch 10 px under the hint, as tall as the hint is;
     // and the next control 80 px under the top of the label "OFF ... ON" the legacy
     // centres on the switch, which stands 3 px under the top of the switch with the
     // fonts of the theme (24 in a switch of 30). The template keeps no pitch: neither
     // does the legacy.
     // (For each control: where its label stands from the first, and the height of its
-    // hint, 0 without one.)
+    // hint.)
     let control_row = |role: &str| {
         widgets
             .iter()
@@ -1287,16 +1288,25 @@ fn widgets_of(
         "line_height",
         18,
     );
+    // The height of the label of a hint is the legacy's: a line of its font, 18, and 2 px
+    // more between two lines (`text.line_space` of a label's style in the legacy; the
+    // theme of the port carries no such field, `DIV.label-lines-without-the-space-between`),
+    // and one line for a label with no text, which LVGL keeps as high as a line. Measured
+    // on the oracle (2026-12-30): an empty hint 18, one line 18, three lines 58.
+    const LINE_SPACE: i64 = 2;
+    let hint_height = |hint: &str| {
+        let rows = if hint.is_empty() {
+            1
+        } else {
+            rows_of(&plain_lines(hint), hint_px, hint_width).max(1)
+        };
+        rows * hint_line + (rows - 1) * LINE_SPACE
+    };
     let places: Vec<(i64, i64)> = {
         let mut places = Vec::with_capacity(controls.len());
         let mut at = 0;
         for (i, (_, text)) in controls.iter().enumerate() {
-            let hint = control_text("hint", i, text);
-            let hint = if hint.is_empty() {
-                0
-            } else {
-                rows_of(&plain_lines(&hint), hint_px, hint_width) * hint_line
-            };
+            let hint = hint_height(&control_text("hint", i, text));
             places.push((at, hint));
             at += 30 + hint + 10 + 3 + 80;
         }
