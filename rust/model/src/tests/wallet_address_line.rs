@@ -141,8 +141,8 @@ fn the_warning_stands_under_the_address_by_the_height_the_address_takes() {
         (545, 572)
     );
     // one line: the label is as high as that line, and the warning follows it; the legacy
-    // gives a line 25 px and the warning 518. No address takes one line at 27 letters a
-    // line (the shortest are 34 characters), and the template's box is no floor
+    // gives a line 25 px and the warning 518. No address takes one line at 27 characters a
+    // line (the shortest are 34), and the template's box is no floor
     const A1: &str = "bcrt1qabcdef";
     let one = on_the_wallet_beyond_the_gap(A1);
     let vm = snapshot_widgets(&one.spec, &one, &one.snapshot());

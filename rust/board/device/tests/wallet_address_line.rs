@@ -231,6 +231,12 @@ fn the_warning_of_the_gap_is_cut_with_three_dots_on_the_panel() {
         0,
         "nothing after x 456"
     );
+    // and the line begins at x 24: the `Y` has ink in the first two columns of the line,
+    // so with the two margins the width is 432 and no cut of fewer characters passes
+    assert!(
+        ink_in(&pixels, (24, y + 18, 2, 18), ground) > 0,
+        "the line begins at x 24"
+    );
     // the last three glyphs are dots: ink in the foot of the line alone, none above it
     let (foot, above) = ((429, y + 18 + 10, 27, 8), (429, y + 18, 27, 10));
     assert!(
