@@ -374,8 +374,9 @@ fn the_arrow_to_the_left_is_inactive_on_the_first_address_of_a_wallet() {
 }
 
 /// The legacy states the rule of the arrow twice, the state of its button
-/// (src/apps/wallets/screens.py:99-104) and the guard of its handler (:93-94); the spec
-/// does too, and the two stay one condition: the box is enabled where its row is open.
+/// (src/apps/wallets/screens.py:99-104) and the guard of its handler (:94-95); the spec
+/// does too, and the two stay one condition: the test pins the words of it, as the legacy
+/// states the rule twice in two places.
 #[test]
 fn the_condition_of_the_box_of_the_arrow_is_that_of_its_row() {
     let spec = Spec::load();
@@ -392,6 +393,61 @@ fn the_condition_of_the_box_of_the_arrow_is_that_of_its_row() {
         .collect();
     assert_eq!(rows.len(), 1, "one row names the symbol the box draws");
     assert_eq!(Some(prev["enabled_when"].clone()), rows[0].when.clone());
+}
+
+/// Every box that carries a condition names a row of its screen with that same condition:
+/// the legacy states a rule twice, the state of its button and the guard of its handler
+/// (src/apps/wallets/screens.py:94-95, :99-104), and the spec does too. One box today. The
+/// reader of #605 put the condition on three other boxes (the arrow to the right, Close and
+/// Settings) and no test saw it, the model not reading `enabled` when it acts (specte-rs #635).
+#[test]
+fn every_box_with_a_condition_names_a_row_with_that_condition() {
+    let spec = Spec::load();
+    let mut boxes = 0;
+    for (state, st) in &spec.states {
+        let Some(tpl) = &st.screen else { continue };
+        let Some(widgets) = spec.templates.get(tpl).and_then(|t| t.get("widgets")) else {
+            continue;
+        };
+        for w in widgets.as_array().into_iter().flatten() {
+            let Some(when) = w.get("enabled_when").filter(|c| !c.is_null()) else {
+                continue;
+            };
+            boxes += 1;
+            let named = spec
+                .transitions
+                .iter()
+                .any(|t| &t.from == state && t.when.as_ref() == Some(when));
+            assert!(
+                named,
+                "{state}: the box {:?} carries a condition no row of its screen has",
+                w["role"]
+            );
+        }
+    }
+    assert_eq!(
+        boxes, 1,
+        "the boxes that carry a condition (specte-rs #635)"
+    );
+}
+
+/// A menu item the legacy draws inactive is drawn active in the port: eight items carry
+/// `enabled_when` (spec/menus.json) and the model reads it nowhere. Pinned as the evidence
+/// of the ledger (`DIV.menu-item-enabled-when-not-read`, specte-rs #635), not as wanted.
+#[test]
+fn a_menu_item_the_legacy_draws_inactive_is_active_in_the_port() {
+    // "Save to SD card" is inactive on the legacy without a card (`(2, "Save to SD card",
+    // platform.sdcard.is_present)`, src/apps/wallets/wallet.py:75; drawn inactive with no
+    // callback, src/gui/screens/menu.py:28-35)
+    let (model, _) = vm_of("wallet.export");
+    assert_ne!(model.vars.get("sd_present"), Some(&Var::Bool(true)));
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let item = vm
+        .buttons
+        .iter()
+        .find(|b| b.text == "Save to SD card")
+        .expect("the item");
+    assert!(item.enabled, "the port draws the item active today");
 }
 
 /// A button of the state that draws nothing took its box all the same: the buttons after it

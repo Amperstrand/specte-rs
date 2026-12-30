@@ -167,7 +167,11 @@ fn a_tap_on_the_arrow_beside_the_code_takes_the_next_address() {
     assert!(!left.enabled);
     let ground = parse_color(&session.screen().background);
     let solid = parse_color(&left.color);
-    assert_ne!(pixels[288 * 480 + 12], solid, "the box is drawn half transparent");
+    assert_ne!(
+        pixels[288 * 480 + 12],
+        solid,
+        "the box is drawn half transparent"
+    );
     assert_ne!(pixels[288 * 480 + 12], ground, "and it is drawn");
     session.tap(35, 288, &mut out);
     assert_eq!(session.model().vars.get("index"), Some(&Var::Int(0)));
