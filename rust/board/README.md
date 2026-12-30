@@ -15,6 +15,7 @@ still judges the image and its flash size.
 | `specte-render` | board, tested on the host | draws one screen of the view model into pixels the caller owns, with embedded-graphics |
 | `specte-card` | board, tested on the host | the card behind the `Storage` seam of the model: a FAT volume (`fatfs`) over a block device, an image in a file on the host and the slot of the board in the firmware |
 | `specte-board` | board | the firmware: the spec, the model, the session and the renderer, wired to the panel, the touch controller, the slot of the card, the scanner and the console |
+| `specte-wasm` | `wasm32-unknown-unknown`, in a browser or under node | the same session on the seams of the web: a framebuffer, a pointer, a card of bytes, an internal flash of bytes, a frame from the page; `wasm/README.md` |
 
 ## Build and test
 
