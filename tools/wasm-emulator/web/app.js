@@ -212,6 +212,17 @@ function showMain(d, booted) {
   if (booted) logEvent({ event: 'identity', board: 'browser', network: d.network, wallet: d.wallet, note: 'booted' });
 }
 
+/** A start-over of the device of the page. While a story runs, the story returns to the new
+ *  device now, never to the one before the start-over: after a wipe, that one still held the
+ *  keystore it was told to erase, and would have written it back. */
+function startOver(d) {
+  if (storyDevice) {
+    if (mainDeviceKeep && mainDeviceKeep !== d) mainDeviceKeep.free();
+    mainDeviceKeep = d;
+  }
+  showMain(d, true);
+}
+
 /** The flash image the browser saved: `null` when none, its bytes when it is the board's, and
  * `'wrong'` when it is of another size — then it is neither booted from nor replaced: the
  * visitor is told, and wipe or load in the Storage tab decides. */
@@ -549,7 +560,7 @@ function scanFromPage(text) {
         const ev = JSON.parse(l);
         if (ev.event === 'ack' && ev.cmd === 'qr') {
           taken = !!ev.ok;
-          said = taken ? (ev.part !== undefined ? ` (part ${ev.part} of ${ev.of})` : '')
+          said = taken ? (ev.complete ? ' (the code is whole)' : ev.part !== undefined ? ` (part ${ev.part} of ${ev.of})` : '')
                        : ': ' + (ev.refused || ev.error || 'refused');
         }
       } catch { }
@@ -626,7 +637,7 @@ function wireUI() {
   $('#btn-reset').addEventListener('click', () => {
     if (storyRun) { storyRun.stop = true; }
     closeStoryDevice();
-    showMain(makeMainDevice(), true);
+    startOver(makeMainDevice());
   });
 
   $('#btn-card-in').addEventListener('click', () => {
@@ -650,7 +661,7 @@ function wireUI() {
   $('#btn-flash-wipe').addEventListener('click', () => {
     if (!confirm('Erase the saved keystore — its PIN and every key at rest? This cannot be undone.')) return;
     Store.clearFlash();
-    showMain(makeMainDevice(), true);
+    startOver(makeMainDevice());
   });
 
   for (const [id, kind] of [['file-flash', 'flash'], ['file-card', 'card']]) {
@@ -666,8 +677,7 @@ function wireUI() {
         }
         if (!confirm('Replace the saved keystore with this file? The one saved now is lost.')) { e.target.value = ''; return; }
         Store.saveFlashB64(bytesToB64(bytes));
-        const d = makeMainDevice();
-        showDevice(d);
+        startOver(makeMainDevice());
       } else {
         if (!(bytes.length >= 512 && bytes.length % 512 === 0 && bytes.length <= wasm_bindgen.card_max_bytes())) {
           logEvent({ event: 'ack', cmd: 'storage', ok: false, error: 'not a card image: 512-byte blocks, 32 of them to 4 MiB — nothing was replaced' });
@@ -687,7 +697,7 @@ function wireUI() {
             saveCard: async (x) => { try { await Store.idbPut('card', x.emu.card_dump()); } catch { } },
           },
         });
-        showMain(d, true);
+        startOver(d);
         await Store.idbPut('card', bytes);
       }
       e.target.value = '';
@@ -699,7 +709,7 @@ function wireUI() {
     s.network = $('#network').value;
     s.wallet = $('#wallet').value;
     Store.saveSettings(s);
-    showMain(makeMainDevice(), true);
+    startOver(makeMainDevice());
   });
 
   // webcam
@@ -779,9 +789,10 @@ function closeStoryDevice() {
 let mainDeviceKeep = null;   // the device the visitor had, while a story runs on one of its own
 
 function bootMainAgain() {
-  const d = mainDeviceKeep || makeMainDevice();
+  const kept = mainDeviceKeep;
+  const d = kept || makeMainDevice();
   mainDeviceKeep = null;      // from here on the page holds it as `device`
-  showMain(d, false);
+  showMain(d, !kept);
 }
 
 /* ------------------------------------------------------------------ stories UI */
@@ -811,7 +822,7 @@ function buildStoryList() {
       b.addEventListener('click', () => {
         if (storyRun) return;
         // a story on the heels of another keeps the device the visitor had, not the story's
-        if (!storyDevice) mainDeviceKeep = device;
+        if (!storyDevice || storyDevice.freed) mainDeviceKeep = device;
         runStory(file, story, storyUI).catch(err => {
           $('#story-status').textContent = 'the story broke: ' + (err && err.message ? err.message : err);
         });
