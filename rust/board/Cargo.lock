@@ -1884,6 +1884,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "specte-wasm"
+version = "0.1.0"
+dependencies = [
+ "embedded-graphics",
+ "fatfs",
+ "js-sys",
+ "serde_json",
+ "specte-card",
+ "specte-crypto",
+ "specte-device",
+ "specte-model",
+ "specte-render",
+ "wasm-bindgen",
+ "web-sys",
+]
+
+[[package]]
 name = "spinning_top"
 version = "0.2.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
