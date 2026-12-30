@@ -234,7 +234,7 @@ test that is their proof, the differences from the legacy, and every row nobody 
 `tools/gate.sh` is the judge of a landing: the coordinator runs it on a pull request
 (`tools/land.sh`), a lane never runs it on its own work. The legacy simulator runs in a private
 network namespace (`tools/netns-exec`): GUI port 8787, USB port 8789. The legacy simulator
-needs the legacy tree at `/root/src/specter-diy` (unix build).
+needs the legacy tree at `$HOME/src/specter-diy` (unix build).
 
 ## Where it stands (2026-12-14)
 
