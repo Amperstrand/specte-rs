@@ -6,8 +6,9 @@
   python3 tools/lanes.py --write docs/coordination/STATUS.md   # the same, into that file
 
 One line per worktree: its branch, how far it is ahead of and behind origin/main, how many
-files are modified or uncommitted, when it was last touched. Then the branches without a
-worktree, the branches on the remote, and the open pull requests (`gh` when it is logged in).
+files are modified or uncommitted, when its dirty files were last touched. Then the branches
+without a worktree, the branches on the remote, and the open pull requests (`gh` when it is
+logged in).
 Under `--no-fetch` no `git` command asks the remote (`gh` still is): the branches on it are its
 tracking refs, as they are, and the page says so. A source that could not be asked, the remote
 or `gh`, is said `not read`, with the reason, never `none`, and nothing is judged against it.
@@ -154,6 +155,7 @@ def main() -> int:
     else:
         out.append(f"not read: the worktrees of this repository could not be read ({reason(code, err)})")
         flags.append(f"the worktrees of this repository could not be read ({reason(code, err)}).")
+    worktrees_reason = "" if code == 0 else reason(code, err)
     names = set()
     for b in blocks:
         info: dict[str, str] = {}
@@ -196,7 +198,8 @@ def main() -> int:
     out += ["", "## Local branches without a worktree", ""]
     rows = []
     code, listed, err = git_rc("for-each-ref", "refs/heads", "--format=%(refname:short)%09%(objectname:short)%09%(upstream:short)%09%(upstream:track)")
-    for l in listed.splitlines() if code == 0 else []:
+    # Which branches have a worktree is not known when the worktrees were not read: no branch is judged
+    for l in listed.splitlines() if code == 0 and not worktrees_reason else []:
         name, sha, up, track = (l.split("\t") + ["", "", "", ""])[:4]
         if name in names:
             continue
@@ -208,6 +211,8 @@ def main() -> int:
     if code != 0:
         out.append(f"not read: the local branches could not be read ({reason(code, err)})")
         flags.append(f"the local branches could not be read ({reason(code, err)}).")
+    elif worktrees_reason:
+        out.append(f"not read: which branches have a worktree is not known (the worktrees could not be read: {worktrees_reason})")
     else:
         out += (["| branch | tip | upstream | ahead / behind |", "|---|---|---|---|"] + rows) if rows else ["none"]
 

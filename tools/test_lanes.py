@@ -37,6 +37,7 @@ ROW = r"^\| `wt-lane` \| `lane/one` \| {} / 0 \| 0 / 0 \| - \| \d\d-\d\d \d\d:\d
 HEADER = ("| worktree | branch | ahead / behind `origin/main` | modified / untracked | dirty files "
           "last touched | last commit |")
 GH = "gh is not run by this test"  # the stderr of the stub of `gh`
+# Full forms only: --git-d or -c core.worktree=<...> passes: a guard of a mistake, not of intent.
 ANOTHER_REPOSITORY = ("-C", "--git-dir", "--work-tree")  # the arguments of `git` that name one
 NOT_FETCHED = ("the remote was not fetched ({}): the ahead / behind of every row is as of "
                "the last fetch.")
@@ -314,8 +315,10 @@ class ThePage(unittest.TestCase):
 
     def test_worktrees_that_cannot_be_read_are_not_read(self) -> None:
         # The list of the worktrees is a source: asked and not answered, its section says `not
-        # read`, never a table without a row (the names of the worktrees are not known: the
-        # section of the local branches still lists every branch; see the handover).
+        # read`, never a table without a row. Which branches have a worktree is then not known:
+        # the section of the local branches says so too, and a branch ahead (`lane/two`) is not
+        # said to have no worktree. One flag by source: the one of the worktrees.
+        git("branch", "lane/two", "lane/one", cwd=self.repo)
         why = "fatal: not a git repository: /no/such/.git"
         stub = lanes.subprocess.run  # the stub of `gh`
 
@@ -328,8 +331,13 @@ class ThePage(unittest.TestCase):
             text = self.page()
         self.assertEqual(f"not read: the worktrees of this repository could not be read ({why})",
                          section(text, "Worktrees"))
-        self.assertEqual([f"the worktrees of this repository could not be read ({why})."],
-                         [f for f in flags(text) if "worktrees" in f])
+        # no worktree was read, so the lane has no flag of its own either
+        flag = f"the worktrees of this repository could not be read ({why})."
+        self.assertEqual([flag], flags(text),
+                         "a branch was judged against worktrees that were not read")
+        said = ("not read: which branches have a worktree is not known (the worktrees could not be "
+                f"read: {why})")
+        self.assertEqual(said, section(text, "Local branches without a worktree"))
 
     def test_an_origin_main_that_cannot_be_read_is_not_read(self) -> None:
         # `origin/main` of the first line is a read of `git`: not answered, the line says so, and
