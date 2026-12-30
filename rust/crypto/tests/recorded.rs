@@ -674,9 +674,7 @@ fn two_wallets_of_one_device_sign_their_own_inputs() {
         // the address as the legacy writes it under a label: four groups of six to a line,
         // the last line padded to the width of a full one
         "bcrt1q fc3ljl 8ndq7c wsxwx0 \nt203uz ax74u5 amkpml 0v     ".to_string(),
-        format!(
-            "{WARNED}WARNING! Derivation index is by 200 larger than last known used index 0!"
-        ),
+        format!("{WARNED}WARNING! Derivation index is by 200 larger than last known used index 0!"),
         "0.00005000 tBTC to".to_string(),
     ];
     page.push(shown(&address(&pay(5_000)), 3));
