@@ -18,7 +18,7 @@ writes for the module (`specte_wasm.d.ts`), with every dependency pinned in `pac
 | `harness/stories.ts` | replays every story of `spec/stories/*.json` on the module: `N passed, M failed` |
 | `harness/expectations.ts` | the proof, on the module, that the twelfth key is compared: the story that signs passes by its signatures and fails on another signature, on a placeholder, on a key nothing reads |
 | `harness/trace.ts` | one story step by step, every screen and acknowledgement printed |
-| `web/app.ts`, `web/template.html` | the page: the panel as a canvas, persistence (flash in localStorage, card in IndexedDB), a console tab, a stories tab, a scan tab (jsQR, a paste, a file), a storage tab |
+| `web/app.ts`, `web/template.html` | the page: the panel as a canvas, persistence (flash in localStorage, card in IndexedDB), a console tab, a stories tab, a scan tab (jsQR, a paste, a file), a storage tab; one handle on `window`, `specte` (`device` read live, `store`), for the console of a visitor and the live driver — the bundle is one IIFE, nothing else of the page is global |
 | `pack_emulator.py` | the page's bundle, the glue, the wasm as base64 and every story, in one HTML file that opens from `file://` |
 | `verify_browser.py`, `verify_stories_browser.py` | the packed page in a headless chromium (playwright): the interactive path, and N stories of the suite in the page's own player |
 | `package.json`, `package-lock.json`, `tsconfig.json` | the pinned dependencies (jsqr, for the page; typescript, esbuild and `@types/node`, for the build), and the strict check |

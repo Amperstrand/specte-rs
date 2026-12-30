@@ -208,6 +208,17 @@ class TheTree(unittest.TestCase):
         self.assertIn("new Device(MOD", app)
         self.assertIn("runStory(MOD, dev, story", app, "the page's player is the runner, which judges by the module")
 
+    def test_the_page_keeps_one_handle_for_its_console_and_its_live_test(self) -> None:
+        """The bundle is one IIFE: nothing of the page is global unless it is put there. The
+        classic page had `device` and `Store` as globals by the accident of a classic script, and
+        the live-page driver reads them (`verify_live.py`); the typed page keeps them as one
+        named handle, `window.specte`, and puts nothing else on the window."""
+        app = (TOOLS / "web" / "app.ts").read_text()
+        self.assertEqual(re.findall(r"\bwindow\.(\w+)\s*=[^=]", app), ["specte"])
+        self.assertIn("interface Window", app, "the handle is typed: `declare global`")
+        self.assertIn("get device(): Device | null", app, "`device` is read live: the page replaces it on a Reset")
+        self.assertIn("store: Store", app)
+
 
 class ThePacker(unittest.TestCase):
     def pack(self, glue: Path, out: Path) -> subprocess.CompletedProcess:
@@ -266,6 +277,7 @@ class ThePacker(unittest.TestCase):
         self.assertIn("check_expectation", bundle)
         self.assertIn("stopped answering", bundle)
         self.assertIn("jsQR", bundle)  # the library's name survives the minifier in its own banner
+        self.assertIn("window.specte=", bundle)  # the page's one handle, through the minifier
 
 
 @unittest.skipUnless(GLUE.exists(), f"no glue at {GLUE}: tools/wasm-emulator/build.sh makes it")
