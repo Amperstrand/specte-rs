@@ -17,7 +17,7 @@ use embedded_graphics::prelude::RgbColor;
 use specte_crypto::{Entropy, Network, RealCrypto};
 use specte_device::Session;
 use specte_model::{format_addr, Clock, Model, Spec, Var};
-use specte_render::{draw, parse_color, Canvas};
+use specte_render::{draw, font_for, parse_color, Canvas};
 
 /// A clock that does not move: no screen here waits for one.
 struct Still;
@@ -105,4 +105,147 @@ fn without_a_key_the_screen_shows_no_line() {
     assert!(session.model().str_var("address").is_empty());
     let ground = parse_color(&session.screen().background);
     assert_eq!(ink_in(&pixels, LINE, ground), 0);
+}
+
+/// Whether the device took each tap on a button, in their order: the acknowledgements of the
+/// clicks.
+fn took(out: &[String]) -> Vec<bool> {
+    out.iter()
+        .filter_map(|line| serde_json::from_str::<serde_json::Value>(line).ok())
+        .filter(|event| event["event"] == "ack" && event["cmd"] == "click")
+        .map(|event| event["ok"] == true)
+        .collect()
+}
+
+/// The arrows beside the code are buttons of the screen, and a tap on the one to the right takes
+/// the next address: the panel sends the glyph it drew, and the model reads it as the symbol the
+/// row names. On the first address the arrow to the left has no row, and the tap is refused
+/// (specte-rs #584: the arrows were not drawn, and a tap there hit nothing).
+#[test]
+fn a_tap_on_the_arrow_beside_the_code_takes_the_next_address() {
+    let (mut session, pixels) = on_the_wallet(true);
+    let first = session.model().str_var("address");
+    // the panel drew an arrow in each box, read back from the pixels: a button is a solid panel
+    // of its colour, so inside its box, off the rounded corners, a pixel of another colour is
+    // of its glyph (`button`, rust/board/render/src/draw.rs)
+    for (x, y) in [(0usize, 253usize), (410, 253)] {
+        let panel = parse_color(
+            &session
+                .screen()
+                .buttons
+                .iter()
+                .find(|b| b.x as usize == x && b.y as usize == y)
+                .expect("the box of an arrow")
+                .color,
+        );
+        assert!(
+            ink_in(&pixels, (x + 12, y + 12, 70 - 24, 70 - 24), panel) > 0,
+            "an arrow drawn in the box at ({x}, {y})"
+        );
+    }
+    let mut out = Vec::new();
+    // the centres of the boxes `next` [410, 253, 70, 70] and `prev` [0, 253, 70, 70] of the
+    // template
+    session.tap(445, 288, &mut out);
+    assert_eq!(session.model().vars.get("index"), Some(&Var::Int(1)));
+    assert_ne!(session.model().str_var("address"), first);
+    session.tap(35, 288, &mut out);
+    assert_eq!(session.model().str_var("address"), first);
+    session.tap(35, 288, &mut out);
+    assert_eq!(session.model().vars.get("index"), Some(&Var::Int(0)));
+    assert_eq!(took(&out), [true, true, false]);
+}
+
+/// The warning the legacy shows under an address beyond the gap of its wallet
+/// (`update_address`, src/apps/wallets/screens.py:113-117).
+const GAP: &str = "This address exceeds the gap limit.\nYour watching wallet may not track balance received to it!";
+
+/// The screen of the `Default` wallet with that warning, as the panel drew it.
+fn on_the_wallet_beyond_the_gap() -> (Session, Vec<Rgb888>) {
+    let spec = Spec::load();
+    let mut crypto = RealCrypto::with_entropy(Network::Regtest, Box::new(Fixed));
+    crypto
+        .load_words(WORDS)
+        .expect("the key of the test mnemonic");
+    let mut model = Model::with_crypto(
+        spec,
+        "wallet.address",
+        BTreeMap::from([
+            ("network".to_string(), Var::Str("regtest".into())),
+            ("wallet.name".to_string(), Var::Str("Default".into())),
+        ]),
+        Box::new(Still),
+        Box::new(crypto),
+    );
+    model.show_wallet_address();
+    // no path of the port sets it today (it keeps no gaps): the state, by hand
+    model
+        .vars
+        .insert("warning".to_string(), Var::Str(GAP.into()));
+    let session = Session::new(model);
+    let mut pixels = vec![Rgb888::BLACK; 480 * 800];
+    draw(
+        &mut Canvas::new(&mut pixels, Size::new(480, 800)).expect("the panel's size"),
+        session.screen(),
+    );
+    (session, pixels)
+}
+
+#[test]
+fn the_warning_of_the_gap_is_cut_with_three_dots_on_the_panel() {
+    // The second line of the warning is 58 characters. A glyph of the port at 16 px is 9
+    // wide (`font_for`), so the line is 522 px in a row of 440, and the renderer cuts it
+    // with three dots; the legacy, in a proportional font of 16, shows it whole (407 px).
+    // The ledger says it (`DIV.label-cut-where-the-legacy-wraps`, specte-rs #623); this
+    // reads the pixels, so that the day the row wraps, or the font narrows, it is red.
+    let (session, pixels) = on_the_wallet_beyond_the_gap();
+    let ground = parse_color(&session.screen().background);
+    let glyph = font_for(16).character_size.width as i64;
+    let long = GAP.lines().nth(1).expect("two lines").chars().count() as i64;
+    assert_eq!((glyph, long, long * glyph), (9, 58, 522));
+    let warning = session
+        .screen()
+        .labels
+        .iter()
+        .find(|l| l.text == GAP)
+        .expect("the warning");
+    let (y, h) = (warning.y as usize, warning.h as usize);
+    assert_eq!(
+        (warning.x, warning.w as i64, y as i64, h as i64),
+        (20, 440, 541, 36)
+    );
+    // two lines of 18 in the box; the second is drawn in 45 glyphs and three dots, 432 px,
+    // centred in the row: from x 24 to 456
+    let second = (20, y + 18, 440, 18);
+    assert!(
+        ink_in(&pixels, second, ground) > 300,
+        "the second line is drawn"
+    );
+    assert_eq!(
+        ink_in(&pixels, (20, y + 18, 4, 18), ground),
+        0,
+        "nothing before x 24"
+    );
+    assert_eq!(
+        ink_in(&pixels, (456, y + 18, 4, 18), ground),
+        0,
+        "nothing after x 456"
+    );
+    // and the line begins at x 24: the `Y` has ink in the first two columns of the line,
+    // so with the two margins the width is 432 and no cut of fewer characters passes
+    assert!(
+        ink_in(&pixels, (24, y + 18, 2, 18), ground) > 0,
+        "the line begins at x 24"
+    );
+    // the last three glyphs are dots: ink in the foot of the line alone, none above it
+    let (foot, above) = ((429, y + 18 + 10, 27, 8), (429, y + 18, 27, 10));
+    assert!(
+        ink_in(&pixels, foot, ground) > 0,
+        "the dots have ink in the foot of the line"
+    );
+    assert_eq!(
+        ink_in(&pixels, above, ground),
+        0,
+        "no letter stands over the dots"
+    );
 }

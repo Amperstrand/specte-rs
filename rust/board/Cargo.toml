@@ -5,7 +5,7 @@
 # The parts that touch no hardware build for the host as well and are tested there.
 [workspace]
 resolver = "2"
-members = ["card", "device", "firmware", "render"]
+members = ["card", "device", "expect", "firmware", "render", "wasm"]
 
 [workspace.package]
 version = "0.1.0"

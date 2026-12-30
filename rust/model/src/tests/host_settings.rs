@@ -18,8 +18,11 @@ fn a_control_is_drawn_with_its_label_and_its_hint() {
         .find(|l| l.y == 100)
         .expect("the label of the control");
     assert_eq!(label.text, "Enable USB communication");
-    // under the label, in the box the spec gives the row, in the style of a hint
-    // (`add_label(control.get("hint", ""), y + 30, style="hint")`, settings.py:18-23)
+    // under the label, 30 px below it, in the style of a hint
+    // (`add_label(control.get("hint", ""), y + 30, style="hint")`, settings.py:18-23),
+    // wrapped in the width of the row and as high as the lines it takes: the hint of the
+    // USB communication is 124 characters, 48 to a line with the font of the renderer
+    // (`char_px`), three lines
     let hint = vm
         .labels
         .iter()
@@ -33,10 +36,15 @@ fn a_control_is_drawn_with_its_label_and_its_hint() {
             hint.h,
             hint.size,
             hint.color.as_str(),
-            hint.center
+            hint.center,
+            hint.wrap
         ),
-        (20, 440, 36, 16, "#8B9AA5", true)
+        (20, 440, 58, 16, "#8B9AA5", true, true)
     );
+    // the switch 10 px under the hint (`switch.align(hint, lv.ALIGN.OUT_BOTTOM_MID, 0, 10)`,
+    // settings.py:24-25)
+    // (three lines: 18 and twice 20, the 2 px between two lines included)
+    assert_eq!(switches(&vm), [(190, 198, 100, 30)]);
     // and the device says both, the label first
     assert_eq!(
         model.snapshot().labels,
@@ -44,28 +52,66 @@ fn a_control_is_drawn_with_its_label_and_its_hint() {
     );
 }
 
+/// Where the switches stand: (x, y, width, height) of each.
+fn switches(vm: &ScreenWidgets) -> Vec<(i64, i64, i64, i64)> {
+    vm.switches.iter().map(|s| (s.x, s.y, s.w, s.h)).collect()
+}
+
 #[test]
-fn every_control_is_drawn_on_the_pitch_of_the_one_before() {
+fn every_control_follows_the_one_before_by_the_height_of_its_hint() {
+    // the legacy keeps no pitch: the switch stands 10 px under the hint, as high as the
+    // hint is, and the next control 80 px under the top of the label "OFF ... ON" it
+    // centres on the switch (settings.py:17-31). The hint of the QR scanner takes two
+    // lines (79 characters), the three others one.
     let (model, _) = vm_of("host.settings.qr");
     let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
     let hints = vm
         .labels
         .iter()
         .filter(|l| l.size == 16 && l.y > 100)
-        .map(|l| (l.y, l.text.as_str()))
+        .map(|l| (l.y, l.h, l.text.as_str()))
         .collect::<Vec<_>>();
     assert_eq!(
         hints,
         [
             (
                 130,
+                38,
                 "Enable or disable QR scanner and remove corresponding button from the main menu"
             ),
-            (270, "To beep or not to beep?"),
-            (410, "Laser eyes!"),
-            (550, "Can create blicks on the screen")
+            (291, 18, "To beep or not to beep?"),
+            (432, 18, "Laser eyes!"),
+            (573, 18, "Can create blicks on the screen")
         ]
     );
+    // the labels of the controls at 100, then 40 + 38 + 83, then twice 40 + 18 + 83 further
+    let labels = vm
+        .labels
+        .iter()
+        .filter(|l| l.size == 22 && l.y > 60 && l.y < 690)
+        .map(|l| (l.y, l.text.as_str()))
+        .collect::<Vec<_>>();
+    assert_eq!(
+        labels,
+        [
+            (100, "Enable QR scanner"),
+            (261, "Sound"),
+            (402, "Aim light"),
+            (543, "Flashlight")
+        ]
+    );
+    // and the switches 10 px under the hints; the last ends at 631, above the buttons (700)
+    assert_eq!(
+        switches(&vm),
+        [
+            (190, 178, 100, 30),
+            (190, 319, 100, 30),
+            (190, 460, 100, 30),
+            (190, 601, 100, 30)
+        ]
+    );
+    let last = switches(&vm)[3];
+    assert!(last.1 + last.3 <= 700);
     assert_eq!(
         model.snapshot().labels,
         [
@@ -114,4 +160,116 @@ fn a_control_with_a_label_and_no_hint_draws_no_hint_row() {
         .map(|l| (l.y, l.text.as_str()))
         .collect::<Vec<_>>();
     assert_eq!(rows, [(100, "Sound")]);
+    // an empty label stands for it on the legacy, one line of the font high (LVGL keeps a
+    // label with no text as high as a line: 18 on the oracle), and nothing is drawn in it:
+    // the switch stands where a hint of one line puts it, 58 px under the label
+    assert_eq!(switches(&vm), [(190, 158, 100, 30)]);
+}
+
+#[test]
+fn the_rows_of_the_controls_agree_with_the_rule_that_places_them() {
+    // the rule reads the label of the first control from the template; the hint is 30 px
+    // under a label and the switch 10 px under a hint of one line: the boxes of the
+    // template say the same, or the template and the rule have drifted apart
+    let spec = Spec::load();
+    let row = |role: &str| -> [i64; 4] {
+        let w = spec.templates["host_settings"]["widgets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|w| w["role"].as_str() == Some(role))
+            .expect("the row of the template");
+        let b: Vec<i64> = w["box"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|v| v.as_i64().unwrap())
+            .collect();
+        [b[0], b[1], b[2], b[3]]
+    };
+    assert_eq!(row("control_label"), [20, 100, 440, 24]);
+    assert_eq!(row("control_hint"), [20, 130, 440, 18]);
+    assert_eq!(row("switch"), [190, 158, 100, 30]);
+    // and the rule reads the template, not the same numbers written twice: with the label
+    // of the first control moved to 90 and the hint narrowed to 180, the column follows
+    let (mut model, _) = vm_of("host.settings.usb");
+    let widgets = model.spec.templates.get_mut("host_settings").unwrap()["widgets"]
+        .as_array_mut()
+        .unwrap();
+    for w in widgets.iter_mut() {
+        match w["role"].as_str() {
+            Some("control_label") => w["box"] = serde_json::json!([20, 90, 440, 24]),
+            Some("control_hint") => w["box"] = serde_json::json!([20, 120, 180, 18]),
+            _ => {}
+        }
+    }
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let label = vm
+        .labels
+        .iter()
+        .find(|l| l.text == "Enable USB communication")
+        .expect("the label");
+    assert_eq!((label.x, label.y, label.w, label.h), (20, 90, 440, 24));
+    let hint = vm
+        .labels
+        .iter()
+        .find(|l| l.text == USB_HINT)
+        .expect("the hint");
+    // 20 characters to a line at 180 px: more lines than the three of 440, each 18 px and
+    // 2 px more between two
+    assert_eq!((hint.x, hint.y, hint.w), (20, 120, 180));
+    assert!(
+        hint.h > 58 && (hint.h + 2) % 20 == 0,
+        "the hint: {}",
+        hint.h
+    );
+    assert_eq!(
+        switches(&vm),
+        [(190, 120 + hint.h + 10, 100, 30)],
+        "the switch 10 px under the hint, wherever it ends"
+    );
+}
+
+#[test]
+fn a_hint_with_a_newline_is_two_lines() {
+    // the hint of the legacy's experimental settings carries a newline (src/specter.py:539);
+    // its label is two lines, 38 px, and the switch 10 px under it (169 under a hint at
+    // 121, on the oracle, by the reader of #602, 2026-12-30). The two parts of this hint
+    // fit one line of 48 when the newline is folded: the newline is what makes the second
+    let (mut model, _) = vm_of("host.settings.usb");
+    model
+        .spec
+        .states
+        .get_mut("host.settings.usb")
+        .expect("the state")
+        .controls = vec![serde_json::json!({
+        "label": "Experimental",
+        "hint": "Two lines here\nby a newline"
+    })];
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let hint = vm.labels.iter().find(|l| l.size == 16).expect("the hint");
+    assert_eq!((hint.y, hint.h), (130, 38));
+    assert_eq!(switches(&vm), [(190, 178, 100, 30)]);
+}
+
+#[test]
+fn a_note_does_not_move_the_controls_in_the_port() {
+    // The legacy lowers the column by the height of a note (`y += self.note.get_height()`,
+    // settings.py:10-13): with "No Scanner Detected" the labels of the QR settings stand
+    // at 109 on its screen and at 91 without it. The port draws the note and keeps its
+    // column where the template puts it: said by the ledger
+    // (`DIV.a-note-does-not-move-the-controls`)
+    let (model, _) = vm_of("host.settings.qr");
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    assert!(vm
+        .labels
+        .iter()
+        .any(|l| l.text == "No Scanner Detected" && l.y == 56));
+    let labels = vm
+        .labels
+        .iter()
+        .filter(|l| l.size == 22 && l.y > 60 && l.y < 690)
+        .map(|l| l.y)
+        .collect::<Vec<_>>();
+    assert_eq!(labels, [100, 261, 402, 543]);
 }

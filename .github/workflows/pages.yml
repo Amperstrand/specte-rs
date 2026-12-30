@@ -1,0 +1,151 @@
+# The browser module of the board, published as a static page: https://amperstrand.github.io/specte-rs/
+#
+# A RESEARCH page, for testing only, never for real funds: the page shows that warning as a
+# modal on every load (tools/wasm-emulator/web/template.html), and this workflow refuses to
+# publish a page that does not carry it.
+#
+# What it does: builds `specte-wasm` for wasm32-unknown-unknown with the tree's pin
+# (rust/board/rust-toolchain.toml, 1.100.1) and the C of secp256k1-sys by clang, makes the glue
+# of the page with the wasm-bindgen the lock names and the page's bundle (TypeScript, checked
+# by `tsc --noEmit` and bundled by esbuild: part of the build script), runs the smoke test, the
+# proof of the reader of the expectations and the whole story suite on the module under node —
+# the harnesses are TypeScript Node runs itself — the deploy's own gate, judged on exit codes
+# and on the count of stories in the tree: a red test publishes nothing — packs the page, and
+# deploys it with GitHub Pages. From `main` on a push that touches what the module is made of; by hand
+# with workflow_dispatch, from `main` only. Two jobs: the build (and every build script of
+# every crate it compiles) holds no Pages token; the deploy does, and nothing else.
+# docs/development.md, "Build the browser module".
+name: Pages · the browser module as a research page
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/pages.yml
+      - rust/**
+      - tools/wasm-emulator/**
+      - spec/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash           # -eo pipefail: a red test is red through any pipe
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+
+      - name: The toolchain of the pin (1.100.1), with the wasm target and llvm-ar (the target is not in the pin, D-79)
+        uses: dtolnay/rust-toolchain@be52e43a62bf64eb2a436df752ae83cd2f34e88b  # 1.100.1
+        with:
+          targets: wasm32-unknown-unknown
+          components: rust-src, rustfmt, llvm-tools
+
+      - name: Node 24 with npm (the harnesses are TypeScript Node runs itself, 22.18 or later; the page's bundle is esbuild's)
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: tools/wasm-emulator/package-lock.json
+
+      - name: clang for the C of secp256k1-sys, llvm-ar from the toolchain
+        run: |
+          echo "CC_wasm32_unknown_unknown=$(command -v clang)" >> "$GITHUB_ENV"
+          echo "AR_wasm32_unknown_unknown=$(rustc --print sysroot)/lib/rustlib/$(rustc -vV | sed -n 's/host: //p')/bin/llvm-ar" >> "$GITHUB_ENV"
+
+      - name: The build cache of the module (where tools/wasm-emulator/build.sh puts it)
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0  # v2
+        with:
+          workspaces: rust/board -> build/wasm-emulator/target
+
+      - name: The version of wasm-bindgen the lock resolved for the crate
+        id: bindgen
+        run: echo "version=$(awk '/^name = "wasm-bindgen"$/{getline; print $3}' rust/board/Cargo.lock | tr -d '"')" >> "$GITHUB_OUTPUT"
+
+      - name: The wasm-bindgen CLI at that version (a prebuilt binary, checked by its checksum)
+        uses: taiki-e/install-action@fe39cc19c8f6b1bc171c48a13a5da942d7cdecbd  # v2
+        with:
+          tool: wasm-bindgen-cli@${{ steps.bindgen.outputs.version }}
+
+      - name: Build the module, its two glues and the page's bundle (locked; npm ci, tsc --noEmit, esbuild)
+        run: tools/wasm-emulator/build.sh
+
+      - name: The smoke test on the module — judged on what it says and on its exit
+        run: |
+          node tools/wasm-emulator/harness/smoke.ts > build/wasm-emulator/smoke.log 2>&1 || { tail -20 build/wasm-emulator/smoke.log; exit 1; }
+          tail -2 build/wasm-emulator/smoke.log
+          grep -qx 'ALL OK' <(tail -1 build/wasm-emulator/smoke.log)
+
+      - name: The reader of the expectations on the module — the story that signs passes by its signatures, fails on another
+        run: |
+          node tools/wasm-emulator/harness/expectations.ts > build/wasm-emulator/expectations.log 2>&1 || { tail -20 build/wasm-emulator/expectations.log; exit 1; }
+          cat build/wasm-emulator/expectations.log
+          grep -qx 'ALL OK' <(tail -1 build/wasm-emulator/expectations.log)
+
+      - name: Every story of spec/stories on the module — the count read from the tree
+        run: |
+          want=$(python3 - <<'PY'
+          import glob, json
+          print(sum(len(json.load(open(f)).get("stories", [])) for f in glob.glob("spec/stories/*.json")))
+          PY
+          )
+          node tools/wasm-emulator/harness/stories.ts > build/wasm-emulator/suite.log 2>&1 || { tail -20 build/wasm-emulator/suite.log; exit 1; }
+          tail -1 build/wasm-emulator/suite.log | tee build/wasm-emulator/suite.txt
+          grep -qx "${want} passed, 0 failed" build/wasm-emulator/suite.txt
+          # every expectation is read by the module itself: nothing is reported as not read
+          ! grep -q 'not read' build/wasm-emulator/suite.log
+
+      - name: Pack the page, and refuse one without the warning of the research build
+        run: |
+          python3 tools/wasm-emulator/pack_emulator.py --out build/wasm-emulator/site/index.html
+          grep -q 'id="warn-modal"' build/wasm-emulator/site/index.html
+          grep -q 'id="research-banner"' build/wasm-emulator/site/index.html
+          grep -q 'never for real funds' build/wasm-emulator/site/index.html
+          grep -q 'inert' build/wasm-emulator/site/index.html
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: the-page
+          path: build/wasm-emulator/site
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          name: the-page
+          path: the-page
+      - name: Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5
+      - name: Upload the page
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3
+        with:
+          path: the-page
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e  # v4

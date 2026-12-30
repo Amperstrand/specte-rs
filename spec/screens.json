@@ -82,7 +82,7 @@
             480,
             720
           ],
-          "note": "scrollable; height = 800 - y0 - 20 (- 100 when a Back button is pinned)"
+          "note": "scrollable; height = 800 - y0 - 20 (- 100 when a Back button is pinned): with a Back button the page is [0, 60, 480, 620] and ends at 680. The page cuts its rows, as lv.page does (src/gui/screens/menu.py:18-21, :52-54): a row that runs past its bottom is drawn to there and not under the Back button, and a row below it is reached by scrolling the page there. The port draws the rows from y0 whatever the note (menu.py:17 adds the note's height there)"
         },
         {
           "role": "item",
@@ -528,8 +528,7 @@
            ],
            "text": "{{label}}",
            "repeat": "controls",
-           "pitch": 140,
-           "note": "one per control; the switch loop of HostSettings draws label, hint and switch for each control (src/gui/screens/settings.py:7-38)"
+           "note": "one per control; the switch loop of HostSettings draws label, hint and switch for each control (src/gui/screens/settings.py:7-38). The controls stand one under the other as the legacy places them, by the height of each hint (settings.py:17-31): the model places them, the template keeps no pitch"
          },
         {
           "role": "control_hint",
@@ -539,25 +538,23 @@
             20,
             130,
             440,
-            36
+            18
           ],
           "text": "{{hint}}",
           "repeat": "controls",
-          "pitch": 140,
-          "note": "one per control, the hint under its label (add_label(control.get(\"hint\", \"\"), y + 30), src/gui/screens/settings.py:18-23); without the repeat no state met the row, and it was never drawn"
+          "note": "one per control, the hint 30 px under its label (add_label(control.get(\"hint\", \"\"), y + 30), src/gui/screens/settings.py:18-23), wrapped in the width of the row and as high as the lines it takes; the box is that of a hint of one line"
         },
         {
           "role": "switch",
           "type": "sw",
           "box": [
              190,
-             180,
+             158,
              100,
              30
            ],
            "repeat": "controls",
-           "pitch": 140,
-           "note": "ON/OFF switch with an ' OFF ... ON ' label centred over it (the label text is the literal at src/gui/screens/settings.py:26); one switch per control, on the pitch of its label (src/gui/screens/settings.py:7-38)"
+           "note": "ON/OFF switch with an ' OFF ... ON ' label centred over it (the label text is the literal at src/gui/screens/settings.py:26); one switch per control, 10 px under its hint (switch.align(hint, lv.ALIGN.OUT_BOTTOM_MID, 0, 10), settings.py:24-25); the box is that of the first control with a hint of one line"
          },
         {
           "role": "cancel",
@@ -1597,13 +1594,16 @@
           "type": "label",
           "box": [
             20,
-            526,
+            541,
             440,
             36
           ],
-          "color": "#FF9A00",
+          "follows": "message",
+          "gap": 15,
+          "style": "warning_hint",
           "text": "{{gap limit / reuse warning}}",
-          "optional": true
+          "optional": true,
+          "note": "under the message by the height the address takes, 15 px below it (src/apps/wallets/screens.py:44): the box is that of an address of two lines; a P2WSH address takes three and moves the warning down. The places are the theme's (24 px a line): the legacy's simulator measures the warning at 545 and at 572, its mono font of 22 being 25 px a line with 2 px between the lines. In the font of the note, 16 px, in the colour of a warning, centred (screens.py:41-47). The legacy's font of 16 is proportional and the port's is a mono bitmap, 9 px a glyph: the second line of the warning of the gap, 58 characters, is cut with three dots where the legacy shows it whole (`DIV.label-cut-where-the-legacy-wraps`)."
         },
         {
           "role": "prev",
