@@ -101,6 +101,11 @@ def age(t: float | None) -> str:
     return "%.0f min" % (h * 60) if h < 1 else "%.1f h" % h
 
 
+def zoned(at: str) -> str:
+    """The time `gh` gives a pull request, to the minute and with its zone: `Z` when it ends in it, as given otherwise."""
+    return at[:16] + "Z" if at.endswith("Z") else at
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--write")
@@ -144,7 +149,7 @@ def main() -> int:
     code, listed, err = git_rc("worktree", "list", "--porcelain")
     blocks = [b for b in listed.split("\n\n") if b.strip()] if code == 0 else []
     if code == 0:
-        out += ["| worktree | branch | ahead / behind `origin/main` | modified / untracked | last touched | last commit |",
+        out += ["| worktree | branch | ahead / behind `origin/main` | modified / untracked | dirty files last touched | last commit |",
                 "|---|---|---|---|---|---|"]
     else:
         out.append(f"not read: the worktrees of this repository could not be read ({reason(code, err)})")
@@ -168,12 +173,12 @@ def main() -> int:
         touched = None
         if lines is None:
             mod = unt = "not read"
-            cell = "-"
             flags.append(f"`{path.name}` is on `{branch}`: its files could not be read ({files_reason}).")
         else:
             mod, unt = counts(lines)
             touched = last_touched(path, dirty_paths(lines))
-            cell = f"{age(touched)} ago"
+        # `-` is not a time: nothing follows it (a clean worktree, or one whose files were not read)
+        cell = age(touched) + (" ago" if touched else "")
         code, commit, err = git_rc("log", "-1", "--format=%ct%x09%s", cwd=path)
         commit = commit.rstrip("\n").split("\t", 1)
         when = time.strftime("%m-%d %H:%MZ", time.gmtime(int(commit[0]))) if commit and commit[0].isdigit() else "?"
@@ -233,7 +238,7 @@ def main() -> int:
         out.append(f"not read: `gh` did not answer ({gh_reason})")
     elif prs:
         out += ["| PR | branch | updated | title |", "|---|---|---|---|"]
-        out += [f"| #{p['number']} | `{p['headRefName']}` | {p['updatedAt'][:16]} | {p['title'][:70]} |" for p in prs]
+        out += [f"| #{p['number']} | `{p['headRefName']}` | {zoned(p['updatedAt'])} | {p['title'][:70]} |" for p in prs]
     else:
         out.append("none")
 

@@ -11,12 +11,14 @@ every subject; a subject shorter than sixty characters kept it past the cut at s
 of that worktree came out split in two. #591: under `--no-fetch` the tool still asked the remote,
 and a source that did not answer was printed as empty. #597: a command of `git` that failed was
 printed as an empty answer (a fetch that failed said nothing; a worktree whose files could not be
-read was said clean).
+read was said clean). #618: a clean worktree printed `- ago`, and the time of a pull request was
+printed without its zone.
 """
 from __future__ import annotations
 
 import contextlib
 import io
+import json
 import re
 import subprocess
 import sys
@@ -31,7 +33,9 @@ import lanes  # noqa: E402
 
 SHORT = "a lane whose last commit is short"  # 33 characters
 LONG = "the row of a worktree stays one line, whatever the length of the subject of its last commit"
-ROW = r"^\| `wt-lane` \| `lane/one` \| {} / 0 \| 0 / 0 \| - ago \| \d\d-\d\d \d\d:\d\dZ "
+ROW = r"^\| `wt-lane` \| `lane/one` \| {} / 0 \| 0 / 0 \| - \| \d\d-\d\d \d\d:\d\dZ "
+HEADER = ("| worktree | branch | ahead / behind `origin/main` | modified / untracked | dirty files "
+          "last touched | last commit |")
 GH = "gh is not run by this test"  # the stderr of the stub of `gh`
 ANOTHER_REPOSITORY = ("-C", "--git-dir", "--work-tree")  # the arguments of `git` that name one
 NOT_FETCHED = ("the remote was not fetched ({}): the ahead / behind of every row is as of "
@@ -359,9 +363,47 @@ class ThePage(unittest.TestCase):
 
         with mock.patch.object(lanes.subprocess, "run", broken):
             text = self.page()
-        self.assertEqual("| `wt-lane` | `lane/one` | 1 / 0 | 0 / 0 | - ago | not read |",
+        self.assertEqual("| `wt-lane` | `lane/one` | 1 / 0 | 0 / 0 | - | not read |",
                          next(r for r in self.rows(text) if "`lane/one`" in r))
         self.assertEqual([NOT_ON_REMOTE], flags(text))
+
+    def test_a_clean_worktree_says_dash_alone_and_the_column_says_whose_time_it_is(self) -> None:
+        # The time is that of the dirty files alone. `-` is not a time, and took " ago" after it: on
+        # a worktree without a dirty file the cell is `-` and nothing after it (#618). With one: how
+        # long ago. The header of the column says what the time is.
+        (self.lane / "d.txt").write_text("d.txt", encoding="utf-8")
+        text = self.page()
+        rows = self.rows(text)
+        self.assertRegex(next(r for r in rows if "`main`" in r),
+                         r"^\| `repo` \| `main` \| 0 / 0 \| 0 / 0 \| - \| \d\d-\d\d \d\d:\d\dZ "
+                         r"the first commit \|$")
+        self.assertRegex(next(r for r in rows if "`lane/one`" in r),
+                         r"^\| `wt-lane` \| `lane/one` \| 1 / 0 \| 0 / 1 \| \d+ min ago \| "
+                         r"\d\d-\d\d \d\d:\d\dZ " + re.escape(SHORT) + r" \|$")
+        self.assertIn(HEADER, text.splitlines())
+
+    def test_the_time_of_a_pull_request_keeps_its_zone(self) -> None:
+        # `gh` gives `2026-12-30T03:06:31Z`; the row cut it at sixteen characters, and the zone went
+        # with the seconds, where every other time of the page ends in `Z`. Otherwise: as given.
+        cases = (("2026-12-30T03:06:31Z", "2026-12-30T03:06Z"),
+                 ("2026-12-30T03:06:31", "2026-12-30T03:06:31"),
+                 ("2026-12-30T03:06:31+01:00", "2026-12-30T03:06:31+01:00"))
+        for given, printed in cases:
+            with self.subTest(given=given):
+                stub = lanes.subprocess.run  # the stub of `gh`
+                prs = [{"number": 7, "headRefName": "lane/one", "title": "a pull request",
+                        "updatedAt": given}]
+
+                def answered(cmd, *args, **kwargs):
+                    if cmd[0] == "gh":
+                        return subprocess.CompletedProcess(cmd, 0, json.dumps(prs), "")
+                    return stub(cmd, *args, **kwargs)
+
+                with mock.patch.object(lanes.subprocess, "run", answered):
+                    text = self.page()
+                self.assertEqual(["| PR | branch | updated | title |", "|---|---|---|---|",
+                                  f"| #7 | `lane/one` | {printed} | a pull request |"],
+                                 section(text, "Open pull requests").splitlines())
 
 
 if __name__ == "__main__":
