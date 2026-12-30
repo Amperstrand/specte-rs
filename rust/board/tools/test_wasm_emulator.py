@@ -177,8 +177,10 @@ class TheTree(unittest.TestCase):
             # a story file read from the tree, as the packer and the Python harness read it
             "src/node.ts": {"StoryFile"},
             "harness/expectations.ts": {"Story", "string"},
-            # the page's settings and its stories: JSON the browser kept, or the packer wrote
-            "web/app.ts": {"Record<string, unknown>", "Node", "Record<string, StoryFile>"},
+            # the page's settings and its stories: JSON the browser kept, or the packer wrote;
+            # the platform's barcode reader has no DOM type yet: the page asks the window for
+            # its `BarcodeDetector` and takes jsQR where the answer is none (readQR)
+            "web/app.ts": {"Record<string, unknown>", "Node", "Record<string, StoryFile>", "{ BarcodeDetector?: new (o?: { formats?: string[] }"},
             # jsQR's types are an ES module written over a UMD library (web/jsqr.ts says it)
             "web/jsqr.ts": {"{ default: Decode }"},
         }

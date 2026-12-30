@@ -37,6 +37,12 @@ async def main():
         passed = failed = 0
         names = []
         for i in range(n):
+            # a story that starts closes the side panel so the panel is the whole stage, and
+            # the player view takes the place of the list: the driver opens both again, the
+            # way a visitor does, before the next story's play button
+            if i > 0:
+                await page.click('#btn-stories')
+                await page.click('#btn-back-list')
             row = rows.nth(i)
             sid = await row.locator('.story-id').text_content()
             names.append(sid)
@@ -47,6 +53,12 @@ async def main():
                     timeout=180000)
             except Exception:
                 await page.click('#btn-stop-story')
+                try:
+                    await page.wait_for_function(
+                        "() => /ran whole|failed|stopped/.test(document.querySelector('#story-status').textContent)",
+                        timeout=30000)
+                except Exception:
+                    pass
                 failed += 1
                 print(f'  TIMEOUT {sid}')
                 continue

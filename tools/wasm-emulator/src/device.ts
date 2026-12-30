@@ -58,7 +58,11 @@ export class Device {
   /** `(ev) => void` for every line the device says: the console of the page. */
   onEvent: ((ev: WireEvent) => void) | null = null;
   /** The panel the page draws on; `null` under node, where nothing is drawn. */
+  /** The drawing surface the page gave the device: the offscreen 480×800 canvas the page
+   * composites onto the panel (`null` under node, where nothing is drawn). */
   ctx: CanvasRenderingContext2D | null = null;
+  /** After every draw: the page blits the surface onto the canvas it shows. */
+  onFrame: (() => void) | null = null;
   private readonly persist: Persist | null;
   private img: ImageData | null = null;
   private gone = false;
@@ -160,14 +164,12 @@ export class Device {
     const ctx: CanvasRenderingContext2D = this.ctx;
     const frame = this.frame();
     const img = this.img ?? (this.img = ctx.createImageData(WIDTH, HEIGHT));
-    const src = new Uint32Array(frame.buffer, frame.byteOffset, WIDTH * HEIGHT);
-    const dst = new Uint32Array(img.data.buffer);
-    // the panel holds BGRA, the canvas wants RGBA: R and B trade places
-    for (let i = 0; i < src.length; i++) {
-      const v = src[i] ?? 0;
-      dst[i] = ((v & 0xff00ff00) | ((v >>> 16) & 0xff) | ((v & 0xff) << 16)) >>> 0;
-    }
+    // the module hands the pixels as the canvas takes them: RGBA, one byte a channel, ready
+    // for an `ImageData` with no pass over them here (the framebuffer the `!fb` line reads
+    // keeps the ARGB8888 of the board, on the module's side of the seam)
+    img.data.set(frame);
     ctx.putImageData(img, 0, 0);
+    if (this.onFrame) this.onFrame();
   }
 
   /** Saves what the device wrote since the last save, where the page keeps it. */
