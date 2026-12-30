@@ -134,13 +134,13 @@ except by these commands.
 # 1. the legacy test-suite -> vectors/legacy (and, into a scratch directory, the calls Bitcoin
 #    does not validate: --single-out, for core_check.py)
 PYTHONDONTWRITEBYTECODE=1 python3 tools/wallet_vectors/record_legacy.py \
-    --testbed /root/src/worktrees/specter-diy-testbed --scratch <scratch> --out vectors/legacy
+    --testbed $HOME/src/worktrees/specter-diy-testbed --scratch <scratch> --out vectors/legacy
 
 # 2. the public vectors -> vectors/external. HWI test_psbt.json and BIP-174 are read by
 #    harvest_psbt.py (with the embit of the testbed), BIP-32, BIP-39, BIP-49 and BIP-84 by
 #    harvest_external.py (--fetch downloads a file that is missing)
 PYTHONDONTWRITEBYTECODE=1 python3 tools/wallet_vectors/harvest_psbt.py \
-    --upstream <directory of the upstream files> --testbed /root/src/worktrees/specter-diy-testbed \
+    --upstream <directory of the upstream files> --testbed $HOME/src/worktrees/specter-diy-testbed \
     --out vectors/external
 PYTHONDONTWRITEBYTECODE=1 python3 tools/wallet_vectors/harvest_external.py \
     --upstream <directory of the upstream files> --out vectors
