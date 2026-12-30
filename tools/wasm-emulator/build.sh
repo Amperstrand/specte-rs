@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 # Builds the wasm module of the board (`specte-wasm`, the device application as a browser
-# module) and its two wasm-bindgen glues: one for node (the harnesses of this directory)
-# and one without modules (the page). Nothing here is committed: the output goes under
-# `build/wasm-emulator/`, which the tree ignores.
+# module) and its two wasm-bindgen glues: one for node (the harnesses of this directory,
+# which Node runs as the TypeScript they are) and one without modules (the page), each with
+# the `specte_wasm.d.ts` wasm-bindgen writes for it — the types the TypeScript here is checked
+# against. For the page it then runs `npm ci`, `tsc --noEmit` and esbuild, which puts
+# `app.bundle.js` (the page and jsQR from npm, one IIFE) beside the glue. Nothing here is
+# committed: the output goes under `build/wasm-emulator/`, which the tree ignores.
 #
 #   tools/wasm-emulator/build.sh                 build both glues into build/wasm-emulator
-#   tools/wasm-emulator/build.sh --nodejs        the glue of the harnesses only
-#   tools/wasm-emulator/build.sh --web           the glue of the page only
+#   tools/wasm-emulator/build.sh --nodejs        the glue of the harnesses only (no npm)
+#   tools/wasm-emulator/build.sh --web           the glue and the bundle of the page only
 #   SPECTE_WASM_OUT=DIR tools/wasm-emulator/build.sh   another output directory
 #
-# What it needs of the host (the tree's pin gives the rest): the target
+# What it needs of the host (the tree's pin gives the rest): Node 22.18 or later with npm
+# (the harnesses are TypeScript Node runs itself; the page's bundle is esbuild's); the target
 # `wasm32-unknown-unknown` in the pinned toolchain (`rustup target add wasm32-unknown-unknown
 # --toolchain 1.100.1`, which this script does not add: the pin is the owner's), a clang that
 # emits wasm objects for the C of `secp256k1-sys` (`CC_wasm32_unknown_unknown`) with an
@@ -92,10 +96,19 @@ fi
 mkdir -p "$OUT"
 if (( want_nodejs )); then
   step "wasm-bindgen --target nodejs -> $OUT/nodejs (the harnesses require $OUT/nodejs/specte_wasm.js)"
-  rm -rf "$OUT/nodejs" && wasm-bindgen --target nodejs --no-typescript --out-dir "$OUT/nodejs" "$WASM"
+  rm -rf "$OUT/nodejs" && wasm-bindgen --target nodejs --out-dir "$OUT/nodejs" "$WASM"
 fi
 if (( want_web )); then
-  step "wasm-bindgen --target no-modules -> $OUT/web (the page: wasm_bindgen(specte_wasm_bg.wasm))"
-  rm -rf "$OUT/web" && wasm-bindgen --target no-modules --no-typescript --out-dir "$OUT/web" "$WASM"
+  step "wasm-bindgen --target no-modules -> $OUT/web (the page: wasm_bindgen({module_or_path}))"
+  rm -rf "$OUT/web" && wasm-bindgen --target no-modules --out-dir "$OUT/web" "$WASM"
+  step "the page's bundle: node, npm ci, tsc --noEmit, esbuild (tools/wasm-emulator)"
+  if ! command -v npm >/dev/null; then
+    echo "no npm on the host: the page's bundle needs Node 22.18 or later with npm" >&2
+    exit 3
+  fi
+  node -e 'const [a, b] = process.versions.node.split(".").map(Number)
+    if (a < 22 || (a === 22 && b < 18)) { console.error("node " + process.versions.node + ": 22.18 or later runs the TypeScript here as it is"); process.exit(3) }'
+  WEB="$ROOT/tools/wasm-emulator"
+  (cd "$WEB" && npm ci --no-audit --no-fund && npm run check && npm run build:web)
 fi
 echo "ALL BUILT: $OUT"

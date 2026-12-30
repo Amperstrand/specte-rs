@@ -5,7 +5,7 @@
         (N default 24; the page default build/wasm-emulator/specte-emulator.html)
 
 Needs a Python with playwright and its chromium. Nothing of this is the gate's; the node
-harness (harness/stories.js) replays the whole suite without a browser.
+harness (harness/stories.ts) replays the whole suite without a browser.
 """
 import asyncio, pathlib, sys
 from playwright.async_api import async_playwright

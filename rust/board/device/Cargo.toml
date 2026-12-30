@@ -22,6 +22,10 @@ serde_json = { workspace = true }
 specte-model = { workspace = true }
 
 [dev-dependencies]
+# What a step of a story is held to on the wire: the reader of the twelve keys of an
+# expectation, shared with the browser module (`specte-wasm::check_expectation`). The tests
+# alone: the firmware holds no story.
+specte-expect = { path = "../expect" }
 # The virtual GM65 module and virtual clock for testing `gm65` on the host (`sim` turns on
 # `std` and provides the `embassy-time` driver; never unified into the firmware target).
 gm65-scanner = { workspace = true, features = ["sim"] }

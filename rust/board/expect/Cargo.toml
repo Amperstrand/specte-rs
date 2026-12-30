@@ -1,0 +1,22 @@
+[package]
+name = "specte-expect"
+description = "What a step of a story is held to on the wire: the twelve keys of an expectation, read as the harness reads them"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+serde_json = { workspace = true }
+# The symbol aliases of the spec and the comparable form of a button caption.
+specte-model = { workspace = true }
+# The partial signatures of a signed PSBT (`response_psbt_sigs_like`), read with the crate the
+# wallet decodes and signs with (`rust/wallet/src/psbt.rs`): no reader of a PSBT is written here.
+# Without default features, as the firmware and the wallet link it.
+bitcoin = { version = "=0.32.102", default-features = false }
+base64 = { workspace = true }
+
+[lints]
+workspace = true
