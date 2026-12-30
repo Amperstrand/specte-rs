@@ -270,8 +270,9 @@ fn the_example_is_reviewed_and_signed_as_recorded() {
     let change = address(&psbt.unsigned_tx.output[0]);
     // the address as the legacy writes it: six characters to a group, three to a line
     // under no label, the last group and the last line padded, one label of three lines;
-    // the example pays nobody the device knows, so its first page has no label: the four
-    // groups to a line under one are compared in
+    // the first page of the example has no label: its output of a label is the change of
+    // `Default`, which nothing is warned about, so it is on the second page only. The four
+    // groups to a line under a label are compared in
     // `two_wallets_of_one_device_sign_their_own_inputs`
     assert_eq!(
         review.page,
@@ -594,10 +595,10 @@ fn two_wallets_of_one_device_sign_their_own_inputs() {
         .expect("reviewed");
     assert_eq!(review.page[3], "This wallet (Legacy) #5");
     // under a label the address takes four groups to a line, on this page as on the page
-    // of the details (`show_output` of the legacy, gui/screens/transaction.py:256-275:
+    // of the details (`show_output` of the legacy, gui/screens/transaction.py:256-286:
     // `format_addr(address, words=4)` under a label, three without one): the groups of six,
     // a space between, the last line padded to the width of a full one. Written out as the
-    // legacy writes it: the only first page of these tests that has a label
+    // legacy writes it: the first page of a label of the form `This wallet (...) #n`
     assert_eq!(
         review.page[4],
         "bcrt1q 53724q 6cywuz svq5e3 \nnvdeuw repu69 jsc6ul mx     "
@@ -636,6 +637,51 @@ fn two_wallets_of_one_device_sign_their_own_inputs() {
     page.push("Fee: 1000 satoshi (20.00%)".to_string());
     assert_eq!(review.page, page);
     assert_eq!(review.page2[4], "0: 0.00004000 tBTC to Legacy change #7");
+
+    // the legacy gives a change output a label of another form (`"%s change #%d"`,
+    // apps/wallets/manager.py:604), and under any label not empty the address takes four
+    // groups to a line (gui/screens/transaction.py:264-271), not under the one form alone.
+    // A change output nothing is warned about stays on the second page, so this one is
+    // derived far beyond the last index the wallet used, which is warned about
+    // (manager.py:611-620)
+    let far = spend(&crypto, &LEGACY, 1, 200, 0);
+    let mut psbt = psbt::decode_base64(&request(
+        &[spend(&crypto, &LEGACY, 0, 0, 10_000)],
+        &[
+            TxOut {
+                value: Amount::from_sat(4_000),
+                script_pubkey: far.script.clone(),
+            },
+            pay(5_000),
+        ],
+    ))
+    .expect("psbt");
+    belongs(&mut psbt, 0, &far);
+    let mut crypto = wallet();
+    crypto
+        .add_wallet(
+            "Legacy",
+            &format!("wpkh([73c5da0a/44h/1h/0h]{TPUB44}/{{0,1}}/*)"),
+        )
+        .expect("added");
+    crypto.remove_wallet("Default");
+    let review = crypto
+        .review(&psbt::encode_base64(&psbt), "regtest")
+        .expect("reviewed");
+    let mut page = vec![
+        "0.00004000 tBTC to".to_string(),
+        "Legacy change #200".to_string(),
+        // the address as the legacy writes it under a label: four groups of six to a line,
+        // the last line padded to the width of a full one
+        "bcrt1q fc3ljl 8ndq7c wsxwx0 \nt203uz ax74u5 amkpml 0v     ".to_string(),
+        format!(
+            "{WARNED}WARNING! Derivation index is by 200 larger than last known used index 0!"
+        ),
+        "0.00005000 tBTC to".to_string(),
+    ];
+    page.push(shown(&address(&pay(5_000)), 3));
+    page.push("Fee: 1000 satoshi (20.00%)".to_string());
+    assert_eq!(review.page, page);
 }
 
 /// Two wallets of the device that place the same input: it is shown once, under the
