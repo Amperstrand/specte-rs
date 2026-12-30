@@ -274,3 +274,32 @@ fn the_panel_draws_every_kind_the_builder_fills() {
         );
     }
 }
+
+/// No two buttons of a screen share a pixel: over every state of the spec with its default
+/// variables, and the screens fed above. The panel draws the buttons in the order of their
+/// list, so where two boxes overlap the one drawn last lies over the other along their common
+/// edge, and a tap there lands on it, whatever the person reads under that edge (specte-rs
+/// #584 on the screen of a wallet: `Close` over `Settings`; #608 on the menu of the master
+/// public keys: `Export multiple accounts` over `Back`, cut by its page since). The box of a
+/// button runs from its corner up to, not including, its far edge.
+#[test]
+fn no_two_buttons_of_a_screen_share_a_pixel() {
+    let mut over = Vec::new();
+    for (state, vm) in walk().screens.into_iter().chain(fed_screens()) {
+        for (i, a) in vm.buttons.iter().enumerate() {
+            for b in &vm.buttons[i + 1..] {
+                if a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h {
+                    over.push(format!(
+                        "{state}: `{}` [{}, {}, {}, {}] over `{}` [{}, {}, {}, {}]",
+                        a.text, a.x, a.y, a.w, a.h, b.text, b.x, b.y, b.w, b.h
+                    ));
+                }
+            }
+        }
+    }
+    assert!(
+        over.is_empty(),
+        "buttons drawn one over the other:\n{}",
+        over.join("\n")
+    );
+}
