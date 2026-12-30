@@ -129,8 +129,14 @@ async def recover(page):
 
 
 async def play_story(page, story_id):
-    """One story in the page's own player at fast speed: how it ended and how long it took."""
+    """One story in the page's own player at fast speed: how it ended and how long it took. Since
+    #630 the player hides the list while a story's log is up: back to the list first (the story's
+    device is not closed by it)."""
     before = await page.text_content('#story-status')
+    if not await page.is_visible('#story-filter'):
+        if not await page.is_visible('#btn-back-list'):
+            await page.click('#hud-details'); await asyncio.sleep(0.3)   # the drawer stepped aside while the story played
+        await page.click('#btn-back-list'); await asyncio.sleep(0.2)
     await page.fill('#story-filter', story_id); await asyncio.sleep(0.3)
     await page.locator('.story-row').first.locator('button.play').click()
     t0 = time.monotonic()
@@ -355,7 +361,9 @@ async def main():
         say('a story plays whole in the page', 'ran whole' in status, status)
         print(f'     (wallets.browse_default, 27 steps, at fast: {story_s:.1f} s in the page)')
         status, _ = await play_story(page, 'crawl.038')
-        say('a second story, without going back in between, plays whole', 'ran whole' in status, status)
+        say('a second story, the first one\'s device never closed in between, plays whole', 'ran whole' in status, status)
+        if not await page.is_visible('#btn-close-story'):
+            await page.click('#hud-details'); await asyncio.sleep(0.3)
         await page.click('#btn-close-story'); await asyncio.sleep(0.5)
         say('back to my device after two stories in a row: it is the device the visitor had', (await chip(page)) == mine, f'{await chip(page)} | was {mine}')
 
