@@ -226,7 +226,10 @@ the strict type check when `npm ci` ran (skipped with the reason otherwise). The
 playwright). `.github/workflows/pages.yml` builds the module on a hosted runner, runs the smoke
 test and the whole suite on it, and publishes the packed page to GitHub Pages
 (https://amperstrand.github.io/specte-rs/, from `main`) — a research page for testing only,
-with the warning of the research build on every load.
+with the warning of the research build on every load. The page keeps one handle on `window`,
+`specte` — `device` (read live) and `store` — for the console of a visitor and the page's
+deployment test (`verify_live.py`, #624); its bundle is one IIFE, and nothing else of the page
+is global.
 
 ## The tools over a console
 

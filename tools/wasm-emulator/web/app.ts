@@ -142,6 +142,35 @@ let device: Device | null = null; // the device of the page (the one the canvas 
 let storyDevice: Device | null = null; // the device a story runs on, while a story runs
 let mainDeviceKeep: Device | null = null;
 
+/* -------------------------------------------------------------------- the handle */
+
+/**
+ * The page's one handle on `window`, for the console of a visitor and the page's deployment
+ * test (`verify_live.py`): the bundle is one IIFE, so nothing of the page is global unless it
+ * is put here. The classic page had `device` and `Store` as globals by the accident of a
+ * classic script, and the driver reads them — the screen's widgets to tap by, the module freed
+ * to induce its failure, the card as the browser keeps it. Here they are one named handle:
+ * `device` is read live (the page replaces its device on a Reset), `store` is the flash, the
+ * card and the settings as the browser keeps them. Nothing else of the page is reachable.
+ */
+interface SpecteHandle {
+  readonly device: Device | null;
+  readonly store: typeof Store;
+}
+
+declare global {
+  interface Window {
+    specte?: SpecteHandle;
+  }
+}
+
+window.specte = {
+  get device(): Device | null {
+    return device;
+  },
+  store: Store,
+};
+
 /** A call into the module from a listener: a trap is said by the device, and the listener ends. */
 function guard(fn: () => void): void {
   try {
