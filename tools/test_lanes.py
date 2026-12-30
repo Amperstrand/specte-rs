@@ -9,7 +9,9 @@ a failure; the remote a directory, or a path that does not exist), so that nothi
 and no worktree of this host is read. #587: the tool kept the newline that `git log` appends to
 every subject; a subject shorter than sixty characters kept it past the cut at sixty, and the row
 of that worktree came out split in two. #591: under `--no-fetch` the tool still asked the remote,
-and a source that did not answer was printed as empty.
+and a source that did not answer was printed as empty. #597: a command of `git` that failed was
+printed as an empty answer (a fetch that failed said nothing; a worktree whose files could not be
+read was said clean).
 """
 from __future__ import annotations
 
@@ -31,6 +33,11 @@ SHORT = "a lane whose last commit is short"  # 33 characters
 LONG = "the row of a worktree stays one line, whatever the length of the subject of its last commit"
 ROW = r"^\| `wt-lane` \| `lane/one` \| {} / 0 \| 0 / 0 \| - ago \| \d\d-\d\d \d\d:\d\dZ "
 GH = "gh is not run by this test"  # the stderr of the stub of `gh`
+NOT_FETCHED = ("the remote was not fetched ({}): the ahead / behind of every row is as of "
+               "the last fetch.")
+NOT_ON_REMOTE = ("`wt-lane` is on `lane/one`, 1 ahead of `origin/main`; the branch is not on the "
+                 "remote (the pull requests were not read).")  # its flag when `gh` is not read
+WRITTEN = r"^Written by `tools/lanes\.py` at \S+ "  # the start of the second line of the page
 
 
 def git(*args: str, cwd: Path) -> str:
@@ -159,8 +166,10 @@ class ThePage(unittest.TestCase):
         self.assertEqual(f"not read: the remote `origin` did not answer ({why})",
                          section(text, "Branches on the remote"))
         self.assertEqual([], [f for f in flags(text) if "is not on the remote" in f], flags(text))
-        self.assertEqual(
-            [f"the remote was not read ({why}): the branches on it are not judged."], flags(text))
+        # the fetch failed too, for real: said first, as #597 asks
+        self.assertEqual([NOT_FETCHED.format(why),
+                          f"the remote was not read ({why}): the branches on it are not judged."],
+                         flags(text))
 
     def test_a_gh_that_does_not_answer_is_not_read(self) -> None:
         git("push", "-q", "origin", "lane/one", cwd=self.repo)
@@ -227,6 +236,124 @@ class ThePage(unittest.TestCase):
         done = subprocess.CompletedProcess(["gh"], 0, "[]", "")
         with mock.patch.object(lanes.subprocess, "run", return_value=done):
             self.assertEqual(([], ""), lanes.pull_requests())
+
+    def test_a_fetch_that_fails_is_said_on_the_page(self) -> None:
+        # The fetch is asked first, and its failure was thrown away: the page was written from the
+        # refs of the last fetch that succeeded, as if they were the remote's. Still written, from
+        # the refs as they are; one line under the title and one flag say so; nothing else changes.
+        why = "fatal: Could not read from remote repository."
+        stub = lanes.subprocess.run  # the stub of `gh`
+
+        def broken(cmd, *args, **kwargs):
+            if "fetch" in cmd:
+                return subprocess.CompletedProcess(cmd, 128, "", why)
+            return stub(cmd, *args, **kwargs)
+
+        said = NOT_FETCHED.format(why)
+        with mock.patch.object(lanes.subprocess, "run", broken):
+            text = self.page(fetch=True)
+        # the rest of the page is that of a fetch that answered, but for the flag
+        rest = text.replace(f"- {said}\n", "")
+        self.assertEqual(rest.split("## Worktrees", 1)[1],
+                         self.page(fetch=True).split("## Worktrees", 1)[1])
+        title = text.splitlines()[:5]
+        self.assertRegex(title[2], WRITTEN + r"`origin/main` is `\S+ .+`\. Not hand-edited\.$")
+        self.assertEqual(["# Lanes, generated from live state", "", "The" + said[3:], ""],
+                         [title[0], title[1], title[3], title[4]])
+        self.assertEqual([said, NOT_ON_REMOTE], flags(text))
+
+    def test_files_of_a_worktree_that_cannot_be_read_are_not_read(self) -> None:
+        # The files of a worktree are a source: asked and not answered, the row says `not read`,
+        # never `0 / 0`; one flag names the worktree; no flag judges its uncommitted work.
+        why = "fatal: not a git repository: /no/such/.git"
+        stub = lanes.subprocess.run  # the stub of `gh`
+
+        def broken(cmd, *args, **kwargs):
+            if "status" in cmd and Path(kwargs.get("cwd", ".")).resolve() == self.lane.resolve():
+                return subprocess.CompletedProcess(cmd, 128, "", why)
+            return stub(cmd, *args, **kwargs)
+
+        with mock.patch.object(lanes.subprocess, "run", broken):
+            text = self.page()
+        self.assertRegex(next(r for r in self.rows(text) if "`lane/one`" in r),
+                         r"^\| `wt-lane` \| `lane/one` \| 1 / 0 \| not read / not read \| - \| "
+                         r"\d\d-\d\d \d\d:\d\dZ " + re.escape(SHORT) + r" \|$")
+        self.assertEqual([f"`wt-lane` is on `lane/one`: its files could not be read ({why}).",
+                          NOT_ON_REMOTE], flags(text))
+
+    def test_local_branches_that_cannot_be_read_are_not_read(self) -> None:
+        # The local branches are a source: asked and not answered, the section says `not read`,
+        # never `none`, and a branch ahead (`lane/two`, with no worktree) is not judged.
+        git("branch", "lane/two", "lane/one", cwd=self.repo)
+        why = "fatal: not a git repository (or any of the parent directories): .git"
+        stub = lanes.subprocess.run  # the stub of `gh`
+
+        def broken(cmd, *args, **kwargs):
+            if "for-each-ref" in cmd and "refs/heads" in cmd:
+                return subprocess.CompletedProcess(cmd, 128, "", why)
+            return stub(cmd, *args, **kwargs)
+
+        with mock.patch.object(lanes.subprocess, "run", broken):
+            text = self.page()
+        self.assertEqual(f"not read: the local branches could not be read ({why})",
+                         section(text, "Local branches without a worktree"))
+        self.assertEqual([NOT_ON_REMOTE, f"the local branches could not be read ({why})."],
+                         flags(text))
+
+    def test_worktrees_that_cannot_be_read_are_not_read(self) -> None:
+        # The list of the worktrees is a source: asked and not answered, its section says `not
+        # read`, never a table without a row (the names of the worktrees are not known: the
+        # section of the local branches still lists every branch; see the handover).
+        why = "fatal: not a git repository: /no/such/.git"
+        stub = lanes.subprocess.run  # the stub of `gh`
+
+        def broken(cmd, *args, **kwargs):
+            if "worktree" in cmd and "list" in cmd:
+                return subprocess.CompletedProcess(cmd, 128, "", why)
+            return stub(cmd, *args, **kwargs)
+
+        with mock.patch.object(lanes.subprocess, "run", broken):
+            text = self.page()
+        self.assertEqual(f"not read: the worktrees of this repository could not be read ({why})",
+                         section(text, "Worktrees"))
+        self.assertEqual([f"the worktrees of this repository could not be read ({why})."],
+                         [f for f in flags(text) if "worktrees" in f])
+
+    def test_an_origin_main_that_cannot_be_read_is_not_read(self) -> None:
+        # `origin/main` of the first line is a read of `git`: not answered, the line says so, and
+        # never nothing (the row says it; no flag, as the decision says).
+        why = ("fatal: ambiguous argument 'origin/main': unknown revision or path not in the "
+               "working tree.")
+        stub = lanes.subprocess.run  # the stub of `gh`
+
+        def broken(cmd, *args, **kwargs):
+            if "log" in cmd and "origin/main" in cmd:
+                return subprocess.CompletedProcess(cmd, 128, "", why)
+            return stub(cmd, *args, **kwargs)
+
+        with mock.patch.object(lanes.subprocess, "run", broken):
+            text = self.page()
+        self.assertRegex(text.splitlines()[2],
+                         WRITTEN + r"`origin/main` is not read \(" + re.escape(why)
+                         + r"\)\. Not hand-edited\.$")
+        self.assertEqual([NOT_ON_REMOTE], flags(text))
+
+    def test_a_last_commit_that_cannot_be_read_says_so_on_its_row(self) -> None:
+        # The last commit of a worktree is a read of `git`: not answered, its cell says `not read`;
+        # the row says it, and no flag does.
+        why = "fatal: bad default revision 'HEAD'"
+        stub = lanes.subprocess.run  # the stub of `gh`
+
+        def broken(cmd, *args, **kwargs):
+            if "log" in cmd and Path(kwargs.get("cwd", ".")).resolve() == self.lane.resolve():
+                return subprocess.CompletedProcess(cmd, 128, "", why)
+            return stub(cmd, *args, **kwargs)
+
+        with mock.patch.object(lanes.subprocess, "run", broken):
+            text = self.page()
+        self.assertEqual("| `wt-lane` | `lane/one` | 1 / 0 | 0 / 0 | - ago | not read |",
+                         next(r for r in self.rows(text) if "`lane/one`" in r))
+        self.assertEqual([NOT_ON_REMOTE], flags(text))
 
 
 if __name__ == "__main__":
