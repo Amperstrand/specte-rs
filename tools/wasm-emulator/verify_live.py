@@ -88,6 +88,13 @@ async def chip(page):
     return await page.text_content('#chip-screen')
 
 
+async def counted(page, needle):
+    """How many console lines carry the text; one the page counted as repeated, by its count."""
+    return await page.evaluate(
+        "(n) => [...document.querySelectorAll('#console-log .log-line')].filter(l => (l.dataset.text || l.textContent).includes(n))"
+        ".reduce((a, l) => a + (Number(l.dataset.repeat) || 1), 0)", needle)
+
+
 async def recover(page):
     for _ in range(2):
         await send(page, '{"cmd":"pin","value":"1234"}')
@@ -148,14 +155,14 @@ async def main():
             await tap(page, 'keys', d)
         await tap(page, 'buttons', 'Next')
         say('the PIN set by taps alone at a person\'s pace: the menu', (await chip(page)).startswith('menu'), await chip(page))
-        digits = (await log(page)).count('ack digits ok')
+        digits = await counted(page, 'ack digits ok')
         say('every one of the 8 digit taps registered', digits == 8, f'{digits} of 8')
         # the same taps, fast (0.12 s apart): measured, not judged — the finding of #611
         cf, pf, _, _ = await open_page(chromium)
         await accept(pf)
         for d in '12341234':
             await tap(pf, 'keys', d, pause=0.12)
-        fast = (await log(pf)).count('ack digits ok')
+        fast = await counted(pf, 'ack digits ok')
         print(f'     (fast taps, 0.12 s apart, on a screen that changed 0.12 s before: {fast} of 8 registered)')
         results.append(True)
         await cf.close()
@@ -238,10 +245,15 @@ async def main():
             code = await p2.text_content('#cam-code')
             say('the webcam frame is decoded by jsQR', code.startswith('bitcoin:'), code[:60])
             await p2.wait_for_function("/ack qr ok/.test(document.getElementById('console-log').textContent)", timeout=15000)
-            await p2.wait_for_timeout(800)
-            status = await p2.text_content('#cam-status'); t = await log(p2); c2 = await chip(p2)
+            t = await log(p2); c2 = await chip(p2)
             say('the scan took the frame, and the wallet shows the address it verified', c2.startswith('wallet_address') and 'Default' in c2, f'{c2} | {t[-160:]}')
-            say('the camera status tells what became of the frame', 'frame went' in status or 'took no frame' in status, status)
+            # the code is still in view: 1.2 s after the scan took it, the page shows it again and the scan is over.
+            # Which of the two the status says when we look is a matter of milliseconds: watch it for a while.
+            seen = set()
+            for _ in range(30):
+                seen.add(await p2.text_content('#cam-status')); await asyncio.sleep(0.1)
+            say('the camera status says the frame went and the code is whole, then of the next one that the device took none',
+                'a frame went to the device (the code is whole)' in seen and 'the device took no frame: no scan' in seen, ' | '.join(sorted(seen)))
             say('the webcam leg: no page error', not errs2, [e[:120] for e in errs2[:2]])
             await ctx2.close()
 
