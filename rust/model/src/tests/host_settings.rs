@@ -284,8 +284,9 @@ fn the_rows_of_the_controls_agree_with_the_rule_that_places_them() {
     assert_eq!(row("control_label"), [20, 100, 440, 24]);
     assert_eq!(row("control_hint"), [20, 130, 440, 18]);
     assert_eq!(row("switch"), [190, 158, 100, 30]);
-    // the label over the switch: the rule reads its x, its width and its height, and
-    // centres it on the switch; its y in the template is the catalogue's, unread
+    // the label over the switch: the rule reads its width and its height, and centres it
+    // on the switch (its x is the switch's centre less half the width); the x and the y
+    // of the template are the catalogue's, unread: the x is pinned here all the same
     let over = row("switch_label");
     assert_eq!((over[0], over[2], over[3]), (20, 440, 24));
     // and the rule reads the template, not the same numbers written twice: with the label
