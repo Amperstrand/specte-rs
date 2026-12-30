@@ -395,11 +395,14 @@ fn the_condition_of_the_box_of_the_arrow_is_that_of_its_row() {
     assert_eq!(Some(prev["enabled_when"].clone()), rows[0].when.clone());
 }
 
-/// Every box that carries a condition names a row of its screen with that same condition:
-/// the legacy states a rule twice, the state of its button and the guard of its handler
-/// (src/apps/wallets/screens.py:94-95, :99-104), and the spec does too. One box today. The
-/// reader of #605 put the condition on three other boxes (the arrow to the right, Close and
-/// Settings) and no test saw it, the model not reading `enabled` when it acts (specte-rs #635).
+/// Every box that carries a condition has a row of its screen with that same condition, and
+/// the boxes are counted: the legacy states a rule twice, the state of its button and the
+/// guard of its handler (src/apps/wallets/screens.py:94-95, :99-104), and the spec does too.
+/// One box today. The reader of #605 put the condition on three other boxes (the arrow to
+/// the right, Close and Settings) and no test of the model saw it, the model not reading
+/// `enabled` when it acts (specte-rs #635). The check is loose (a row of the screen, not the
+/// row the box takes: the compiled template has no text for the boxes of the arrows): the
+/// count is what stands in the way of a second box until the row of a box can be named.
 #[test]
 fn every_box_with_a_condition_names_a_row_with_that_condition() {
     let spec = Spec::load();
@@ -440,7 +443,7 @@ fn a_menu_item_the_legacy_draws_inactive_is_active_in_the_port() {
     // platform.sdcard.is_present)`, src/apps/wallets/wallet.py:75; drawn inactive with no
     // callback, src/gui/screens/menu.py:28-35)
     let (model, _) = vm_of("wallet.export");
-    assert_ne!(model.vars.get("sd_present"), Some(&Var::Bool(true)));
+    assert_eq!(model.vars.get("sd_present"), Some(&Var::Bool(false)));
     let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
     let item = vm
         .buttons

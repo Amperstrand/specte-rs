@@ -1736,10 +1736,12 @@ fn widgets_of(
                 // holds: the state of a button the legacy sets itself (`set_state`), as the arrow
                 // to the left of a wallet's address is inactive on the first address
                 // (src/apps/wallets/screens.py:53-54, :99-104). The condition is read with
-                // the host flags alone, as a row's guard is at rest: one that names a flag
+                // the host flags alone, fewer than the click path holds: one that names a flag
                 // the click path computes while it searches (`sd_absent`, `card_data`,
-                // `file_exists`) is for no box today, and the model does not read `enabled`
-                // when it acts (specte-rs #635)
+                // `file_exists`) is for no box today; the model does not read `enabled` when
+                // it acts, and a box that is not enabled is transparent to a tap (a switch or
+                // a key under it gets it), where the inactive button of the legacy takes the
+                // press itself (specte-rs #635)
                 let enabled = w
                     .get("enabled_when")
                     .filter(|c| !c.is_null())
