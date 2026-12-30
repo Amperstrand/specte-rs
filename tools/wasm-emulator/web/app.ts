@@ -1,0 +1,895 @@
+/**
+ * specte in the browser: the device application of the board as a module, a panel of 480x800
+ * pixels, a touch controller of mouse and finger events, a card and a flash the browser
+ * keeps, and the stories replayed on the device.
+ *
+ * Bundled by esbuild (`npm run build:web`) into one IIFE with jsQR from npm, and inlined into
+ * the page by `pack_emulator.py` after the glue of wasm-bindgen, which defines the global
+ * `wasm_bindgen`. The device and the story runner are the typed ones of `../src`, shared with
+ * the node harnesses; the device calls and the stories' expectations are the module's own.
+ */
+import { jsQR } from './jsqr.ts';
+import { Device, HEIGHT, networkOf, type Persist, type Wallet, WIDTH } from '../src/device.ts';
+import { isScreen, type Module, type QrCode, type WireEvent } from '../src/module.ts';
+import { runStory, setupNetwork, setupVars, stepKind, type Story, type StoryFile, type StoryResult } from '../src/runner.ts';
+
+const $ = <T extends HTMLElement = HTMLElement>(sel: string): T => {
+  const el = document.querySelector<T>(sel);
+  if (!el) throw new Error(`the page has no ${sel}`);
+  return el;
+};
+
+/** The module of the board: the global the glue of wasm-bindgen defines, once initialized. */
+const MOD: Module = wasm_bindgen;
+
+/* ---------------------------------------------------------------- byte helpers */
+
+function bytesToB64(bytes: Uint8Array): string {
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+function b64ToBytes(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+function download(name: string, bytes: Uint8Array): void {
+  const blob = new Blob([new Uint8Array(bytes)], { type: 'application/octet-stream' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/* ------------------------------------------------------------------- storage */
+
+interface Settings {
+  network?: string;
+  wallet?: string;
+}
+
+function walletOf(name: string | undefined): Wallet {
+  return name === 'recorded' ? 'recorded' : 'real';
+}
+
+function settingsOf(parsed: unknown): Settings {
+  if (typeof parsed !== 'object' || parsed === null) return {};
+  const o = parsed as Record<string, unknown>;
+  return {
+    network: typeof o['network'] === 'string' ? o['network'] : undefined,
+    wallet: typeof o['wallet'] === 'string' ? o['wallet'] : undefined,
+  };
+}
+
+/** The input element an event of a change or a key came from. */
+function inputOf(e: Event): HTMLInputElement {
+  if (!(e.target instanceof HTMLInputElement)) throw new Error('the event came from no input');
+  return e.target;
+}
+
+let idb: IDBDatabase | null = null; // the database of the browser the card is kept in
+
+const Store = {
+  async open(): Promise<IDBDatabase> {
+    if (idb) return idb;
+    idb = await new Promise<IDBDatabase>((res, rej) => {
+      const rq = indexedDB.open('specte-emu', 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore('blobs');
+      rq.onsuccess = () => res(rq.result);
+      rq.onerror = () => rej(rq.error);
+    });
+    return idb;
+  },
+  async idbGet(key: string): Promise<Uint8Array | null> {
+    const db = await this.open();
+    return new Promise<Uint8Array | null>((res, rej) => {
+      const tx = db.transaction('blobs', 'readonly');
+      const rq = tx.objectStore('blobs').get(key);
+      rq.onsuccess = () => res(rq.result instanceof Uint8Array ? new Uint8Array(rq.result) : null); // the copy is the device's to write
+      rq.onerror = () => rej(rq.error);
+    });
+  },
+  async idbPut(key: string, value: Uint8Array): Promise<void> {
+    const db = await this.open();
+    return new Promise<void>((res, rej) => {
+      const tx = db.transaction('blobs', 'readwrite');
+      tx.objectStore('blobs').put(value, key);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+  },
+  settings(): Settings {
+    try {
+      const parsed: unknown = JSON.parse(localStorage.getItem('specte.settings') || '{}');
+      return settingsOf(parsed);
+    } catch {
+      return {};
+    }
+  },
+  saveSettings(s: Settings): void {
+    localStorage.setItem('specte.settings', JSON.stringify(s));
+  },
+  flashB64(): string | null {
+    return localStorage.getItem('specte.flash');
+  },
+  saveFlashB64(b64: string): boolean {
+    try {
+      localStorage.setItem('specte.flash', b64);
+      return true;
+    } catch (e) {
+      logEvent({ event: 'ack', cmd: 'storage', ok: false, error: 'the flash image could not be saved in this browser (' + (e instanceof Error ? e.name : String(e)) + '): what the device writes now lives in its memory only' });
+      return false;
+    }
+  },
+  clearFlash(): void {
+    localStorage.removeItem('specte.flash');
+  },
+};
+
+/* -------------------------------------------------------------------- devices */
+
+let device: Device | null = null; // the device of the page (the one the canvas shows)
+let storyDevice: Device | null = null; // the device a story runs on, while a story runs
+let mainDeviceKeep: Device | null = null;
+
+/* -------------------------------------------------------------------- the handle */
+
+/**
+ * The page's one handle on `window`, for the console of a visitor and the page's deployment
+ * test (`verify_live.py`): the bundle is one IIFE, so nothing of the page is global unless it
+ * is put here. The classic page had `device` and `Store` as globals by the accident of a
+ * classic script, and the driver reads them — the screen's widgets to tap by, the module freed
+ * to induce its failure, the card as the browser keeps it. Here they are one named handle:
+ * `device` is read live (the page replaces its device on a Reset), `store` is the flash, the
+ * card and the settings as the browser keeps them. Nothing else of the page is reachable.
+ */
+interface SpecteHandle {
+  readonly device: Device | null;
+  readonly store: typeof Store;
+}
+
+declare global {
+  interface Window {
+    specte?: SpecteHandle;
+  }
+}
+
+window.specte = {
+  get device(): Device | null {
+    return device;
+  },
+  store: Store,
+};
+
+/** A call into the module from a listener: a trap is said by the device, and the listener ends. */
+function guard(fn: () => void): void {
+  try {
+    fn();
+  } catch {
+    // said already: the device stopped answering
+  }
+}
+
+function theDevice(): Device {
+  if (!device) throw new Error('no device is shown');
+  return device;
+}
+
+function showDevice(d: Device): void {
+  const old = device;
+  device = d;
+  if (old && old !== d && old !== mainDeviceKeep) old.free();
+  const canvas = $<HTMLCanvasElement>('#panel');
+  d.ctx = canvas.getContext('2d');
+  d.render();
+}
+
+/** The device of the page, as its first boot shows it: its events reach the console and the
+ *  chip. Every start-over goes through here — Reset, a wipe, a reboot with other settings, a
+ *  card image loaded, the way back from a story (#613). */
+function showMain(d: Device, booted: boolean): void {
+  d.onEvent = logEvent;
+  showDevice(d);
+  if (d.lastScreen) logEvent(d.lastScreen);
+  if (booted) logEvent({ event: 'identity', board: 'browser', network: d.network, wallet: d.wallet, note: 'booted' });
+}
+
+/** A start-over of the device of the page. While a story runs, the story returns to the new
+ *  device now, never to the one before the start-over: after a wipe, that one still held the
+ *  keystore it was told to erase, and would have written it back (#613). */
+function startOver(d: Device): void {
+  if (storyDevice) {
+    if (mainDeviceKeep && mainDeviceKeep !== d) mainDeviceKeep.free();
+    mainDeviceKeep = d;
+  }
+  showMain(d, true);
+}
+
+/** The flash image the browser saved: `null` when none, its bytes when it is the board's, and
+ * `'wrong'` when it is of another size — then it is neither booted from nor replaced: the
+ * visitor is told, and wipe or load in the Storage tab decides. */
+function storedFlash(): Uint8Array | null | 'wrong' {
+  const b64 = Store.flashB64();
+  if (!b64) return null;
+  let bytes: Uint8Array;
+  try {
+    bytes = b64ToBytes(b64);
+  } catch {
+    bytes = new Uint8Array(0);
+  }
+  if (bytes.length === MOD.flash_size()) return bytes;
+  logEvent({ event: 'ack', cmd: 'storage', ok: false, error: 'the saved flash image is ' + bytes.length + ' bytes, not the ' + MOD.flash_size() + ' of the board: the device does not use it and does not replace it — wipe it in the Storage tab, or load an image of the right size' });
+  return 'wrong';
+}
+
+function emptyFlash(): Uint8Array {
+  return new Uint8Array(MOD.flash_size()).fill(0xff);
+}
+
+function bytesOrNull(b64: string | null): Uint8Array | null {
+  return b64 ? b64ToBytes(b64) : null;
+}
+
+/** The device of the page: the network and the wallet of the settings, the flash the browser
+ * saved, and the card when it saved one. */
+function makeMainDevice(card: Uint8Array | null = null): Device {
+  const settings = Store.settings();
+  const flash = storedFlash();
+  const persist: Persist = {
+    saveFlash: (d) => {
+      Store.saveFlashB64(bytesToB64(d.flashDump()));
+    },
+    saveCard: async (d) => {
+      try {
+        await Store.idbPut('card', d.cardDump());
+      } catch (e) {
+        console.warn('card save failed', e);
+      }
+    },
+  };
+  return new Device(MOD, {
+    name: 'my device',
+    network: networkOf(settings.network),
+    wallet: walletOf(settings.wallet),
+    flash: flash === 'wrong' ? null : (flash ?? emptyFlash()),
+    card,
+    persist: flash === 'wrong' ? null : persist, // nothing is saved over an image the page could not read
+  });
+}
+
+/** Boots the main device with the card the browser saved, as the board would boot with it. */
+async function bootFromStore(): Promise<Device> {
+  const card = await Store.idbGet('card');
+  const whole = card !== null && card.length >= 512 && card.length % 512 === 0 && card.length <= MOD.card_max_bytes();
+  return makeMainDevice(whole && card ? card : null);
+}
+
+/* ----------------------------------------------------------------- console UI */
+
+const MAX_LOG = 400;
+let logRaw = false;
+
+function describeEvent(ev: WireEvent): string {
+  if (isScreen(ev)) {
+    const parts = ['screen', ev.template || ev.screen || ''];
+    if (ev.title) parts.push(JSON.stringify(ev.title));
+    if (ev.popup) parts.push('(popup)');
+    return parts.join(' ');
+  }
+  const text = (key: string): string => (typeof ev[key] === 'string' ? ev[key] : '');
+  switch (ev.event) {
+    case 'ack': {
+      let s = `ack ${text('cmd')} ${ev['ok'] === true ? 'ok' : 'ERR'}`;
+      if (ev['ok'] !== true && text('error')) s += ` — ${text('error')}`;
+      if (typeof ev['part'] === 'number' && typeof ev['of'] === 'number') s += ` (${ev['part']}/${ev['of']})`;
+      if (text('refused')) s += ` refused: ${text('refused')}`;
+      return s;
+    }
+    case 'host':
+      return `host answer: ${JSON.stringify(ev['result'])}`;
+    case 'pointer':
+      return `touch ${text('phase')} (${String(ev['x'])},${String(ev['y'])})${ev['tap'] ? ' tap' : ''}`;
+    case 'identity':
+      return 'identity: ' + JSON.stringify(ev);
+    case 'status':
+      return 'status: ' + JSON.stringify(ev);
+    case 'card':
+      return `card: ${text('hex') || text('error')}`;
+    default:
+      return `${ev.event}: ${JSON.stringify(ev).slice(0, 160)}`;
+  }
+}
+
+function evClass(ev: WireEvent): string {
+  switch (ev.event) {
+    case 'screen':
+      return 'log-screen';
+    case 'ack':
+      return ev['ok'] === true ? 'log-ack' : 'log-err';
+    case 'host':
+      return 'log-host';
+    case 'pointer':
+      return 'log-pointer';
+    default:
+      return 'log-other';
+  }
+}
+
+function logEvent(ev: WireEvent): void {
+  const box = document.querySelector<HTMLElement>('#console-log');
+  if (!box) return;
+  const text = logRaw ? JSON.stringify(ev) : describeEvent(ev);
+  const last = box.lastElementChild;
+  let line = last instanceof HTMLElement ? last : null;
+  if (line && line.dataset['text'] === text) {
+    // a line that repeats the last one is counted on it, not repeated: a code the camera keeps
+    // in view is shown to the device again and again, and the device refuses it every time but
+    // the first; one line with its count says all of them (#613)
+    line.dataset['repeat'] = String((Number(line.dataset['repeat']) || 1) + 1);
+    line.textContent = text + ' ×' + line.dataset['repeat'];
+  } else {
+    line = document.createElement('div');
+    line.className = 'log-line ' + evClass(ev);
+    line.textContent = text;
+    line.dataset['text'] = text;
+    line.title = JSON.stringify(ev).slice(0, 2000);
+    box.appendChild(line);
+    while (box.children.length > MAX_LOG) box.removeChild(box.firstChild as Node);
+  }
+  box.scrollTop = box.scrollHeight;
+  const chip = document.querySelector<HTMLElement>('#chip-screen');
+  if (chip && isScreen(ev)) {
+    chip.textContent = (ev.template || ev.screen || '') + (ev.title ? ' · ' + ev.title : '');
+  }
+}
+
+/* ------------------------------------------------------------------ the panel */
+
+function bindPointer(canvas: HTMLCanvasElement, getDevice: () => Device): void {
+  let down = false;
+  const toPanel = (e: PointerEvent): [number, number] => {
+    const r = canvas.getBoundingClientRect();
+    const x = Math.max(0, Math.min(WIDTH - 1, Math.round(((e.clientX - r.left) * WIDTH) / r.width)));
+    const y = Math.max(0, Math.min(HEIGHT - 1, Math.round(((e.clientY - r.top) * HEIGHT) / r.height)));
+    return [x, y];
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    down = true;
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      // no capture on this browser
+    }
+    // the panel read with no finger on it, as the loop of the firmware reads it after a draw: a
+    // press counts only after that reading (#535). The page gave it only on a pointer-up, so on
+    // every new screen the first tap was dropped, and on a screen that redraws at each key every
+    // second one. The finger was up until this very press, so the reading is true (#612).
+    guard(() => getDevice().touch(0, 0, false));
+    const [x, y] = toPanel(e);
+    guard(() => getDevice().touch(x, y, true));
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!down) return;
+    const [x, y] = toPanel(e);
+    guard(() => getDevice().touch(x, y, true));
+  });
+  const up = (): void => {
+    if (!down) return;
+    down = false;
+    guard(() => getDevice().touch(0, 0, false));
+  };
+  canvas.addEventListener('pointerup', up);
+  canvas.addEventListener('pointercancel', up);
+}
+
+/* ------------------------------------------------------------------- stories */
+
+let STORY_DATA: Record<string, StoryFile> = {};
+
+const SPEEDS: Record<string, number> = { slow: 850, normal: 320, fast: 60 };
+let storyRun: { stop: boolean } | null = null;
+
+/** Plays one story on a device of its own, at the pace the page is set to. */
+async function playStory(story: Story): Promise<void> {
+  const dev = new Device(MOD, {
+    name: 'story: ' + story.id,
+    network: networkOf(setupNetwork(story)),
+    wallet: 'real',
+    flash: null, // a story begins as the board ships: no keystore at rest
+    card: null,
+    cardBlocks: 4096, // and a fresh, empty, formatted card in the slot
+    vars: setupVars(story),
+  });
+  storyDevice = dev;
+  showDevice(dev);
+  const speed = SPEEDS[storyUI.speed()] ?? 320;
+  storyRun = { stop: false };
+  storyUI.begin(story);
+  try {
+    const r = await runStory(MOD, dev, story, {
+      beforeStep: (i, step) => storyUI.step(i, step),
+      settle: () => sleep(Math.min(speed, 250)),
+      passed: (i) => storyUI.pass(i),
+      failed: (i, step, errors) => storyUI.fail(i, step, errors),
+      pace: () => sleep(speed),
+      stopped: () => storyRun?.stop === true,
+    });
+    storyUI.done(r);
+  } finally {
+    storyRun = null; // a story that broke gives the play buttons back
+  }
+}
+
+function buildStoryList(): void {
+  const box = $('#story-list');
+  box.innerHTML = '';
+  const filter = ($<HTMLInputElement>('#story-filter').value || '').toLowerCase();
+  for (const [file, data] of Object.entries(STORY_DATA)) {
+    const group = document.createElement('div');
+    group.className = 'story-group';
+    const head = document.createElement('div');
+    head.className = 'story-file';
+    head.textContent = file + ' — ' + (data.description || '');
+    group.appendChild(head);
+    for (const story of data.stories || []) {
+      const hay = (story.id + ' ' + story.title + ' ' + (story.tags || []).join(' ')).toLowerCase();
+      if (filter && !hay.includes(filter)) continue;
+      const row = document.createElement('div');
+      row.className = 'story-row';
+      const meta = document.createElement('div');
+      meta.className = 'story-meta';
+      const b = document.createElement('button');
+      b.className = 'play';
+      b.textContent = '▶';
+      b.title = 'play this story on the device';
+      b.addEventListener('click', () => {
+        if (storyRun) return;
+        // a story on the heels of another keeps the device the visitor had, not the story's
+        if (!storyDevice || storyDevice.freed) mainDeviceKeep = device;
+        playStory(story).catch((err: unknown) => {
+          $('#story-status').textContent = 'the story broke: ' + (err instanceof Error ? err.message : String(err));
+        });
+      });
+      meta.appendChild(b);
+      const txt = document.createElement('div');
+      txt.className = 'story-text';
+      const idline = document.createElement('div');
+      idline.className = 'story-id';
+      idline.textContent = story.id;
+      const tline = document.createElement('div');
+      tline.className = 'story-title';
+      tline.textContent = story.title;
+      txt.appendChild(idline);
+      txt.appendChild(tline);
+      meta.appendChild(txt);
+      const tags = document.createElement('div');
+      tags.className = 'story-tags';
+      for (const t of story.tags || []) {
+        const c = document.createElement('span');
+        c.className = 'tag';
+        c.textContent = t;
+        tags.appendChild(c);
+      }
+      meta.appendChild(tags);
+      row.appendChild(meta);
+      group.appendChild(row);
+    }
+    if (group.children.length > 1) box.appendChild(group);
+  }
+}
+
+const storyUI = {
+  speed: (): string => $<HTMLSelectElement>('#story-speed').value,
+  begin(story: Story): void {
+    $('#story-status').textContent = 'playing ' + story.id + ' · ' + story.steps.length + ' steps';
+    $('#story-progress').style.width = '0%';
+    $('#story-step').textContent = '';
+    $('#story-result').textContent = '';
+    $('#btn-stop-story').style.display = '';
+    $('#btn-close-story').style.display = 'none';
+  },
+  step(i: number, step: Story['steps'][number]): void {
+    const what = step.action
+      ? stepKind(step) + (step.label ? ' ' + JSON.stringify(step.label) : step.value ? ' ' + JSON.stringify(step.value) : step.request ? ' ' + JSON.stringify(step.request) : '')
+      : '(check)';
+    $('#story-step').textContent = `step ${i + 1}: ${what}`;
+  },
+  pass(_i: number): void {},
+  fail(i: number, step: Story['steps'][number], errors: string[]): void {
+    const box = $('#story-result');
+    box.innerHTML = '';
+    const head = document.createElement('div');
+    head.className = 'fail-head';
+    head.textContent = `✗ step ${i + 1} (${stepKind(step)}) — the screen was not what the story says:`;
+    box.appendChild(head);
+    for (const e of errors) {
+      const line = document.createElement('div');
+      line.className = 'fail-line';
+      line.textContent = '· ' + e;
+      box.appendChild(line);
+    }
+  },
+  done(r: StoryResult): void {
+    $('#btn-stop-story').style.display = 'none';
+    $('#btn-close-story').style.display = '';
+    if (!r.ok) {
+      $('#story-status').textContent = `failed at step ${r.at + 1} of ${r.steps}`;
+    } else if (r.stopped) {
+      $('#story-status').textContent = `stopped after ${r.at} of ${r.steps} steps`;
+    } else {
+      $('#story-status').textContent = `✓ the story ran whole: ${r.steps} steps, every expectation as it says`;
+      $('#story-result').innerHTML = '<div class="ok-line">Every screen matched, every answer checked — by the firmware\'s own reader of the stories, in the module. This is the real wallet replaying the acceptance suite of the firmware.</div>';
+    }
+    $('#story-progress').style.width = '100%';
+  },
+  note(t: string): void {
+    $('#story-status').textContent = t;
+  },
+};
+
+/* ------------------------------------------------------------------- webcam */
+
+let camStream: MediaStream | null = null;
+interface CamLoop {
+  lastCode: string | null;
+  raf: number;
+  reset: ReturnType<typeof setTimeout> | undefined;
+}
+let camLoop: CamLoop | null = null;
+
+/** Decodes the code of an image of a frame: jsQR, from the bundle. */
+function decodeFrame(data: Uint8ClampedArray, width: number, height: number): string | null {
+  try {
+    const code = jsQR(data, width, height, { inversionAttempts: 'dontInvert' });
+    return code && code.data ? code.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/** A code the page read — the camera, a pasted line, an image — goes to the device, and the
+ *  status says what became of it: taken (whole, or as a part of a code), or not, and why
+ *  (#613). */
+function scanFromPage(text: string): void {
+  if (!device) return;
+  try {
+    let taken = false;
+    let said = '';
+    for (const ev of device.scan(text)) {
+      if (ev.event !== 'ack' || ev['cmd'] !== 'qr') continue;
+      taken = ev['ok'] === true;
+      if (taken) {
+        if (ev['complete'] === true) said = ' (the code is whole)';
+        else if (typeof ev['part'] === 'number') said = ` (part ${ev['part']} of ${ev['of']})`;
+      } else {
+        const why = typeof ev['refused'] === 'string' ? ev['refused'] : typeof ev['error'] === 'string' ? ev['error'] : 'refused';
+        said = ': ' + why;
+      }
+    }
+    $('#cam-status').textContent = (taken ? 'a frame went to the device' : 'the device took no frame') + said;
+  } catch {
+    $('#cam-status').textContent = 'the device stopped answering — press Reset';
+  }
+}
+
+async function camStart(): Promise<void> {
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+      audio: false,
+    });
+    const video = $<HTMLVideoElement>('#cam');
+    video.srcObject = camStream;
+    await video.play();
+    $('#cam-status').textContent = 'camera on — hold a code in view';
+    const tick = (): void => {
+      if (!camStream) return;
+      const v = $<HTMLVideoElement>('#cam');
+      const cv = $<HTMLCanvasElement>('#cam-frame');
+      if (v.videoWidth && cv) {
+        const s = Math.min(640 / v.videoWidth, 480 / v.videoHeight, 1);
+        cv.width = Math.round(v.videoWidth * s);
+        cv.height = Math.round(v.videoHeight * s);
+        const cx = cv.getContext('2d', { willReadFrequently: true });
+        if (!cx) return;
+        cx.drawImage(v, 0, 0, cv.width, cv.height);
+        const img = cx.getImageData(0, 0, cv.width, cv.height);
+        const code = decodeFrame(img.data, cv.width, cv.height);
+        if (code && camLoop) {
+          $('#cam-code').textContent = code.length > 200 ? code.slice(0, 200) + '…' : code;
+          if (device && code !== camLoop.lastCode) {
+            camLoop.lastCode = code;
+            scanFromPage(code);
+            clearTimeout(camLoop.reset);
+            camLoop.reset = setTimeout(() => {
+              if (camLoop) camLoop.lastCode = null;
+            }, 1200);
+          }
+        }
+      }
+      if (camLoop) camLoop.raf = requestAnimationFrame(tick);
+    };
+    camLoop = { lastCode: null, raf: 0, reset: undefined };
+    tick();
+  } catch (e) {
+    $('#cam-status').textContent = 'camera unavailable here (' + (e instanceof Error ? e.message : String(e)) + ') — paste a code or use a file below';
+  }
+}
+
+function camStop(): void {
+  if (camLoop?.raf) cancelAnimationFrame(camLoop.raf);
+  camLoop = null;
+  camStream?.getTracks().forEach((t) => t.stop());
+  camStream = null;
+  $('#cam-status').textContent = 'camera off';
+}
+
+/* ------------------------------------------------------------------ the page */
+
+function wireUI(): void {
+  const canvas = $<HTMLCanvasElement>('#panel');
+  bindPointer(canvas, theDevice);
+  document.querySelector<HTMLElement>('.tab-btn[data-tab="console"]')?.classList.add('active');
+  document.getElementById('tab-console')?.classList.add('active');
+
+  $('#console-send').addEventListener('click', sendConsole);
+  $('#console-input').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') sendConsole();
+  });
+  $('#console-raw').addEventListener('change', (e) => {
+    logRaw = inputOf(e).checked;
+  });
+
+  $('#btn-reset').addEventListener('click', () => {
+    if (storyRun) storyRun.stop = true;
+    closeStoryDevice();
+    startOver(makeMainDevice());
+  });
+
+  $('#btn-card-in').addEventListener('click', () => {
+    try {
+      theDevice().insertCard(4096);
+    } catch (e) {
+      logEvent({ event: 'ack', cmd: 'card', ok: false, error: String(e) });
+    }
+  });
+
+  $('#btn-card-out').addEventListener('click', () => {
+    if (!confirm('Take the card out? The card image saved in this browser is replaced by an empty one.')) return;
+    theDevice().removeCard();
+    Store.idbPut('card', new Uint8Array(0)).catch(() => {});
+  });
+
+  $('#btn-flash-save').addEventListener('click', () => download('specte-flash.bin', theDevice().flashDump()));
+  $('#btn-card-save').addEventListener('click', () => download('specte-card.img', theDevice().cardDump()));
+  $('#btn-flash-wipe').addEventListener('click', () => {
+    if (!confirm('Erase the saved keystore — its PIN and every key at rest? This cannot be undone.')) return;
+    Store.clearFlash();
+    startOver(makeMainDevice());
+  });
+
+  for (const [id, kind] of [['file-flash', 'flash'], ['file-card', 'card']] as const) {
+    $<HTMLInputElement>('#' + id).addEventListener('change', async (e) => {
+      const input = inputOf(e);
+      const file = input.files?.[0];
+      if (!file) return;
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (kind === 'flash') {
+        if (bytes.length !== MOD.flash_size()) {
+          logEvent({ event: 'ack', cmd: 'storage', ok: false, error: 'not a flash image of the board: ' + bytes.length + ' bytes, not ' + MOD.flash_size() + ' — nothing was replaced' });
+          input.value = '';
+          return;
+        }
+        if (!confirm('Replace the saved keystore with this file? The one saved now is lost.')) {
+          input.value = '';
+          return;
+        }
+        Store.saveFlashB64(bytesToB64(bytes));
+        startOver(makeMainDevice());
+      } else {
+        if (!(bytes.length >= 512 && bytes.length % 512 === 0 && bytes.length <= MOD.card_max_bytes())) {
+          logEvent({ event: 'ack', cmd: 'storage', ok: false, error: 'not a card image: 512-byte blocks, 32 of them to 4 MiB — nothing was replaced' });
+          input.value = '';
+          return;
+        }
+        if (!confirm('Replace the saved card with this file? The one saved now is lost.')) {
+          input.value = '';
+          return;
+        }
+        const settings = Store.settings();
+        const d = new Device(MOD, {
+          name: 'my device',
+          network: networkOf(settings.network),
+          wallet: walletOf(settings.wallet),
+          flash: bytesOrNull(Store.flashB64()),
+          card: bytes,
+          persist: {
+            saveFlash: (x) => {
+              Store.saveFlashB64(bytesToB64(x.flashDump()));
+            },
+            saveCard: async (x) => {
+              try {
+                await Store.idbPut('card', x.cardDump());
+              } catch {
+                // said on the console by the next save
+              }
+            },
+          },
+        });
+        startOver(d);
+        await Store.idbPut('card', bytes);
+      }
+      input.value = '';
+    });
+  }
+
+  $('#btn-network-apply').addEventListener('click', () => {
+    const s = Store.settings();
+    s.network = $<HTMLSelectElement>('#network').value;
+    s.wallet = $<HTMLSelectElement>('#wallet').value;
+    Store.saveSettings(s);
+    startOver(makeMainDevice());
+  });
+
+  // webcam
+  $('#btn-cam-start').addEventListener('click', () => void camStart());
+  $('#btn-cam-stop').addEventListener('click', camStop);
+  $('#btn-paste-scan').addEventListener('click', () => {
+    const text = $<HTMLTextAreaElement>('#paste-box').value.trim();
+    if (!text) return;
+    scanFromPage(text);
+  });
+  $('#file-qr').addEventListener('change', async (e) => {
+    const input = inputOf(e);
+    const file = input.files?.[0];
+    if (!file) return;
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+    await img.decode();
+    const cv = document.createElement('canvas');
+    const s = Math.min(900 / img.width, 900 / img.height, 1);
+    cv.width = img.width * s;
+    cv.height = img.height * s;
+    const cx = cv.getContext('2d');
+    if (!cx) return;
+    cx.drawImage(img, 0, 0, cv.width, cv.height);
+    const id = cx.getImageData(0, 0, cv.width, cv.height);
+    const code = decodeFrame(id.data, cv.width, cv.height);
+    if (code) {
+      $<HTMLTextAreaElement>('#paste-box').value = code;
+      scanFromPage(code);
+    } else {
+      $('#cam-status').textContent = 'no code found in that image';
+    }
+    input.value = '';
+  });
+
+  // stories
+  $('#btn-stop-story').addEventListener('click', () => {
+    if (storyRun) storyRun.stop = true;
+  });
+  $('#btn-close-story').addEventListener('click', () => closeStoryDevice());
+
+  // tabs
+  for (const btn of document.querySelectorAll<HTMLElement>('.tab-btn')) {
+    btn.addEventListener('click', () => {
+      for (const b of document.querySelectorAll('.tab-btn')) b.classList.toggle('active', b === btn);
+      const tab = btn.dataset.tab ?? '';
+      for (const t of document.querySelectorAll('.tab')) t.classList.toggle('active', t.id === 'tab-' + tab);
+    });
+  }
+  // drawer
+  const drawer = $('#drawer');
+  for (const id of ['btn-console', 'btn-stories', 'btn-scan', 'btn-storage', 'btn-help']) {
+    $('#' + id).addEventListener('click', () => {
+      drawer.classList.add('open');
+      const tab = id.replace('btn-', '');
+      for (const b of document.querySelectorAll<HTMLElement>('.tab-btn')) b.classList.toggle('active', b.dataset.tab === tab);
+      for (const t of document.querySelectorAll('.tab')) t.classList.toggle('active', t.id === 'tab-' + tab);
+      document.body.classList.toggle('drawer-forced', window.innerWidth <= 1000);
+    });
+  }
+  $('#btn-drawer-close').addEventListener('click', () => drawer.classList.remove('open'));
+  $('#btn-copy-qr').addEventListener('click', () => {
+    const codes: QrCode[] = theDevice().qrPayloads();
+    if (codes.length) navigator.clipboard.writeText(codes.map((c) => c.text || c.hex).join('\n')).catch(() => {});
+  });
+}
+
+function sendConsole(): void {
+  const input = $<HTMLInputElement>('#console-input');
+  const line = input.value.trim();
+  if (!line) return;
+  input.value = '';
+  theDevice().command(line);
+}
+
+function closeStoryDevice(): void {
+  storyDevice?.free();
+  storyDevice = null;
+  bootMainAgain();
+}
+
+function bootMainAgain(): void {
+  const kept = mainDeviceKeep;
+  const d = kept ?? makeMainDevice();
+  mainDeviceKeep = null; // from here on the page holds it as `device`
+  showMain(d, !kept);
+}
+
+/* ---------------------------------------------------------------------- boot */
+
+// The warning of the research build: the modal is on every load, only its button puts it away,
+// and until then the page behind it is inert — no key, no click, no Reset reaches the device.
+// Without the modal the page does not run at all.
+function wireWarning(): Promise<void> {
+  const modal = document.getElementById('warn-modal');
+  const accept = document.getElementById('warn-accept');
+  if (!modal || !accept) throw new Error('the warning of the research build is missing from the page: the page does not run');
+  return new Promise((resolve) => {
+    accept.addEventListener(
+      'click',
+      () => {
+        modal.classList.add('hidden');
+        modal.setAttribute('aria-hidden', 'true');
+        for (const id of ['page-header', 'page-main']) {
+          const el = document.getElementById(id);
+          if (el) el.removeAttribute('inert');
+        }
+        logEvent({ event: 'warning', said: 'the research build was acknowledged', at: new Date().toISOString() });
+        resolve();
+      },
+      { once: true },
+    );
+  });
+}
+
+async function main(): Promise<void> {
+  const accepted = wireWarning();
+  if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') {
+    throw new Error('this browser has no crypto.getRandomValues: the device cannot draw entropy, and does not boot');
+  }
+  const wasmB64 = (document.getElementById('specte-wasm-b64')?.textContent ?? '').trim();
+  await wasm_bindgen({ module_or_path: b64ToBytes(wasmB64) });
+  const storiesText = document.getElementById('specte-stories')?.textContent ?? '{}';
+  STORY_DATA = JSON.parse(storiesText) as Record<string, StoryFile>; // the packer wrote it from spec/stories
+  const settings = Store.settings();
+  $<HTMLSelectElement>('#network').value = settings.network || 'regtest';
+  $<HTMLSelectElement>('#wallet').value = settings.wallet || 'real';
+  wireUI();
+  await accepted; // nothing of the device runs before the warning is acknowledged
+  const d = await bootFromStore();
+  showMain(d, true);
+  buildStoryList();
+  $('#story-filter').addEventListener('input', buildStoryList);
+  setInterval(() => {
+    if (device && !document.hidden) {
+      try {
+        device.poll();
+      } catch {
+        // the device is gone; Reset brings it back
+      }
+    }
+  }, 300);
+  window.addEventListener('resize', () => device?.render());
+}
+
+main().catch((err: unknown) => {
+  console.error('specte failed to boot:', err);
+  const chip = document.getElementById('chip-screen');
+  if (chip) chip.textContent = 'boot failed: ' + (err instanceof Error ? err.message : String(err));
+});
+window.addEventListener('unhandledrejection', (e) => {
+  console.error('specte rejection:', e.reason);
+});

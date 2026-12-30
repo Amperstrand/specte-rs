@@ -190,33 +190,56 @@ returns the screen as it is; `!status` says the screen and whether a card is pre
 `specte-wasm` (`rust/board/wasm`) is the device application as a browser module: the same
 `Session` the window and the loopback run, built for `wasm32-unknown-unknown` behind
 wasm-bindgen, with the board's seams on the web APIs (`rust/board/wasm/README.md`). One
-script builds the module and its two glues, one for node and one for the page:
+script builds the module and its two glues, one for node and one for the page, and — for the
+page — checks and bundles its TypeScript:
 
 ```
-tools/wasm-emulator/build.sh                      # -> build/wasm-emulator/{nodejs,web}
-node tools/wasm-emulator/harness/smoke.js         # boot, PIN, mnemonic, host protocol, flash, card, render: ALL OK
-node tools/wasm-emulator/harness/stories.js       # every story of spec/stories on the module
-node tools/wasm-emulator/harness/trace.js legacy_v1.json#onboarding.recover   # one story, step by step
+tools/wasm-emulator/build.sh                      # -> build/wasm-emulator/{nodejs,web}, with app.bundle.js
+node tools/wasm-emulator/harness/smoke.ts         # boot, PIN, mnemonic, host protocol, flash, card, render: ALL OK
+node tools/wasm-emulator/harness/stories.ts       # every story of spec/stories on the module: N passed, 0 failed
+node tools/wasm-emulator/harness/expectations.ts  # the twelfth key compared on the module: ALL OK
+node tools/wasm-emulator/harness/trace.ts legacy_v1.json#onboarding.recover   # one story, step by step
 python3 tools/wasm-emulator/pack_emulator.py      # -> build/wasm-emulator/specte-emulator.html
 ```
 
 The host needs what the tree's pin does not give: the target in the pinned toolchain
 (`rustup target add wasm32-unknown-unknown --toolchain 1.100.1`; the pin is not changed for
 it, D-79), a clang that emits wasm objects for the C of `secp256k1-sys` with an `llvm-ar`
-(`CC_wasm32_unknown_unknown`, `AR_wasm32_unknown_unknown`), and the `wasm-bindgen` CLI at the
+(`CC_wasm32_unknown_unknown`, `AR_wasm32_unknown_unknown`), the `wasm-bindgen` CLI at the
 version the lock resolved for the crate (`cargo install wasm-bindgen-cli --version <that>
---locked`). The script says each command it finds missing, and stops. It builds `--locked`,
-and honours `CARGO_TARGET_DIR` (a shared build host: "A target directory of your own").
+--locked`), and Node 22.18 or later with npm: the harnesses are TypeScript that Node runs
+itself (nothing is built for node), and the page is `tsc --noEmit` under `strict` and esbuild
+(`npm ci` puts the pinned dependencies of `tools/wasm-emulator/package-lock.json` back). The
+script says each command it finds missing, and stops. It builds `--locked`, and honours
+`CARGO_TARGET_DIR` (a shared build host: "A target directory of your own").
+
+The JS holds no rule of a story: the twelve keys of an expectation are read by
+`rust/board/expect` (`specte-expect`), the reader of the story test of the device crate, which
+the module exports as `check_expectation`; the twelfth, `response_psbt_sigs_like`, compares
+partial signatures through `bitcoin` — no PSBT is parsed in JS (`tools/wasm-emulator/README.md`).
 
 `rust/board/tools/test_wasm_emulator.py` is the test of it: the tree, the scripts and the
-packer on stand-ins without a build; the smoke test and the whole suite against the module
-when a build put the glue under `build/wasm-emulator/nodejs/` (skipped with the reason
-otherwise). The packed page is a deliverable, rebuilt from the tree and not committed;
+packer on stand-ins without a build; the smoke test, the proof of the reader and the whole
+suite against the module when a build put the glue under `build/wasm-emulator/nodejs/`, and
+the strict type check when `npm ci` ran (skipped with the reason otherwise). The packed page is a deliverable, rebuilt from the tree and not committed;
 `verify_browser.py` and `verify_stories_browser.py` drive it headlessly (a Python with
 playwright). `.github/workflows/pages.yml` builds the module on a hosted runner, runs the smoke
 test and the whole suite on it, and publishes the packed page to GitHub Pages
 (https://amperstrand.github.io/specte-rs/, from `main`) — a research page for testing only,
-with the warning of the research build on every load.
+with the warning of the research build on every load. The page keeps one handle on `window`,
+`specte` — `device` (read live) and `store` — for the console of a visitor and the page's
+deployment test (`verify_live.py`, #624); its bundle is one IIFE, and nothing else of the page
+is global.
+
+`verify_live.py` tests the page as a visitor meets it, deployed or packed (its argument is
+the URL, or a packed `.html`): the warning on every load and the page inert behind it, a PIN
+by coordinate taps, the console protocol, persistence across a reload, the Storage tab's
+confirmations and refusals, an induced crash of the module and Reset, the webcam through
+chromium's fake camera (a Y4M as the second argument; the full chromium, `channel="chromium"`,
+which the headless shell is not), a story and two in a row in the page's own player, a phone's
+touch, and Firefox where it is installed — `ok` or `FAIL` a line, the timings in parentheses; it
+reads the page's handle, `window.specte`.
+What it found on 2026-12-30 and what became of it: `docs/research/experiments/2026-12-30-browser-module-live.md`.
 
 ## The tools over a console
 

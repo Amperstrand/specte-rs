@@ -21,6 +21,9 @@ web-sys = { version = "0.3.107", features = ["Window", "Crypto"] }
 serde_json = { workspace = true }
 # The device application itself, untouched: the same `Session` the window and the loopback run.
 specte-device = { path = "../device" }
+# The reader of the expectations of a story step, shared with the story test of the device
+# crate: exported as `check_expectation`, so the JS side holds no rule of a story.
+specte-expect = { path = "../expect" }
 # The parts of the model the keystore at rest is built of (default features off, as the firmware links it).
 specte-model = { workspace = true }
 # The real wallet behind the model's `Crypto` seam (no `std` features, as the firmware links it).
