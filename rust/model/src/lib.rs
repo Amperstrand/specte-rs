@@ -1344,12 +1344,23 @@ fn widgets_of(
         };
         rows * hint_line + (rows - 1) * LINE_SPACE
     };
+    // the box of the switch, on which the label over it is centred as the legacy centres
+    // the box of the label on the box of the switch (`lbl.align(switch, lv.ALIGN.CENTER,
+    // 0, 0)`, settings.py:27): read, not 3 and 440 written again
+    let switch_box: Option<[i64; 4]> = widgets
+        .iter()
+        .find(|w| w["type"].as_str() == Some("sw") && w["repeat"].as_str() == Some("controls"))
+        .map(box_of);
     let places: Vec<(i64, i64)> = {
         let mut places = Vec::with_capacity(controls.len());
         let mut at = 0;
         for (i, (_, text)) in controls.iter().enumerate() {
             let hint = hint_height(&control_text("hint", i, text));
             places.push((at, hint));
+            // the 3 is the label over the switch under its top, which the label's rule reads
+            // as (sh - h) / 2: the same while the switch is 30 high, as the templates of the
+            // tree have it; with the legacy's 33 (the open row asks for it) the label would
+            // stand 4 under the top and the next control 79 under the label, not 80
             at += 30 + hint + 10 + 3 + 80;
         }
         places
@@ -1370,7 +1381,30 @@ fn widgets_of(
         let [x, _, ww, h] = box_of(w);
         for (i, (row, text)) in controls.iter().enumerate() {
             let (at, hint) = places[i];
+            let switch_top = first_label + at + 30 + hint + 10;
             match s(w, "type").as_str() {
+                // the label over the switch of the control, centred on it
+                // (`lbl.align(switch, lv.ALIGN.CENTER, 0, 0)`, settings.py:27): 24 px in a
+                // switch of 30, 3 px under its top; its text as the template writes it, the
+                // run of spaces included, which folds no label of the port: the run of
+                // spaces keeps OFF left of the switch and ON right of it
+                "label" if role_of(w) == "switch_label" => {
+                    let (size, color, _) = style_of(w["style"].as_str().unwrap_or("body"));
+                    let [sx, _, sw, sh] = switch_box.unwrap_or([x, switch_top, 100, 30]);
+                    out.labels.push(Lbl {
+                        x: sx + sw / 2 - ww / 2,
+                        y: switch_top + (sh - h) / 2,
+                        w: ww,
+                        h,
+                        text: without_markup(w["text"].as_str().unwrap_or("")),
+                        size,
+                        color,
+                        center: true,
+                        wrap: false,
+                        char_wrap: false,
+                        opacity: 100,
+                    });
+                }
                 "label" => {
                     let is_hint = role_of(w) == "control_hint";
                     let field = if is_hint { "hint" } else { "label" };
@@ -1397,7 +1431,7 @@ fn widgets_of(
                 }
                 "sw" => out.switches.push(SwVm {
                     x,
-                    y: first_label + at + 30 + hint + 10,
+                    y: switch_top,
                     w: ww,
                     h: h.max(30),
                     on: switch_is_on(Some(row)),

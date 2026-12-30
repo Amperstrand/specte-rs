@@ -8,6 +8,11 @@ use super::*;
 
 const USB_HINT: &str = "This setting will completely enable or disable this communication channel and remove corresponding button from the main menu";
 
+/// The label the legacy puts over the switch of each control, as its code writes it
+/// (`add_label(" OFF                              ON  ", scr=self.page)`,
+/// src/gui/screens/settings.py:26): its run of spaces is its layout.
+const OFF_ON: &str = " OFF                              ON  ";
+
 #[test]
 fn a_control_is_drawn_with_its_label_and_its_hint() {
     let (model, _) = vm_of("host.settings.usb");
@@ -45,10 +50,10 @@ fn a_control_is_drawn_with_its_label_and_its_hint() {
     // settings.py:24-25)
     // (three lines: 18 and twice 20, the 2 px between two lines included)
     assert_eq!(switches(&vm), [(190, 198, 100, 30)]);
-    // and the device says both, the label first
+    // and the device says both, the label first, then the label over the switch
     assert_eq!(
         model.snapshot().labels,
-        ["Enable USB communication", USB_HINT]
+        ["Enable USB communication", USB_HINT, OFF_ON]
     );
 }
 
@@ -85,10 +90,11 @@ fn every_control_follows_the_one_before_by_the_height_of_its_hint() {
         ]
     );
     // the labels of the controls at 100, then 40 + 38 + 83, then twice 40 + 18 + 83 further
+    // (the label over each switch is of the same font: left out here)
     let labels = vm
         .labels
         .iter()
-        .filter(|l| l.size == 22 && l.y > 60 && l.y < 690)
+        .filter(|l| l.size == 22 && l.y > 60 && l.y < 690 && l.text != OFF_ON)
         .map(|l| (l.y, l.text.as_str()))
         .collect::<Vec<_>>();
     assert_eq!(
@@ -117,13 +123,97 @@ fn every_control_follows_the_one_before_by_the_height_of_its_hint() {
         [
             "Enable QR scanner",
             "Enable or disable QR scanner and remove corresponding button from the main menu",
+            OFF_ON,
             "Sound",
             "To beep or not to beep?",
+            OFF_ON,
             "Aim light",
             "Laser eyes!",
+            OFF_ON,
             "Flashlight",
             "Can create blicks on the screen",
+            OFF_ON,
         ]
+    );
+}
+
+#[test]
+fn the_label_over_each_switch_is_drawn_as_the_legacy_writes_it() {
+    // one label over the switch of each control, centred on it
+    // (`lbl.align(switch, lv.ALIGN.CENTER, 0, 0)`, settings.py:27): 24 px in a switch of
+    // 30, so 3 px under its top, as wide as the row, its text centred; and its text as the
+    // code of the legacy writes it, the run of spaces included: they put OFF at one end of
+    // the row and ON at the other. The registry of the legacy's simulator lists the label
+    // so, its text as it was given (`hil/trace_board.py`, `add_label`).
+    let over = |vm: &ScreenWidgets| {
+        vm.labels
+            .iter()
+            .filter(|l| l.text == OFF_ON)
+            .map(|l| {
+                (
+                    l.x,
+                    l.y,
+                    l.w,
+                    l.h,
+                    l.size,
+                    l.color.clone(),
+                    l.center,
+                    l.wrap,
+                    l.opacity,
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+    let (model, _) = vm_of("host.settings.usb");
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let control = vm
+        .labels
+        .iter()
+        .find(|l| l.text == "Enable USB communication")
+        .expect("the label of the control");
+    assert_eq!(
+        over(&vm),
+        [(
+            20,
+            201,
+            440,
+            24,
+            control.size,
+            control.color.clone(),
+            true,
+            false,
+            100
+        )]
+    );
+    let (model, _) = vm_of("host.settings.qr");
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    // 3 px under the top of each switch (178, 319, 460, 601)
+    assert_eq!(
+        over(&vm).iter().map(|l| l.1).collect::<Vec<_>>(),
+        [181, 322, 463, 604]
+    );
+    // a control without a hint: its switch at 158 (an empty hint is one line, 18 px)
+    let (mut model, _) = vm_of("host.settings.usb");
+    model
+        .spec
+        .states
+        .get_mut("host.settings.usb")
+        .expect("the state")
+        .controls = vec![serde_json::json!({"label": "Sound"})];
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    assert_eq!(
+        over(&vm),
+        [(
+            20,
+            161,
+            440,
+            24,
+            22,
+            "#FFFFFF".to_string(),
+            true,
+            false,
+            100
+        )]
     );
 }
 
@@ -136,7 +226,11 @@ fn a_control_without_a_hint_says_its_label_alone() {
         serde_json::json!({"label": "Sound"}),
         serde_json::json!({"label": "Aim light", "hint": "Laser eyes!"}),
     ];
-    assert_eq!(model.labels_of(&st), ["Sound", "Aim light", "Laser eyes!"]);
+    // and over the switch of each control the label of the legacy, as it writes it
+    assert_eq!(
+        model.labels_of(&st),
+        ["Sound", OFF_ON, "Aim light", "Laser eyes!", OFF_ON]
+    );
     st.controls.clear();
     assert!(model.labels_of(&st).is_empty());
 }
@@ -190,8 +284,16 @@ fn the_rows_of_the_controls_agree_with_the_rule_that_places_them() {
     assert_eq!(row("control_label"), [20, 100, 440, 24]);
     assert_eq!(row("control_hint"), [20, 130, 440, 18]);
     assert_eq!(row("switch"), [190, 158, 100, 30]);
+    // the label over the switch: the rule reads its width and its height, and centres it
+    // on the switch (its x is the switch's centre less half the width); the x and the y
+    // of the template are the catalogue's, unread: the x is pinned here all the same
+    let over = row("switch_label");
+    assert_eq!((over[0], over[2], over[3]), (20, 440, 24));
     // and the rule reads the template, not the same numbers written twice: with the label
-    // of the first control moved to 90 and the hint narrowed to 180, the column follows
+    // of the first control moved to 90, the hint narrowed to 180 and the switch moved and
+    // made the legacy's height, the column follows, and the label over the switch is
+    // centred on the switch as it is now: (33 - 24) / 2 = 4 px under its top, its centre
+    // on the switch's (150 + 100 / 2 - 440 / 2 = -20)
     let (mut model, _) = vm_of("host.settings.usb");
     let widgets = model.spec.templates.get_mut("host_settings").unwrap()["widgets"]
         .as_array_mut()
@@ -200,6 +302,7 @@ fn the_rows_of_the_controls_agree_with_the_rule_that_places_them() {
         match w["role"].as_str() {
             Some("control_label") => w["box"] = serde_json::json!([20, 90, 440, 24]),
             Some("control_hint") => w["box"] = serde_json::json!([20, 120, 180, 18]),
+            Some("switch") => w["box"] = serde_json::json!([150, 158, 100, 33]),
             _ => {}
         }
     }
@@ -225,8 +328,18 @@ fn the_rows_of_the_controls_agree_with_the_rule_that_places_them() {
     );
     assert_eq!(
         switches(&vm),
-        [(190, 120 + hint.h + 10, 100, 30)],
+        [(150, 120 + hint.h + 10, 100, 33)],
         "the switch 10 px under the hint, wherever it ends"
+    );
+    let over = vm
+        .labels
+        .iter()
+        .find(|l| l.text == OFF_ON)
+        .expect("the label over the switch");
+    assert_eq!(
+        (over.x, over.y, over.w, over.h),
+        (-20, 120 + hint.h + 10 + 4, 440, 24),
+        "centred on the switch as the template now has it, not on the numbers of the rule"
     );
 }
 
@@ -268,7 +381,7 @@ fn a_note_does_not_move_the_controls_in_the_port() {
     let labels = vm
         .labels
         .iter()
-        .filter(|l| l.size == 22 && l.y > 60 && l.y < 690)
+        .filter(|l| l.size == 22 && l.y > 60 && l.y < 690 && l.text != OFF_ON)
         .map(|l| l.y)
         .collect::<Vec<_>>();
     assert_eq!(labels, [100, 261, 402, 543]);
