@@ -14,6 +14,7 @@ what it is and what it is not; this directory is what builds, drives and packs i
 | `web/app.js`, `web/template.html` | the page: the panel as a canvas, persistence (flash in localStorage, card in IndexedDB), a console tab, a stories tab, a scan tab (jsQR, a paste, a file), a storage tab |
 | `pack_emulator.py` | the page, the glue, the wasm as base64, jsQR 1.4.0 (pinned by its sha256) and every story, in one HTML file that opens from `file://` |
 | `verify_browser.py`, `verify_stories_browser.py` | the packed page in a headless chromium (playwright): the interactive path, and N stories of the suite in the page's own player |
+| `verify_live.py` | the page as a visitor meets it, deployed or packed: the warning and the page inert behind it, a PIN by taps, the console protocol, persistence, the Storage tab, an induced crash and Reset, the webcam through chromium's fake camera, the player, a phone, Firefox — `ok` or `FAIL` a line (`docs/research/experiments/2026-12-30-browser-module-live.md`) |
 
 **Research build, not a wallet: for testing only, never for real funds.** The page is deployed
 by `.github/workflows/pages.yml` to https://amperstrand.github.io/specte-rs/ when the module's
