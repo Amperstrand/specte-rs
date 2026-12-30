@@ -37,7 +37,8 @@ ROW = r"^\| `wt-lane` \| `lane/one` \| {} / 0 \| 0 / 0 \| - \| \d\d-\d\d \d\d:\d
 HEADER = ("| worktree | branch | ahead / behind `origin/main` | modified / untracked | dirty files "
           "last touched | last commit |")
 GH = "gh is not run by this test"  # the stderr of the stub of `gh`
-# Full forms only: --git-d or -c core.worktree=<...> passes: a guard of a mistake, not of intent.
+# Full forms only: --git-d, -c core.worktree=<...> or GIT_DIR in env= passes the stub: a guard of a
+# mistake, not of intent.
 ANOTHER_REPOSITORY = ("-C", "--git-dir", "--work-tree")  # the arguments of `git` that name one
 NOT_FETCHED = ("the remote was not fetched ({}): the ahead / behind of every row is as of "
                "the last fetch.")

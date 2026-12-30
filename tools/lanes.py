@@ -15,7 +15,8 @@ or `gh`, is said `not read`, with the reason, never `none`, and nothing is judge
 A command of `git` that fails is said on the page the same way, with its reason, never as an empty
 answer; a fetch that failed leaves one line under the title and one flag.
 At the end the flags a coordinator acts on: uncommitted work that has been sitting for hours,
-a branch that carries commits nobody has pushed or offered as a pull request.
+a branch that carries commits nobody has pushed or offered as a pull request, and a read of `git` that
+failed.
 
 Reads git and the working trees. Writes only the file `--write` names, and the remote-tracking
 refs when it fetches. It starts no process in any worktree but `git`, and judges nothing.
@@ -126,7 +127,7 @@ def main() -> int:
     if fetch_code != 0:
         # The page is still written, from the refs as they are: said under the title, and as one flag.
         flags.append(f"the remote was not fetched ({reason(fetch_code, fetch_err)}): the ahead / behind of every row is as of the last fetch.")
-        out += [flags[-1][0].upper() + flags[-1][1:], ""]
+        out += [flags[-1][0].upper() + flags[-1][1:]]
     out.append("")
 
     # The branches on the remote, read once: under --no-fetch the tracking refs as they are, by their full names
