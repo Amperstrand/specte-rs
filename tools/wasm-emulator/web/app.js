@@ -200,6 +200,29 @@ function showDevice(d) {
   d.render();
 }
 
+/** The device of the page, as its first boot shows it: its events reach the console and the
+ *  chip. Every start-over goes through here — Reset, a wipe, a reboot with other settings, a
+ *  card image loaded, the way back from a story. Until 2026-12-30 each of those made a device
+ *  that answered nothing to the console, and the chip stayed on the screen before it: the
+ *  live test of the page found it after a Reset (the console silent for the rest of the visit). */
+function showMain(d, booted) {
+  d.onEvent = logEvent;
+  showDevice(d);
+  if (d.lastScreen) logEvent(d.lastScreen);
+  if (booted) logEvent({ event: 'identity', board: 'browser', network: d.network, wallet: d.wallet, note: 'booted' });
+}
+
+/** A start-over of the device of the page. While a story runs, the story returns to the new
+ *  device now, never to the one before the start-over: after a wipe, that one still held the
+ *  keystore it was told to erase, and would have written it back. */
+function startOver(d) {
+  if (storyDevice) {
+    if (mainDeviceKeep && mainDeviceKeep !== d) mainDeviceKeep.free();
+    mainDeviceKeep = d;
+  }
+  showMain(d, true);
+}
+
 /** The flash image the browser saved: `null` when none, its bytes when it is the board's, and
  * `'wrong'` when it is of another size — then it is neither booted from nor replaced: the
  * visitor is told, and wipe or load in the Storage tab decides. */
@@ -284,12 +307,23 @@ function evClass(ev) {
 function logEvent(ev) {
   const box = $('#console-log');
   if (!box) return;
-  const line = document.createElement('div');
-  line.className = 'log-line ' + evClass(ev);
-  line.textContent = logRaw ? JSON.stringify(ev) : describeEvent(ev);
-  line.title = JSON.stringify(ev).slice(0, 2000);
-  box.appendChild(line);
-  while (box.children.length > MAX_LOG) box.removeChild(box.firstChild);
+  const text = logRaw ? JSON.stringify(ev) : describeEvent(ev);
+  let line = box.lastElementChild;
+  if (line && line.dataset.text === text) {
+    // a line that repeats the last one is counted on it, not repeated: a code the camera keeps
+    // in view is shown to the device again and again, and the device refuses it every time but
+    // the first; one line with its count says all of them
+    line.dataset.repeat = String((Number(line.dataset.repeat) || 1) + 1);
+    line.textContent = text + ' ×' + line.dataset.repeat;
+  } else {
+    line = document.createElement('div');
+    line.className = 'log-line ' + evClass(ev);
+    line.textContent = text;
+    line.dataset.text = text;
+    line.title = JSON.stringify(ev).slice(0, 2000);
+    box.appendChild(line);
+    while (box.children.length > MAX_LOG) box.removeChild(box.firstChild);
+  }
   box.scrollTop = box.scrollHeight;
   const chip = $('#chip-screen');
   if (chip && ev.event === 'screen') {
@@ -512,6 +546,31 @@ async function runStory(file, story, ui) {
 let camStream = null;
 let camLoop = 0;
 
+/** A code the page read — the camera, a pasted line, an image — goes to the device, and the
+ *  status says what became of it: taken (whole, or as a part of a code), or not, and why.
+ *  Until 2026-12-30 the status said "a frame went to the device" of every frame, the refused
+ *  ones too: with the code still in view after the scan was over, the page said it of a frame
+ *  the device had just refused. */
+function scanFromPage(text) {
+  if (!device) return;
+  try {
+    let taken = false, said = '';
+    for (const l of device.scan(text)) {
+      try {
+        const ev = JSON.parse(l);
+        if (ev.event === 'ack' && ev.cmd === 'qr') {
+          taken = !!ev.ok;
+          said = taken ? (ev.complete ? ' (the code is whole)' : ev.part !== undefined ? ` (part ${ev.part} of ${ev.of})` : '')
+                       : ': ' + (ev.refused || ev.error || 'refused');
+        }
+      } catch { }
+    }
+    $('#cam-status').textContent = (taken ? 'a frame went to the device' : 'the device took no frame') + said;
+  } catch {
+    $('#cam-status').textContent = 'the device stopped answering — press Reset';
+  }
+}
+
 async function camStart() {
   try {
     camStream = await navigator.mediaDevices.getUserMedia({
@@ -537,11 +596,9 @@ async function camStart() {
         try { code = window.jsQR(img.data, cv.width, cv.height, { inversionAttempts: 'dontInvert' }); } catch { }
         if (code && code.data) {
           $('#cam-code').textContent = code.data.length > 200 ? code.data.slice(0, 200) + '…' : code.data;
-          const target = device;
-          if (target && code.data !== camLoop.lastCode) {
+          if (device && code.data !== camLoop.lastCode) {
             camLoop.lastCode = code.data;
-            try { target.scan(code.data); $('#cam-status').textContent = 'a frame went to the device'; }
-            catch { $('#cam-status').textContent = 'the device stopped answering — press Reset'; }
+            scanFromPage(code.data);
             clearTimeout(camLoop.reset);
             camLoop.reset = setTimeout(() => { if (camLoop) camLoop.lastCode = null; }, 1200);
           }
@@ -580,8 +637,7 @@ function wireUI() {
   $('#btn-reset').addEventListener('click', () => {
     if (storyRun) { storyRun.stop = true; }
     closeStoryDevice();
-    const d = makeMainDevice();
-    showDevice(d);
+    startOver(makeMainDevice());
   });
 
   $('#btn-card-in').addEventListener('click', () => {
@@ -605,8 +661,7 @@ function wireUI() {
   $('#btn-flash-wipe').addEventListener('click', () => {
     if (!confirm('Erase the saved keystore — its PIN and every key at rest? This cannot be undone.')) return;
     Store.clearFlash();
-    const d = makeMainDevice();
-    showDevice(d);
+    startOver(makeMainDevice());
   });
 
   for (const [id, kind] of [['file-flash', 'flash'], ['file-card', 'card']]) {
@@ -622,8 +677,7 @@ function wireUI() {
         }
         if (!confirm('Replace the saved keystore with this file? The one saved now is lost.')) { e.target.value = ''; return; }
         Store.saveFlashB64(bytesToB64(bytes));
-        const d = makeMainDevice();
-        showDevice(d);
+        startOver(makeMainDevice());
       } else {
         if (!(bytes.length >= 512 && bytes.length % 512 === 0 && bytes.length <= wasm_bindgen.card_max_bytes())) {
           logEvent({ event: 'ack', cmd: 'storage', ok: false, error: 'not a card image: 512-byte blocks, 32 of them to 4 MiB — nothing was replaced' });
@@ -643,7 +697,7 @@ function wireUI() {
             saveCard: async (x) => { try { await Store.idbPut('card', x.emu.card_dump()); } catch { } },
           },
         });
-        showDevice(d);
+        startOver(d);
         await Store.idbPut('card', bytes);
       }
       e.target.value = '';
@@ -655,8 +709,7 @@ function wireUI() {
     s.network = $('#network').value;
     s.wallet = $('#wallet').value;
     Store.saveSettings(s);
-    const d = makeMainDevice();
-    showDevice(d);
+    startOver(makeMainDevice());
   });
 
   // webcam
@@ -665,7 +718,7 @@ function wireUI() {
   $('#btn-paste-scan').addEventListener('click', () => {
     const text = $('#paste-box').value.trim();
     if (!text || !device) return;
-    device.scan(text);
+    scanFromPage(text);
   });
   $('#file-qr').addEventListener('change', async (e) => {
     const file = e.target.files[0];
@@ -682,7 +735,7 @@ function wireUI() {
     try { code = window.jsQR(id.data, cv.width, cv.height); } catch { }
     if (code && code.data) {
       $('#paste-box').value = code.data;
-      device.scan(code.data);
+      scanFromPage(code.data);
     } else {
       $('#cam-status').textContent = 'no code found in that image';
     }
@@ -728,16 +781,18 @@ function sendConsole() {
 }
 
 function closeStoryDevice() {
-  if (storyDevice && storyDevice.emu) { try { storyDevice.emu.free(); } catch { } }
+  if (storyDevice) storyDevice.free();
   storyDevice = null;
   bootMainAgain();
 }
 
-let mainDeviceKeep = null;
+let mainDeviceKeep = null;   // the device the visitor had, while a story runs on one of its own
 
 function bootMainAgain() {
-  const d = mainDeviceKeep || makeMainDevice();
-  showDevice(d);
+  const kept = mainDeviceKeep;
+  const d = kept || makeMainDevice();
+  mainDeviceKeep = null;      // from here on the page holds it as `device`
+  showMain(d, !kept);
 }
 
 /* ------------------------------------------------------------------ stories UI */
@@ -766,7 +821,8 @@ function buildStoryList() {
       b.title = 'play this story on the device';
       b.addEventListener('click', () => {
         if (storyRun) return;
-        mainDeviceKeep = device;
+        // a story on the heels of another keeps the device the visitor had, not the story's
+        if (!storyDevice || storyDevice.freed) mainDeviceKeep = device;
         runStory(file, story, storyUI).catch(err => {
           $('#story-status').textContent = 'the story broke: ' + (err && err.message ? err.message : err);
         });
@@ -872,7 +928,7 @@ async function main() {
     throw new Error('this browser has no crypto.getRandomValues: the device cannot draw entropy, and does not boot');
   }
   const wasmB64 = document.getElementById('specte-wasm-b64').textContent.trim();
-  await wasm_bindgen(b64ToBytes(wasmB64));
+  await wasm_bindgen({ module_or_path: b64ToBytes(wasmB64) });   // the one form the glue asks for: no warning in the console
   STORY_DATA = JSON.parse(document.getElementById('specte-stories').textContent);
   const settings = Store.settings();
   $('#network').value = settings.network || 'regtest';
@@ -881,10 +937,7 @@ async function main() {
   wireUI();
   await accepted;                        // nothing of the device runs before the warning is acknowledged
   const d = await bootFromStore();
-  d.onEvent = logEvent;
-  showDevice(d);
-  if (d.lastScreen) logEvent(d.lastScreen);
-  logEvent({ event: 'identity', board: 'browser', network: d.network, wallet: d.wallet, note: 'booted' });
+  showMain(d, true);
   buildStoryList();
   $('#story-filter').addEventListener('input', buildStoryList);
   setInterval(() => {
