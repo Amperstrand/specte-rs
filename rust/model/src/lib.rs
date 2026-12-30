@@ -1047,6 +1047,39 @@ fn widgets_of(
         let pitch = jint(layout, "button_row_pitch", 85);
         let width = jint(&theme["display"], "width", 480) - 2 * pad;
         let mut y = jint(layout, "menu_first_y", 60);
+        // The rows stand in the page of the menu, and the page cuts what runs past it, as the
+        // legacy's `lv.page` does: the page ends a padding above the bottom of the screen
+        // (`h = 800 - y - 20`, src/gui/screens/menu.py:19), and a padding above a Back button
+        // that is pinned (`set_height(h - 100)`, menu.py:54; the button at 700,
+        // src/gui/common.py:140). A row is drawn inside the page alone: cut at its bottom, and
+        // not at all below it, where the legacy reaches it by scrolling the page (specte-rs
+        // #608: the last row of a long menu was drawn whole under the Back button). The boxes
+        // are the template's (`page` and `back` of `menu`, spec/screens.json).
+        let menu_widgets = spec
+            .templates
+            .get("menu")
+            .and_then(|t| t["widgets"].as_array())
+            .cloned()
+            .unwrap_or_default();
+        let box_of = |role: &str, default: [i64; 4]| -> [i64; 4] {
+            let found: Vec<i64> = menu_widgets
+                .iter()
+                .find(|w| w["role"].as_str() == Some(role))
+                .and_then(|w| w["box"].as_array())
+                .map(|b| b.iter().filter_map(|v| v.as_i64()).collect())
+                .unwrap_or_default();
+            match found.try_into() {
+                Ok(b) => b,
+                Err(_) => default,
+            }
+        };
+        let back_box = box_of("back", [pad, 700, width, bh]);
+        let page_bottom = if menu.back.is_some() {
+            back_box[1] - pad
+        } else {
+            let page = box_of("page", [0, y, 480, 720]);
+            page[1] + page[3]
+        };
         if !snap.title.is_empty() {
             trace_entry(trace, usize::MAX, "label", "title", true, true);
             push_label(
@@ -1088,17 +1121,21 @@ fn widgets_of(
                     y += jint(layout, "section_title_pitch", 45);
                 }
                 MenuRow::Button(button) => {
-                    trace_entry(trace, usize::MAX, "btn", "item", true, true);
-                    out.buttons.push(BtnVm {
-                        x: pad,
-                        y,
-                        w: width,
-                        h: bh,
-                        text: plain(&button.text),
-                        color: button_color.clone(),
-                        text_color: text_button.clone(),
-                        enabled: true,
-                    });
+                    // the part of the row inside the page; a row below the page draws nothing
+                    let h = bh.min(page_bottom - y);
+                    if h > 0 {
+                        trace_entry(trace, usize::MAX, "btn", "item", true, true);
+                        out.buttons.push(BtnVm {
+                            x: pad,
+                            y,
+                            w: width,
+                            h,
+                            text: plain(&button.text),
+                            color: button_color.clone(),
+                            text_color: text_button.clone(),
+                            enabled: true,
+                        });
+                    }
                     y += pitch;
                 }
                 MenuRow::Spacer => {
@@ -1115,11 +1152,12 @@ fn widgets_of(
                     .unwrap_or("\u{F053} Back"),
             );
             trace_entry(trace, usize::MAX, "btn", "back", true, true);
+            let [x, y, w, h] = back_box;
             out.buttons.push(BtnVm {
-                x: pad,
-                y: 700,
-                w: width,
-                h: bh,
+                x,
+                y,
+                w,
+                h,
                 text,
                 color: button_color,
                 text_color: text_button,

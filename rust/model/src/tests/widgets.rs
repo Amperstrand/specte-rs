@@ -486,6 +486,113 @@ fn the_buttons_after_one_that_draws_nothing_are_not_stacked_a_second_time() {
     );
 }
 
+/// The boxes of the buttons of the view model.
+fn boxes(vm: &ScreenWidgets) -> Vec<(i64, i64, i64, i64, &str)> {
+    vm.buttons
+        .iter()
+        .map(|b| (b.x, b.y, b.w, b.h, b.text.as_str()))
+        .collect()
+}
+
+/// Whether two boxes share a pixel. The box of a widget runs from its corner up to, not
+/// including, its far edge.
+fn overlap(a: (i64, i64, i64, i64, &str), b: (i64, i64, i64, i64, &str)) -> bool {
+    let (ax, ay, aw, ah, _) = a;
+    let (bx, by, bw, bh, _) = b;
+    ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah
+}
+
+/// An item of a menu that is a button, as the compiled spec holds one.
+fn item(label: &str, value: i64) -> MenuItem {
+    MenuItem {
+        repeat: None,
+        empty_section: None,
+        section: None,
+        label: Some(label.to_string()),
+        value: Some(serde_json::json!(value)),
+        color: None,
+        when: None,
+        enabled_when: None,
+    }
+}
+
+/// The rows of a menu stand in its page, and the page cuts them, as the legacy's does: with a
+/// Back button pinned the page ends a padding above the button (`set_height(h - 100)`,
+/// src/gui/screens/menu.py:54; the button at 700, src/gui/common.py:140), and a row that runs
+/// past that line is drawn to there, not under the button. The menu of the master public keys
+/// has eight rows and a pinned Back: the last, `Export multiple accounts`, stands at 660 and is
+/// drawn 20 px tall; `Back` is whole at 700 (specte-rs #608: the row was drawn 70 px tall, 30 px
+/// of them under `Back`, and a tap in that strip landed on the button drawn last). No two
+/// buttons of the screen share a pixel, and a click by the name of the row takes it as before:
+/// a story clicks by name, and the row is the model's, wherever the row is drawn.
+#[test]
+fn the_last_row_of_a_long_menu_is_cut_at_the_bottom_of_its_page_not_drawn_under_back() {
+    let (mut model, _) = vm_of("xpubs.menu");
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    assert_eq!(vm.template, "menu");
+    let drawn = boxes(&vm);
+    assert_eq!(
+        drawn,
+        [
+            (20, 105, 440, 70, "Single key"),
+            (20, 190, 440, 70, "Multisig"),
+            (20, 320, 440, 70, "Show more keys"),
+            (20, 405, 440, 70, "Change account number"),
+            (20, 490, 440, 70, "Enter custom derivation"),
+            (20, 575, 440, 70, "Export all keys for this account"),
+            (20, 660, 440, 20, "Export multiple accounts"),
+            (20, 700, 440, 70, "Back"),
+        ]
+    );
+    for (i, a) in drawn.iter().enumerate() {
+        for b in &drawn[i + 1..] {
+            assert!(!overlap(*a, *b), "{a:?} over {b:?}");
+        }
+    }
+    model
+        .act(&Action::Click("Export multiple accounts".into()))
+        .expect("the row of the export, by its name");
+    assert_eq!(model.state, "numeric.account_start");
+}
+
+/// A row that begins below the page of its menu draws nothing: the legacy's page hides it
+/// until the page is scrolled there. Without a pinned Back the page runs to a padding above the
+/// bottom of the screen (`h = 800 - y - 20`, src/gui/screens/menu.py:19): 780, so the same
+/// rows are drawn whole, and a row that runs past that line is cut there.
+#[test]
+fn a_row_below_the_page_draws_nothing_and_a_menu_without_back_has_a_taller_page() {
+    let (mut model, _) = vm_of("xpubs.menu");
+    let menu = model
+        .spec
+        .menus
+        .get_mut("xpubs.menu")
+        .expect("the menu of the master public keys");
+    menu.items.push(item("Below the page", 5));
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let drawn = boxes(&vm);
+    assert_eq!(drawn.len(), 8, "{drawn:?}");
+    assert!(drawn.iter().all(|b| b.4 != "Below the page"), "{drawn:?}");
+    assert_eq!(drawn[6], (20, 660, 440, 20, "Export multiple accounts"));
+
+    model
+        .spec
+        .menus
+        .get_mut("xpubs.menu")
+        .expect("the menu")
+        .back = None;
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let drawn = boxes(&vm);
+    assert_eq!(drawn.len(), 8, "{drawn:?}");
+    assert!(drawn.iter().all(|b| b.4 != "Back"), "{drawn:?}");
+    assert_eq!(drawn[6], (20, 660, 440, 70, "Export multiple accounts"));
+    assert_eq!(drawn[7], (20, 745, 440, 35, "Below the page"));
+    for (i, a) in drawn.iter().enumerate() {
+        for b in &drawn[i + 1..] {
+            assert!(!overlap(*a, *b), "{a:?} over {b:?}");
+        }
+    }
+}
+
 #[test]
 fn pin_screen_masked_area_and_shuffled_keypad() {
     let (mut model, vm) = vm_of("pin.setup.choose");
