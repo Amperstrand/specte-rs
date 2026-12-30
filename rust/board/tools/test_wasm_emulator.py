@@ -155,7 +155,7 @@ class TheTree(unittest.TestCase):
             self.assertNotRegex(text, r"/home/|/tmp/|/root/", name)
             self.assertIn("from '../src/", text, name)
         for name in ("src/node.ts", "src/runner.ts", "src/device.ts", "src/module.ts", "web/app.ts", "web/jsqr.ts",
-                     "pack_emulator.py", "verify_browser.py", "verify_stories_browser.py",
+                     "pack_emulator.py", "verify_browser.py", "verify_stories_browser.py", "webkit_on_hp.sh",
                      "build.sh", "web/template.html", "README.md", "tsconfig.json", "package.json"):
             self.assertNotRegex((TOOLS / name).read_text(), r"/home/|/tmp/|/root/|ai-legion|hp-tg01|x280|192\.168\.", name)
         node = (TOOLS / "src" / "node.ts").read_text()

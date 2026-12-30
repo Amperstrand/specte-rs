@@ -199,7 +199,7 @@ def compile_spec(spec: dict) -> dict:
             "host_result": t.get("host_result"), "pipeline": t.get("pipeline"), "error": t.get("error"),
             "source": t.get("source"),
         })
-    return {
+    out = {
         "legacy_commit": spec["theme"]["legacy_commit"],
         # what a renderer needs: the display, the design tokens and every template's widget tree
         "theme": {k: spec["theme"].get(k) for k in ("display", "colors", "network_colors", "fonts", "styles", "layout")},
@@ -235,6 +235,15 @@ def compile_spec(spec: dict) -> dict:
                     for s in spec["stories"]],
         "test_mnemonic": spec["story_meta"]["test_mnemonic"],
     }
+    # a box the legacy sets inactive under a condition is enabled where the condition holds
+    # (`self.prv.set_state(lv.btn.STATE.INA)` on the first address of a wallet,
+    # src/apps/wallets/screens.py:53-54): its `enabled_when` is compiled as the `when` of a
+    # row, and only where the template writes it
+    for tid, t in spec["screens"]["screens"].items():
+        for widget, source in zip(out["templates"][tid]["widgets"], t.get("widgets", [])):
+            if "enabled_when" in source:
+                widget["enabled_when"] = compile_guard(source["enabled_when"])
+    return out
 
 
 def main() -> int:
