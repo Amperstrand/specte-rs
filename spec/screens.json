@@ -1606,7 +1606,7 @@
           "style": "warning_hint",
           "text": "{{gap limit / reuse warning}}",
           "optional": true,
-          "note": "under the message by the height the address takes, 15 px below it (src/apps/wallets/screens.py:44): the box is that of an address of two lines; a P2WSH address takes three and moves the warning down. The places are the theme's (24 px a line): the legacy's simulator measures the warning at 545 and at 572, its mono font of 22 being 25 px a line with 2 px between the lines. In the font of the note, 16 px, in the colour of a warning, centred (screens.py:41-47) The legacy's font of 16 is proportional and the port's is a mono bitmap, 10 px a glyph: the second line of the warning of the gap is cut where the legacy wraps it (`DIV.label-cut-where-the-legacy-wraps`)."
+          "note": "under the message by the height the address takes, 15 px below it (src/apps/wallets/screens.py:44): the box is that of an address of two lines; a P2WSH address takes three and moves the warning down. The places are the theme's (24 px a line): the legacy's simulator measures the warning at 545 and at 572, its mono font of 22 being 25 px a line with 2 px between the lines. In the font of the note, 16 px, in the colour of a warning, centred (screens.py:41-47). The legacy's font of 16 is proportional and the port's is a mono bitmap, 9 px a glyph: the second line of the warning of the gap, 58 characters, is cut with three dots where the legacy shows it whole (`DIV.label-cut-where-the-legacy-wraps`)."
         },
         {
           "role": "prev",

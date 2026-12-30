@@ -2869,7 +2869,7 @@
    "n": 139
   },
   {
-   "title": "A label of more lines than one. The legacy's LVGL label keeps its lines `line_height` apart and 2 px more between them (`line_space` of LVGL 6), and its mono font of 22 is 25 px a line: the message of a wallet address is 52 px high in two lines and 79 in three, and the warning under it stands at 545 and at 572, its two lines in the font of 16 ending at 610, the top of the button of Settings (read by the independent reader of #601 on the legacy's simulator, 2026-12-29; no record of it is in the tree). The port's label is as high as its lines times the line height of the theme (24 px for the mono font of 22, 18 for 16), with nothing between the lines, and a row that follows a label stands by that height: 48 and 72, the warning at 541 and at 565. The font of 28 goes the other way: 30 px a line on the oracle where the theme says 31 (spec/theme.json).",
+   "title": "A label of more lines than one. The legacy's LVGL label keeps its lines `line_height` apart and 2 px more between them (`line_space` of its LVGL), and its mono font of 22 is 25 px a line: the message of a wallet address is 52 px high in two lines and 79 in three, and the warning under it stands at 545 and at 572, its two lines in the font of 16 ending at 610, the top of the button of Settings (read by the independent reader of #601 on the legacy's simulator, 2026-12-29; no record of it is in the tree). The port's label is as high as its lines times the line height of the theme (24 px for the mono font of 22, 18 for 16), with nothing between the lines, and a row that follows a label stands by that height: 48 and 72, the warning at 541 and at 565. The mono font of 28 goes the other way: 30 px a line on the oracle where the theme says 31 (spec/theme.json).",
    "closes": [
     "DIV.label-lines-without-the-space-between"
    ],
@@ -2883,12 +2883,12 @@
    "n": 140
   },
   {
-   "title": "A label of a row longer than the width of its row. The legacy's `add_label` sets `LONG.BREAK` on every label (src/gui/common.py:131-134) and its font of 16 is proportional: the second line of the warning of the gap, `Your watching wallet may not track balance received to it!` (58 characters, src/apps/wallets/screens.py:116-117), is 407 px wide and shows whole; the warning takes two lines and ends at 610 under an address of three lines, the top of the button of Settings. The port draws a label of a row without wrapping (the arm of a label, `widgets_of`, rust/model/src/lib.rs) in a mono bitmap font of 10 px a glyph (`font_for`, rust/board/render/src/text.rs): the line is 580 px in a row of 440 and is cut with three dots. Measured by the second reader of #601 on the oracle and on the renderer of the port (2026-12-30). In the font of the port the warning would take three lines and end at 619, nine px over the button of Settings, if it wrapped. Nothing sets that warning today: the port keeps no `gaps` (rust/model/src/kept.rs:32-33).",
+   "title": "A label of a row longer than the width of its row. The legacy's `add_label` sets `LONG.BREAK` on every label (src/gui/common.py:131-134) and its font of 16 is proportional: the second line of the warning of the gap, `Your watching wallet may not track balance received to it!` (58 characters, src/apps/wallets/screens.py:116-117), is 407 px wide and shows whole; the warning takes two lines and ends at 610 under an address of three lines, the top of the button of Settings. The port draws a label of a row without wrapping (the arm of a label, `widgets_of`, rust/model/src/lib.rs) in a mono bitmap font of 9 px a glyph (`font_for`, rust/board/render/src/text.rs): the line is 522 px in a row of 440 and is cut with three dots, after `balance re`. Measured by the second reader of #601 on the oracle and on the renderer of the port (2026-12-30). In the font of the port the warning would take three lines and end at 619, nine px over the button of Settings, if it wrapped. Nothing sets that warning today: the port keeps no `gaps` (rust/model/src/kept.rs:32-33).",
    "closes": [
     "DIV.label-cut-where-the-legacy-wraps"
    ],
-   "why": "between the legacy wraps the line at the width of the row: the warning is shown whole, two lines and the port cuts it with three dots: `Your watching wallet may not track balanc...`",
-   "acceptance": "A label of a row wraps at the width of its row and its height follows the lines it takes, as the message and the hints of the settings do (specte-rs #602), with a test that fails before it, and the ledger says where three lines end in the font of the port; or the owner accepts the cut.",
+   "why": "between the legacy shows the line whole: 407 px in its proportional font of 16, one line of the two and the port cuts it with three dots: `Your watching wallet may not track balance re...`",
+   "acceptance": "A label of a row wraps at the width of its row and its height follows the lines it takes, as the message does and the hints of the settings will (specte-rs #602, once it lands), with a test that fails before it, and the ledger says where three lines end in the font of the port; or the owner accepts the cut.",
    "verification": "as the entry says",
    "tier": "",
    "executors": [],
@@ -18068,7 +18068,7 @@
   {
    "id": "DIV.label-lines-without-the-space-between",
    "category": "divergence",
-   "title": "A label of more lines than one. The legacy's LVGL label keeps its lines `line_height` apart and 2 px more between them (`line_space` of LVGL 6), and its mono font of 22 is 25 px a line: the message of a wallet address is 52 px high in two lines and 79 in three, and the warning under it stands at 545 and at 572, its two lines in the font of 16 ending at 610, the top of the button of Settings (read by the independent reader of #601 on the legacy's simulator, 2026-12-29; no record of it is in the tree). The port's label is as high as its lines times the line height of the theme (24 px for the mono font of 22, 18 for 16), with nothing between the lines, and a row that follows a label stands by that height: 48 and 72, the warning at 541 and at 565. The font of 28 goes the other way: 30 px a line on the oracle where the theme says 31 (spec/theme.json).",
+   "title": "A label of more lines than one. The legacy's LVGL label keeps its lines `line_height` apart and 2 px more between them (`line_space` of its LVGL), and its mono font of 22 is 25 px a line: the message of a wallet address is 52 px high in two lines and 79 in three, and the warning under it stands at 545 and at 572, its two lines in the font of 16 ending at 610, the top of the button of Settings (read by the independent reader of #601 on the legacy's simulator, 2026-12-29; no record of it is in the tree). The port's label is as high as its lines times the line height of the theme (24 px for the mono font of 22, 18 for 16), with nothing between the lines, and a row that follows a label stands by that height: 48 and 72, the warning at 541 and at 565. The mono font of 28 goes the other way: 30 px a line on the oracle where the theme says 31 (spec/theme.json).",
    "status": "open",
    "tier": "",
    "executors": [],
@@ -18091,25 +18091,26 @@
   {
    "id": "DIV.label-cut-where-the-legacy-wraps",
    "category": "divergence",
-   "title": "A label of a row longer than the width of its row. The legacy's `add_label` sets `LONG.BREAK` on every label (src/gui/common.py:131-134) and its font of 16 is proportional: the second line of the warning of the gap, `Your watching wallet may not track balance received to it!` (58 characters, src/apps/wallets/screens.py:116-117), is 407 px wide and shows whole; the warning takes two lines and ends at 610 under an address of three lines, the top of the button of Settings. The port draws a label of a row without wrapping (the arm of a label, `widgets_of`, rust/model/src/lib.rs) in a mono bitmap font of 10 px a glyph (`font_for`, rust/board/render/src/text.rs): the line is 580 px in a row of 440 and is cut with three dots. Measured by the second reader of #601 on the oracle and on the renderer of the port (2026-12-30). In the font of the port the warning would take three lines and end at 619, nine px over the button of Settings, if it wrapped. Nothing sets that warning today: the port keeps no `gaps` (rust/model/src/kept.rs:32-33).",
+   "title": "A label of a row longer than the width of its row. The legacy's `add_label` sets `LONG.BREAK` on every label (src/gui/common.py:131-134) and its font of 16 is proportional: the second line of the warning of the gap, `Your watching wallet may not track balance received to it!` (58 characters, src/apps/wallets/screens.py:116-117), is 407 px wide and shows whole; the warning takes two lines and ends at 610 under an address of three lines, the top of the button of Settings. The port draws a label of a row without wrapping (the arm of a label, `widgets_of`, rust/model/src/lib.rs) in a mono bitmap font of 9 px a glyph (`font_for`, rust/board/render/src/text.rs): the line is 522 px in a row of 440 and is cut with three dots, after `balance re`. Measured by the second reader of #601 on the oracle and on the renderer of the port (2026-12-30). In the font of the port the warning would take three lines and end at 619, nine px over the button of Settings, if it wrapped. Nothing sets that warning today: the port keeps no `gaps` (rust/model/src/kept.rs:32-33).",
    "status": "open",
    "tier": "",
    "executors": [],
-   "acceptance": "A label of a row wraps at the width of its row and its height follows the lines it takes, as the message and the hints of the settings do (specte-rs #602), with a test that fails before it, and the ledger says where three lines end in the font of the port; or the owner accepts the cut.",
+   "acceptance": "A label of a row wraps at the width of its row and its height follows the lines it takes, as the message does and the hints of the settings will (specte-rs #602, once it lands), with a test that fails before it, and the ledger says where three lines end in the font of the port; or the owner accepts the cut.",
    "verification": "as the entry says",
    "dependencies": [],
    "source": "an open finding or decision of the research registry",
    "evidence": [
-    "rust#specte-model::the_warning_of_the_gap_is_cut_where_the_legacy_wraps_it"
+    "rust#specte-model::the_warning_of_the_gap_is_cut_where_the_legacy_shows_it_whole",
+    "rust#specte-device::the_warning_of_the_gap_is_cut_with_three_dots_on_the_panel"
    ],
    "kind": "finding",
    "between": [
-    "the legacy wraps the line at the width of the row: the warning is shown whole, two lines",
-    "the port cuts it with three dots: `Your watching wallet may not track balanc...`"
+    "the legacy shows the line whole: 407 px in its proportional font of 16, one line of the two",
+    "the port cuts it with three dots: `Your watching wallet may not track balance re...`"
    ],
    "issue": "#623",
    "about": [],
-   "why": "between the legacy wraps the line at the width of the row: the warning is shown whole, two lines and the port cuts it with three dots: `Your watching wallet may not track balanc...`"
+   "why": "between the legacy shows the line whole: 407 px in its proportional font of 16, one line of the two and the port cuts it with three dots: `Your watching wallet may not track balance re...`"
   },
   {
    "id": "DIV.smartcard-keystore-not-legacy",
@@ -32581,7 +32582,7 @@
   },
   {
    "id": "label-lines-without-the-space-between",
-   "what": "A label of more lines than one. The legacy's LVGL label keeps its lines `line_height` apart and 2 px more between them (`line_space` of LVGL 6), and its mono font of 22 is 25 px a line: the message of a wallet address is 52 px high in two lines and 79 in three, and the warning under it stands at 545 and at 572, its two lines in the font of 16 ending at 610, the top of the button of Settings (read by the independent reader of #601 on the legacy's simulator, 2026-12-29; no record of it is in the tree). The port's label is as high as its lines times the line height of the theme (24 px for the mono font of 22, 18 for 16), with nothing between the lines, and a row that follows a label stands by that height: 48 and 72, the warning at 541 and at 565. The font of 28 goes the other way: 30 px a line on the oracle where the theme says 31 (spec/theme.json).",
+   "what": "A label of more lines than one. The legacy's LVGL label keeps its lines `line_height` apart and 2 px more between them (`line_space` of its LVGL), and its mono font of 22 is 25 px a line: the message of a wallet address is 52 px high in two lines and 79 in three, and the warning under it stands at 545 and at 572, its two lines in the font of 16 ending at 610, the top of the button of Settings (read by the independent reader of #601 on the legacy's simulator, 2026-12-29; no record of it is in the tree). The port's label is as high as its lines times the line height of the theme (24 px for the mono font of 22, 18 for 16), with nothing between the lines, and a row that follows a label stands by that height: 48 and 72, the warning at 541 and at 565. The mono font of 28 goes the other way: 30 px a line on the oracle where the theme says 31 (spec/theme.json).",
    "between": [
     "the legacy: n x 25 + (n - 1) x 2 px for a label in the mono font of 22, 18 + 20 x (n - 1) in 16",
     "the port: n x the line height of the theme (24 for the mono font of 22, 18 for 16), nothing between the lines"
@@ -32599,17 +32600,18 @@
   },
   {
    "id": "label-cut-where-the-legacy-wraps",
-   "what": "A label of a row longer than the width of its row. The legacy's `add_label` sets `LONG.BREAK` on every label (src/gui/common.py:131-134) and its font of 16 is proportional: the second line of the warning of the gap, `Your watching wallet may not track balance received to it!` (58 characters, src/apps/wallets/screens.py:116-117), is 407 px wide and shows whole; the warning takes two lines and ends at 610 under an address of three lines, the top of the button of Settings. The port draws a label of a row without wrapping (the arm of a label, `widgets_of`, rust/model/src/lib.rs) in a mono bitmap font of 10 px a glyph (`font_for`, rust/board/render/src/text.rs): the line is 580 px in a row of 440 and is cut with three dots. Measured by the second reader of #601 on the oracle and on the renderer of the port (2026-12-30). In the font of the port the warning would take three lines and end at 619, nine px over the button of Settings, if it wrapped. Nothing sets that warning today: the port keeps no `gaps` (rust/model/src/kept.rs:32-33).",
+   "what": "A label of a row longer than the width of its row. The legacy's `add_label` sets `LONG.BREAK` on every label (src/gui/common.py:131-134) and its font of 16 is proportional: the second line of the warning of the gap, `Your watching wallet may not track balance received to it!` (58 characters, src/apps/wallets/screens.py:116-117), is 407 px wide and shows whole; the warning takes two lines and ends at 610 under an address of three lines, the top of the button of Settings. The port draws a label of a row without wrapping (the arm of a label, `widgets_of`, rust/model/src/lib.rs) in a mono bitmap font of 9 px a glyph (`font_for`, rust/board/render/src/text.rs): the line is 522 px in a row of 440 and is cut with three dots, after `balance re`. Measured by the second reader of #601 on the oracle and on the renderer of the port (2026-12-30). In the font of the port the warning would take three lines and end at 619, nine px over the button of Settings, if it wrapped. Nothing sets that warning today: the port keeps no `gaps` (rust/model/src/kept.rs:32-33).",
    "between": [
-    "the legacy wraps the line at the width of the row: the warning is shown whole, two lines",
-    "the port cuts it with three dots: `Your watching wallet may not track balanc...`"
+    "the legacy shows the line whole: 407 px in its proportional font of 16, one line of the two",
+    "the port cuts it with three dots: `Your watching wallet may not track balance re...`"
    ],
    "status": "open",
    "registry": "",
    "kind": "finding",
-   "closes_when": "A label of a row wraps at the width of its row and its height follows the lines it takes, as the message and the hints of the settings do (specte-rs #602), with a test that fails before it, and the ledger says where three lines end in the font of the port; or the owner accepts the cut.",
+   "closes_when": "A label of a row wraps at the width of its row and its height follows the lines it takes, as the message does and the hints of the settings will (specte-rs #602, once it lands), with a test that fails before it, and the ledger says where three lines end in the font of the port; or the owner accepts the cut.",
    "evidence": [
-    "rust#specte-model::the_warning_of_the_gap_is_cut_where_the_legacy_wraps_it"
+    "rust#specte-model::the_warning_of_the_gap_is_cut_where_the_legacy_shows_it_whole",
+    "rust#specte-device::the_warning_of_the_gap_is_cut_with_three_dots_on_the_panel"
    ],
    "issue": "#623",
    "about": [],

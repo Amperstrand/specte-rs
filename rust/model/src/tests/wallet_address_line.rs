@@ -132,16 +132,17 @@ fn the_warning_stands_under_the_address_by_the_height_the_address_takes() {
     // three lines: the label grows to 72, and the warning follows it, over no line of the
     // address; its two lines (36) end above the button of Settings (610), as on the legacy
     assert_eq!(address_and_warning(&vm, A3), ((478, 72), (565, 36)));
-    // the legacy's side, by its rule, read on its simulator by the second reader of #601:
-    // the mono font of 22 is 25 px a line and LVGL keeps 2 px between the lines of a label
-    // (`DIV.label-lines-without-the-space-between`); the numbers of the row are these
+    // the legacy's side, read on its simulator by the second reader of #601: the mono font
+    // of 22 is 25 px a line and LVGL keeps 2 px between the lines of a label
+    // (`DIV.label-lines-without-the-space-between`). The rule and its numbers, side by
+    // side; a record of the simulator that a test could read is not in the tree
     assert_eq!(
         (478 + 2 * 25 + 2 + 15, 478 + 3 * 25 + 2 * 2 + 15),
         (545, 572)
     );
     // one line: the label is as high as that line, and the warning follows it; the legacy
     // gives a line 25 px and the warning 518. No address takes one line at 27 letters a
-    // line (the shortest are 34 letters), and the template's box is no floor
+    // line (the shortest are 34 characters), and the template's box is no floor
     const A1: &str = "bcrt1qabcdef";
     let one = on_the_wallet_beyond_the_gap(A1);
     let vm = snapshot_widgets(&one.spec, &one, &one.snapshot());
@@ -170,12 +171,13 @@ fn the_warning_stands_under_the_address_by_the_height_the_address_takes() {
 }
 
 #[test]
-fn the_warning_of_the_gap_is_cut_where_the_legacy_wraps_it() {
+fn the_warning_of_the_gap_is_cut_where_the_legacy_shows_it_whole() {
     // the second line of the warning is 58 characters. In the legacy's font of 16, which
     // is proportional, it is 407 px and one line (src/apps/wallets/screens.py:116-117);
-    // the port's font is a mono bitmap of 10 px a glyph (rust/board/render/src/text.rs,
-    // `font_for`), and a label of a row does not wrap: the line is cut with three dots.
-    // Pinned here until a row wraps; the ledger says it
+    // the port's font is a mono bitmap, 9 px a glyph (rust/board/render/src/text.rs,
+    // `font_for`), and a label of a row does not wrap: the line is 522 px in a row of 440
+    // and is cut with three dots. Pinned here until a row wraps, and on the pixels of the
+    // panel by the test of the device; the ledger says it
     // (`DIV.label-cut-where-the-legacy-wraps`, specte-rs #623)
     let model = on_the_wallet_beyond_the_gap(A3);
     let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
@@ -185,8 +187,13 @@ fn the_warning_of_the_gap_is_cut_where_the_legacy_wraps_it() {
         .find(|l| l.text == GAP)
         .expect("the warning");
     assert!(!warning.wrap);
-    let long = GAP.lines().nth(1).expect("two lines").chars().count() as i64;
-    assert_eq!((long, long * 10, warning.w), (58, 580, 440));
+    assert_eq!(
+        (
+            GAP.lines().nth(1).expect("two lines").chars().count(),
+            warning.w
+        ),
+        (58, 440)
+    );
 }
 
 #[test]
