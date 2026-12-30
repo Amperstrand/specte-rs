@@ -141,29 +141,6 @@ fn printed(f: f64) -> String {
     String::from_utf8(out[..at].to_vec()).expect("digits")
 }
 
-/// An address or a script as the legacy writes it (`separate` and `format_addr` of its GUI,
-/// src/gui/common.py:195-210): in groups of six characters, `words` groups to a line, the lines
-/// of one label, the last group and the last line padded with spaces to their length. It is
-/// one line of the page, which breaks it where it carries a line break ([`page_rows`]): what
-/// the device says of the screen is the label the legacy's simulator lists.
-pub(super) fn format_addr(text: &str, words: usize) -> String {
-    fn separate(text: &str, letters: usize, separator: &str) -> String {
-        let chars: Vec<char> = text.chars().collect();
-        let letters = letters.max(1);
-        let mut out = chars
-            .chunks(letters)
-            .map(|group| group.iter().collect::<String>())
-            .collect::<Vec<_>>()
-            .join(separator);
-        let rest = chars.len() % letters;
-        if rest > 0 {
-            out.push_str(&" ".repeat(letters - rest));
-        }
-        out
-    }
-    separate(&separate(text, 6, " "), words * 7, "\n")
-}
-
 /// Where an output goes, as the legacy prints it: the address, or the bytes of the
 /// script where it has none.
 pub(super) fn paid(network: Network, script: &ScriptBuf) -> String {

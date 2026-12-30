@@ -277,7 +277,11 @@ run in the gate and nightly, each file alone, and every `test_*.py` of `rust/boa
   of its tests; `rust/board/tools/test_console.py` (0.04 s) and `rust/board/tools/test_satochip_journey.py`
   (0.1 s), in the tree since #443 and #444 and both well under the bound, whose lines for the list of the
   gate wait for the owner's word: the list is a file of D1, and the window that added them does not change
-  it (#426) — the word of 2026-12-19 was for the two files above, not for these two. `python/`
+  it (#426) — the word of 2026-12-19 was for the two files above, not for these two;
+  `tools/test_lanes.py` (0.8 s, the worst of three runs on 2026-12-29), in the tree since #588
+  and well under the bound, whose line for the list of the gate waits for the owner's word for
+  the same reason (the list is a file of D1, as for the two above); it is run by hand,
+  `.venv/bin/python tools/test_lanes.py`. `python/`
 holds no `test_*.py`.
 
 What a file needs of the host is said after its name in the list: `loopback` is the binary step 15

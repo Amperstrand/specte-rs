@@ -19,8 +19,21 @@ Pixel identity is not a goal. Same text and same UX with a different rendering t
 target (`docs/parity.md`). Since 2026-12-12 (`docs/coordination/DECISIONS.md`, D11) the one
 renderer is `embedded-graphics` (`specte-render`); Slint is deferred to a later pass.
 
-Private while it is a research project. The behaviour mirrors specter-diy (MIT); the spec and
-screen frames are derived from it and would be published under the same license.
+> **⚠ Research project — never for real funds.** specte-rs is an experiment in porting and
+> auditing a wallet firmware, not a wallet product. **No build of it is production ready, and
+> none is safe for a key of value**: not the firmware for the board, not the desktop window, not
+> the loopback, and not the browser module below. Treat every key it shows as a test key, on
+> every network, mainnet included. Nothing here has been audited. Do not use it to hold, move
+> or sign for real funds.
+
+It runs in a browser as well, since 2026-12-30: the same device application compiled to
+WebAssembly, at **https://amperstrand.github.io/specte-rs/** — a research emulator for testing
+and exploration only (`rust/board/wasm/README.md`). The page says so on every load: it is
+absolutely not production ready, and its storage lives in the browser that shows it.
+
+Public since 2026-12-30, as a research project (it was private until then). The behaviour
+mirrors specter-diy (MIT); the spec and screen frames are derived from it and are published
+under the same license.
 
 Two documents say where the work is going: `docs/playbook/README.md` is the programme (eleven
 parts, what each owns, what done means, and a status log); `docs/research/mission.md` is the
@@ -56,7 +69,8 @@ upstream project moves.
   computer is shown on the device too.
 
 **This is not a wallet to use on mainnet.** It is research: no secret of value belongs on any
-build of it.
+build of it. The browser module is the least safe of them: it keeps its flash image and its
+card in the browser's own storage, and is for testing only.
 
 ## Quick start
 

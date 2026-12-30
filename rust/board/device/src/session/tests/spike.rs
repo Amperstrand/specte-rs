@@ -2,6 +2,11 @@
 
 use super::*;
 use crate::frame::{Frame, Geometry};
+use specte_model::{
+    Entry, Erased, FlashKeyStore, KeyStore, MemoryCard, Opened, RandomBytes, Storage, StorageError,
+    VectorCrypto,
+};
+use std::sync::{Arc, Mutex};
 
 struct ABoard {
     heap: u64,
@@ -177,4 +182,155 @@ fn reset_is_asked_for_and_wipe_starts_the_device_over() {
     let (_, out) = ask(&mut s, "!fly");
     assert_eq!(out[0]["error"], "unknown spike command");
     assert_eq!(out[0]["cmd"], "!fly");
+}
+
+/// The bytes of the tests of the keystore (`rust/model/tests/keystore.rs`): byte `n` is `n`.
+struct FixedSeq(usize);
+
+impl RandomBytes for FixedSeq {
+    fn fill(&mut self, bytes: &mut [u8]) -> bool {
+        for b in bytes.iter_mut() {
+            *b = (self.0 & 0xff) as u8;
+            self.0 += 1;
+        }
+        true
+    }
+}
+
+/// A medium whose first erase failed, as the erase of a flash can: the card in memory behind
+/// a tape of the erases it is asked for, an error to the first of them, and `Ok` to every
+/// one after it.
+struct FailedOnce {
+    card: MemoryCard,
+    erases: Arc<Mutex<Vec<Erased>>>,
+}
+
+impl Storage for FailedOnce {
+    fn present(&mut self) -> bool {
+        self.card.present()
+    }
+
+    fn list(&mut self) -> Result<Vec<Entry>, StorageError> {
+        self.card.list()
+    }
+
+    fn list_dir(&mut self, path: &str) -> Result<Vec<Entry>, StorageError> {
+        self.card.list_dir(path)
+    }
+
+    fn exists(&mut self, name: &str) -> Result<bool, StorageError> {
+        self.card.exists(name)
+    }
+
+    fn read(&mut self, name: &str) -> Result<Vec<u8>, StorageError> {
+        self.card.read(name)
+    }
+
+    fn write(&mut self, name: &str, data: &[u8]) -> Result<(), StorageError> {
+        self.card.write(name, data)
+    }
+
+    fn remove(&mut self, name: &str) -> Result<(), StorageError> {
+        self.card.remove(name)
+    }
+
+    fn erase_media(&mut self, erased: Erased) -> Result<(), StorageError> {
+        let mut erases = self.erases.lock().unwrap();
+        erases.push(erased);
+        if erases.len() > 1 {
+            self.card = MemoryCard::new();
+            Ok(())
+        } else {
+            Err(StorageError::Failed(String::from("the erase failed")))
+        }
+    }
+}
+
+/// A device that keeps its keystore at rest on `storage`, under a PIN, and waits for the PIN.
+fn waiting_for_the_pin(storage: impl Storage + 'static) -> Session {
+    let spec = Spec::load();
+    let crypto = Box::new(VectorCrypto::new(&spec));
+    let mut keystore = FlashKeyStore::new(storage, FixedSeq(0));
+    assert_eq!(keystore.open(), Ok(Opened::Fresh));
+    keystore.set_pin("1234").expect("the PIN is set");
+    let mut vars = BTreeMap::new();
+    vars.insert("network".to_string(), Var::Str("regtest".into()));
+    vars.insert("pin_set".to_string(), Var::Bool(false));
+    vars.insert("first_boot".to_string(), Var::Bool(true));
+    Session::new(Model::with_keystore(
+        spec,
+        "boot",
+        vars,
+        Box::new(Ticking(0)),
+        crypto,
+        Box::new(MemoryCard::new()),
+        Box::new(keystore),
+    ))
+}
+
+/// S6-b of #338, item 3: what `!wipe` answers when the erase fails. The keystore answers the
+/// error of the storage and nothing else is done: no wipe stands for the erase, so no second
+/// erase is asked and no volume is made where blank was asked. The acknowledgement says `ok`
+/// false and why, keeps `wiping` true as the legacy board answers it, and the device starts
+/// over all the same. The medium here answers `Ok` to an erase asked a second time: before,
+/// that answer stood for the reset, and the acknowledgement said `ok` true.
+#[test]
+fn a_wipe_whose_erase_failed_says_ok_false_and_starts_the_device_over_all_the_same() {
+    let erases = Arc::new(Mutex::new(Vec::new()));
+    let mut s = waiting_for_the_pin(FailedOnce {
+        card: MemoryCard::new(),
+        erases: erases.clone(),
+    });
+    assert_eq!(
+        s.model().state,
+        "pin.enter",
+        "a device that waits for its PIN"
+    );
+
+    let (flow, out) = ask(&mut s, "!wipe");
+    assert_eq!(
+        out,
+        [json!({
+            "event": "ack",
+            "cmd": "!wipe",
+            "ok": false,
+            "error": "keystore storage error: the card failed: the erase failed",
+            "seq": 0,
+            "wiping": true,
+        })],
+        "the acknowledgement says ok false and why, and nothing else"
+    );
+    assert_eq!(flow, Flow::Reset, "the device starts over all the same");
+    assert_eq!(
+        *erases.lock().unwrap(),
+        [Erased::Blank],
+        "asked for a blank once: no second erase, so no volume where blank was asked"
+    );
+}
+
+/// S6-b of #338, item 3: a medium that has no erase (a card in memory, the image of a host)
+/// refuses the erase, and the wipe stands for it, as before: the files are taken off, their
+/// bytes stay in the medium, and the acknowledgement says `ok` true and nothing of that.
+#[test]
+fn a_wipe_on_a_medium_without_an_erase_says_ok_true_and_starts_the_device_over() {
+    let mut s = waiting_for_the_pin(MemoryCard::new());
+    assert_eq!(
+        s.model().state,
+        "pin.enter",
+        "a device that waits for its PIN"
+    );
+
+    let (flow, out) = ask(&mut s, "!wipe");
+    assert_eq!(
+        out,
+        [json!({
+            "event": "ack",
+            "cmd": "!wipe",
+            "ok": true,
+            "error": null,
+            "seq": 0,
+            "wiping": true,
+        })]
+    );
+    assert_eq!(flow, Flow::Reset, "the device starts over");
 }

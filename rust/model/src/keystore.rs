@@ -203,8 +203,9 @@ pub trait KeyStore: Send {
     /// bytes, and the board restarted, where what does not mount is made anew
     /// (`init_flash_fs_part`, ports/stm32/main.c:270-278, the way of the F469DISC;
     /// `init_flash_fs`, `:235-242`, is the way of a board without
-    /// `MICROPY_HW_BDEV2_IOCTL`); here the erase stands for the random bytes. A keystore
-    /// that keeps nothing has nothing to erase.
+    /// `MICROPY_HW_BDEV2_IOCTL`); here the erase stands for the random bytes. An erase that
+    /// failed is the error of the storage, and no wipe stands for it: nothing else is asked
+    /// of the medium. A keystore that keeps nothing has nothing to erase.
     fn erase_media(&mut self) -> Result<(), KeystoreError> {
         self.wipe()
     }

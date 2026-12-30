@@ -477,6 +477,9 @@ fn lookup(key: &str, vars: &BTreeMap<String, Var>, spec: &Spec) -> String {
 /// An address as the legacy writes it on the screen of a wallet: in groups of `letters`
 /// characters, `words` groups to a line, the last group and the last line padded with spaces to
 /// their length (`separate` and `format_addr`, src/gui/common.py:195-210). Nothing for no address.
+/// A line of a page of the wallet is one such string, and the page breaks it where it carries
+/// its line breaks ([`page_rows`]): what the device says of the screen is the label the legacy's
+/// simulator lists.
 pub fn format_addr(addr: &str, letters: usize, words: usize) -> String {
     fn separate(text: &str, letters: usize, separator: &str) -> String {
         let chars: Vec<char> = text.chars().collect();
