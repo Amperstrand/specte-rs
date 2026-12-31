@@ -3120,3 +3120,57 @@ fn drawing_screens_without_a_word_table_never_asks_the_wallet_for_the_phrase() {
         "in all: the two draws of the export, and nothing else"
     );
 }
+
+/// The keyboard of the passphrase screen types into the text the wallet is asked for: a key
+/// of it goes into the passphrase, a digit as the device sends one, and Done gives the wallet
+/// what was typed, as the `text` row does (`specte_model::keyboard`; SPECTER-KEYBOARD-05).
+#[test]
+fn done_after_the_keys_of_the_keyboard_gives_the_wallet_what_was_typed() {
+    let log = Log::default();
+    let same = wallet(&log, Ok(true), one_input(), true);
+    same.another_key.set(false);
+    let (mut model, log) = model_at("input.passphrase", same);
+    for key in ["q", "\u{F077}", "w"] {
+        model
+            .act(&Action::Key(key.into()))
+            .expect("a key of the keyboard");
+        assert_eq!(model.state, "input.passphrase");
+    }
+    model
+        .act(&Action::Digits("9".into()))
+        .expect("a digit of the keyboard");
+    assert_eq!(model.str_var("passphrase"), "qW9");
+    model
+        .act(&Action::Key("\u{F053}".into()))
+        .expect("the backspace");
+    assert_eq!(model.str_var("passphrase"), "qW");
+    model
+        .act(&Action::Key("\u{F00C} Done".into()))
+        .expect("Done");
+    assert_eq!(model.state, "menu.main");
+    assert_eq!(log.so_far(), ["passphrase qW".to_string()]);
+}
+
+/// The Back key of the keyboard lets the text go of with the screen and nothing is asked of
+/// the wallet, as the legacy's Back does (`InputScreen.cb`, src/gui/screens/input.py:186-187).
+#[test]
+fn the_back_key_of_the_keyboard_lets_the_passphrase_go() {
+    let log = Log::default();
+    let (mut model, log) = model_at(
+        "input.passphrase",
+        wallet(&log, Ok(true), one_input(), true),
+    );
+    model
+        .act(&Action::Key("a".into()))
+        .expect("a key of the keyboard");
+    model
+        .act(&Action::Key("\u{F053} Back".into()))
+        .expect("the Back key leaves");
+    assert_eq!(model.state, "menu.main");
+    assert_eq!(
+        model.str_var("passphrase"),
+        "",
+        "the text went with the screen"
+    );
+    assert!(log.so_far().is_empty(), "nothing was asked of the wallet");
+}

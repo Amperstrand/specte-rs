@@ -13,6 +13,8 @@ mod host_settings;
 #[cfg(test)]
 mod input_screens;
 #[cfg(test)]
+mod keyboard;
+#[cfg(test)]
 mod keypad_order;
 #[cfg(test)]
 mod literal_rows;

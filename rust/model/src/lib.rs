@@ -64,6 +64,7 @@ mod host;
 mod host_answer;
 mod hostlines;
 pub mod input;
+pub mod keyboard;
 mod kept;
 mod keypad;
 pub mod keystore;
@@ -241,6 +242,10 @@ pub struct Model {
     /// src/gui/screens/input.py:109-135), which the passphrase screen has none of (`get_input`,
     /// src/gui/async_gui.py:85-97)
     typed_on: BTreeSet<String>,
+    /// where the keyboard of a text screen stands: its page and the case of its letters
+    /// (`keyboard::Editor`). The text typed is the variable of the screen; the editor holds no
+    /// copy of it
+    keyboard: keyboard::Editor,
     /// True while the device is closed to its host: from its start until the PIN is set
     /// or entered, from "Lock device" until the PIN is entered again, and for as long as
     /// the way to the export of the key asks for it. The legacy enables its hosts from its
@@ -499,6 +504,10 @@ impl Model {
     /// screen is secret by design ("shuffled digits: the order is secret by design, only the
     /// keys are known", :496-498). Nothing where the screen has no keypad.
     pub(crate) fn keypad_keys(&self, state: &str) -> Vec<String> {
+        // the keyboard of a text screen says its keys as it stands, row by row (`keyboard`)
+        if let Some(keys) = self.keyboard_keys(state) {
+            return keys;
+        }
         let keys: Vec<String> = self
             .theme_keys(state)
             .into_iter()
@@ -1919,6 +1928,41 @@ fn widgets_of(
             }
             ("btnm", _) => {
                 trace_entry(trace, wi, "btnm", role_of(w), true, false);
+                // the keyboard of a text screen (`keyboard`): the rows of the map as it stands,
+                // each row filling the width of the box with keys of one width and the height cut
+                // into as many rows as the map has, as lv.btnm lays a map out; the last key of a
+                // row takes what the division left. These are the keys the device's hit test
+                // reads: the geometry of a key is the same for the panel and for a finger
+                if let Some(map) = model.keyboard_map(&snap.state) {
+                    let (size, _, _) = style_of("body");
+                    let color = s(colors, "button_map_background");
+                    let glyphs = &layout["symbol_glyphs"];
+                    let row_h = h / map.len() as i64;
+                    for (r, row) in map.iter().enumerate() {
+                        let kw = ww / row.len() as i64;
+                        for (c, key) in row.iter().enumerate() {
+                            let kx = x + (c as i64) * kw;
+                            let kwd = if c + 1 == row.len() { x + ww - kx } else { kw };
+                            // a key the theme has a glyph for (the backspace) draws the glyph
+                            let text = glyphs
+                                .get(*key)
+                                .and_then(|g| g.as_str())
+                                .map(str::to_string)
+                                .unwrap_or_else(|| model.keyboard.label(key));
+                            out.keys.push(KeyVm {
+                                x: kx,
+                                y: y + (r as i64) * row_h,
+                                w: kwd,
+                                h: row_h,
+                                key: (*key).to_string(),
+                                text,
+                                size,
+                                color: color.clone(),
+                                text_color: text_button.clone(),
+                            });
+                        }
+                    }
+                }
                 // button map: the keys and the column count of this template's keypad (theme layout),
                 // the map box split evenly like lv.btnm does: `cols` keys of one width per row
                 if let Some(kb) = layout["keypads"].get(tpl.as_str()) {
@@ -2193,11 +2237,15 @@ fn widgets_of(
     out.buttons.retain(|b| !b.text.is_empty());
     // state buttons without a template box: stacked from the bottom. A button of the state took
     // a box when a box stood for its rank, filled or not: the boxes left with a text are not
-    // that count
+    // that count. A button the keyboard of the screen has among its keys is that key, not a
+    // button of its own: Back and Done are keys of the keyboard of a text screen
+    // (`InputScreen.CHARSET`, src/gui/screens/input.py:59-61), and a box stacked over the
+    // keyboard would take every tap meant for its last rows
     let placed = places.len().min(snap.buttons.len());
+    let keyboard = model.keyboard_keys(&snap.state).unwrap_or_default();
     for (i, b) in snap.buttons.iter().skip(placed).enumerate() {
         let text = plain(&b.text);
-        if !text.is_empty() {
+        if !text.is_empty() && !keyboard.iter().any(|key| key == &b.text) {
             out.buttons.push(BtnVm {
                 x: pad,
                 y: 700 - (i as i64) * 85,
