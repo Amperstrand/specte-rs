@@ -20,6 +20,12 @@ python3 tools/differential/test_robot_regress.py -v
   Under `seedsigner` a row is mapped only for a mode that profile's table names **and** the spec
   model holds; this tree's `spec/flows` has no SeedSigner state (the frontend lands with
   specte-rs#642–#649), so every row is refused under it today, by name.
+  `touch.py --profile seedsigner` (the both-frontend touch tier, README "The profiles of the touch
+  tier") does not change this: its modes are the SeedSigner UI's screens reached from Home by taps
+  (`home`, `seed.load`, `seed.mnemonic.entry`, …), none of which is a state of `spec/flows`, so its
+  rows are refused here by the same rule — `not expressible: mode … is not a screen of the seedsigner
+  profile in this tree's spec model` — until the frontend's states are in the spec model and listed
+  in the profile's table. Its table stays empty on purpose: a mapping that does not apply is not made.
 * `--all` — `INDEX.md` lists every refused row instead of one line per reason.
 * `--minimized` — the caller's attestation that rows without a shrinker's proof were minimized.
   It is written into every header as *ATTESTED by the caller, not by a shrinker*. Nothing else is

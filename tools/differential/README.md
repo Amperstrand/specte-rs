@@ -168,6 +168,47 @@ one that should: the address of the `Default` wallet (it is `wpkh`) at the index
 names, on its branch 0. `showaddr` needs no address: its path says whether a wallet of the
 device owns it. The three agree on the vectors of the test mnemonic (`test_orchestrator.py`).
 
+## The profiles of the touch tier (`touch.py --profile`)
+
+`--profile specter-diy|seedsigner` names the frontend a case is for (the default, `specter-diy`, is
+what ran before: the same boots, the same sequences, the same ids; every case and row now says
+`profile`). The executor's case field is `boot.frontend`, with the same two names.
+
+- **Specter-DIY**: the model's screens, a boot per state (`touch.py MODES`), the legacy's twin —
+  `check --legacy-touch` applies (next section).
+- **SeedSigner** (specte-rs#642–#649): **port-only.** No legacy oracle exists for that frontend, so
+  `check --legacy-touch --profile seedsigner` is refused with one sentence, and without the flag every
+  unbroken case is `oracle-gap` — NOT_RUN, never parity. The UI boots to its Home screen and nothing
+  else (`Ui::new`), so a mode of that profile is a screen **reached from Home by a `way` of real taps**
+  (`touch.py PROFILES["seedsigner"]["modes"]`, read from `rust/board/seedsigner/src/{view,layout,ui}`:
+  `home`, `power.options`, `seed.load`, `seed.mnemonic.entry`, `seed.mnemonic.entry.24`, `tools`,
+  `settings`): `probe` runs the way, reads the answer's `geometry_end`, and **stops the run** if the
+  screen reached is not the class the mode expects; every generated case begins with its way, and
+  nothing is injected — the device resolves each name to the button's place (`reading_of`). Raw points
+  range over the UI's 240 by 240 (`theme.rs`). The invariants whose premise is a PIN or a digit screen
+  of the Specter spec (`pin-unmasked`, `digit-routed-as-key`, `digit-length-jump`) are **not judged**
+  there and every `check` output and row says which and why (`not_judged`); `delete-grows` is judged with
+  the UI's own delete names (`DEL`, `DEL→`). `robot_regress.py` maps none of it: its `seedsigner` table
+  stays empty (a mode must be a screen of the spec model).
+
+    # the second build of the executor: the feature, into a second target dir (cargo overwrites a build's example binary)
+    (cd rust/board && CARGO_TARGET_DIR=../../build/cargo-target-ss cargo build --locked --offline --target x86_64-unknown-linux-gnu \
+        -p specte-device --example touch_seq --features specte-device/seedsigner)
+    SS=build/cargo-target-ss/x86_64-unknown-linux-gnu/debug/examples/touch_seq
+    echo '{"id":0,"cmd":"hello"}' | $SS            # "frontends": ["specter-diy", "seedsigner"], "display": {...}
+    .venv/bin/python tools/differential/touch.py probe   --driver $SS --profile seedsigner --mode seed.mnemonic.entry
+    .venv/bin/python tools/differential/touch.py generate --driver $SS --profile seedsigner --seed 2026-12-31 --cases 60 \
+        --modes home,power.options,seed.load,seed.mnemonic.entry,seed.mnemonic.entry.24,tools,settings --out build/frontends-ss-cases.jsonl
+    .venv/bin/python tools/differential/touch.py check   --driver $SS --profile seedsigner --cases-file build/frontends-ss-cases.jsonl --out build/frontends-ss-rows.jsonl
+    .venv/bin/python tools/differential/touch.py check   --driver $SS --profile seedsigner --cases-file build/frontends-ss-cases.jsonl --legacy-touch   # refused
+    .venv/bin/python tools/differential/touch.py machine  --driver $SS --profile seedsigner --mode seed.mnemonic.entry --max-examples 40 --steps 10 --seed 1
+    tools/differential/jobs/frontends.sh       # the HP job: both builds, hello, the example's tests, the control, the tier, the refusals; one receipt
+
+The trace's boot entry says the frontend (`trace[0].frontend`) for both arms; the SeedSigner arm's
+`state` there is null (`boot.state` is not read for it), and its answer carries `geometry_end`. A build
+without the feature answers `driver-gap: frontend "seedsigner": …` for a case that names it — never a
+panic — and `touch.py` refuses such a build for the profile before the first case (`hello.frontends`).
+
 ## The legacy touch oracle (`touch.py check --legacy-touch`)
 
 The touch tier's other kind is a sequence, not a function: a finger goes down on a key, the
