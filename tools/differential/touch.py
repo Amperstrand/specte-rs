@@ -146,8 +146,13 @@ def sequence_of(rng: random.Random, mode: str, geometry: dict, length: int = Non
     buttons = sorted({r[4] for r in geometry.get("buttons", []) if r[4]})
     gaps = _gaps(geometry)
     events = []
+    # the panel is found empty, and the screen is looked at: a press counts only SETTLE_NS (400 ms)
+    # after the first reading, read through the device's clock — so most sequences wait, and one
+    # in five presses at once, which the device must refuse (a stale press, #535)
     if rng.random() < 0.85:
         events.append({"t": "poll"})
+    if rng.random() < 0.8:
+        events.append({"t": "clock", "ns": rng.choice([400_000_000, 450_000_000, 1_500_000_000])})
     for _ in range(length or rng.choice([1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24])):
         roll = rng.random()
         if roll < 0.34 and keys:
@@ -175,6 +180,7 @@ def sequence_of(rng: random.Random, mode: str, geometry: dict, length: int = Non
 def _tap(rng: random.Random, down: dict, mode: str) -> list:
     """A press and what follows it: a lift at once, a move first, a hold across the clock, or
     the finger left down — a stale press for the next event."""
+    down = {"t": "down", **down}
     roll = rng.random()
     if roll < 0.6:
         return [down, {"t": "up"}]
@@ -393,41 +399,45 @@ def machine(driver_path: Path, mode: str, max_examples: int = 100, seed: int = 1
     boot = {**MODES[mode], "wallet": "vector", "clock_ns": 0}
 
     class Keyboard(RuleBasedStateMachine):
+        """The rules append to `self.events` themselves: a rule's `target=self.x` is for several
+        bundled variables and asks for the class body's `self` sentinel, which a class defined
+        inside a function does not get (NameError, hypothesis 6.130.5)."""
+
         def __init__(self):
             super().__init__()
             self.events = []
 
-        @rule(target=self.events, key=st.sampled_from(keys) if keys else st.nothing(), at=st.sampled_from(AT))
+        @rule(key=st.sampled_from(keys) if keys else st.nothing(), at=st.sampled_from(AT))
         def press_key(self, key, at):
-            return {"t": "down", "key": key, "at": at}
+            self.events.append({"t": "down", "key": key, "at": at})
 
-        @rule(target=self.events, button=st.sampled_from(buttons) if buttons else st.nothing(), at=st.sampled_from(AT))
+        @rule(button=st.sampled_from(buttons) if buttons else st.nothing(), at=st.sampled_from(AT))
         def press_button(self, button, at):
-            return {"t": "down", "button": button, "at": at}
+            self.events.append({"t": "down", "button": button, "at": at})
 
-        @rule(target=self.events, x=st.integers(-10, 1000), y=st.integers(-10, 1000))
+        @rule(x=st.integers(-10, 1000), y=st.integers(-10, 1000))
         def press_point(self, x, y):
-            return {"t": "down", "x": x, "y": y}
+            self.events.append({"t": "down", "x": x, "y": y})
 
-        @rule(target=self.events)
+        @rule()
         def lift(self):
-            return {"t": "up"}
+            self.events.append({"t": "up"})
 
-        @rule(target=self.events)
+        @rule()
         def poll(self):
-            return {"t": "poll"}
+            self.events.append({"t": "poll"})
 
-        @rule(target=self.events, ns=st.sampled_from(CLOCKS))
+        @rule(ns=st.sampled_from(CLOCKS))
         def clock(self, ns):
-            return {"t": "clock", "ns": ns}
+            self.events.append({"t": "clock", "ns": ns})
 
-        @rule(target=self.events, line=st.sampled_from(HOSTS))
+        @rule(line=st.sampled_from(HOSTS))
         def host(self, line):
-            return {"t": "host", "line": line}
+            self.events.append({"t": "host", "line": line})
 
-        @rule(target=self.events)
+        @rule()
         def reset(self):
-            return {"t": "reset"}
+            self.events.append({"t": "reset"})
 
         @invariant()
         def the_port_keeps_its_properties(self):
