@@ -1,0 +1,4 @@
+QUEUE-BEGIN 2026-12-31T19:08:46Z stage=/scratch/761/stage/robot/src smp=6 tiers=6144,5120,4096 wait-max=1800s
+QUEUE: robot-3 launched 2026-12-31T19:08:49Z with 6 vCPU / 6144 MB (asked a tier of 6144,5120,4096)
+QUEUE: robot-3 ended: JOB-END: robot-3 pipestatus=0 2026-12-31T19:09:12Z | EGRESS-LOG /scratch/761/logs/robot-3.egress.log: 0 decisions
+QUEUE-END 2026-12-31T19:09:19Z
