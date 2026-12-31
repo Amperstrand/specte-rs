@@ -32,7 +32,7 @@ impl Clock for Still {
 
 fn session() -> Session {
     Session::with_seedsigner(specte_seedsigner::Ui::new(
-        Box::new(RealCrypto::new(Network::Regtest)),
+        Box::new(RealCrypto::new(Network::Main)),
         Box::new(Still),
         "mainnet",
         theme::WIDTH,
@@ -203,7 +203,7 @@ fn the_specter_frontend_refuses_the_keys_of_the_frontend_it_is_not() {
         "boot",
         BTreeMap::new(),
         Box::new(Still),
-        Box::new(RealCrypto::new(Network::Regtest)),
+        Box::new(RealCrypto::new(Network::Main)),
     ));
     for story in stories() {
         for key in story["keys"].as_array().unwrap().iter().take(3) {
