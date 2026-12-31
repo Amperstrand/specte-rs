@@ -1,0 +1,269 @@
+ci-jobvm: egress allowlist for this factory run: /scratch/761/allow.run.list — 10 entries (the default: 10); added: 
+ci-jobvm: local mode, the specte-diff-fuzz image (built 2026-12-31T11:25:32Z), 6 vCPU / 6144 MB; 3811 entries of /scratch/761/stage/plants/src copied in — nothing comes back; layer on disk: /scratch/761/store/run/shell-20261231T164329Z-147293
+ci-jobvm: egress: the job's boundary (/usr/local/lib/ci-jobvm/ci-jobvm-allow.list.run); the VM ends after 3600 s at most
+CI_JOBVM: boot complete at guest uptime 6.79 s, 13.8, Linux 6.12.118+deb13-cloud-amd64 x86_64
+CI_JOBVM: checkout: 3811 entries unpacked in /home/runner/work, runner's
+         Stopping [0;1;39mserial-getty@ttyS0.service[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mserial-getty@ttyS0.service[0m.
+CI_JOBVM: command starts — as runner, in /home/runner/work, through the egress proxy
+PLANTS: guest ci-jobvm 2026-12-31T16:43:42Z build start
+PLANTS: control built in 26 s sha256=da26ab997e053ef5c3edb835f539a97cb7172fb94092d33a7220082928056bd0
+PLANTS-RECEIPT-BEGIN
+{
+ "cases_per_tier": 80,
+ "control_binary_sha256_16": "da26ab997e053ef5",
+ "control_cases": 116,
+ "control_invariants": {},
+ "control_silent": true,
+ "format": "specte-diff-fuzz-plants/v1",
+ "modes": "pin.enter,numeric.account,derivation.input",
+ "note": "a plant caught by its invariant is killed; one the tier does not catch survived and the tier is blind there; unbuildable and unapplied are not kills",
+ "plants": [
+  {
+   "binary_sha256_16": "636612aed6c58422",
+   "cases": 116,
+   "class": "killed",
+   "expected": [
+    "digit-routed-as-key"
+   ],
+   "fired": {
+    "digit-routed-as-key": 2
+   },
+   "first_taps": [],
+   "plant": "digit-routed-as-key",
+   "rebuilt": true,
+   "seconds": 5.3
+  },
+  {
+   "binary_sha256_16": "a9b7129b2f2f4472",
+   "cases": 116,
+   "class": "survived",
+   "expected": [
+    "tap-without-press"
+   ],
+   "fired": {
+    "delete-grows": 2,
+    "digit-routed-as-key": 3
+   },
+   "first_taps": [
+    {
+     "acks": [],
+     "areas": [
+      {
+       "len": 0,
+       "masked": true,
+       "print": "cbf29ce484222325"
+      }
+     ],
+     "event": {
+      "t": "poll"
+     }
+    },
+    {
+     "acks": [],
+     "areas": [
+      {
+       "len": 0,
+       "masked": false,
+       "print": "cbf29ce484222325"
+      }
+     ],
+     "event": {
+      "t": "up"
+     }
+    },
+    {
+     "acks": [
+      {
+       "cmd": "digits",
+       "error": null,
+       "event": "ack",
+       "ok": true,
+       "seq": 5
+      }
+     ],
+     "areas": [
+      {
+       "len": 1,
+       "masked": false,
+       "print": "af63ad4c86019caf"
+      }
+     ],
+     "event": {
+      "t": "poll"
+     }
+    }
+   ],
+   "plant": "stale-release-is-a-tap",
+   "rebuilt": true,
+   "seconds": 5.6
+  },
+  {
+   "binary_sha256_16": "492fe2ca81865719",
+   "cases": 116,
+   "class": "survived",
+   "expected": [
+    "delete-grows"
+   ],
+   "fired": {},
+   "first_taps": [
+    {
+     "acks": [
+      {
+       "cmd": "digits",
+       "error": null,
+       "event": "ack",
+       "ok": true,
+       "seq": 1
+      }
+     ],
+     "areas": [
+      {
+       "len": 1,
+       "masked": true,
+       "print": "566c991b8876541b"
+      }
+     ],
+     "event": {
+      "t": "up"
+     }
+    },
+    {
+     "acks": [
+      {
+       "cmd": "digits",
+       "error": null,
+       "event": "ack",
+       "ok": true,
+       "seq": 1
+      }
+     ],
+     "areas": [
+      {
+       "len": 1,
+       "masked": false,
+       "print": "af63ab4c86019949"
+      }
+     ],
+     "event": {
+      "t": "poll"
+     }
+    },
+    {
+     "acks": [
+      {
+       "cmd": "key",
+       "error": null,
+       "event": "ack",
+       "ok": true,
+       "seq": 1
+      }
+     ],
+     "areas": [
+      {
+       "len": 0,
+       "masked": false,
+       "print": "cbf29ce484222325"
+      }
+     ],
+     "event": {
+      "t": "up"
+     }
+    }
+   ],
+   "plant": "delete-adds",
+   "rebuilt": true,
+   "seconds": 7.2
+  },
+  {
+   "binary_sha256_16": "c59bc5094b10fe49",
+   "cases": 116,
+   "class": "survived",
+   "expected": [
+    "masked-area-leaks-content"
+   ],
+   "fired": {},
+   "first_taps": [
+    {
+     "acks": [
+      {
+       "cmd": "digits",
+       "error": null,
+       "event": "ack",
+       "ok": true,
+       "seq": 1
+      }
+     ],
+     "areas": [
+      {
+       "len": 1,
+       "masked": true,
+       "print": "af63ad4c86019caf"
+      }
+     ],
+     "event": {
+      "t": "up"
+     }
+    },
+    {
+     "acks": [
+      {
+       "cmd": "digits",
+       "error": null,
+       "event": "ack",
+       "ok": true,
+       "seq": 1
+      }
+     ],
+     "areas": [
+      {
+       "len": 1,
+       "masked": false,
+       "print": "af63ab4c86019949"
+      }
+     ],
+     "event": {
+      "t": "poll"
+     }
+    },
+    {
+     "acks": [
+      {
+       "cmd": "key",
+       "error": null,
+       "event": "ack",
+       "ok": true,
+       "seq": 1
+      }
+     ],
+     "areas": [
+      {
+       "len": 0,
+       "masked": false,
+       "print": "cbf29ce484222325"
+      }
+     ],
+     "event": {
+      "t": "up"
+     }
+    }
+   ],
+   "plant": "pin-drawn-unmasked",
+   "rebuilt": true,
+   "seconds": 7.2
+  },
+  {
+   "class": "unbuildable",
+   "error": "error: could not compile `specte-model` (lib) due to 1 previous error",
+   "plant": "reset-keeps-entry",
+   "seconds": 1.9
+  }
+ ]
+}
+PLANTS-RECEIPT-END
+
+CI_JOBVM_SHELL: exit 0
+ci-jobvm: VM gone; layer deleted (wall 69 s)
+JOB-END: plants-1b pipestatus=0 2026-12-31T16:44:39Z
+EGRESS-LOG /scratch/761/logs/plants-1b.egress.log: 0 decisions
+ci-jobvm-egress: listening on 127.0.0.1:44317 with 10 allowlist entries

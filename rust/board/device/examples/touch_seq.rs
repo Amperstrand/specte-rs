@@ -4,7 +4,8 @@
 //! A case is a sequence of real pointer readings, each given to [`Session::touch`] — the seam
 //! the board's loop and the framebuffer window feed ([`pointer`], `examples/window.rs`) — against
 //! a device booted fresh for the case, with what the device says of its screen after every
-//! event. Nothing is injected as an action or as text: a key is reached by its place on the
+//! event, and the panel read empty right after that, as the board's loop reads it after it
+//! answers the console (`observe`). Nothing is injected as an action or as text: a key is reached by its place on the
 //! screen, through the same `touch` a finger gets. A `console` event (a line the host or the
 //! console sends) is marked as such in the trace, so a comparison never counts a case that used
 //! one as touchscreen parity.
@@ -226,6 +227,15 @@ fn said_of(out: &[String]) -> Vec<J> {
 /// that polled after every event never tapped once). While the finger is down the step carries
 /// the screen event of the last query, and `screen_queried` says which it is. What the screen
 /// holds is read directly (`Session::screen`), after every event, with nothing re-told.
+///
+/// After the query the panel is read once more, empty: the loop of the board reads it right
+/// after it answers the console, and `shown` arms the device's stale-press rule (`finger_unread`,
+/// `Session::touch`, #515) until a reading finds no finger. Without that reading the executor's
+/// own query refused every first press of the tier — a poll, a press and its lift never tapped
+/// (measured 2026-12-31: diag2-1, the control, ten digits of the PIN pad and not one entered;
+/// plants-1b: the directed delete case never reached the delete key and the masked pad never
+/// held two different digits, so two plants survived a tier that had not exercised them). The
+/// reading is the board's, not a tap: with no finger down it makes no event and says nothing.
 fn observe(device: &mut Device, step: usize, event: J, pointer_event: Option<specte_device::pointer::PointerEvent>, finger_down: bool, last_screen: &mut J) -> J {
     let mut said = Vec::new();
     let queried = !finger_down;
@@ -234,6 +244,7 @@ fn observe(device: &mut Device, step: usize, event: J, pointer_event: Option<spe
         if let Some(found) = said.iter().filter_map(|line| serde_json::from_str::<J>(line).ok()).find(|e| e["event"] == "screen") {
             *last_screen = found;
         }
+        let _ = device.session.touch(&mut device.pointer, &mut device.slide, None, &mut device.out);
     }
     let entry = json!({
         "step": step,
@@ -274,6 +285,10 @@ fn run_case(case: &J) -> J {
                     Err(why) => return json!({ "unreachable": why, "at_step": step }),
                 };
                 last_screen = J::Null;
+                // the new device's pointer is up: a finger left down before the reset is not
+                // carried over, or the reset's own step would not be queried and the screen
+                // would not be read empty after it (that was the one path a tap landed by)
+                finger_down = false;
                 None
             }
             "clock" => {
