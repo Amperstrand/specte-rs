@@ -234,6 +234,14 @@ fn observe(device: &mut Device, step: usize, event: J, pointer_event: Option<spe
         if let Some(found) = said.iter().filter_map(|line| serde_json::from_str::<J>(line).ok()).find(|e| e["event"] == "screen") {
             *last_screen = found;
         }
+        // The board's loop reads the panel right after a screen is drawn, and a press counts
+        // on a screen only once a reading found the panel empty (session/panel.rs `shown`,
+        // session/touch.rs `Phase::Down`). The query above IS a screen shown to the device, so
+        // without that reading every press after an observation was stale: measured 2026-12-31
+        // (HP job toracle-7), 3 taps in 261 lifts where the legacy oracle made 134 in 193, and
+        // 58 of 74 "divergences" were digits the port never typed. One empty reading here is
+        // the board's own next loop iteration; no finger is down (`queried`), so it is no lift.
+        let _ = device.session.touch(&mut device.pointer, &mut device.slide, None, &mut device.out);
     }
     let entry = json!({
         "step": step,
@@ -274,6 +282,10 @@ fn run_case(case: &J) -> J {
                     Err(why) => return json!({ "unreachable": why, "at_step": step }),
                 };
                 last_screen = J::Null;
+                // the device booted again: its pointer is new and holds no finger, whatever the
+                // one before held (a finger kept down over a reset left the screen unqueried
+                // and `screen: null` - measured 2026-12-31, HP job toracle-7)
+                finger_down = false;
                 None
             }
             "clock" => {

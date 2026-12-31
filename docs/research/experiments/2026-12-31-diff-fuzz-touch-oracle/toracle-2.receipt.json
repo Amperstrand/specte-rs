@@ -1,0 +1,174 @@
+{
+ "console_bytes": 30455,
+ "console_sha256": "6cd6add8e7de6ecd6dba4712e48911a7d7a83d2a2ad9aa65365fef2990904272",
+ "diagnosis": {
+  "boot_stderr_tail": [
+   "Running TCP-UART on 127.0.0.1 port 8787 - connect with telnet",
+   "Running TCP-USB_VCP on 127.0.0.1 port 8789 - connect with telnet",
+   "Connect to 127.0.0.1:8789 to do USB communication"
+  ],
+  "show_answered": "ok",
+  "simulator_log_tail": [
+   "Running TCP-UART on 127.0.0.1 port 8787 - connect with telnet",
+   "Running TCP-USB_VCP on 127.0.0.1 port 8789 - connect with telnet",
+   "Connect to 127.0.0.1:8789 to do USB communication",
+   "QUIT!"
+  ],
+  "touch_boot_alone_rc": "137"
+ },
+ "egress": {
+  "logs": [
+   [
+    "/scratch/761/logs/toracle-2.egress.log",
+    "0"
+   ]
+  ],
+  "note": "the tool's default allowlist; the decisions of the run are the evidence of what was used"
+ },
+ "elapsed_s": 84,
+ "format": "specte-diff-fuzz-receipt/v1",
+ "guest": {
+  "host": "ci-jobvm",
+  "nproc": 6,
+  "user": "runner"
+ },
+ "job": "toracle-diag",
+ "job_end": [
+  "toracle-2",
+  "0",
+  "2026-12-31T16:43:20Z"
+ ],
+ "lane": "SPECTER-DIFF-FUZZ",
+ "not_run": [],
+ "ops_issue": 761,
+ "oracle": {
+  "identity": {
+   "binary_says": "micropython 1 12 3.4.0",
+   "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz, hook hooks/specte-diff-fuzz.sh",
+   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+   "gcc": "14.2.0",
+   "git_info_sha256": "e7eeea2c4092dabcce48db2846555dc148abf979de770db9a4a20e856d6129b5",
+   "machine": "x86_64",
+   "micropython_unix_sha256": "1b6b06e00628a76f433854adba481eafc4d4809b10bdaa352f8e5ac12409721e",
+   "mpy_cross_sha256": "21849c0e26f4fed3ffa600737f19806bb565e8d516965c28af151d4dc120992e",
+   "reached_by": "fetch by SHA: the pin is on no branch head of the repository (a pull request keeps it)",
+   "repo": "cryptoadvance/specter-diy",
+   "submodules": {
+    "bootloader": {
+     "as_recorded": false,
+     "sha": "97192322c32f3fc54a93c2049b800e9c21f27c0"
+    },
+    "bootloader/lib/fatfs": {
+     "as_recorded": true,
+     "sha": "8ea398023265f9fdec98b3a3f7c670681b1484cf"
+    },
+    "bootloader/lib/secp256k1": {
+     "as_recorded": true,
+     "sha": "5e1c885efb0f400d024efc259eddd6a5ee9cba7b"
+    },
+    "f469-disco": {
+     "as_recorded": true,
+     "sha": "ada1de273a08701a7c504d6b348677246c48f957"
+    },
+    "f469-disco/libs/common/embit": {
+     "as_recorded": true,
+     "sha": "eb6104fd85d3becabba628756cd5e1b75619f3a1"
+    },
+    "f469-disco/libs/common/embit/secp256k1/secp256k1-zkp": {
+     "as_recorded": true,
+     "sha": "d9560e0af78d9059bba0c4845a310387abfa4e5e"
+    },
+    "f469-disco/micropython": {
+     "as_recorded": true,
+     "sha": "728f633529477617f8d51a4755e11b18b34b8159"
+    },
+    "f469-disco/usermods/secp256k1": {
+     "as_recorded": true,
+     "sha": "1e74fc3c617222396d9a49dd53f6c4bb28a9c117"
+    },
+    "f469-disco/usermods/secp256k1/secp256k1": {
+     "as_recorded": true,
+     "sha": "d9560e0af78d9059bba0c4845a310387abfa4e5e"
+    },
+    "f469-disco/usermods/udisplay_f469/lvgl": {
+     "as_recorded": true,
+     "sha": "dd100e5e07c8ae18c6e885d97d9c5938049fff44"
+    }
+   }
+  }
+ },
+ "port": {
+  "driver_sha256": "da26ab997e053ef5c3edb835f539a97cb7172fb94092d33a7220082928056bd0",
+  "head": ""
+ },
+ "specte_rs_issue": 442,
+ "tests": {
+  "ran": "Ran 37 tests in 9.058s",
+  "test_touch_oracle": "1"
+ },
+ "tool": {
+  "test_touch_oracle.py": "e8d3d3411ba82ee41b4d4461f39739009328a42864cd54100b1d4ff4778f4254",
+  "touch.py": "f5a6bbfc74176fbb26011f37146065fae8704a5cde0a9f1a724d97772c3fc517",
+  "touch_boot.py": "a58cd2a21cefaa4236d79307f4c92831d7842775510be46aa92b1bbbd7212552",
+  "touch_oracle.py": "51afbab1c4bc839ccd48c55a3610df49daaf8c3984490918410772e9a74447d4"
+ },
+ "touch": {
+  "by_verdict": {
+   "value-mismatch": 3
+  },
+  "check_rc": "0",
+  "rows": [
+   {
+    "compared_steps": 0,
+    "divergence": {
+     "legacy": [
+      "NumericScreen",
+      false
+     ],
+     "path": "trace.0.said.0",
+     "port": {
+      "absent": true
+     },
+     "step": 0
+    },
+    "id": "diag-numeric",
+    "legacy_unreachable": null,
+    "verdict": "value-mismatch"
+   },
+   {
+    "compared_steps": 0,
+    "divergence": {
+     "legacy": [
+      "InputScreen",
+      false
+     ],
+     "path": "trace.0.said.0",
+     "port": {
+      "absent": true
+     },
+     "step": 0
+    },
+    "id": "diag-input",
+    "legacy_unreachable": null,
+    "verdict": "value-mismatch"
+   },
+   {
+    "compared_steps": 0,
+    "divergence": {
+     "legacy": [
+      "RecoverMnemonicScreen",
+      false
+     ],
+     "path": "trace.0.said.0",
+     "port": {
+      "absent": true
+     },
+     "step": 0
+    },
+    "id": "diag-recover",
+    "legacy_unreachable": null,
+    "verdict": "value-mismatch"
+   }
+  ]
+ }
+}

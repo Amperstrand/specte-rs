@@ -1,0 +1,1174 @@
+{
+ "console_bytes": 220412,
+ "console_sha256": "86a2e566291c1747d49d584cbae9e415e26f2c0980f897b7d4ae8f665b29e77f",
+ "egress": {
+  "logs": [
+   [
+    "/scratch/761/logs/toracle-7.egress.log",
+    "0"
+   ]
+  ],
+  "note": "the tool's default allowlist; the decisions of the run are the evidence of what was used"
+ },
+ "elapsed_s": 502,
+ "findings_tgz_sha256": "011199f34bc1784aeff4b6adb4026ffaa197b0f3538a84d122a08ee5e746c871",
+ "format": "specte-diff-fuzz-receipt/v1",
+ "guest": {
+  "host": "ci-jobvm",
+  "nproc": 6,
+  "user": "runner"
+ },
+ "job": "toracle (the console's name)",
+ "job_end": [
+  "toracle-7",
+  "0",
+  "2026-12-31T18:16:09Z"
+ ],
+ "lane": "SPECTER-DIFF-FUZZ",
+ "ops_issue": 761,
+ "oracle": {
+  "binary_vs_identity": "MATCH",
+  "identity": {
+   "binary_says": "micropython 1 12 3.4.0",
+   "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz, hook hooks/specte-diff-fuzz.sh",
+   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+   "gcc": "14.2.0",
+   "git_info_sha256": "e7eeea2c4092dabcce48db2846555dc148abf979de770db9a4a20e856d6129b5",
+   "machine": "x86_64",
+   "micropython_unix_sha256": "1b6b06e00628a76f433854adba481eafc4d4809b10bdaa352f8e5ac12409721e",
+   "mpy_cross_sha256": "21849c0e26f4fed3ffa600737f19806bb565e8d516965c28af151d4dc120992e",
+   "reached_by": "fetch by SHA: the pin is on no branch head of the repository (a pull request keeps it)",
+   "repo": "cryptoadvance/specter-diy",
+   "submodules": {
+    "bootloader": {
+     "as_recorded": false,
+     "sha": "97192322c32f3fc54a93c2049b800e9c21f27c0"
+    },
+    "bootloader/lib/fatfs": {
+     "as_recorded": true,
+     "sha": "8ea398023265f9fdec98b3a3f7c670681b1484cf"
+    },
+    "bootloader/lib/secp256k1": {
+     "as_recorded": true,
+     "sha": "5e1c885efb0f400d024efc259eddd6a5ee9cba7b"
+    },
+    "f469-disco": {
+     "as_recorded": true,
+     "sha": "ada1de273a08701a7c504d6b348677246c48f957"
+    },
+    "f469-disco/libs/common/embit": {
+     "as_recorded": true,
+     "sha": "eb6104fd85d3becabba628756cd5e1b75619f3a1"
+    },
+    "f469-disco/libs/common/embit/secp256k1/secp256k1-zkp": {
+     "as_recorded": true,
+     "sha": "d9560e0af78d9059bba0c4845a310387abfa4e5e"
+    },
+    "f469-disco/micropython": {
+     "as_recorded": true,
+     "sha": "728f633529477617f8d51a4755e11b18b34b8159"
+    },
+    "f469-disco/usermods/secp256k1": {
+     "as_recorded": true,
+     "sha": "1e74fc3c617222396d9a49dd53f6c4bb28a9c117"
+    },
+    "f469-disco/usermods/secp256k1/secp256k1": {
+     "as_recorded": true,
+     "sha": "d9560e0af78d9059bba0c4845a310387abfa4e5e"
+    },
+    "f469-disco/usermods/udisplay_f469/lvgl": {
+     "as_recorded": true,
+     "sha": "dd100e5e07c8ae18c6e885d97d9c5938049fff44"
+    }
+   }
+  }
+ },
+ "port": {
+  "driver_sha256": "da26ab997e053ef5c3edb835f539a97cb7172fb94092d33a7220082928056bd0",
+  "head": ""
+ },
+ "specte_rs_issue": 442,
+ "tool": {
+  "known_divergences.json": "01243031a9fec7d660e119f2fbee176a5b089092d485b06ac8755ed512709eca",
+  "test_touch_oracle.py": "2f898f77384679da71c8706afa3069742dd8f901efd3bc73efa26c522fb4a3c9",
+  "touch.py": "ed53d146edc30f85ed17e81115ca0030315d8c53ed3261e33d27a4249a5ed840",
+  "touch_boot.py": "65c9958fa169151949acffa5663ddd888a480612c596e5d77b0aeee78b2baea3",
+  "touch_oracle.py": "d4456e6f040fb0919b689ba767e295fd216f77ba12d304f51bdeb08491a07442"
+ },
+ "touch": {
+  "by_verdict": {
+   "oracle-gap": 25,
+   "parity": 5,
+   "value-mismatch": 74
+  },
+  "cases": 104,
+  "check_rc": "0",
+  "classes": [
+   {
+    "events": 14,
+    "first": "touch-2026-12-31-0010",
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.len",
+    "rows": 15,
+    "slug": "derivation_input_trace_4_widgets_areas_0_len"
+   },
+   {
+    "events": 16,
+    "first": "touch-2026-12-31-0003",
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "rows": 14,
+    "slug": "mnemonic_recover_trace_0_widgets_buttons_Done"
+   },
+   {
+    "events": 11,
+    "first": "touch-2026-12-31-0021",
+    "mode": "numeric.account",
+    "path": "trace.4.widgets.areas.0.len",
+    "rows": 12,
+    "slug": "numeric_account_trace_4_widgets_areas_0_len"
+   },
+   {
+    "events": 4,
+    "first": "touch-2026-12-31-directed-pin.enter-00",
+    "mode": "pin.enter",
+    "path": "trace.4.widgets.areas.0.len",
+    "rows": 11,
+    "slug": "pin_enter_trace_4_widgets_areas_0_len"
+   },
+   {
+    "events": 4,
+    "first": "touch-2026-12-31-directed-pin.setup.choose-00",
+    "mode": "pin.setup.choose",
+    "path": "trace.4.widgets.areas.0.len",
+    "rows": 11,
+    "slug": "pin_setup_choose_trace_4_widgets_areas_0_len"
+   },
+   {
+    "events": 52,
+    "first": "touch-2026-12-31-0000",
+    "mode": "input.passphrase",
+    "path": "trace.4.event.unresolved",
+    "rows": 6,
+    "slug": "input_passphrase_trace_4_event_unresolved"
+   },
+   {
+    "events": 11,
+    "first": "touch-2026-12-31-0016",
+    "mode": "input.passphrase",
+    "path": "trace.3.event.unresolved",
+    "rows": 4,
+    "slug": "input_passphrase_trace_3_event_unresolved"
+   },
+   {
+    "events": 14,
+    "first": "touch-2026-12-31-0002",
+    "mode": "derivation.input",
+    "path": "trace.6.widgets.areas.0.len",
+    "rows": 2,
+    "slug": "derivation_input_trace_6_widgets_areas_0_len"
+   },
+   {
+    "events": 7,
+    "first": "touch-2026-12-31-0004",
+    "mode": "input.passphrase",
+    "path": "trace.1.event.unresolved",
+    "rows": 2,
+    "slug": "input_passphrase_trace_1_event_unresolved"
+   },
+   {
+    "events": 10,
+    "first": "touch-2026-12-31-0005",
+    "mode": "numeric.account",
+    "path": "trace.5.widgets.areas.0.len",
+    "rows": 2,
+    "slug": "numeric_account_trace_5_widgets_areas_0_len"
+   },
+   {
+    "events": 50,
+    "first": "touch-2026-12-31-0000",
+    "mode": "pin.enter",
+    "path": "trace.6.widgets.areas.0.len",
+    "rows": 2,
+    "slug": "pin_enter_trace_6_widgets_areas_0_len"
+   },
+   {
+    "events": 8,
+    "first": "touch-2026-12-31-0001",
+    "mode": "pin.setup.choose",
+    "path": "trace.3.event.unresolved",
+    "rows": 2,
+    "slug": "pin_setup_choose_trace_3_event_unresolved"
+   },
+   {
+    "events": 18,
+    "first": "touch-2026-12-31-0006",
+    "mode": "derivation.input",
+    "path": "trace.12.screen.screen",
+    "rows": 1,
+    "slug": "derivation_input_trace_12_screen_screen"
+   },
+   {
+    "events": 16,
+    "first": "touch-2026-12-31-0026",
+    "mode": "derivation.input",
+    "path": "trace.12.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "derivation_input_trace_12_widgets_areas_0_len"
+   },
+   {
+    "events": 36,
+    "first": "touch-2026-12-31-0014",
+    "mode": "derivation.input",
+    "path": "trace.16.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "derivation_input_trace_16_widgets_areas_0_len"
+   },
+   {
+    "events": 9,
+    "first": "touch-2026-12-31-0034",
+    "mode": "derivation.input",
+    "path": "trace.5.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "derivation_input_trace_5_widgets_areas_0_len"
+   },
+   {
+    "events": 11,
+    "first": "touch-2026-12-31-0022",
+    "mode": "derivation.input",
+    "path": "trace.7.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "derivation_input_trace_7_widgets_areas_0_len"
+   },
+   {
+    "events": 14,
+    "first": "touch-2026-12-31-0037",
+    "mode": "numeric.account",
+    "path": "trace.11.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "numeric_account_trace_11_widgets_areas_0_len"
+   },
+   {
+    "events": 12,
+    "first": "touch-2026-12-31-0033",
+    "mode": "numeric.account",
+    "path": "trace.6.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "numeric_account_trace_6_widgets_areas_0_len"
+   },
+   {
+    "events": 14,
+    "first": "touch-2026-12-31-0025",
+    "mode": "numeric.account",
+    "path": "trace.7.screen.screen",
+    "rows": 1,
+    "slug": "numeric_account_trace_7_screen_screen"
+   },
+   {
+    "events": 8,
+    "first": "touch-2026-12-31-0001",
+    "mode": "numeric.account",
+    "path": "trace.7.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "numeric_account_trace_7_widgets_areas_0_len"
+   },
+   {
+    "events": 7,
+    "first": "touch-2026-12-31-0004",
+    "mode": "pin.enter",
+    "path": "trace.1.event.unresolved",
+    "rows": 1,
+    "slug": "pin_enter_trace_1_event_unresolved"
+   },
+   {
+    "events": 4,
+    "first": "touch-2026-12-31-0008",
+    "mode": "pin.enter",
+    "path": "trace.2.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "pin_enter_trace_2_widgets_areas_0_len"
+   },
+   {
+    "events": 4,
+    "first": "touch-2026-12-31-directed-pin.enter-11",
+    "mode": "pin.enter",
+    "path": "trace.3.event.unresolved",
+    "rows": 1,
+    "slug": "pin_enter_trace_3_event_unresolved"
+   },
+   {
+    "events": 17,
+    "first": "touch-2026-12-31-0006",
+    "mode": "pin.enter",
+    "path": "trace.8.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "pin_enter_trace_8_widgets_areas_0_len"
+   },
+   {
+    "events": 25,
+    "first": "touch-2026-12-31-0003",
+    "mode": "pin.setup.choose",
+    "path": "trace.6.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "pin_setup_choose_trace_6_widgets_areas_0_len"
+   }
+  ],
+  "divergences": [
+   {
+    "id": "touch-2026-12-31-0000",
+    "legacy": true,
+    "mode": "input.passphrase",
+    "path": "trace.4.event.unresolved",
+    "port": {
+     "absent": true
+    },
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-0001",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.7.widgets.areas.0.len",
+    "port": 0,
+    "step": 7
+   },
+   {
+    "id": "touch-2026-12-31-0002",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.6.widgets.areas.0.len",
+    "port": 0,
+    "step": 6
+   },
+   {
+    "id": "touch-2026-12-31-0003",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0004",
+    "legacy": true,
+    "mode": "input.passphrase",
+    "path": "trace.1.event.unresolved",
+    "port": {
+     "absent": true
+    },
+    "step": 1
+   },
+   {
+    "id": "touch-2026-12-31-0005",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.5.widgets.areas.0.len",
+    "port": 0,
+    "step": 5
+   },
+   {
+    "id": "touch-2026-12-31-0006",
+    "legacy": "DerivationScreen",
+    "mode": "derivation.input",
+    "path": "trace.12.screen.screen",
+    "port": null,
+    "step": 12
+   },
+   {
+    "id": "touch-2026-12-31-0007",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0008",
+    "legacy": true,
+    "mode": "input.passphrase",
+    "path": "trace.1.event.unresolved",
+    "port": {
+     "absent": true
+    },
+    "step": 1
+   },
+   {
+    "id": "touch-2026-12-31-0010",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-0011",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0012",
+    "legacy": true,
+    "mode": "input.passphrase",
+    "path": "trace.4.event.unresolved",
+    "port": {
+     "absent": true
+    },
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-0014",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.16.widgets.areas.0.len",
+    "port": 0,
+    "step": 16
+   },
+   {
+    "id": "touch-2026-12-31-0015",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0016",
+    "legacy": true,
+    "mode": "input.passphrase",
+    "path": "trace.3.event.unresolved",
+    "port": {
+     "absent": true
+    },
+    "step": 3
+   },
+   {
+    "id": "touch-2026-12-31-0017",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.5.widgets.areas.0.len",
+    "port": 0,
+    "step": 5
+   },
+   {
+    "id": "touch-2026-12-31-0018",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.6.widgets.areas.0.len",
+    "port": 0,
+    "step": 6
+   },
+   {
+    "id": "touch-2026-12-31-0019",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0020",
+    "legacy": true,
+    "mode": "input.passphrase",
+    "path": "trace.4.event.unresolved",
+    "port": {
+     "absent": true
+    },
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-0021",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-0022",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.7.widgets.areas.0.len",
+    "port": 0,
+    "step": 7
+   },
+   {
+    "id": "touch-2026-12-31-0023",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0024",
+    "legacy": true,
+    "mode": "input.passphrase",
+    "path": "trace.3.event.unresolved",
+    "port": {
+     "absent": true
+    },
+    "step": 3
+   },
+   {
+    "id": "touch-2026-12-31-0025",
+    "legacy": "NumericScreen",
+    "mode": "numeric.account",
+    "path": "trace.7.screen.screen",
+    "port": null,
+    "step": 7
+   },
+   {
+    "id": "touch-2026-12-31-0026",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.12.widgets.areas.0.len",
+    "port": 0,
+    "step": 12
+   },
+   {
+    "id": "touch-2026-12-31-0027",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0028",
+    "legacy": true,
+    "mode": "input.passphrase",
+    "path": "trace.4.event.unresolved",
+    "port": {
+     "absent": true
+    },
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-0030",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-0031",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0032",
+    "legacy": true,
+    "mode": "input.passphrase",
+    "path": "trace.4.event.unresolved",
+    "port": {
+     "absent": true
+    },
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-0033",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.6.widgets.areas.0.len",
+    "port": 0,
+    "step": 6
+   },
+   {
+    "id": "touch-2026-12-31-0034",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.5.widgets.areas.0.len",
+    "port": 0,
+    "step": 5
+   },
+   {
+    "id": "touch-2026-12-31-0035",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0036",
+    "legacy": true,
+    "mode": "input.passphrase",
+    "path": "trace.4.event.unresolved",
+    "port": {
+     "absent": true
+    },
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-0037",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.11.widgets.areas.0.len",
+    "port": 0,
+    "step": 11
+   },
+   {
+    "id": "touch-2026-12-31-0039",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-directed-input.passphrase-00",
+    "legacy": true,
+    "mode": "input.passphrase",
+    "path": "trace.3.event.unresolved",
+    "port": {
+     "absent": true
+    },
+    "step": 3
+   },
+   {
+    "id": "touch-2026-12-31-directed-input.passphrase-01",
+    "legacy": true,
+    "mode": "input.passphrase",
+    "path": "trace.3.event.unresolved",
+    "port": {
+     "absent": true
+    },
+    "step": 3
+   },
+   {
+    "id": "touch-2026-12-31-directed-numeric.account-00",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-numeric.account-01",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-numeric.account-02",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-numeric.account-03",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-numeric.account-04",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-numeric.account-05",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-numeric.account-06",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-numeric.account-07",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-numeric.account-08",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-numeric.account-09",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-numeric.account-10",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-derivation.input-00",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-derivation.input-01",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-derivation.input-02",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-derivation.input-03",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-derivation.input-04",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-derivation.input-05",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-derivation.input-06",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-derivation.input-07",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-derivation.input-08",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-derivation.input-09",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-derivation.input-10",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.len",
+    "port": 0,
+    "step": 4
+   }
+  ],
+  "generate_rc": "0",
+  "pin_pad": "{\"verified\": true, \"why\": null}",
+  "shrink_rc": "0",
+  "shrunk": {
+   "derivation_input_trace_12_screen_screen.jsonl": {
+    "compared_steps": 12,
+    "divergence": {
+     "legacy": "DerivationScreen",
+     "path": "trace.12.screen.screen",
+     "port": null,
+     "step": 12
+    },
+    "events": [
+     {
+      "t": "poll"
+     },
+     {
+      "ns": 1500000000,
+      "t": "clock"
+     },
+     {
+      "t": "down",
+      "x": 10000,
+      "y": 0
+     },
+     {
+      "t": "up"
+     },
+     {
+      "t": "down",
+      "x": 361,
+      "y": 202
+     },
+     {
+      "t": "up"
+     },
+     {
+      "at": "center",
+      "key": "5",
+      "t": "down"
+     },
+     {
+      "t": "move",
+      "x": 380,
+      "y": 601
+     },
+     {
+      "t": "up"
+     },
+     {
+      "ns": 399000000,
+      "t": "clock"
+     },
+     {
+      "t": "move",
+      "x": 4,
+      "y": 734
+     },
+     {
+      "t": "reset"
+     }
+    ],
+    "known": null,
+    "shrunk": true,
+    "tried": 12,
+    "verdict": "value-mismatch",
+    "why": null
+   },
+   "derivation_input_trace_16_widgets_areas_0_len.jsonl": {
+    "compared_steps": 16,
+    "divergence": {
+     "legacy": 1,
+     "path": "trace.16.widgets.areas.0.len",
+     "port": 0,
+     "step": 16
+    },
+    "events": [
+     {
+      "t": "poll"
+     },
+     {
+      "ns": 400000000,
+      "t": "clock"
+     },
+     {
+      "at": "in-tr",
+      "key": "\uf00d",
+      "t": "down"
+     },
+     {
+      "t": "up"
+     },
+     {
+      "at": "center",
+      "key": "\uf00d",
+      "t": "down"
+     },
+     {
+      "t": "up"
+     },
+     {
+      "t": "down",
+      "x": 121,
+      "y": 801
+     },
+     {
+      "ns": 50000000,
+      "t": "clock"
+     },
+     {
+      "t": "poll"
+     },
+     {
+      "t": "up"
+     },
+     {
+      "line": "",
+      "t": "host"
+     },
+     {
+      "ns": 999000000,
+      "t": "clock"
+     },
+     {
+      "t": "down",
+      "x": 239,
+      "y": 169
+     },
+     {
+      "at": "in-tr",
+      "key": "0",
+      "t": "down"
+     },
+     {
+      "ns": 399000000,
+      "t": "clock"
+     },
+     {
+      "t": "poll"
+     }
+    ],
+    "known": null,
+    "shrunk": true,
+    "tried": 12,
+    "verdict": "value-mismatch",
+    "why": null
+   },
+   "derivation_input_trace_5_widgets_areas_0_len.jsonl": {
+    "compared_steps": 5,
+    "divergence": {
+     "legacy": 1,
+     "path": "trace.5.widgets.areas.0.len",
+     "port": 0,
+     "step": 5
+    },
+    "events": [
+     {
+      "t": "poll"
+     },
+     {
+      "ns": 450000000,
+      "t": "clock"
+     },
+     {
+      "t": "up"
+     },
+     {
+      "at": "center",
+      "key": "0",
+      "t": "down"
+     },
+     {
+      "t": "poll"
+     }
+    ],
+    "known": null,
+    "shrunk": true,
+    "tried": 11,
+    "verdict": "value-mismatch",
+    "why": null
+   },
+   "findings-cases.jsonl": {
+    "compared_steps": null,
+    "divergence": null,
+    "events": [
+     {
+      "t": "poll"
+     },
+     {
+      "ns": 450000000,
+      "t": "clock"
+     },
+     {
+      "at": "center",
+      "button": "Next",
+      "t": "down"
+     },
+     {
+      "t": "up"
+     }
+    ],
+    "known": null,
+    "shrunk": null,
+    "tried": null,
+    "verdict": null,
+    "why": null
+   },
+   "mnemonic_recover_trace_0_widgets_buttons_Done.jsonl": {
+    "compared_steps": 0,
+    "divergence": {
+     "legacy": false,
+     "path": "trace.0.widgets.buttons.Done",
+     "port": true,
+     "step": 0
+    },
+    "events": [],
+    "known": null,
+    "shrunk": true,
+    "tried": 2,
+    "verdict": "value-mismatch",
+    "why": null
+   },
+   "numeric_account_trace_4_widgets_areas_0_len.jsonl": {
+    "compared_steps": 4,
+    "divergence": {
+     "legacy": 1,
+     "path": "trace.4.widgets.areas.0.len",
+     "port": 0,
+     "step": 4
+    },
+    "events": [
+     {
+      "t": "poll"
+     },
+     {
+      "ns": 1500000000,
+      "t": "clock"
+     },
+     {
+      "at": "center",
+      "key": "8",
+      "t": "down"
+     },
+     {
+      "t": "up"
+     }
+    ],
+    "known": null,
+    "shrunk": true,
+    "tried": 10,
+    "verdict": "value-mismatch",
+    "why": null
+   },
+   "numeric_account_trace_5_widgets_areas_0_len.jsonl": {
+    "compared_steps": 5,
+    "divergence": {
+     "legacy": 1,
+     "path": "trace.5.widgets.areas.0.len",
+     "port": 0,
+     "step": 5
+    },
+    "events": [
+     {
+      "t": "poll"
+     },
+     {
+      "ns": 400000000,
+      "t": "clock"
+     },
+     {
+      "ns": 401000000,
+      "t": "clock"
+     },
+     {
+      "t": "move",
+      "x": 298,
+      "y": 741
+     },
+     {
+      "t": "poll"
+     }
+    ],
+    "known": null,
+    "shrunk": true,
+    "tried": 10,
+    "verdict": "value-mismatch",
+    "why": null
+   },
+   "pin_enter_trace_4_widgets_areas_0_len.jsonl": {
+    "compared_steps": 4,
+    "divergence": {
+     "legacy": 1,
+     "path": "trace.4.widgets.areas.0.len",
+     "port": 0,
+     "step": 4
+    },
+    "events": [
+     {
+      "t": "poll"
+     },
+     {
+      "ns": 450000000,
+      "t": "clock"
+     },
+     {
+      "at": "center",
+      "key": "0",
+      "t": "down"
+     },
+     {
+      "t": "up"
+     }
+    ],
+    "known": null,
+    "shrunk": true,
+    "tried": 6,
+    "verdict": "value-mismatch",
+    "why": null
+   },
+   "pin_setup_choose_trace_4_widgets_areas_0_len.jsonl": {
+    "compared_steps": 4,
+    "divergence": {
+     "legacy": 1,
+     "path": "trace.4.widgets.areas.0.len",
+     "port": 0,
+     "step": 4
+    },
+    "events": [
+     {
+      "t": "poll"
+     },
+     {
+      "ns": 450000000,
+      "t": "clock"
+     },
+     {
+      "at": "center",
+      "key": "0",
+      "t": "down"
+     },
+     {
+      "t": "up"
+     }
+    ],
+    "known": null,
+    "shrunk": true,
+    "tried": 6,
+    "verdict": "value-mismatch",
+    "why": null
+   }
+  }
+ }
+}
