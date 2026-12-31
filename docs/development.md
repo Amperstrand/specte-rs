@@ -215,6 +215,7 @@ tools/wasm-emulator/build.sh                      # -> build/wasm-emulator/{node
 node tools/wasm-emulator/harness/smoke.ts         # boot, PIN, mnemonic, host protocol, flash, card, render: ALL OK
 node tools/wasm-emulator/harness/stories.ts       # every story of spec/stories on the module: N passed, 0 failed
 node tools/wasm-emulator/harness/expectations.ts  # the twelfth key compared on the module: ALL OK
+node tools/wasm-emulator/harness/seedsigner.ts    # the SeedSigner frontend on the module: N passed, 0 failed
 node tools/wasm-emulator/harness/trace.ts legacy_v1.json#onboarding.recover   # one story, step by step
 python3 tools/wasm-emulator/pack_emulator.py      # -> build/wasm-emulator/specte-emulator.html
 ```
@@ -235,13 +236,33 @@ The JS holds no rule of a story: the twelve keys of an expectation are read by
 the module exports as `check_expectation`; the twelfth, `response_psbt_sigs_like`, compares
 partial signatures through `bitcoin` — no PSBT is parsed in JS (`tools/wasm-emulator/README.md`).
 
+The browser build is made with the feature `seedsigner` of `specte-wasm` (it forwards to
+`specte-device/seedsigner`; `SPECTE_WASM_FEATURES=` empties it), so the page can boot the
+SeedSigner frontend (`?frontend=seedsigner`, the control of the header; `docs/seedsigner.md`,
+"Selection"). `harness/seedsigner.ts` replays every story of `spec/seedsigner/stories/p0.json`
+and the export of the xpub of `p2.json` on the module, each step judged on the screen the
+module reports against `spec/seedsigner/recorded/` — the recordings of the device application
+on the host, which the device's own stories test writes and one tool gathers (generated, never
+edited by hand):
+
+```
+cd rust/board && SPECTE_STORY_OUT=../../build/seedsigner-stories cargo host-test \
+    -p specte-device --features seedsigner --test seedsigner_stories
+python3 rust/board/tools/seedsigner_recorded.py build/seedsigner-stories
+```
+
 `rust/board/tools/test_wasm_emulator.py` is the test of it: the tree, the scripts and the
-packer on stand-ins without a build; the smoke test, the proof of the reader and the whole
-suite against the module when a build put the glue under `build/wasm-emulator/nodejs/`, and
+packer on stand-ins without a build; the smoke test, the proof of the reader, the whole
+suite and the SeedSigner harness against the module when a build put the glue under
+`build/wasm-emulator/nodejs/`, and
 the strict type check when `npm ci` ran (skipped with the reason otherwise). The packed page is a deliverable, rebuilt from the tree and not committed;
 `verify_browser.py` and `verify_stories_browser.py` drive it headlessly (a Python with
-playwright). `.github/workflows/pages.yml` builds the module on a hosted runner, runs the smoke
-test and the whole suite on it, and publishes the packed page to GitHub Pages
+playwright); `verify_browser.py` ends with the SeedSigner leg — the page boots its Home screen
+by `?frontend=seedsigner`, the keyboard and the page's buttons move the joystick, a tap on
+"Settings" opens the Settings menu, nothing is stored, and the header's control brings the
+Specter frontend back. `.github/workflows/pages.yml` builds the module on a hosted runner, runs
+the smoke test, the whole suite and the SeedSigner harness on it, and publishes the packed page
+to GitHub Pages
 (https://amperstrand.github.io/specte-rs/, from `main`) — a research page for testing only,
 with the warning of the research build on every load. The page keeps one handle on `window`,
 `specte` — `device` (read live) and `store` — for the console of a visitor and the page's

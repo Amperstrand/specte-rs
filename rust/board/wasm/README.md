@@ -47,13 +47,15 @@ a device that starts over boots again with what they hold, as the board does):
 | export | what |
 |---|---|
 | `new(network, wallet, flash, card, vars_json)` | boots a device: `network` one of main, test, signet, regtest; `wallet` `real` or `recorded`; `flash` the bytes of the keystore at rest — `None` is a chip that was never written, an image of another size is refused and nothing is erased; `card` the bytes of the card (`None`: the slot is empty; 512-byte blocks to 4 MiB); `vars_json` the model's variables over the defaults, as the setup of a story brings them |
+| `with_frontend(frontend, …)` | the same, into the frontend `frontend` names: `specter` (as `new`), or `seedsigner` — the SeedSigner frontend of the device (`specte-device/seedsigner`, behind the module's feature `seedsigner`, which `tools/wasm-emulator/build.sh` builds with). It has no keystore and no card and persists nothing: a `flash`, a `card` or `vars_json` given for it is refused. A frontend of another name is refused, and a module built without the feature refuses `seedsigner` with the device's own words (`SEEDSIGNER_NOT_BUILT`) |
+| `size()` | the panel of this device, `[width, height]`: 480 by 800 for the Specter frontend, 240 by 240 for the SeedSigner one — `render`, `touch` and `screen_widgets` are in these pixels, and `!identity` says `"frontend"` and the two sizes |
 | `flash_size()`, `card_max_bytes()` | the sizes `new` takes, so the page writes no number of its own |
 | `opening()` | the first screen the console comes up on |
 | `command(line)` | one line of the console, as the harness speaks it: a command object, a bare value of the legacy protocol, or `!status`, `!identity`, `!reset`, `!wipe`, `!fb` |
 | `touch(x, y, down)` | one reading of the touch controller |
 | `tap_text(label)` | a tap in the middle of the button of that text (the symbols and the whitespace of a caption do not part two captions of one name) |
 | `scan(frame)` | a frame the scanner read |
-| `poll()`, `render()` | the turn of the loop between events; the panel as RGBA, 480 by 800, ready for an `ImageData` with no pass over the pixels in JS (the framebuffer the `!fb` line reads stays the ARGB8888 of the board) |
+| `poll()`, `render()` | the turn of the loop between events; the panel as RGBA, the size `size()` says, ready for an `ImageData` with no pass over the pixels in JS (the framebuffer the `!fb` line reads stays the ARGB8888 of the board) |
 | `screen_widgets()`, `qr_payloads()` | the geometry of the screen that is up (buttons, keys, codes), and what the codes say |
 | `flash_dump()`, `flash_dirty()`, `card_dump()`, `card_dirty()` | what the page persists, and whether it changed since it last saved |
 | `insert_card(size_blocks)`, `remove_card()` | a card in the slot, formatted FAT, or out of it: the device boots again |
@@ -100,6 +102,11 @@ unaffected: it always has real randomness.
 
 ## What is not wired, and what to know
 
+- **The SeedSigner frontend** (the feature `seedsigner`, `with_frontend('seedsigner', …)`)
+  is the device's second frontend as the loopback and the window run it (`docs/seedsigner.md`):
+  its keys come as `{"cmd":"button","value":"UP"}`, its camera frame closes the scan screen
+  and nothing is done with it yet, no transaction is signed, and it keeps nothing — the
+  browser's flash and card are the Specter device's and are not given to it.
 - **Not in the browser module:** the Satochip smartcard slot, the USB wire transport (the
   console `{"cmd":"host"}` carrier is wired, so the USB stories pass), and the
   `--scanner=<host:port>` TCP source (the webcam, a paste or a file replace it).
