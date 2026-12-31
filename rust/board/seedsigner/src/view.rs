@@ -114,8 +114,8 @@ impl Settings {
     pub fn new(network: &str) -> Settings {
         Settings {
             network: network.to_string(),
-            // the upstream's default (SETTING__DENOMINATION: sats)
-            denomination: Denomination::Sats,
+            // the upstream's default (SETTING__BTC_DENOMINATION: "Threshold at 0.01")
+            denomination: Denomination::Threshold,
             passphrase: PassphrasePolicy::Enabled,
             privacy_warnings: true,
         }
