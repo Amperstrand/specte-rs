@@ -65,8 +65,6 @@ pub struct Ui {
     pub settings: Settings,
     /// the version the Version screen says
     pub version: String,
-    /// what the last scan read, for the one that asked
-    pub last_scan: Option<String>,
     /// the layouts of the screen that is up: what a tap on each thing does
     taps: Vec<(crate::layout::Thing, Tap)>,
 }
@@ -84,7 +82,6 @@ impl Ui {
             seeds: Vec::new(),
             settings: Settings::new(network),
             version: "0.1.0".to_string(),
-            last_scan: None,
             taps: Vec::new(),
         }
     }
@@ -141,7 +138,6 @@ impl Ui {
         self.seeds.clear();
         self.stack.clear();
         self.stack.push(View::home());
-        self.last_scan = None;
     }
 
     /// Puts the view that was run back where the way it ends says: on top of the way back
@@ -776,10 +772,15 @@ impl Ui {
         }
     }
 
-    /// A frame the camera read while the scan screen is up.
+    /// Whether the scan screen is up: the camera hands its frames to the device only then.
+    pub fn scan_open(&self) -> bool {
+        matches!(self.stack.last(), Some(View::Scan { .. }))
+    }
+
+    /// A frame the camera read while the scan screen is up. The frame is not kept: a code
+    /// may carry a seed (a SeedQR), and nothing is done with it yet.
     pub fn scan(&mut self, frame: &str) -> Scanned {
-        if let Some(View::Scan { .. }) = self.stack.last() {
-            self.last_scan = Some(frame.to_string());
+        if self.scan_open() {
             // The device today reads a frame and says so; what a SeedQR or a PSBT becomes
             // is the work that follows (docs/seedsigner.md, "Not yet").
             self.stack.pop();

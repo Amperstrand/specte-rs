@@ -421,7 +421,7 @@ fn the_scan_screen_goes_back_with_left_or_right_and_takes_a_frame() {
     assert_eq!(snap(&ui).title, "Home");
     keys(&mut ui, &[Key::Press]);
     assert_eq!(ui.scan("ur:crypto-psbt/1-2/lbbox"), specte_seedsigner::ui::Scanned::Taken);
-    assert_eq!(ui.last_scan.as_deref(), Some("ur:crypto-psbt/1-2/lbbox"));
+    assert!(!ui.scan_open(), "the scan screen closes once a frame is taken: no scan is open");
     assert_eq!(snap(&ui).title, "Home", "the scan screen closes once a frame is taken");
 }
 

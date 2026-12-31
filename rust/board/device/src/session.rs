@@ -76,12 +76,18 @@ mod protocol;
 mod step;
 mod touch;
 
+mod app;
+
 use alloc::string::String;
+use alloc::vec::Vec;
 
-use specte_model::{snapshot_widgets, Model, ScreenWidgets};
+use specte_model::input::Key;
+use specte_model::{Model, ScreenWidgets};
 
+use app::App;
 use panel::animated_part;
 
+pub use app::{display_of, Frontend, SEEDSIGNER_NOT_BUILT};
 pub use crate::board::{Board, CardAsk};
 
 /// How many screens of the way the model keeps (see `Session::forget`).
@@ -142,7 +148,8 @@ pub enum Flow {
 }
 
 pub struct Session {
-    model: Model,
+    /// the frontend behind the session: the Specter model, or the SeedSigner frontend
+    app: App,
     /// The screen last shown: what the panel draws and what a tap hits.
     screen: ScreenWidgets,
     seq: u64,
@@ -181,11 +188,23 @@ pub struct Session {
 }
 
 impl Session {
+    /// A session of the Specter-DIY frontend on its model.
     pub fn new(model: Model) -> Session {
-        let shown_frame = animated_part(&model);
-        let screen = snapshot_widgets(&model.spec, &model, &model.snapshot());
+        Session::on(App::Specter(model))
+    }
+
+    /// A session of the SeedSigner frontend ([`specte_seedsigner::Ui`]): the device boots
+    /// into its Home screen. Built with the feature `seedsigner` of this crate.
+    #[cfg(feature = "seedsigner")]
+    pub fn with_seedsigner(ui: specte_seedsigner::Ui) -> Session {
+        Session::on(App::SeedSigner(core::cell::RefCell::new(ui)))
+    }
+
+    fn on(app: App) -> Session {
+        let shown_frame = animated_part(&app);
+        let screen = app.widgets(&app.snapshot());
         Session {
-            model,
+            app,
             screen,
             seq: 0,
             fresh: true,
@@ -201,8 +220,40 @@ impl Session {
         }
     }
 
+    /// The model of the Specter-DIY frontend. The SeedSigner frontend has none: a host
+    /// that serves both asks [`Session::frontend`] first.
     pub fn model(&self) -> &Model {
-        &self.model
+        self.app.model()
+    }
+
+    /// The model of the Specter-DIY frontend, to change (a clock a test steps).
+    pub fn model_mut(&mut self) -> &mut Model {
+        self.app.model_mut()
+    }
+
+    /// Which frontend the session runs.
+    pub fn frontend(&self) -> Frontend {
+        self.app.frontend()
+    }
+
+    /// Whether a scan is open on the frontend: the camera hands its frames to the device
+    /// only then ([`crate::Scanner::read`]), whichever frontend is up.
+    pub fn scan_open(&self) -> bool {
+        self.app.scan_progress().is_some()
+    }
+
+    /// A press of a button of the device (the joystick and the buttons beside it), as the
+    /// firmware reads them and as the console's `{"cmd":"button","value":"UP"}` gives them.
+    /// The screen it led to is shown and said; `false`, and nothing said, where the frontend
+    /// takes no buttons (the Specter frontend) or could not take the press.
+    pub fn button(&mut self, key: Key, out: &mut Vec<String>) -> bool {
+        if self.app.press(key) {
+            let snap = self.app.snapshot();
+            self.came_to(&snap, out);
+            true
+        } else {
+            false
+        }
     }
 
     pub fn seq(&self) -> u64 {
@@ -221,7 +272,7 @@ impl Session {
     /// The screen the device shows when its console comes up, as the first event: sequence 1.
     pub fn opening(&mut self) -> String {
         self.seq += 1;
-        self.screen_event(&self.model.snapshot())
+        self.screen_event(&self.app.snapshot())
     }
 }
 

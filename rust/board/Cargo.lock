@@ -1807,7 +1807,9 @@ dependencies = [
  "specte-qr-encode",
  "specte-render",
  "specte-satochip",
+ "specte-seedsigner",
  "specte-wallet",
+ "zeroize",
 ]
 
 [[package]]
