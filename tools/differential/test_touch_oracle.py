@@ -441,6 +441,28 @@ class TestSideWithoutSimulator(unittest.TestCase):
         self.assertEqual(rows[0]["verdict"], "oracle-gap")
 
 
+class TestLedger(unittest.TestCase):
+    """A divergence an entry of the ledger claims is `known`, as the text tier records it - and
+    only an entry that cites a legacy line claims anything."""
+
+    def test_an_entry_claims_a_divergence_by_place_and_cites(self):
+        entry = {"id": "recover-done-inactive", "state": "accepted", "reference": "src/gui/screens/mnemonic.py:226-231",
+                 "kinds": ["touch_seq"], "when": {"verdict": ["value-mismatch"], "modes": ["mnemonic.recover"], "path": "trace."}}
+        found = {"step": 0, "path": "trace.0.widgets.buttons.Done", "port": True, "legacy": False}
+        self.assertEqual(to.known_of("mnemonic.recover", found, "value-mismatch", [entry])["id"], "recover-done-inactive")
+        self.assertIsNone(to.known_of("numeric.account", found, "value-mismatch", [entry]), "another mode")
+        self.assertIsNone(to.known_of("mnemonic.recover", found, "parity", [entry]), "another verdict")
+        self.assertIsNone(to.known_of("mnemonic.recover", found, "value-mismatch", [dict(entry, when={"path": "trace.1"})]), "another place")
+        self.assertIsNone(to.known_of("mnemonic.recover", found, "value-mismatch", [dict(entry, reference="")]), "no citation: no claim")
+        self.assertIsNone(to.known_of("mnemonic.recover", found, "value-mismatch", [dict(entry, kinds=["path_parse"])]), "another kind")
+        self.assertEqual(to.known_of("mnemonic.recover", found, "value-mismatch", [dict(entry, kinds=["*"])])["id"], "recover-done-inactive")
+
+    def test_tally_counts_a_claimed_row_as_known(self):
+        rows = [{"id": "a", "verdict": "value-mismatch", "known": "x", "invariants": []},
+                {"id": "b", "verdict": "parity", "invariants": ["pin-unmasked"]}]
+        self.assertEqual(touch.tally(rows)["by_verdict"], {"known": 1, "parity": 1})
+
+
 ROOT = os.getenv("SPECTER_LEGACY_ROOT")
 HAS_ORACLE = bool(ROOT) and (Path(ROOT) / "bin" / "micropython_unix").is_file()
 

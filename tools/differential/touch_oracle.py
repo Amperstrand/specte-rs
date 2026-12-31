@@ -405,6 +405,47 @@ def compare(port: dict, legacy: dict):
     return "parity", None, world, compared
 
 
+# ------------------------------------------------------------------ the ledger
+LEDGER = orch.ROOT / "tools" / "differential" / "known_divergences.json"
+
+
+def load_ledger(path: Path = None) -> list:
+    """The lane's ledger (`known_divergences.json`), as orchestrator.load_ledger reads it."""
+    path = Path(path) if path else LEDGER
+    return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+
+
+def claimed(entry: dict, mode: str, divergence: dict, verdict: str) -> bool:
+    """Whether an entry of the ledger is this divergence of the touch tier - the orchestrator's
+    `claimed`, with the place for the tag: the entry names the kind (`touch_seq` or `*`), the
+    verdict (`when.verdict`), the modes (`when.modes`), the place (`when.path`, a prefix of the
+    divergence's `trace.<step>.<path>`) and, if it says them, the two values (`when.port`,
+    `when.legacy`). An entry claims a divergence only by what it cites (`reference`): a world
+    difference is `known` with its legacy `file:line`, never by the port's word alone."""
+    if "touch_seq" not in entry.get("kinds", []) and "*" not in entry.get("kinds", []):
+        return False
+    when = entry.get("when") or {}
+    if "verdict" in when and verdict not in when["verdict"]:
+        return False
+    if "modes" in when and mode not in when["modes"]:
+        return False
+    found = divergence or {}
+    if "path" in when and not str(found.get("path", "")).startswith(when["path"]):
+        return False
+    for side in ("port", "legacy"):
+        if side in when and found.get(side) != when[side]:
+            return False
+    return bool(entry.get("reference"))
+
+
+def known_of(mode: str, divergence: dict, verdict: str, ledger: list = None):
+    """The first entry of the ledger that claims the divergence, or None."""
+    for entry in (load_ledger() if ledger is None else ledger):
+        if claimed(entry, mode, divergence, verdict):
+            return entry
+    return None
+
+
 # ------------------------------------------------------------------ the side
 def _tail_of(gui, lines: int = 3, width: int = 160) -> str:
     """The last raw lines the GUI channel delivered, each cut to `width` - what the simulator

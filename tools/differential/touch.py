@@ -382,6 +382,13 @@ def check(driver: TouchDriver, cases: list, legacy_touch=None) -> list:
             if world:
                 row["world"] = world
             row["compared_steps"] = compared
+            if verdict == "value-mismatch":
+                # a divergence an entry of the ledger claims is `known` and carries the entry's
+                # id, as the text tier records it (orchestrator.run): the verdict stays what the
+                # comparison found, the row says who claims it
+                entry = touch_oracle_known(mode, divergence, verdict)
+                if entry:
+                    row["known"] = entry["id"]
         rows.append(row)
         if driver.process is None:
             driver.start()
@@ -393,6 +400,13 @@ def touch_oracle_compare(port: dict, legacy: dict) -> tuple:
     """`touch_oracle.compare` by import at call time (touch_oracle imports this module for MODES)."""
     import touch_oracle
     return touch_oracle.compare(port, legacy)
+
+
+def touch_oracle_known(mode: str, divergence: dict, verdict: str):
+    """The entry of the ledger that claims a divergence of the touch tier, or None
+    (touch_oracle.claimed: the kind, the verdict, the modes and the place)."""
+    import touch_oracle
+    return touch_oracle.known_of(mode, divergence, verdict)
 
 
 def _world_tally(rows: list) -> dict:
@@ -411,20 +425,31 @@ def interesting(row: dict, keep: str = None) -> bool:
     return bool(broke)
 
 
-def shrink(driver: TouchDriver, case: dict, keep: str = None, trials: int = SHRINK_TRIALS) -> dict:
+def shrink(driver: TouchDriver, case: dict, keep: str = None, trials: int = SHRINK_TRIALS, legacy_touch=None,
+           keep_path: str = None) -> dict:
     """The shortest prefix-closed sequence that still breaks what the case breaks: events are
-    dropped one by one and in halves while the finding stays; every trial is a fresh boot."""
+    dropped one by one and in halves while the finding stays; every trial is a fresh boot.
+
+    With `legacy_touch` and `keep_path` the finding kept is a DIVERGENCE of the comparison (a
+    `value-mismatch` at that `trace.<step>.<path>`): the legacy is asked at every trial, a
+    trial keeps it when the comparison finds the same path again, and a divergence the ledger
+    claims (`known`) is not kept - it is not a finding. The output is the row shape
+    robot_regress.py reads (`shrunk`, `tried`, `events`, `row`)."""
     mode = case.get("mode")
     boot = case.get("boot")
     events = list(case.get("events", []))
 
     def holds(sequence):
-        row = check(driver, [{"id": case["id"], "mode": mode, "boot": boot, "events": sequence}])[0]
+        row = check(driver, [{"id": case["id"], "mode": mode, "boot": boot, "events": sequence}], legacy_touch)[0]
+        if keep_path is not None:
+            found = row.get("divergence") or {}
+            return row.get("verdict") == "value-mismatch" and not row.get("known") and found.get("path") == keep_path, row
         return interesting(row, keep), row
 
     kept, _ = holds(events)
     if not kept:
-        return {"shrunk": False, "why": "the case does not break what it is kept for", "events": events}
+        return {"shrunk": False, "why": "the case does not break what it is kept for" if keep_path is None
+                else "the comparison finds no divergence at %s for this case" % keep_path, "events": events}
     tried = 0
     size = max(1, len(events) // 2)
     while size >= 1 and tried < trials:
@@ -539,9 +564,12 @@ def cases_of_rows(rows: list) -> list:
 
 
 def tally(rows: list) -> dict:
+    """The rows' verdicts as a summary counts them: a row the ledger claims is `known`
+    (its `verdict` stays the comparison's, its `known` names the entry - orchestrator.run)."""
     by_verdict, by_invariant = {}, {}
     for row in rows:
-        by_verdict[row["verdict"]] = by_verdict.get(row["verdict"], 0) + 1
+        final = "known" if row.get("known") else row["verdict"]
+        by_verdict[final] = by_verdict.get(final, 0) + 1
         for name in row.get("invariants") or []:
             by_invariant[name] = by_invariant.get(name, 0) + 1
     return {"cases": len(rows), "by_verdict": by_verdict, "by_invariant": by_invariant}
@@ -557,6 +585,8 @@ def main(argv=None) -> int:
     parser.add_argument("--max-examples", type=int, default=100, help="machine")
     parser.add_argument("--steps", type=int, default=12, help="machine: the most events of one example")
     parser.add_argument("--keep", help="shrink: the invariant the case is kept for (default: any)")
+    parser.add_argument("--keep-path", help="shrink --legacy-touch: the divergence kept, as trace.<step>.<path>")
+    parser.add_argument("--trials", type=int, default=SHRINK_TRIALS, help="shrink: the most trials (each a fresh boot)")
     parser.add_argument("--case", help="shrink: the case, JSON")
     parser.add_argument("--cases-file", type=Path, help="check, replay: cases of generate, or rows")
     parser.add_argument("--legacy-touch", action="store_true",
@@ -610,12 +640,27 @@ def main(argv=None) -> int:
             raise SystemExit("touch.py shrink: --case")
         case = json.loads(args.case)
         driver = TouchDriver(args.driver)
+        legacy_touch = None
+        if args.keep_path and not args.legacy_touch:
+            raise SystemExit("touch.py shrink --keep-path needs --legacy-touch: the divergence is the legacy's answer")
         try:
-            said = shrink(driver, case, args.keep)
+            if args.legacy_touch:
+                import touch_oracle
+                legacy_touch = touch_oracle.LegacyTouch(log_path=args.sim_log)
+                legacy_touch.start()
+            said = shrink(driver, case, args.keep, args.trials, legacy_touch, args.keep_path)
         finally:
             driver.stop()
+            if legacy_touch is not None:
+                legacy_touch.stop()
+        if args.out and "row" in said:
+            # the whole shrink output: the shape robot_regress.py reads (`shrunk`, `tried`, `events`, `row`)
+            args.out.write_text(json.dumps(said, default=str) + "\n", encoding="utf-8")
+        held = said.get("row") or {}
         said = {k: v for k, v in said.items() if k != "row"}
-        said["invariants"] = said.get("row", {}).get("invariants") if "row" in said else None
+        said["invariants"] = held.get("invariants")
+        said["divergence"] = held.get("divergence")
+        said["verdict"] = held.get("verdict")
     else:
         said = machine(args.driver, args.mode, args.max_examples, int(args.seed), args.steps)
         if said is None:
