@@ -41,6 +41,20 @@ Known and unreachable are not parity. The 71 corpus entries are the known diverg
 seen in this run (host_addwallet 13, host_import_mnemonic 13, …), kept with their
 provenance; none is a new finding.
 
+### smoke-5 — the lane merged with main (leg 2, 2026-12-31 16:35Z)
+
+The lane branch was merged with `main` at `f8d71c2` (the SeedSigner stack, PRs #642–#649:
+the either-frontend `Session`), conflict-free, as `13da050`. The same reference job ran on it
+on the HP job host (image `494e2374…`, 6 vCPU / 6 GiB, 113 s, 0 egress decisions): oracle
+identity `MATCH` (`1b6b06e0…`), driver built in 36 s, `test_corpus` 25 OK,
+`test_orchestrator` 40 OK, `test_orchestrator_run` 5 OK, the fixed-seed differential run rc=0,
+touch tier 170 cases with no invariant broken. The vendored crates were unchanged by the merge
+(`rust/board/Cargo.lock` gained only the workspace's own `specte-seedsigner` crate), so the
+same two tarballs served. What it shows: the lane's tools and the port's touch tier behave the
+same on the tree the SeedSigner frontend landed on — the tier itself still runs one profile
+(`specter-diy`); a tier that boots the SeedSigner frontend is not written. The receipt is
+`smoke-5.receipt.json`, the console `smoke-5.console.log`.
+
 ## What this does not prove
 
 - Nothing of the legacy's touch behaviour: the trace simulator's LVGL path is the next
