@@ -1268,8 +1268,19 @@ mod tests {
             let answer = run_case(&case(Some(name)));
             assert_eq!(gap(&answer), Some(format!("driver-gap: frontend {name:?}: `specter-diy` or `seedsigner`")));
         }
-        let answer = run_case(&case(Some("SeedSigner")));
-        assert_eq!(gap(&answer).unwrap_or_default().starts_with("driver-gap: frontend \"seedsigner\""), true, "{answer}");
+        // the name in any case: a gap in a build without the frontend (measured, recon-c-frontends:
+        // the first version of this assertion held in both builds), the UI in a build with it
+        #[cfg(not(feature = "seedsigner"))]
+        {
+            let answer = run_case(&case(Some("SeedSigner")));
+            assert_eq!(gap(&answer).unwrap_or_default().starts_with("driver-gap: frontend \"seedsigner\""), true, "{answer}");
+        }
+        #[cfg(feature = "seedsigner")]
+        {
+            let answer = run_case(&case(Some("SeedSigner")));
+            assert!(gap(&answer).is_none(), "{answer}");
+            assert_eq!(answer["trace"][0]["frontend"], "seedsigner");
+        }
         let answer = run_case(&json!({"id": "x", "cmd": "touch_seq", "v": 1, "boot": {"frontend": 5, "state": "pin.enter", "vars": {}, "wallet": "vector", "clock_ns": 0}, "events": events}));
         assert_eq!(gap(&answer), Some("driver-gap: frontend 5: `specter-diy` or `seedsigner`".into()));
         // the model still wants its screen: a Specter case with no state is refused as before
@@ -1299,8 +1310,10 @@ mod tests {
         }
 
         fn names(widgets: &J, kind: &str) -> Vec<String> {
+            // a step's widgets carry a control as an object with `text`; the boot's geometry as [x, y, w, h, text]
             widgets[kind].as_array().into_iter().flatten().map(|item| match kind {
-                "buttons" => item["text"].as_str().unwrap_or_default().to_string(),
+                "buttons" if item.is_object() => item["text"].as_str().unwrap_or_default().to_string(),
+                "buttons" => item[4].as_str().unwrap_or_default().to_string(),
                 _ => item.as_str().unwrap_or_default().to_string(),
             }).collect()
         }
@@ -1333,7 +1346,7 @@ mod tests {
             let home = &first["geometry"];
             let mut buttons = names(home, "buttons");
             buttons.sort();
-            assert_eq!(buttons, ["⏻", "Scan", "Seeds", "Tools", "Settings"]);
+            assert_eq!(buttons, ["Scan", "Seeds", "Settings", "Tools", "\u{23fb}"]);
             assert!(home["keys"].as_array().unwrap().is_empty(), "{home}");
             for row in home["buttons"].as_array().unwrap() {
                 let (x, w) = (row[0].as_i64().unwrap(), row[2].as_i64().unwrap());
@@ -1372,7 +1385,7 @@ mod tests {
             assert!(said.iter().any(|l| l["event"] == "ack" && l["cmd"] == "click" && l["ok"] == true), "{said:?}");
             let mut buttons = names(&answer["trace"][2]["widgets"], "buttons");
             buttons.sort();
-            assert_eq!(buttons, ["←", "Create a seed", "Enter 12-word seed", "Enter 24-word seed", "Scan a SeedQR"]);
+            assert_eq!(buttons, ["Create a seed", "Enter 12-word seed", "Enter 24-word seed", "Scan a SeedQR", "\u{2190}"]);
             assert_eq!(answer["geometry_end"]["buttons"].as_array().unwrap().len(), 5);
             // a press that lands on nothing is silent: outside every control
             let quiet = ss("touch-2026-12-31-0002", boot.clone(), vec![json!({"t": "down", "x": -5, "y": -5}), json!({"t": "up"})]);
