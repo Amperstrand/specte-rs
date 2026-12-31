@@ -48,10 +48,12 @@ from pathlib import Path
 
 TEST_WORDS = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
 STATUSES = ("new", "confirmed", "flaky", "oracle-error", "harness-error", "accepted-deviation", "unexplained", "not-run")
-# a verdict that is not a finding: the two sides agree, neither can take the case, or the ledger claims it
-NOT_A_FINDING = ("parity", "unreachable-input", "out-of-domain", "known")
-# the verdicts that say the run itself failed, so the case is not a finding until it is run again
-RUN_FAILED = ("port-crashed", "legacy-crashed", "oracle-gap", "driver-gap", "not-run")
+# a verdict that is not a finding: the two sides agree, neither can take the case, the ledger claims
+# it, or the run could not be made (no oracle, no driver: NOT_RUN is kept out of the corpus — a
+# finding is what a side did, never what a missing side failed to do)
+NOT_A_FINDING = ("parity", "unreachable-input", "out-of-domain", "known", "oracle-gap", "driver-gap", "not-run")
+# a verdict that says a side failed in the run: kept, as a harness error, until it is run again
+RUN_FAILED = ("port-crashed", "legacy-crashed")
 FILE = "corpus.jsonl"
 DEFAULT_KEEP = 500
 MAX_RUNS_KEPT = 20
@@ -203,9 +205,7 @@ def entry_of(row: dict, provenance: dict, run: str, now: float, minimized: bool 
         return None, "refused: " + "; ".join(sorted(set(problems)))
     divergence = divergence_of(row.get("port"), row.get("legacy"))
     signature = signature_of(kind, verdict, divergence)
-    status = "new"
-    if verdict in RUN_FAILED:
-        status = "not-run" if verdict in ("not-run", "oracle-gap", "driver-gap") else "harness-error"
+    status = "harness-error" if verdict in RUN_FAILED else "new"
     entry = {
         "id": signature_id(signature),
         "signature": signature,

@@ -89,11 +89,18 @@ class Signature(unittest.TestCase):
             self.assertIsNone(identity, verdict)
             self.assertIn(verdict, why)
 
-    def test_a_run_that_failed_is_not_run_never_a_finding_of_the_port(self):
-        _, entry = corpus.entry_of(row("r", "touch_seq", {}, {"unreachable": "no oracle"}, {"unreachable": "no oracle"}, "oracle-gap"), {}, "run", 1.0)
-        self.assertEqual(entry["status"], "not-run")
+    def test_a_run_without_an_oracle_is_not_run_and_never_a_finding(self):
+        for verdict in ("oracle-gap", "driver-gap", "not-run"):
+            identity, why = corpus.entry_of(row("r", "touch_seq", {}, {"trace": []}, {"unreachable": "no oracle"}, verdict), {}, "run", 1.0)
+            self.assertIsNone(identity, verdict)
+            self.assertIn(verdict, why)
+
+    def test_a_panic_is_a_finding_and_a_crash_a_harness_error(self):
         _, entry = corpus.entry_of(row("r", "path_parse", {}, {"panic": "..."}, {"v": 2}, "port-panic"), {}, "run", 1.0)
         self.assertEqual(entry["status"], "new")
+        _, entry = corpus.entry_of(row("r", "touch_seq", {}, {"trace": [{"t": "a"}]}, {"unreachable": "no oracle"}, "invariant:pin-unmasked"), {}, "run", 1.0)
+        self.assertEqual(entry["status"], "new")
+        self.assertEqual(entry["verdict"], "invariant:pin-unmasked")
         _, entry = corpus.entry_of(row("r", "path_parse", {}, {"crashed": True}, {"v": 2}, "legacy-crashed"), {}, "run", 1.0)
         self.assertEqual(entry["status"], "harness-error")
 
