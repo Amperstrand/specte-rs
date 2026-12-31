@@ -92,6 +92,23 @@ cd rust/board && heavy cargo clippy --locked --all-targets --target x86_64-unkno
 cd rust/board && heavy cargo clippy --locked -p specte-board --target thumbv7em-none-eabihf
 ```
 
+## Run the SeedSigner frontend
+
+The frontend is behind the feature `seedsigner`; the simulators choose it with
+`--frontend=seedsigner` (the default is `specter`). The panel is 240×240 in that
+mode.
+
+```
+cd rust/board && cargo host-test -p specte-seedsigner
+cd rust/board && cargo host-test -p specte-device --features seedsigner --test seedsigner_session --test seedsigner_stories
+cd rust/board && cargo build -p specte-device --features seedsigner --example loopback --target x86_64-unknown-linux-gnu
+cd rust/board && cargo host-run -p specte-device --features seedsigner --example window -- regtest --scale 1 --frontend=seedsigner
+```
+
+The stories of the frontend (`spec/seedsigner/stories`) are replayed on the session by
+`seedsigner_stories`; with `SPECTE_STORY_OUT=<dir>` the recording of each step is written
+there for the comparison with the upstream (`docs/seedsigner.md`).
+
 ## Run the desktop window
 
 ```
