@@ -147,11 +147,12 @@ class TestSelector(unittest.TestCase):
         self.assertEqual(to.resolve_point({"button": LEFT + " Back", "at": "center"}, geometry), (81, 286))
 
     def test_unresolved_names(self):
-        self.assertEqual(to.resolve_point({"key": "h"}, self.geometry), (None, "key 'h'"))
-        self.assertEqual(to.resolve_point({"button": "Done"}, self.geometry), (None, "button 'Done'"))
-        self.assertEqual(to.resolve_point({"key": "5", "index": 1}, self.geometry), (None, "key '5'"))
+        # spelled as the port spells it (touch_seq.rs:157, :163: the name in Rust's {:?})
+        self.assertEqual(to.resolve_point({"key": "h"}, self.geometry), (None, 'key "h"'))
+        self.assertEqual(to.resolve_point({"button": "Done"}, self.geometry), (None, 'button "Done"'))
+        self.assertEqual(to.resolve_point({"key": "5", "index": 1}, self.geometry), (None, 'key "5"'))
         self.assertEqual(to.resolve_point({"t": "down"}, self.geometry), (None, "names no point"))
-        self.assertEqual(to.resolve_point({"key": "5"}, None), (None, "key '5'"))
+        self.assertEqual(to.resolve_point({"key": "5"}, None), (None, 'key "5"'))
 
     def test_raw_point(self):
         self.assertEqual(to.resolve_point({"x": -5, "y": 10000}, self.geometry), (-5, 10000))
@@ -358,6 +359,36 @@ class TestCompare(unittest.TestCase):
                   legacy_step(3, {"t": "down", "key": "q"}, on={"kind": "none", "name": None})]
         verdict, divergence, _, _ = self.case(port, legacy)
         self.assertEqual((verdict, divergence["path"]), ("value-mismatch", "trace.2.widgets.areas.0.len"))
+
+    def test_a_name_one_side_holds_alone_is_a_layout_note(self):
+        # the port presses a key the legacy's screen does not hold: the port reads a point, the
+        # legacy marks the event unresolved and reads nothing - said, and what follows is not a
+        # finding. Both unresolved spell it alike, and that is parity (no reading on either side)
+        port = [port_step(0, {"t": "boot"}), port_step(1, {"t": "down", "key": "5", "x": 1, "y": 1}), typed(2, {"t": "up"}, "5", 1)[0]]
+        legacy = [legacy_step(0, {"t": "boot"}), legacy_step(1, {"t": "down", "key": "5", "unresolved": 'key "5"'}), legacy_step(2, {"t": "up"})]
+        verdict, divergence, world, compared = self.case(port, legacy)
+        self.assertEqual((verdict, compared), ("oracle-gap", 1))
+        self.assertTrue(any(w["what"].startswith("layout: a control one side holds") for w in world), world)
+        self.assertEqual(divergence["path"], "trace.1.event.unresolved")
+        both = self.case([port_step(1, {"t": "down", "key": "5", "unresolved": 'key "5"'})], [legacy_step(1, {"t": "down", "key": "5", "unresolved": 'key "h"'})])
+        self.assertEqual((both[0], both[3]), ("parity", 1))
+
+    def test_the_port_s_plain_button_name_is_the_legacy_s_glyphed_key(self):
+        # measured 2026-12-31 (HP job toracle-2): the port's widgets.buttons say "Done" where its
+        # own screen event and the legacy's map say "\uf00c Done". One control, compared by its
+        # plain name - so a difference in `enabled` is a finding, never hidden by the spelling
+        p = port_step(0, {"t": "boot"}, widgets={"buttons": [{"text": "Done", "enabled": True}], "keys": [], "areas": []})
+        l = legacy_step(0, {"t": "boot"}, widgets={"buttons": [{"text": OK + " Done", "enabled": False, "key": True}], "keys": [OK + " Done"], "areas": []})
+        verdict, divergence, world, compared = self.case([p], [l])
+        self.assertEqual((verdict, divergence["path"], compared), ("value-mismatch", "trace.0.widgets.buttons.Done", 0))
+        self.assertFalse(any(w["what"] == "controls named by one side alone (buttons)" and OK + " Done" in (w.get("legacy") or []) for w in world),
+                         "the glyphed key is not named alone: the port holds the control")
+        l2 = json.loads(json.dumps(l))
+        l2["widgets"]["buttons"][0]["enabled"] = True
+        verdict, _, world, compared = self.case([p], [l2])
+        self.assertEqual((verdict, compared), ("parity", 1))
+        self.assertEqual(to.plain("\uf053 Back"), "Back")
+        self.assertEqual(to.plain("Next word"), "Next word")
 
     def test_a_raw_point_that_taps_on_one_side_alone(self):
         port = [port_step(0, {"t": "boot"}), port_step(1, {"t": "down", "x": 0, "y": 220}), port_step(2, {"t": "up"}, pointer={"phase": "up", "x": 0, "y": 220, "tap": True})]

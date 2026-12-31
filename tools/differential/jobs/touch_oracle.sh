@@ -136,7 +136,7 @@ fi
 say "elapsed $(( $(date +%s) - t0 )) s; disk used by build/ $(du -sh build 2>/dev/null | cut -f1)"
 echo "TOUCH-ORACLE-RECEIPT-BEGIN"
 python3 - "$rc_tests" "$rc_gen" "$rc_gen_pin" "$rc_check" "$DRIVER" "$ORACLE_MATCH" "$PIN" "$t0" <<'PY'
-import hashlib, json, os, subprocess, sys, time
+import hashlib, json, os, re, subprocess, sys, time
 rc_tests, rc_gen, rc_gen_pin, rc_check, driver, oracle_match, pin, t0 = sys.argv[1:9]
 def sha(p):
     try:
@@ -155,21 +155,49 @@ def load_jsonl(p):
         return []
 rows = load_jsonl("build/touch-oracle-rows.jsonl")
 modes = sorted({r.get("mode") for r in rows})
+invariants = {}
+for r in rows:
+    for name in r.get("invariants") or []:
+        invariants[name] = invariants.get(name, 0) + 1
+# what the test run said of itself: how many ran, how many failed, errored or were skipped
+test_said = {"ran": None, "last": None, "failed": None, "errors": None, "skipped": None}
+try:
+    text = open("build/test_touch_oracle.log", errors="replace").read()
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    test_said["ran"] = next((l for l in lines if l.startswith("Ran ")), None)
+    test_said["last"] = lines[-1][:200] if lines else None
+    for key, pattern in (("ran", r"Ran (\d+) test"), ("failed", r"failures=(\d+)"), ("errors", r"errors=(\d+)"), ("skipped", r"skipped=(\d+)")):
+        found = re.search(pattern, text)
+        if found:
+            test_said[key] = int(found.group(1))
+    test_said["failed"] = test_said["failed"] or 0
+    test_said["errors"] = test_said["errors"] or 0
+    test_said["skipped"] = test_said["skipped"] or 0
+except Exception as e:
+    test_said["error"] = repr(e)
 def tally(mode):
     mine = [r for r in rows if r.get("mode") == mode]
-    out = {"cases": len(mine)}
-    for name in ("parity", "value-mismatch", "oracle-gap"):
-        out[name] = sum(1 for r in mine if r.get("verdict") == name)
-    out["other"] = {v: sum(1 for r in mine if r.get("verdict") == v) for v in sorted({r.get("verdict") for r in mine} - {"parity", "value-mismatch", "oracle-gap"})}
-    out["compared_steps"] = sum(r.get("compared_steps", 0) for r in mine)
+    verdicts = sorted({r.get("verdict") for r in mine})
+    out = {"cases": len(mine), "by_verdict": {v: sum(1 for r in mine if r.get("verdict") == v) for v in verdicts},
+           "compared_steps": sum(r.get("compared_steps", 0) for r in mine)}
+    # a gap's reason, counted: what the simulator said, never only "a silence"
+    reasons = {}
+    for r in mine:
+        legacy = r.get("legacy") or {}
+        said = str(legacy.get("unreachable"))[:300] if legacy.get("unreachable") else None
+        if said is None and r.get("verdict") == "oracle-gap":
+            whats = sorted({str(w.get("what")) for w in r.get("world") or [] if isinstance(w, dict)})
+            said = "; ".join(whats)[:300] or "no reason named"
+        reasons[said] = reasons.get(said, 0) + 1
+    out["gap_reasons"] = reasons
     return out
-divergences = [{"id": r["id"], "mode": r.get("mode"), **r["divergence"]} for r in rows if r.get("divergence")][:3]
+divergences = [{"id": r["id"], "mode": r.get("mode"), **r["divergence"]} for r in rows if r.get("divergence")][:40]
 world = {}
 for r in rows:
     for w in r.get("world") or []:
         if isinstance(w, dict):
-            world.setdefault(w.get("what"), {"rows": 0, "first_step": w.get("step"), "port": w.get("port"), "legacy": w.get("legacy"), "legacy_on": w.get("legacy_on")})
-            world[w.get("what")]["rows"] += 1
+            hit = world.setdefault(w.get("what"), {"rows": 0, "first_step": w.get("step"), "port": w.get("port"), "legacy": w.get("legacy"), "legacy_on": w.get("legacy_on"), "why": w.get("why")})
+            hit["rows"] += 1
 gaps = sorted({str((r.get("legacy") or {}).get("unreachable"))[:160] for r in rows if isinstance(r.get("legacy"), dict) and (r["legacy"].get("unreachable") or any(isinstance(s, dict) and s.get("unreachable") for s in r["legacy"].get("trace") or []))})
 try:
     pin = json.loads(pin) if pin.startswith("{") else {"verified": False, "why": pin}
@@ -182,12 +210,12 @@ receipt = {
     "port": {"head": subprocess.getoutput("git rev-parse HEAD 2>/dev/null"), "driver": driver,
              "driver_sha256": sha(os.getenv("TOUCH_DRIVER") or "build/cargo-target/x86_64-unknown-linux-gnu/debug/examples/touch_seq")},
     "tool": {name: sha("tools/differential/" + name) for name in ("touch_boot.py", "touch_oracle.py", "test_touch_oracle.py", "touch.py")},
-    "tests": {"test_touch_oracle": rc_tests, "ran": next((l.strip() for l in open("build/test_touch_oracle.log") if l.startswith("Ran ")), None) if os.path.exists("build/test_touch_oracle.log") else None,
-              "skipped": "the simulator class (WithSimulator) is SKIPPED, so NOT_RUN, without the oracle: the log says how many"},
+    "tests": {"test_touch_oracle": rc_tests, "ran": test_said["ran"], "last_line": test_said["last"],
+              "failed": test_said["failed"], "errors": test_said["errors"], "skipped": test_said["skipped"]},
     "touch": {"generate_rc": rc_gen, "generate_pin_rc": rc_gen_pin, "check_rc": rc_check,
               "tally": load_json("build/touch-oracle-check.log") if os.path.exists("build/touch-oracle-check.log") else None,
-              "pin_pad": pin, "by_mode": {m: tally(m) for m in modes},
-              "divergences_first3": divergences, "world_differences_named": world, "oracle_gaps": gaps,
+              "invariants": invariants, "pin_pad": pin, "by_mode": {m: tally(m) for m in modes},
+              "divergences": divergences, "world_differences_named": world, "oracle_gaps": gaps,
               "clock": "not injectable in the legacy simulator: a clock event is observed and moves nothing"},
     "not_run": [step for step, ok in (("test_touch_oracle", rc_tests not in ("NOT_RUN",)), ("generate", rc_gen not in ("NOT_RUN",)),
                                        ("check --legacy-touch", rc_check not in ("NOT_RUN",))) if not ok],

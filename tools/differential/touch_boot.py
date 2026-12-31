@@ -177,15 +177,24 @@ def _boot(network):
                 if name == "set":
                     return await super()._dispatch(name, cmd)
                 return "unknown command"
+            # Everything that can fail is inside the try, the envelope included: a command's
+            # failure is a payload carrying `unreachable`, never a bare ack the host reads as a
+            # silence. `show` and `reset` are awaited by NAME (ASYNC): this MicroPython calls a
+            # coroutine object a "generator" (measured 2026-12-31, HP job toracle-2:
+            # type(f()).__name__ = generator), so touch-oracle-1's test of the type name was
+            # never true, the envelope write raised, and every `show` ended as a bare ack.
             try:
                 payload = fn(self, cmd)
-                if type(payload).__name__ == "coroutine":  # `show` and `reset` load a screen: async
+                if name in ASYNC or (hasattr(payload, "send") and hasattr(payload, "throw")):
                     payload = await payload
+                if not isinstance(payload, dict):
+                    payload = {"unreachable": "oracle-gap: %s answered a %s, not a record" % (name, type(payload).__name__)}
+                # the envelope is one key, `obs_of`: a step record carries its own "event" (the
+                # case's), and touch-oracle-1's {"event": "obs"} wrote over it on every step
+                payload["obs_of"] = name
+                json.dumps(payload)  # said here, while it can still be named a gap
             except Exception as e:
-                payload = {"unreachable": "oracle-gap: %s: %s" % (type(e).__name__, str(e))}
-            # the envelope is one key, `obs_of`: a step record carries its own "event" (the
-            # case's), and touch-oracle-1's {"event": "obs"} wrote over it on every step
-            payload["obs_of"] = name
+                payload = {"unreachable": "oracle-gap: %s: %s: %s" % (name, type(e).__name__, str(e)), "obs_of": name}
             self._write(payload)  # TouchGUI's: every byte written or waited for (see _write)
             return None
 
@@ -229,13 +238,16 @@ ts = None  # set by _boot, which trace_sim's import calls
 # the state of the one screen the oracle shows
 STATE = {"mode": None, "template": None, "step": 0, "event": None, "down": False, "x": 0, "y": 0,
          "under": ("none", None), "hit": None, "unreachable": None, "released": None,
-         "pin": None, "pin_how": None}
+         "pin": None, "pin_how": None, "blocked_at": None}
 COMMANDS = {}
+ASYNC = set()  # the commands whose function is `async def` (a screen is loaded): awaited by name
 
 
-def _command(name):
+def _command(name, async_=False):
     def wrap(fn):
         COMMANDS[name] = fn
+        if async_:
+            ASYNC.add(name)
         return fn
     return wrap
 
@@ -564,7 +576,7 @@ def _screen_of(snap, scr):
     except Exception:
         words = None
     drop = {snap.get("title"), snap.get("note"), words}
-    labels = [l for l in snap.get("labels") or [] if l is not None and l not in drop]
+    labels = [l for l in snap.get("labels") or [] if l is not None and l != "" and l not in drop]
     buttons = [{"text": b.get("text"), "key": bool(b.get("key"))} for b in snap.get("buttons") or []]
     return {"event": "screen", "screen": snap.get("screen"), "popup": bool(snap.get("popup")),
             "labels": labels, "buttons": buttons, "anti_phishing_words": words}
@@ -573,9 +585,11 @@ def _screen_of(snap, scr):
 def _step(gui):
     """The record of the step, shaped as the port's touch_seq.rs (:238-246): the event as taken,
     the pointer reading, the screen, what the screen holds and the lines said since the last
-    observe - the text of no area anywhere in it."""
+    observe - the text of no area anywhere in it. A step after the one that released or blocked
+    the screen is its `unreachable` record; the step that did it is observed in full and carries
+    the flag (`released`, `modal`), for that lift is the last reading of the screen."""
     scr = gui.scr
-    if STATE["unreachable"]:
+    if STATE["unreachable"] and STATE["step"] != STATE.get("blocked_at"):
         return {"step": STATE["step"], "event": STATE["event"], "unreachable": STATE["unreachable"]}
     try:
         snap = ts.snapshot(scr, popup=gui.background is not None)
@@ -636,7 +650,7 @@ def _hello(gui, cmd):
             "clock": "not injectable in the legacy simulator: a clock event is observed and moves nothing"}
 
 
-@_command("show")
+@_command("show", async_=True)
 async def _show(gui, cmd):
     mode = cmd.get("mode")
     if gui.background is not None:
@@ -654,7 +668,7 @@ async def _show(gui, cmd):
     STATE["template"] = cmd.get("template")
     STATE["down"] = False
     STATE["under"] = ("none", None, None, None)
-    STATE["unreachable"] = STATE["released"] = None
+    STATE["unreachable"] = STATE["released"] = STATE["blocked_at"] = None
     for name in ("modal", "snapshot_error", "keys_error", "host"):
         STATE[name] = None
     _take_event({"event": {"t": "boot", "state": cmd.get("state"), "wallet": cmd.get("wallet")}, "step": 0})
@@ -666,7 +680,7 @@ async def _show(gui, cmd):
             "pin_pad": STATE["pin_how"], "channel_waits": gui.waits}
 
 
-@_command("reset")
+@_command("reset", async_=True)
 async def _reset(gui, cmd):
     if gui.background is not None:
         gui.background = None
@@ -678,7 +692,7 @@ async def _reset(gui, cmd):
     gui.said = []  # as in `show`: the load's screen event is the show, not something said
     STATE["down"] = False
     STATE["under"] = ("none", None, None, None)
-    STATE["unreachable"] = STATE["released"] = None
+    STATE["unreachable"] = STATE["released"] = STATE["blocked_at"] = None
     for name in ("modal", "snapshot_error", "keys_error", "host"):
         STATE[name] = None
     _take_event(cmd)
