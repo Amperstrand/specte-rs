@@ -1,0 +1,50 @@
+ci-jobvm: egress allowlist for this factory run: /scratch/761/allow.run.list — 10 entries (the default: 10); added: 
+ci-jobvm: local mode, the specte-diff-fuzz image (built 2026-12-31T11:25:32Z), 6 vCPU / 6144 MB; 3802 entries of /scratch/761/stage/smoke/src copied in — nothing comes back; layer on disk: /scratch/761/store/run/shell-20261231T135412Z-3947849
+ci-jobvm: egress: the job's boundary (/usr/local/lib/ci-jobvm/ci-jobvm-allow.list.run); the VM ends after 3600 s at most
+CI_JOBVM: boot complete at guest uptime 6.87 s, 13.8, Linux 6.12.118+deb13-cloud-amd64 x86_64
+CI_JOBVM: checkout: 3802 entries unpacked in /home/runner/work, runner's
+         Stopping [0;1;39mserial-getty@ttyS0.service[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mserial-getty@ttyS0.service[0m.
+CI_JOBVM: command starts — as runner, in /home/runner/work, through the egress proxy
+RESTORE: guest ci-jobvm 2026-12-31T13:54:23Z tar sha256 934e465b4a761e40b44222468834b8acc34e1536f7565328f58e4ecbb6d95a0e
+RESTORE: import rc=0 { "added": 71, "already_there": 0, "brought": 71, "sha256": "a55715c0bc67237bf2aa3f31b8b713bc49739bafc5bcbad1ca1ebffafc9c39d5", "store": 71, "verified": true}
+RESTORE: verify rc=0 { "entries": 71, "ok": true, "said": "a55715c0bc67237bf2aa3f31b8b713bc49739bafc5bcbad1ca1ebffafc9c39d5", "sha256": "a55715c0bc67237bf2aa3f31b8b713bc49739bafc5bcbad1ca1ebffafc9c39d5", "signature_mismatch": []}
+RESTORE: replay rows rc=0 { "cases": 71, "left_out": [], "out": "build/cases.jsonl"}
+RESTORE: tampered import rc=1 corpus import: the entries are not what the manifest says (sha256 2942d97f0db229fbde11f2e4a2bc6bde8336dd0e2dd9e60f06b81810709a012d, said a55715c0bc67237b)
+RESTORE-RECEIPT-BEGIN
+{
+ "format": "specte-diff-fuzz-restore/v1",
+ "host": "ci-jobvm",
+ "import": {
+  "added": 71,
+  "already_there": 0,
+  "brought": 71,
+  "sha256": "a55715c0bc67237bf2aa3f31b8b713bc49739bafc5bcbad1ca1ebffafc9c39d5",
+  "store": 71,
+  "verified": true
+ },
+ "rc": {
+  "import": "0",
+  "replay": "0",
+  "tampered": "1",
+  "verify": "0"
+ },
+ "replay": {
+  "cases": 71,
+  "left_out": []
+ },
+ "tampered_refused": "corpus import: the entries are not what the manifest says (sha256 2942d97f0db229fbde11f2e4a2bc6bde8336dd0e2dd9e60f06b81810709a012d, said a55715c0bc67237b)\n",
+ "tar_sha256": "934e465b4a761e40b44222468834b8acc34e1536f7565328f58e4ecbb6d95a0e",
+ "verify": {
+  "entries": 71,
+  "ok": true,
+  "sha256": "a55715c0bc67237bf2aa3f31b8b713bc49739bafc5bcbad1ca1ebffafc9c39d5"
+ }
+}
+RESTORE-RECEIPT-END
+
+CI_JOBVM_SHELL: exit 0
+ci-jobvm: VM gone; layer deleted (wall 16 s)
+JOB-END: restore-1 pipestatus=0 2026-12-31T13:54:29Z
+EGRESS-LOG /scratch/761/logs/restore-1.egress.log: 0 decisions
+ci-jobvm-egress: listening on 127.0.0.1:51003 with 10 allowlist entries
