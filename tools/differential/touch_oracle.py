@@ -128,6 +128,10 @@ def resolve_point(event: dict, geometry: dict):
     why = "%s %s" % (kind, json.dumps(name))
     for where in ("keys", "buttons"):
         found = [r for r in (geometry or {}).get(where) or [] if len(r) > 4 and r[4] == name]
+        if not found:
+            # the port's plainly named control is the legacy's glyphed one ("Done" is
+            # "\uf00c Done", "Next" is "Next \uf054"): one control, two spellings
+            found = [r for r in (geometry or {}).get(where) or [] if len(r) > 4 and plain(r[4]) == name]
         if found:
             return point_in(found[index], at) if index < len(found) else (None, why)
     return None, why
@@ -178,14 +182,15 @@ def screen_of_snapshot(snap: dict, words=None) -> dict:
 
 
 # ------------------------------------------------------------------ the comparison
-_GLYPH_PREFIX = re.compile(r"^[\uf000-\uf0ff ]+")
+_GLYPHS = re.compile(r"^[\uf000-\uf0ff ]+|[\uf000-\uf0ff ]+$")
 
 
 def plain(name):
-    """A control's name without its icon glyph: the port's `widgets.buttons` say "Back" and
-    "Done" where its own screen event and the legacy's map say "\uf053 Back" and "\uf00c Done"
-    (measured 2026-12-31, HP job toracle-2)."""
-    return _GLYPH_PREFIX.sub("", name) if isinstance(name, str) else name
+    """A control's name without its icon glyph: the port's `widgets.buttons` and its `geometry`
+    say "Back", "Done" and "Next" where its own screen event and the legacy's map say
+    "\\uf053 Back", "\\uf00c Done" and "Next \\uf054" (measured 2026-12-31, HP jobs toracle-2
+    and toracle-7: 16 cases went unresolved on the legacy for the want of it)."""
+    return _GLYPHS.sub("", name) if isinstance(name, str) else name
 
 
 def _event_of(step):
@@ -297,12 +302,22 @@ def normalise(port_step: dict, legacy_step: dict):
     nl_ = {"event": _event_of(l), "screen": {"screen": ls.get("screen"), "popup": bool(ls.get("popup")), "buttons": common},
            "widgets": {"buttons": {n: lb_named.get(n) for n in both}, "keys": sorted(pk & lk, key=str), "areas": _areas_of(l, "legacy", notes, step_no)},
            "said": l_said}
+    if not ps and ls.get("screen"):
+        # the port's `screen` is the console's last answer to its own query, and it asks only
+        # while no finger is down (touch_seq.rs:229-237): a finger held over a reset left it
+        # null. The class of the screen the port holds is its widgets' template's, not nothing:
+        # said, and the class is not compared at this step (measured, HP job toracle-7)
+        notes.append({"what": "the port's screen is the console's last answer, and it asked none since the reset: the screen's class is not compared here",
+                      "port": None, "legacy": ls.get("screen")})
+        np_["screen"].pop("screen", None)
+        nl_["screen"].pop("screen", None)
     # the layout: a named press that lands on another control of the legacy, or a raw point that
     # taps on one side alone - the two sides did not press the same thing, said and not a finding
     event = p.get("event") or {}
     on = l.get("on") or {}
-    if event.get("t") in ("down", "move") and on and (event.get("key") or event.get("button")):
-        if on.get("kind") in ("key", "button") and on.get("name") not in (event.get("key"), event.get("button")):
+    wanted = plain(event.get("key") or event.get("button"))  # the port's plain name is the legacy's glyphed one
+    if event.get("t") in ("down", "move") and on and wanted:
+        if on.get("kind") in ("key", "button") and plain(on.get("name")) != wanted:
             notes.append({"what": "layout: the point of the port's control lies on another control of the legacy",
                           "port": event.get("key") or event.get("button"), "legacy": on.get("name"), "layout": True})
         elif on.get("kind") not in ("key", "button"):

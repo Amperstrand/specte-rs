@@ -33,6 +33,7 @@ FNV_A = "af63dc4c8601ec8c"
 FNV_FOOBAR = "85944171f73967e8"
 PIN = "1234"
 LEFT, OK, CLOSE = "\uf053", "\uf00c", "\uf00d"
+RIGHT = "\uf054"
 
 
 def layout_fn():
@@ -145,6 +146,25 @@ class TestSelector(unittest.TestCase):
         # the port models the input keyboard's Back and Done as buttons; the legacy's are keys
         geometry = {"buttons": [], "keys": [[2, 254, 158, 64, LEFT + " Back"]]}
         self.assertEqual(to.resolve_point({"button": LEFT + " Back", "at": "center"}, geometry), (81, 286))
+
+    def test_the_port_s_plain_name_is_the_legacy_s_glyphed_control(self):
+        # measured 2026-12-31 (HP jobs toracle-2, toracle-7): the port's geometry names "Back",
+        # "Done" and "Next" without the glyph; the legacy's map and caption carry it. The same
+        # control is found by its plain name, on either list, and spelled either way
+        geometry = {"buttons": [[20, 700, 440, 70, "Next " + RIGHT]], "keys": [[2, 734, 158, 64, LEFT + " Back"], [317, 734, 160, 64, OK + " Done"]]}
+        self.assertEqual(to.resolve_point({"button": "Done", "at": "center"}, geometry), (317 + 80, 734 + 32))
+        self.assertEqual(to.resolve_point({"button": "Back", "at": "tl"}, geometry), (2, 734))
+        self.assertEqual(to.resolve_point({"button": "Next", "at": "center"}, geometry), (240, 735))
+        self.assertEqual(to.resolve_point({"button": "Next " + RIGHT}, geometry), (240, 735), "the glyphed spelling still resolves")
+        self.assertEqual(to.resolve_point({"button": "Cancel"}, geometry), (None, 'button "Cancel"'))
+        self.assertEqual(to.plain("Next " + RIGHT), "Next")
+        self.assertEqual(to.plain(LEFT + " Back"), "Back")
+        self.assertEqual(to.plain("[    space    ]"), "[    space    ]")
+        # and the lift that lands on the legacy's glyphed key is a press on the port's plain one:
+        # no layout note (the note compares the plain names)
+        p = port_step(1, {"t": "down", "button": "Done", "x": 397, "y": 766})
+        l = legacy_step(1, {"t": "down", "button": "Done", "x": 397, "y": 766}, on={"kind": "key", "name": OK + " Done"})
+        self.assertFalse(any(n.get("layout") for n in to.normalise(p, l)[2]), to.normalise(p, l)[2])
 
     def test_unresolved_names(self):
         # spelled as the port spells it (touch_seq.rs:157, :163: the name in Rust's {:?})
