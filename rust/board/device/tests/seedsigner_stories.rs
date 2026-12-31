@@ -91,7 +91,7 @@ fn step_of(lines: &[String]) -> serde_json::Value {
 fn stories() -> Vec<serde_json::Value> {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../spec/seedsigner/stories");
     let mut all = Vec::new();
-    for name in ["p0.json", "p1.json"] {
+    for name in ["p0.json", "p1.json", "p2.json"] {
         let text = std::fs::read_to_string(dir.join(name)).unwrap_or_else(|e| panic!("{}: {e}", dir.join(name).display()));
         let v: serde_json::Value = serde_json::from_str(&text).expect("the stories");
         all.extend(v["stories"].as_array().expect("stories").iter().cloned());

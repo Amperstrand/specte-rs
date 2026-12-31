@@ -291,6 +291,27 @@ impl Setting {
     }
 }
 
+/// A screen on the way to the xpub details.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum XpubStep {
+    SigType,
+    ScriptType,
+    QrFormat,
+    Warning,
+}
+
+impl XpubStep {
+    pub fn labels(&self) -> &'static [&'static str] {
+        match self {
+            XpubStep::SigType => &["Single Sig", "Multisig"],
+            // the script types the upstream enables by default (SETTING__SCRIPT_TYPES)
+            XpubStep::ScriptType => &["Native Segwit", "Nested Segwit", "Taproot"],
+            XpubStep::QrFormat => &["Animated (default)", "Static"],
+            XpubStep::Warning => &["I understand"],
+        }
+    }
+}
+
 /// The words of a mnemonic being typed, each wiped when the entry is let go of.
 pub type Words = Zeroizing<Vec<String>>;
 
@@ -487,6 +508,10 @@ pub enum View {
     Error { headline: String, text: String, nav: ListNav },
     /// "Scan a QR code" (`ScanView`): waits for the camera.
     Scan { title: String },
+    /// The screens the upstream passes before the xpub details (`seed_views.py:664-882`):
+    /// the sig type, the script type, the format of the QR, and the warning that an xpub
+    /// is a privacy leak. `path` is the derivation the script type chose.
+    XpubStep { step: XpubStep, seed: usize, path: &'static str, nav: ListNav },
     /// The xpub of a seed, its details (`SeedExportXpubDetailsView`): the account public key
     /// was read from the wallet when the screen opened.
     XpubDetails { seed: usize, path: String, xpub: String, nav: ListNav },
@@ -522,7 +547,8 @@ impl View {
             | View::Warning { nav, .. }
             | View::NotImplemented { nav, .. }
             | View::Error { nav, .. }
-            | View::XpubDetails { nav, .. } => {
+            | View::XpubDetails { nav, .. }
+            | View::XpubStep { nav, .. } => {
                 nav.selected = index;
                 nav.top_nav = false;
             }
@@ -553,7 +579,8 @@ impl View {
             | View::Warning { nav, .. }
             | View::NotImplemented { nav, .. }
             | View::Error { nav, .. }
-            | View::XpubDetails { nav, .. } => nav.top_nav = true,
+            | View::XpubDetails { nav, .. }
+            | View::XpubStep { nav, .. } => nav.top_nav = true,
             View::MnemonicEntry { word, .. } => word.top_nav = true,
             _ => {}
         }
@@ -620,6 +647,12 @@ impl View {
             View::Error { .. } => "ErrorView",
             View::Scan { .. } => "ScanView",
             View::XpubDetails { .. } => "SeedExportXpubDetailsView",
+            View::XpubStep { step, .. } => match step {
+                XpubStep::SigType => "SeedExportXpubSigTypeView",
+                XpubStep::ScriptType => "SeedExportXpubScriptTypeView",
+                XpubStep::QrFormat => "SeedExportXpubQRFormatView",
+                XpubStep::Warning => "SeedExportXpubWarningView",
+            },
         }
     }
 
@@ -647,7 +680,8 @@ impl View {
             | View::NotImplemented { nav, .. }
             | View::Error { nav, .. }
             | View::Warning { nav, .. }
-            | View::XpubDetails { nav, .. } => *nav = ListNav::new(),
+            | View::XpubDetails { nav, .. }
+            | View::XpubStep { nav, .. } => *nav = ListNav::new(),
             View::Version { nav } => *nav = PlainNav::new(),
             // the words start at their first page (`SeedWordsView(seed, page=0)`)
             View::SeedWords { page, nav, .. } => {
@@ -694,6 +728,7 @@ impl View {
             View::Error { .. } => "error",
             View::Scan { .. } => "scan",
             View::XpubDetails { .. } => "seed.xpub.details",
+            View::XpubStep { .. } => "seed.xpub.step",
         }
     }
 }
