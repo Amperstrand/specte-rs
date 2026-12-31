@@ -80,6 +80,10 @@ PIN_SCREENS = ("PinScreen",)
 DIGIT_SCREENS = ("PinScreen", "NumericScreen", "DerivationScreen")
 # the keys that take a character back: the legacy's glyphs (theme.json) and the word
 DELETE_KEYS = ("\uf053", "\uf00d", "Back", "Delete", "<")
+# the placements of a press whose point lies inside the key or button it names (`touch_seq.rs:
+# point_in`; the rectangles are half-open, so `tr`, `bl`, `br` and every `out-*` point is on or
+# beyond the edge — on whatever control lies there, which is the one the device answers for)
+ON_CONTROL = (None, "center", "tl", "in-tl", "in-tr", "in-bl", "in-br")
 OUTSIDE = [(-5, -5), (10000, 10000), (0, 10000), (10000, 0)]
 SHRINK_TRIALS = 400
 
@@ -224,12 +228,11 @@ def generate(seed: str, cases: int, modes: list) -> list:
         directed = []
         for key in digits:
             directed.append([{"t": "poll"}, {"t": "clock", "ns": 450_000_000}, {"t": "down", "key": key, "at": "center"}, {"t": "up"}])
-        # a delete key is tapped after a digit, with the panel read empty between the two taps:
-        # every screen the device shows makes the next press no press until a reading finds no
-        # finger (`Session::shown` marks the panel unread; the device's rule, #535), so the press
-        # right after a tap's lift never landed and the delete key was never reached — read from
-        # the code on 2026-12-31, after `delete-adds` survived plants-1; the proof in a VM
-        # (diag_plants.sh, then plants) is still owed
+        # a delete key is tapped after a digit, with the panel read empty between the two taps —
+        # the tap showed the screen, and the device takes no press until a reading finds no
+        # finger (`Session::shown` marks the panel unread; the device's rule, #535). Both taps
+        # land since `e5b5be6` (diag2-2: `up:TAP[key:ok]` after every key); before it no
+        # directed tap landed at all
         for key in deletes:
             directed.append([{"t": "poll"}, {"t": "clock", "ns": 450_000_000}, {"t": "down", "key": digits[0], "at": "center"}, {"t": "up"},
                              {"t": "poll"}, {"t": "down", "key": key, "at": "center"}, {"t": "up"}] if digits else
@@ -237,13 +240,17 @@ def generate(seed: str, cases: int, modes: list) -> list:
         for button in buttons:
             directed.append([{"t": "poll"}, {"t": "clock", "ns": 450_000_000}, {"t": "down", "button": button, "at": "center"}, {"t": "up"}])
         # a stale press (#515): the finger goes down on a key, a request of the host brings a
-        # screen up under it, and the finger lifts — no tap. `setlabel x` opens the label prompt
-        # with no argument of its own (the model's host_begin); the host is closed to a device
-        # whose PIN is not entered, so the case is made where the menu was reached. The plant
-        # that drops the device's screen check at the lift is caught by this one
+        # screen up under it, and the finger lifts — no tap. The request is the console's JSON
+        # form: `Session::command` takes it to `Session::host` and the model's `host_begin`,
+        # which opens the label prompt under the finger. The bare line `setlabel lane` of
+        # before is not JSON: `command` wraps it as a click of a button so named, the model
+        # refuses, no screen comes up — and the plant's own invariant could not fire (plants-2:
+        # stale-release-is-a-tap fired only the control's own two). The host is closed to a
+        # device whose PIN is not entered, so the case is made where the menu was reached. The
+        # plant that drops the device's screen check at the lift is caught by this one
         if digits and not mode.startswith("pin."):
             directed.append([{"t": "poll"}, {"t": "clock", "ns": 450_000_000}, {"t": "down", "key": digits[0], "at": "center"},
-                             {"t": "host", "line": "setlabel lane"}, {"t": "up"}])
+                             {"t": "host", "line": '{"cmd":"host","request":"setlabel lane"}'}, {"t": "up"}])
         for n, events in enumerate(directed):
             out.append({"id": "touch-%s-directed-%s-%02d" % (seed, mode, n), "cmd": "touch_seq", "v": 1, "mode": mode,
                         "boot": {**MODES[mode], "wallet": "vector", "clock_ns": 0}, "events": events, "directed": True})
@@ -292,7 +299,10 @@ def violations(answer: dict) -> list:
             pressed = None
             screens_under_press = 0
         if isinstance(pointer, dict) and pointer.get("phase") == "down":
-            pressed = (step["step"], events.get("key"), events.get("button"))
+            # the key or button the event names is the one pressed only when the point the event
+            # resolved to lies inside it (`at`): beside it the finger is on the neighbouring
+            # control, and what the device says of the lift is said of that one
+            pressed = (step["step"], events.get("key"), events.get("button"), events.get("at", "center") in ON_CONTROL)
             screens_under_press = 0
         # what the device said on its own while the finger was down (a request of the host that
         # brought a screen up under it, #515): the executor's console queries are not in `said`.
@@ -311,19 +321,30 @@ def violations(answer: dict) -> list:
         if isinstance(pointer, dict) and pointer.get("tap") is True and screens_under_press:
             found.append("tap-across-screen-change")
         if isinstance(pointer, dict) and pointer.get("tap") is True and pressed is not None:
-            key, button = pressed[1], pressed[2]
+            key, button, on_control = pressed[1], pressed[2], pressed[3]
             acks = _acks(step)
-            # a digit goes to the digits of a digit screen: the device says `digits`, never `key`
-            if key and key.isdigit() and legacy_class in DIGIT_SCREENS and any(a.get("cmd") == "key" for a in acks):
+            # a digit goes to the digits of a digit screen: the device says `digits`, never `key`.
+            # Said of a press on the digit key: a digit pressed beside its key is on the
+            # neighbouring key (the clear key of a pad), and the device rightly says `key` of
+            # that one — plants-2: three lifts of the unmodified device fired here; diag-3 names
+            # the rows
+            if on_control and key and key.isdigit() and legacy_class in DIGIT_SCREENS and any(a.get("cmd") == "key" for a in acks):
                 found.append("digit-routed-as-key")
-            # a delete takes a character back or does nothing: it never adds one
-            if key in DELETE_KEYS or button in DELETE_KEYS:
+            # a delete takes a character back or does nothing: it never adds one — on the screen
+            # it was tapped on, and said of a press on the delete key: one beside its key lands
+            # on a digit, which is entered (plants-2: the two lifts of the unmodified device that
+            # fired here; diag-3 names the rows). A key named like a delete that leaves the
+            # screen (the Back of a derivation screen) is compared with nothing: the areas that
+            # follow are another screen's
+            if on_control and (key in DELETE_KEYS or button in DELETE_KEYS):
+                prior_screen = prior.get("screen") or {}
+                same_screen = all(screen.get(f) == prior_screen.get(f) for f in ("screen", "template", "title"))
                 before = sorted(a.get("len", 0) for a in (prior.get("widgets") or {}).get("areas") or [])
                 after = sorted(a.get("len", 0) for a in areas)
-                if len(before) == len(after) and any(b > a for a, b in zip(before, after)):
+                if same_screen and len(before) == len(after) and any(b > a for a, b in zip(before, after)):
                     found.append("delete-grows")
-            # a control held disabled is not clicked
-            if button and any(b.get("text") == button and b.get("enabled") is False for b in (prior.get("widgets") or {}).get("buttons") or []) \
+            # a control held disabled is not clicked — by a press on it
+            if on_control and button and any(b.get("text") == button and b.get("enabled") is False for b in (prior.get("widgets") or {}).get("buttons") or []) \
                     and any(a.get("cmd") == "click" and a.get("ok") for a in acks):
                 found.append("disabled-clicked")
         if isinstance(pointer, dict) and pointer.get("phase") == "up":
