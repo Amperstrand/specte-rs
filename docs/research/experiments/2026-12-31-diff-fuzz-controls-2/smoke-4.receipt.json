@@ -1,0 +1,181 @@
+{
+ "artifacts": {
+  "corpus.jsonl": {
+   "bytes": 0,
+   "sha256": null
+  },
+  "corpus.tar": {
+   "bytes": 286720,
+   "sha256": "86ae123a6c656cecf1bfd1a122cbc27986c438b01c33f89634f1961e4b624395"
+  },
+  "smoke-rows.jsonl": {
+   "bytes": 1027866,
+   "sha256": "443d5daf95410c31e871be8b1bc7862dd5bfd658262e3ef53d235cb932437457"
+  },
+  "smoke-summary.json": {
+   "bytes": 2961,
+   "sha256": "0f97aef841ffc22c867177980208e5580c5757d46601d41dd32a194684cc62a3"
+  },
+  "touch-cases.jsonl": {
+   "bytes": 96082,
+   "sha256": "a4dac442eacb694df2a7df2f094d0dd7b865e92812ac87910961fa8bdad18632"
+  },
+  "touch-probe.json": {
+   "bytes": 146,
+   "sha256": "939fa89cba94acfca3b7989a658fb1205193bfdf41139edeb0775ef0923fca82"
+  },
+  "touch-rows.jsonl": {
+   "bytes": 2262490,
+   "sha256": "a341e5778ab842c3eb0f85edbbf69089fb9190448a5fdb03b7f7a54b1f659138"
+  }
+ },
+ "corpus": {
+  "by_kind": {
+   "descriptor_address": 1,
+   "descriptor_parse": 1,
+   "descriptor_wallet": 2,
+   "host_addwallet": 13,
+   "host_import_mnemonic": 13,
+   "host_showaddr": 1,
+   "host_signmessage": 7,
+   "host_verify_address": 6,
+   "host_verify_address_multi": 6,
+   "host_xpub": 9,
+   "path_parse": 3,
+   "qr_bcur_parts": 1,
+   "slip132": 2,
+   "xpub_export": 6
+  },
+  "by_status": {
+   "new": 71
+  },
+  "entries": 71,
+  "minimized": 0,
+  "seen_total": 125
+ },
+ "differential": {
+  "cases": 1350,
+  "legacy_binary_sha256": "1b6b06e00628a76f433854adba481eafc4d4809b10bdaa352f8e5ac12409721e",
+  "process_deaths": {
+   "legacy": 0,
+   "port": 0
+  },
+  "rc": "0",
+  "seconds": 14.0,
+  "seed": "2026-12-17",
+  "verdicts": {
+   "known": 125,
+   "parity": 1180,
+   "unreachable-input": 45
+  }
+ },
+ "egress": "denied for the whole run (allow.run.list); the proxy's decisions are in the console",
+ "elapsed_s": 142,
+ "format": "specte-diff-fuzz-receipt/v1",
+ "guest": {
+  "host": "ci-jobvm",
+  "nproc": 6,
+  "user": "runner"
+ },
+ "job": "smoke-1",
+ "lane": "SPECTER-DIFF-FUZZ",
+ "ops_issue": 761,
+ "oracle": {
+  "binary_says": "micropython 1 12 3.4.0",
+  "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz, hook hooks/specte-diff-fuzz.sh",
+  "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+  "gcc": "14.2.0",
+  "git_info_sha256": "e7eeea2c4092dabcce48db2846555dc148abf979de770db9a4a20e856d6129b5",
+  "machine": "x86_64",
+  "micropython_unix_sha256": "1b6b06e00628a76f433854adba481eafc4d4809b10bdaa352f8e5ac12409721e",
+  "mpy_cross_sha256": "21849c0e26f4fed3ffa600737f19806bb565e8d516965c28af151d4dc120992e",
+  "reached_by": "fetch by SHA: the pin is on no branch head of the repository (a pull request keeps it)",
+  "repo": "cryptoadvance/specter-diy",
+  "submodules": {
+   "bootloader": {
+    "as_recorded": false,
+    "sha": "97192322c32f3fc54a93c2049b800e9c21f27c0"
+   },
+   "bootloader/lib/fatfs": {
+    "as_recorded": true,
+    "sha": "8ea398023265f9fdec98b3a3f7c670681b1484cf"
+   },
+   "bootloader/lib/secp256k1": {
+    "as_recorded": true,
+    "sha": "5e1c885efb0f400d024efc259eddd6a5ee9cba7b"
+   },
+   "f469-disco": {
+    "as_recorded": true,
+    "sha": "ada1de273a08701a7c504d6b348677246c48f957"
+   },
+   "f469-disco/libs/common/embit": {
+    "as_recorded": true,
+    "sha": "eb6104fd85d3becabba628756cd5e1b75619f3a1"
+   },
+   "f469-disco/libs/common/embit/secp256k1/secp256k1-zkp": {
+    "as_recorded": true,
+    "sha": "d9560e0af78d9059bba0c4845a310387abfa4e5e"
+   },
+   "f469-disco/micropython": {
+    "as_recorded": true,
+    "sha": "728f633529477617f8d51a4755e11b18b34b8159"
+   },
+   "f469-disco/usermods/secp256k1": {
+    "as_recorded": true,
+    "sha": "1e74fc3c617222396d9a49dd53f6c4bb28a9c117"
+   },
+   "f469-disco/usermods/secp256k1/secp256k1": {
+    "as_recorded": true,
+    "sha": "d9560e0af78d9059bba0c4845a310387abfa4e5e"
+   },
+   "f469-disco/usermods/udisplay_f469/lvgl": {
+    "as_recorded": true,
+    "sha": "dd100e5e07c8ae18c6e885d97d9c5938049fff44"
+   }
+  }
+ },
+ "port": {
+  "driver_sha256": "93acdc10c3ea8e55088152ccdf5717635dc971de6cc6e68061b4acca7aed8f43",
+  "head": ""
+ },
+ "tests": {
+  "test_corpus": "0",
+  "test_orchestrator": "0",
+  "test_orchestrator_run": "0"
+ },
+ "tool": {
+  "corpus_sha256": "457ebffb12370fbc2b1a5e293e7e9b39225d405a87efce6591721a223dd6da9d",
+  "mp_oracle_sha256": "d352f80b1499eaca802ec12a0b5e62d891ac8c99bbaec47b872071ecb227d529",
+  "orchestrator_sha256": "8f9c7f2339439d03c2971cf5b20cc58d935ee7c6f7276d5c4374678d3646a718"
+ },
+ "touch": {
+  "build": "0",
+  "check": "0",
+  "driver_sha256": "da26ab997e053ef5c3edb835f539a97cb7172fb94092d33a7220082928056bd0",
+  "legacy": "oracle-gap (the trace-simulator touch oracle is not wired): NOT_RUN, never parity",
+  "machine": {
+   "broke": false,
+   "events": null,
+   "invariant_checks": 388,
+   "invariants": null,
+   "max_examples": 40,
+   "mode": "pin.enter",
+   "steps": 10
+  },
+  "shrink": null,
+  "tally": {
+   "by_invariant": {},
+   "by_verdict": {
+    "oracle-gap": 170
+   },
+   "cases": 170,
+   "out": "build/touch-rows.jsonl"
+  }
+ },
+ "touch_rc": {
+  "build": "0",
+  "check": "0",
+  "machine": "0",
+  "shrink": "NOT_RUN"
+ }
+}
