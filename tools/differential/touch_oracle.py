@@ -273,6 +273,11 @@ def normalise(port_step: dict, legacy_step: dict):
             lb_named[plain(name)] = enabled
     both = _common(pb, lb_named, "controls named by one side alone (buttons)", notes, step_no,
                    with_state={"port": {n: pb[n] for n in pb if n not in lb_named}, "legacy": {n: lb_named[n] for n in lb_named if n not in pb}})
+    if any(not isinstance(n, str) for n in both):
+        # a registered button whose caption trace_sim could not find is named None: not a name
+        # to compare by (said, and the sort of the compared dicts would not take it)
+        notes.append({"what": "a control without a name (a button whose caption was not found)", "layout": False})
+        both = [n for n in both if isinstance(n, str)]
     # what was said: the screen events; the port's acks of its own taps are named, not compared
     def said_screen(s):
         return [s.get("screen"), bool(s.get("popup"))] if isinstance(s, dict) else s
@@ -339,8 +344,10 @@ def compare(port: dict, legacy: dict):
     seen = set()
 
     def note(step_no, what):
-        """A world difference, said once a run however many steps it holds: the first step is kept."""
-        key = json.dumps(what, sort_keys=True, default=str)
+        """A world difference, said once a run however many steps it holds: the first step is kept.
+        The key of the set is the JSON in the order it was built - a control's name may be None
+        (a caption not found), and sorted keys would not take it."""
+        key = json.dumps(what, default=str)
         if key in seen:
             return
         seen.add(key)

@@ -108,6 +108,8 @@ PY
     $NETNS $PY tools/differential/touch.py check --driver "$TOUCH" --cases-file build/touch-oracle-cases.jsonl --legacy-touch \
         --sim-log build/touch-oracle-sim.log --out build/touch-oracle-rows.jsonl > build/touch-oracle-check.log 2>&1; rc_check=$?
     say "check --legacy-touch rc=$rc_check in $(( $(date +%s) - tc0 )) s: $(tr -d '\n' < build/touch-oracle-check.log | cut -c1-600)"
+    # the end of a failed run's output: the exception, whole (a cut-off traceback names no cause)
+    if [ "$rc_check" != 0 ]; then grep -vE "^\s*$" build/touch-oracle-check.log | tail -14 | cut -c1-300 | sed 's/^/TOUCH-ORACLE-DETAIL: check: /'; fi
     # what the simulator itself said on its own console (exceptions inside callbacks, trace_sim's
     # and touch_boot's own notes): nothing of the guest comes back, so it is said here
     [ -s build/touch-oracle-sim.log ] && grep -nE "Traceback|Error|error|\[trace\]|\[touch\]|Exception|Segmentation" build/touch-oracle-sim.log | head -30 | cut -c1-300 | sed 's/^/TOUCH-ORACLE-DETAIL: sim: /'
