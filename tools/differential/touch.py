@@ -208,6 +208,28 @@ def generate(seed: str, cases: int, modes: list) -> list:
         events = sequence_of(rng, mode, geometry[mode])
         out.append({"id": "touch-%s-%04d" % (seed, index), "cmd": "touch_seq", "v": 1, "mode": mode,
                     "boot": {**MODES[mode], "wallet": "vector", "clock_ns": 0}, "events": events})
+    # the directed cases: what a random sequence reaches once in a hundred, said once each —
+    # every digit key tapped after the settle (the masked pad typed with different digits, the
+    # pair the masking property needs), a digit then the delete key, a press on every button
+    for index, mode in enumerate(modes):
+        said = geometry[mode]
+        if not said or "unreachable" in said:
+            continue
+        digits = sorted({r[4] for r in said.get("keys", []) if r[4] and r[4].isdigit()})
+        deletes = sorted({r[4] for r in said.get("keys", []) if r[4] in DELETE_KEYS})
+        buttons = sorted({r[4] for r in said.get("buttons", []) if r[4]})
+        directed = []
+        for key in digits:
+            directed.append([{"t": "poll"}, {"t": "clock", "ns": 450_000_000}, {"t": "down", "key": key, "at": "center"}, {"t": "up"}])
+        for key in deletes:
+            directed.append([{"t": "poll"}, {"t": "clock", "ns": 450_000_000}, {"t": "down", "key": digits[0], "at": "center"}, {"t": "up"},
+                             {"t": "down", "key": key, "at": "center"}, {"t": "up"}] if digits else
+                            [{"t": "poll"}, {"t": "clock", "ns": 450_000_000}, {"t": "down", "key": key, "at": "center"}, {"t": "up"}])
+        for button in buttons:
+            directed.append([{"t": "poll"}, {"t": "clock", "ns": 450_000_000}, {"t": "down", "button": button, "at": "center"}, {"t": "up"}])
+        for n, events in enumerate(directed):
+            out.append({"id": "touch-%s-directed-%s-%02d" % (seed, mode, n), "cmd": "touch_seq", "v": 1, "mode": mode,
+                        "boot": {**MODES[mode], "wallet": "vector", "clock_ns": 0}, "events": events, "directed": True})
     missing = [mode for mode, said in geometry.items() if not said or "unreachable" in said]
     if missing:
         raise SystemExit("touch.py generate: no screen to draw from for %s: %s" % (
