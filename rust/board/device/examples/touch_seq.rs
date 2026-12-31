@@ -301,7 +301,7 @@ fn main() {
         let text = payload.downcast_ref::<&str>().map(|s| s.to_string())
             .or_else(|| payload.downcast_ref::<String>().cloned())
             .unwrap_or_else(|| "a panic with no message".to_string());
-        PANIC.with(|held| *held.borrow_mut() = format!("{} ({}:{})", text,
+        PANIC.with(|held| *held.borrow_mut() = format!("{} ({})", text,
             info.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default()));
     }));
     let stdin = io::stdin();
