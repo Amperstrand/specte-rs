@@ -21,6 +21,10 @@ web-sys = { version = "0.3.107", features = ["Window", "Crypto"] }
 serde_json = { workspace = true }
 # The device application itself, untouched: the same `Session` the window and the loopback run.
 specte-device = { path = "../device" }
+# The SeedSigner frontend of the device, behind the feature `seedsigner` (below): the browser
+# build is made with it (tools/wasm-emulator/build.sh), the page chooses the frontend at boot,
+# and a module built without it refuses that choice with the device's own words.
+specte-seedsigner = { path = "../seedsigner", optional = true }
 # The reader of the expectations of a story step, shared with the story test of the device
 # crate: exported as `check_expectation`, so the JS side holds no rule of a story.
 specte-expect = { path = "../expect" }
@@ -35,6 +39,10 @@ specte-render = { path = "../render" }
 embedded-graphics = { workspace = true }
 # `format_volume` for a card the browser makes empty (the same commit the card crate builds against).
 fatfs = { workspace = true }
+
+[features]
+default = []
+seedsigner = ["dep:specte-seedsigner", "specte-device/seedsigner"]
 
 [lints]
 workspace = true
