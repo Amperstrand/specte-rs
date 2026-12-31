@@ -1,0 +1,6 @@
+# with pin_masked_pair_nines.txt: two entries of one length, other digits, the same area
+mode pin.enter
+tap 1
+tap 1
+tap 1
+tap 1

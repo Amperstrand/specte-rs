@@ -1,0 +1,126 @@
+{
+ "console_bytes": 9274,
+ "console_sha256": "b3432e25cd8559037003d05ff63172772ed95ebdfc89092f9521ab335de93031",
+ "egress": {
+  "logs": [
+   [
+    "/scratch/761/logs/pins-12.egress.log",
+    "0"
+   ]
+  ],
+  "note": "the tool's default allowlist; the decisions of the run are the evidence of what was used"
+ },
+ "elapsed_s": 182,
+ "format": "specte-diff-fuzz-receipt/v1",
+ "fuzz": {},
+ "guest": {
+  "host": "ci-jobvm",
+  "nproc": 6,
+  "user": "runner"
+ },
+ "image": {
+  "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz-v2 (cargo-tools feature), hook hooks/specte-diff-fuzz-v2.sh",
+  "cargo_fuzz": {
+   "path": "/home/runner/.cargo/bin/cargo-fuzz",
+   "sha256": "1991f76ccd2389116a2e3f3a2dd1765a4c5083840359fe02bcb3794e92dab314",
+   "version": {
+    "err": "",
+    "out": "cargo-fuzz 0.13.2",
+    "rc": 0
+   }
+  },
+  "cargo_mutants": {
+   "path": "/home/runner/.cargo/bin/cargo-mutants",
+   "sha256": "c1dbdc3db097e3b9580c15687d5d31b65940cbf0f125591a3e8992b2f7468da9",
+   "version": {
+    "err": "",
+    "out": "cargo-mutants 27.1.0",
+    "rc": 0
+   }
+  },
+  "format": "specte-diff-fuzz-pins/v1",
+  "nightly": {
+   "name": "nightly-2026-12-30",
+   "rustc": {
+    "err": "",
+    "out": "rustc 1.103.0-nightly (86e1353db 2026-12-29)",
+    "rc": 0
+   }
+  },
+  "proptest": "a crate of the workspace: pinned in rust/Cargo.toml and vendored \u2014 not an image package",
+  "repo_toolchain": {
+   "cargo": "/home/runner/.cargo/bin/cargo",
+   "cargo_sha256": "dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13",
+   "rustc": {
+    "err": "",
+    "out": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "rc": 0
+   }
+  }
+ },
+ "job": "pins-12",
+ "job_end": [
+  "pins-12",
+  "0",
+  "2026-12-31T20:31:56Z"
+ ],
+ "lane": "SPECTER-DIFF-FUZZ",
+ "mutants": {
+  "caught": null,
+  "complete": false,
+  "examine_re": "screen_entry\\.rs:(18|28|32|35|37|46|58|60|61|73|74|75):",
+  "file": "**/screen_entry.rs",
+  "judge": "cargo test -p specte-model --lib (the unit tests of the crate), in copies five at a time or in place",
+  "judged": 2,
+  "listed": 10,
+  "listed_names": [
+   "model/src/screen_entry.rs:18:19: replace == with != in Model::enter",
+   "model/src/screen_entry.rs:32:26: replace == with != in Model::enter",
+   "model/src/screen_entry.rs:35:26: replace == with != in Model::enter",
+   "model/src/screen_entry.rs:37:26: replace == with != in Model::enter",
+   "model/src/screen_entry.rs:46:45: replace == with != in Model::enter",
+   "model/src/screen_entry.rs:58:23: replace == with != in Model::enter",
+   "model/src/screen_entry.rs:75:25: replace && with || in Model::enter",
+   "model/src/screen_entry.rs:74:25: replace && with || in Model::enter",
+   "model/src/screen_entry.rs:73:28: replace == with != in Model::enter",
+   "model/src/screen_entry.rs:74:34: replace == with != in Model::enter"
+  ],
+  "missed": null,
+  "only": "mutants",
+  "outcomes": [
+   {
+    "caught_by": null,
+    "line": null,
+    "mutant": "model/src/crypto.rs:974:13: delete field signed from struct Review expression in <impl Crypto for VectorCrypto>::review in 1s build + 5s test",
+    "outcome": "missed",
+    "replacement": null
+   },
+   {
+    "caught_by": null,
+    "line": null,
+    "mutant": "model/src/smartcard.rs:376:13: delete field applet from struct RecordedSmartcard expression in RecordedSmartcard::from_transcript in 4s build + 5s test",
+    "outcome": "missed",
+    "replacement": null
+   }
+  ],
+  "scope": "enter: kill-plan rows #1-#13 (lines 18, 28, 32, 35, 37, 46, 58, 60, 61, 73, 74, 75), the unit tests as the judge, nothing else of pins.sh",
+  "timeout": null,
+  "totals": {
+   "missed": 2
+  },
+  "unviable": null,
+  "way": "copy"
+ },
+ "ops_issue": 761,
+ "port": {
+  "dirty": "0",
+  "head": ""
+ },
+ "steps": {
+  "mutants_copy": {
+   "rc": "1",
+   "seconds": 180
+  }
+ },
+ "tests": {}
+}

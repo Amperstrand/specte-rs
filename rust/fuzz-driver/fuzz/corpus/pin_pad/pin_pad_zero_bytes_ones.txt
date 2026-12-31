@@ -1,0 +1,8 @@
+# every byte of the pad zero: the digits in sorted order, the 9 behind the clear key (the
+# clear key and the blank in their cells); four ones
+mode pin.enter
+pad 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+tap 1
+tap 1
+tap 1
+tap 1

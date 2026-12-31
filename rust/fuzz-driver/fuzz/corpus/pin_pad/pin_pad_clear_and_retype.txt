@@ -1,0 +1,7 @@
+mode pin.enter
+pad 03 07 01 09 00 05 02 08 06 04 0a 0b 0c 0d 0e 0f
+tap 4
+tap 2
+key CLOSE
+tap 9
+key CLOSE

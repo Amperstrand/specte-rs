@@ -1,0 +1,36 @@
+ci-jobvm: egress allowlist for this factory run: /scratch/761/allow.run.list — 10 entries (the default: 10); added: 
+ci-jobvm: local mode, the specte-diff-fuzz-v2 image (built 2026-12-31T16:03:45Z), 6 vCPU / 6144 MB; 3833 entries of /scratch/761/stage/pins/src copied in — nothing comes back; layer on disk: /scratch/761/store/run/shell-20261231T164608Z-153148
+ci-jobvm: egress: the job's boundary (/usr/local/lib/ci-jobvm/ci-jobvm-allow.list.run); the VM ends after 3600 s at most
+CI_JOBVM: boot complete at guest uptime 6.36 s, 13.8, Linux 6.12.118+deb13-cloud-amd64 x86_64
+CI_JOBVM: checkout: 3833 entries unpacked in /home/runner/work, runner's
+         Stopping [0;1;39mserial-getty@ttyS0.service[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mserial-getty@ttyS0.service[0m.
+CI_JOBVM: command starts — as runner, in /home/runner/work, through the egress proxy
+PINS: unpacked vendor.tar (112 crates)
+PINS: unpacked rust/fuzz-driver/fuzz/vendor.tar (54 crates)
+PINS: guest ci-jobvm 2026-12-31T16:46:17Z nproc=6 mem_kib=6073684 user=runner
+PINS: checkout /home/runner/work head=no-git dirty=0
+PINS: image pins: {  "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz-v2 (cargo-tools feature), hook hooks/specte-diff-fuzz-v2.sh",  "cargo_fuzz": {   "path": "/home/runner/.cargo/bin/cargo-fuzz",   "sha256": "1991f76ccd2389116a2e3f3a2dd1765a4c5083840359fe02bcb3794e92dab314",   "version": {    "err": "",    "out": "cargo-fuzz 0.13.2",    "rc": 0   }  },  "cargo_mutants": {   "path": "/home/runner/.cargo/bin/cargo-mutants",   "sha256": "c1dbdc3db097e3b9580c15687d5d31b65940cbf0f125591a3e8992b2f7468da9",   "version": {    "err": "",    "out": "cargo-mutants 27.1.0",    "rc": 0   }  },  "format": "
+PINS: rustc 1.103.0-nightly (86e1353db 2026-12-29) | cargo-mutants 27.1.0 | cargo-fuzz 0.13.2
+PINS: c++ compiler: /usr/bin/c++ (c++ (Debian 14.2.0-19) 14.2.0
+PINS: mutants_tests rc=0 in 30 s: test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.06s 
+PINS: props_model rc=0 in 6 s: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 173 filtered out; finished in 5.21s 
+error: unexpected argument '--additional-cargo-test-args' found
+
+  tip: a similar argument exists: '--cargo-test-arg'
+  tip: to pass '--additional-cargo-test-args' as a value, use '-- --additional-cargo-test-args'
+
+Usage: cargo mutants --in-place --test-package <TEST_PACKAGE> --timeout <TIMEOUT> --file <FILE> --output <OUTPUT> --cargo-test-arg <CARGO_TEST_ARG> [-- <CARGO_TEST_ARGS>...]
+
+For more information, try '--help'.
+PINS: mutants_inplace rc=1 in 0 s: 0 verdict lines
+PINS-VERDICT: error: unexpected argument '--additional-cargo-test-args' found
+PINS: mutants list rc=1 lines=5
+PINS: props_driver rc=0 in 26 s: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.27s 
+jobs/pins.sh: line 104: unexpected EOF while looking for matching `''
+
+CI_JOBVM_SHELL: exit 2
+ci-jobvm: VM gone; layer deleted (wall 75 s)
+JOB-END: pins-4 pipestatus=0 2026-12-31T16:47:24Z
+EGRESS-LOG /scratch/761/logs/pins-4.egress.log: 0 decisions
+ci-jobvm-egress: listening on 127.0.0.1:39077 with 10 allowlist entries

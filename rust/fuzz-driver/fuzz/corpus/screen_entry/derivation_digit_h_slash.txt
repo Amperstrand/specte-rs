@@ -1,0 +1,12 @@
+# h after a digit adds h/, a slash after an h or a digit adds /, after a slash nothing; the
+# left arrow takes one character, the close key empties the entry
+mode derivation.input
+tap 1
+key h
+key /
+tap 2
+key h
+key /
+key LEFT
+key LEFT
+key CLOSE

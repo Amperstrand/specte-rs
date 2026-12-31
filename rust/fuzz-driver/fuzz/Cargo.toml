@@ -1,0 +1,43 @@
+# The targets of cargo-fuzz (SPECTER-DIFF-FUZZ, specte-rs#442): a nightly toolchain and
+# `libfuzzer-sys`, outside the workspace of `rust/`. The `[workspace]` table below makes this
+# crate its own workspace, and `rust/Cargo.toml` names it under `workspace.exclude`: nothing
+# here is built by a stable `cargo build`/`cargo test`/`cargo metadata --locked`/`cargo vendor`
+# of the workspace. The commands, what they must print and what is not covered:
+# docs/research/experiments/2026-12-31-diff-fuzz-mutants/README.md
+
+[package]
+name = "specte-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "=0.4.13"
+specte-model = { path = "../../model" }
+
+# The targets (cargo-fuzz looks for them under `fuzz_targets/`): built alone by `cargo fuzz`,
+# never by a `cargo test` of anything.
+[[bin]]
+name = "screen_entry"
+path = "fuzz_targets/screen_entry.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "pin_pad"
+path = "fuzz_targets/pin_pad.rs"
+test = false
+doc = false
+bench = false
+
+# `specte-qr-encode` (through `specte-model`) reads `ur` from the `master` of dspicher/ur-rs
+# by a patch of the registry crate. A patch is read from the root of its own workspace only,
+# so this workspace carries the block `rust/Cargo.toml` carries (the reason is written there).
+[patch.crates-io]
+ur = { git = "https://github.com/dspicher/ur-rs.git", rev = "fcbb85df53b2949502bdfef6e3d4cf7c439cfce4" }

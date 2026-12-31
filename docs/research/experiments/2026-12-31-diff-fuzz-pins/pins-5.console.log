@@ -1,0 +1,172 @@
+ci-jobvm: egress allowlist for this factory run: /scratch/761/allow.run.list — 10 entries (the default: 10); added: 
+ci-jobvm: local mode, the specte-diff-fuzz-v2 image (built 2026-12-31T16:03:45Z), 6 vCPU / 6144 MB; 3833 entries of /scratch/761/stage/pins/src copied in — nothing comes back; layer on disk: /scratch/761/store/run/shell-20261231T165000Z-161785
+ci-jobvm: egress: the job's boundary (/usr/local/lib/ci-jobvm/ci-jobvm-allow.list.run); the VM ends after 3600 s at most
+CI_JOBVM: boot complete at guest uptime 6.03 s, 13.8, Linux 6.12.118+deb13-cloud-amd64 x86_64
+CI_JOBVM: checkout: 3833 entries unpacked in /home/runner/work, runner's
+         Stopping [0;1;39mserial-getty@ttyS0.service[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mserial-getty@ttyS0.service[0m.
+CI_JOBVM: command starts — as runner, in /home/runner/work, through the egress proxy
+PINS: unpacked vendor.tar (112 crates)
+PINS: unpacked rust/fuzz-driver/fuzz/vendor.tar (54 crates)
+PINS: guest ci-jobvm 2026-12-31T16:50:09Z nproc=6 mem_kib=6073684 user=runner
+PINS: checkout /home/runner/work head=no-git dirty=0
+PINS: image pins: {  "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz-v2 (cargo-tools feature), hook hooks/specte-diff-fuzz-v2.sh",  "cargo_fuzz": {   "path": "/home/runner/.cargo/bin/cargo-fuzz",   "sha256": "1991f76ccd2389116a2e3f3a2dd1765a4c5083840359fe02bcb3794e92dab314",   "version": {    "err": "",    "out": "cargo-fuzz 0.13.2",    "rc": 0   }  },  "cargo_mutants": {   "path": "/home/runner/.cargo/bin/cargo-mutants",   "sha256": "c1dbdc3db097e3b9580c15687d5d31b65940cbf0f125591a3e8992b2f7468da9",   "version": {    "err": "",    "out": "cargo-mutants 27.1.0",    "rc": 0   }  },  "format": "
+PINS: rustc 1.103.0-nightly (86e1353db 2026-12-29) | cargo-mutants 27.1.0 | cargo-fuzz 0.13.2
+PINS: c++ compiler: /usr/bin/c++ (c++ (Debian 14.2.0-19) 14.2.0
+PINS: mutants_tests rc=0 in 30 s: test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.06s 
+PINS: props_model rc=0 in 6 s: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 173 filtered out; finished in 5.29s 
+PINS: mutants.toml of this copy now ends: additional_cargo_test_args = ["--lib"]
+jobs/pins.sh: line 79: MI: unbound variable
+PINS: mutants_inplace rc=1 in 0 s: 0 verdict lines
+PINS: mutants list rc=1 lines=5
+PINS: props_driver rc=0 in 27 s: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.29s 
+PINS: fuzz_screen_entry rc=0 in 157 s: 
+PINS: fuzz_screen_entry: Done 93 runs in 124 second(s) 
+PINS: fuzz_pin_pad rc=0 in 132 s: 
+PINS: fuzz_pin_pad: Done 68 runs in 131 second(s) 
+PINS: elapsed 353 s; disk used by build/ 1.6G
+PINS-RECEIPT-BEGIN
+{
+ "elapsed_s": 353,
+ "format": "specte-diff-fuzz-receipt/v1",
+ "fuzz": {
+  "fuzz_pin_pad": {
+   "broke": null,
+   "corpus_files": 45,
+   "crash": false,
+   "runs": 68,
+   "seconds": 131
+  },
+  "fuzz_screen_entry": {
+   "broke": null,
+   "corpus_files": 52,
+   "crash": false,
+   "runs": 93,
+   "seconds": 124
+  }
+ },
+ "guest": {
+  "host": "ci-jobvm",
+  "nproc": 6,
+  "user": "runner"
+ },
+ "image": {
+  "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz-v2 (cargo-tools feature), hook hooks/specte-diff-fuzz-v2.sh",
+  "cargo_fuzz": {
+   "path": "/home/runner/.cargo/bin/cargo-fuzz",
+   "sha256": "1991f76ccd2389116a2e3f3a2dd1765a4c5083840359fe02bcb3794e92dab314",
+   "version": {
+    "err": "",
+    "out": "cargo-fuzz 0.13.2",
+    "rc": 0
+   }
+  },
+  "cargo_mutants": {
+   "path": "/home/runner/.cargo/bin/cargo-mutants",
+   "sha256": "c1dbdc3db097e3b9580c15687d5d31b65940cbf0f125591a3e8992b2f7468da9",
+   "version": {
+    "err": "",
+    "out": "cargo-mutants 27.1.0",
+    "rc": 0
+   }
+  },
+  "format": "specte-diff-fuzz-pins/v1",
+  "nightly": {
+   "name": "nightly-2026-12-30",
+   "rustc": {
+    "err": "",
+    "out": "rustc 1.103.0-nightly (86e1353db 2026-12-29)",
+    "rc": 0
+   }
+  },
+  "proptest": "a crate of the workspace: pinned in rust/Cargo.toml and vendored \u2014 not an image package",
+  "repo_toolchain": {
+   "cargo": "/home/runner/.cargo/bin/cargo",
+   "cargo_sha256": "dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13",
+   "rustc": {
+    "err": "",
+    "out": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "rc": 0
+   }
+  }
+ },
+ "job": "pins",
+ "lane": "SPECTER-DIFF-FUZZ",
+ "mutants": {
+  "count": 0,
+  "judge": "cargo test -p specte-model --lib (the unit tests of the crate; in place, one mutant at a time)",
+  "list_lines": 5,
+  "missed": null,
+  "outcomes": [],
+  "timeout": null,
+  "totals": {},
+  "unviable": null
+ },
+ "ops_issue": 761,
+ "port": {
+  "dirty": "0",
+  "head": ""
+ },
+ "steps": {
+  "fuzz_pin_pad": {
+   "rc": "0",
+   "seconds": 132
+  },
+  "fuzz_screen_entry": {
+   "rc": "0",
+   "seconds": 157
+  },
+  "mutants_inplace": {
+   "rc": "1",
+   "seconds": 0
+  },
+  "mutants_tests": {
+   "rc": "0",
+   "seconds": 30
+  },
+  "props_driver": {
+   "rc": "0",
+   "seconds": 27
+  },
+  "props_model": {
+   "rc": "0",
+   "seconds": 6
+  }
+ },
+ "tests": {
+  "mutants_tests": {
+   "failed": [],
+   "results": [
+    {
+     "failed": 0,
+     "passed": 23
+    }
+   ]
+  },
+  "props_driver": {
+   "failed": [],
+   "results": [
+    {
+     "failed": 0,
+     "passed": 1
+    }
+   ]
+  },
+  "props_model": {
+   "failed": [],
+   "results": [
+    {
+     "failed": 0,
+     "passed": 1
+    }
+   ]
+  }
+ }
+}
+PINS-RECEIPT-END
+
+CI_JOBVM_SHELL: exit 0
+ci-jobvm: VM gone; layer deleted (wall 362 s)
+JOB-END: pins-5 pipestatus=0 2026-12-31T16:56:04Z
+EGRESS-LOG /scratch/761/logs/pins-5.egress.log: 0 decisions
+ci-jobvm-egress: listening on 127.0.0.1:41587 with 10 allowlist entries

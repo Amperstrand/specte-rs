@@ -1,0 +1,6 @@
+# with pin_masked_pair_ones.txt
+mode pin.enter
+tap 9
+tap 9
+tap 9
+tap 9

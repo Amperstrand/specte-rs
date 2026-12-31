@@ -1,0 +1,6 @@
+# a digit, a digit, the left arrow: the entry goes 1 -> 2 -> 1. The tier's delete-grows
+# forbids growth alone; what the plant `delete-adds` breaks is seen here.
+mode numeric.account
+tap 1
+tap 2
+key LEFT
