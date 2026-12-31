@@ -261,7 +261,7 @@ def violations(answer: dict) -> list:
         return []
     found = []
     boot_widgets = trace[0].get("widgets")
-    pressed = None  # (step, seq, key, button) of the press the device took
+    pressed = None  # (step, key, button) of the pointer's press, since the last lift or reset
     prior = trace[0]
     for step in trace:
         events, widgets, screen = step.get("event") or {}, step.get("widgets") or {}, step.get("screen") or {}
@@ -270,13 +270,18 @@ def violations(answer: dict) -> list:
         if legacy_class in PIN_SCREENS and any(a.get("len", 0) > 0 and not a.get("masked") for a in areas):
             found.append("pin-unmasked")
         pointer = step.get("pointer")
+        if events.get("t") == "reset":
+            pressed = None
         if isinstance(pointer, dict) and pointer.get("phase") == "down":
-            pressed = (step["step"], screen.get("seq"), events.get("key"), events.get("button"))
-        # a lift is a tap only on the screen its press was read on
-        if isinstance(pointer, dict) and pointer.get("tap") is True and (pressed is None or pressed[1] != screen.get("seq") or pressed[0] == step["step"]):
+            pressed = (step["step"], events.get("key"), events.get("button"))
+        # a tap is a lift of a press the pointer made since the last lift or reset: the device's
+        # own stale-press rule (a lift on another screen than the press is no tap) is in the
+        # `tap` flag itself and is not re-judged here — the screen event's `seq` moves with
+        # every console query, and comparing it called two real taps stale (2026-12-31)
+        if isinstance(pointer, dict) and pointer.get("tap") is True and (pressed is None or pressed[0] == step["step"]):
             found.append("tap-without-press")
         if isinstance(pointer, dict) and pointer.get("tap") is True and pressed is not None:
-            key, button = pressed[2], pressed[3]
+            key, button = pressed[1], pressed[2]
             acks = _acks(step)
             # a digit goes to the digits of a digit screen: the device says `digits`, never `key`
             if key and key.isdigit() and legacy_class in DIGIT_SCREENS and any(a.get("cmd") == "key" for a in acks):
