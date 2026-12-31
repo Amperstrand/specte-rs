@@ -168,6 +168,61 @@ one that should: the address of the `Default` wallet (it is `wpkh`) at the index
 names, on its branch 0. `showaddr` needs no address: its path says whether a wallet of the
 device owns it. The three agree on the vectors of the test mnemonic (`test_orchestrator.py`).
 
+## The legacy touch oracle (`touch.py check --legacy-touch`)
+
+The touch tier's other kind is a sequence, not a function: a finger goes down on a key, the
+clock passes the settle, the lift lands. The port's side is `rust/board/device/examples/
+touch_seq.rs` (every reading through `Session::touch`); the legacy's is `touch_oracle.py`
+(`LegacyTouch`): the trace simulator of `python/specter_harness/legacy_sim.py`, launched with
+`tools/differential/touch_boot.py` in place of `trace_sim.py`, the real screen classes of the
+pinned tree built with the arguments of their call sites, and a finger that reaches a control
+the way LVGL's indev does - `PRESSED` to a button it lands on, `RELEASED` at the lift to
+whatever was under the point. Nothing is injected as text: a digit is typed by pressing the
+digit's place on the legacy's own keyboard.
+
+    SPECTER_LEGACY_ROOT=<the tree at fa39eb7 with bin/micropython_unix> \
+    .venv/bin/python tools/differential/touch.py check --driver <touch_seq> --cases-file cases.jsonl \
+        --legacy-touch --sim-log build/sim.log --out rows.jsonl      # port 8787 must be free
+
+What is compared, step by step (`touch_oracle.normalise`): the event as taken, the screen's
+class and popup, the names and kinds of the buttons both sides hold, the enabled state of every
+control both name (a button on one side may be a key on the other, and the port's plainly named
+`Done` is the legacy's `\uf00c Done`: compared under the plain name), the keys both name, each
+text area's masking and length and - unmasked only - a fingerprint of what it shows, and the
+screen events the device said on its own. The verdict is `parity`, `value-mismatch` (a finding,
+with its `trace.<step>.<path>`), or `oracle-gap` = NOT_RUN, never parity. What is left out is
+NAMED in the row's `world` list, never dropped in silence.
+
+What stays a gap, and why:
+
+- **A screen that released.** After a `Done`/`Back`/`Next` the port's model moves to another
+  screen; the stand-in has no caller for the value and releases. The lift that released is
+  observed in full and not compared; every step after it is unreachable until a `reset`. The
+  comparable part of a case is its prefix.
+- **The exit modal of the recovery screen** (`Back` with words typed): the snapshot cannot see
+  it and the oracle cannot tap it - blocked, said.
+- **A layout difference.** The port splits a keypad in fixed columns where LVGL lays a button
+  matrix out by `lv_btnm_set_map` (`lv_btnm.c:165-250`: `act_unit_w = all_unit_w*w/units - 1`,
+  the previous key's `x2` as `x1` when the inner padding is nought). A named press whose point
+  lands on another control of the legacy, a name the legacy's screen does not hold, a raw point
+  that taps on one side alone: said as a layout note, and a difference after one is not a
+  finding (`oracle-gap`).
+- **The clock** is not injectable in the simulator: a `clock` event is observed and moves
+  nothing (the settle and the hold are the port's own; the legacy has none in its callbacks).
+- **PIN and mnemonic text**: a masked area is compared by masking and length only - the mask
+  glyph differs (the port draws the theme's `●`, LVGL 6.0.2 `*`) - and its fingerprint is over
+  the mask, never over the entry; the raw snapshot's `widgets` never leave the simulator. The
+  PIN pad's shuffled order is replayed from the nine bytes `rng` drew for it (`input.py:229-236`)
+  and laid out by `lv_btnm_set_map` over the theme's paddings; a boot that drew anything else
+  makes `pin.*` unreachable, never a guess. The anti-phishing words of a PIN screen are the
+  stand-in keystore's (the port boots with no secret): said, not compared.
+
+Every gap says what the simulator printed (`sim_tail`: its stderr, a traceback, a record it
+could not write) - a silence is never only a silence. The first run of 2026-12-31 lost every
+`show` that way: this MicroPython calls a coroutine object a `generator`, the entry script
+tested for `coroutine`, and the host read the bare ack as a timeout with no stderr. The
+measurements are in `docs/research/experiments/2026-12-31-diff-fuzz-touch-oracle/`.
+
 ## Limits
 
 - A case reaches both sides as UTF-8, never with an escaped pair of surrogates (`wire`): the

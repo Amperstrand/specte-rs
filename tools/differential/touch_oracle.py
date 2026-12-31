@@ -539,11 +539,14 @@ class LegacyTouch(orch.Side):
             if ev.get("obs_of") == name:  # the simulator's envelope: one key, the command's name
                 # `show` and `reset` answer the step under "step", beside the geometry; every
                 # other payload IS the step record (touch-oracle-1's shape check mistook the
-                # record's own step number for that wrapper and scrubbed nothing)
+                # record's own step number for that wrapper and scrubbed nothing). Only a step
+                # record is scrubbed, and only when the caller asks for one (`step`): hello,
+                # peek, confirm and host are not step records, and a scrub of hello left the
+                # oracle "{}" - it did not start (measured, HP job toracle-4)
                 if name in ("show", "reset") and isinstance(ev.get("step"), dict):
                     ev["step"] = scrub(ev["step"])
                     return ev
-                return scrub(ev)
+                return scrub(ev) if step else ev
             if ev.get("event") == "ack" and ev.get("cmd") == name and not ev.get("ok"):
                 # the dispatch raised before a payload: the ack carries why
                 return {"unreachable": "oracle-gap: %s: %s; the simulator says: %s" % (name, ev.get("error"), self.sim_tail())}

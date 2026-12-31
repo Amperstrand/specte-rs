@@ -318,7 +318,8 @@ class TestCompare(unittest.TestCase):
         self.assertEqual(verdict, "parity")
         whats = {w["what"]: w for w in world}
         self.assertEqual(whats["keys named by one side alone"]["legacy"], ["q"])
-        self.assertEqual(whats["a button on one side is a key on the other"]["legacy"], [LEFT + " Back", OK + " Done"])
+        self.assertEqual(whats["a button on one side is a key on the other"]["legacy"], [OK + " Done", LEFT + " Back"],
+                         "in the sorted order of the names both hold: Done (U+F00C) before Back (U+F053)")
 
     def test_oracle_gap_when_the_legacy_did_not_run(self):
         self.assertEqual(self.case([port_step(0, {"t": "boot"})], None)[:2], ("oracle-gap", None))
