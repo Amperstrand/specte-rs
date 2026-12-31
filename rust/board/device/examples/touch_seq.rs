@@ -47,6 +47,7 @@
 //! The clock is the case's (`clock_ns` at boot, moved by `clock` events): settle and hold are
 //! the device's own constants, read through its own clock.
 
+use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::io::{self, BufRead, Write};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -289,7 +290,20 @@ fn run_case(case: &J) -> J {
     json!({ "v": 1, "events": events.len(), "console_injected": injected, "geometry": geometry, "trace": trace })
 }
 
+thread_local! {
+    /// what the last panic said: an answer says it, a run never keeps a panic to itself
+    static PANIC: RefCell<String> = const { RefCell::new(String::new()) };
+}
+
 fn main() {
+    std::panic::set_hook(Box::new(|info| {
+        let payload = info.payload();
+        let text = payload.downcast_ref::<&str>().map(|s| s.to_string())
+            .or_else(|| payload.downcast_ref::<String>().cloned())
+            .unwrap_or_else(|| "a panic with no message".to_string());
+        PANIC.with(|held| *held.borrow_mut() = format!("{} ({}:{})", text,
+            info.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default()));
+    }));
     let stdin = io::stdin();
     let mut out = io::BufWriter::new(io::stdout().lock());
     for line in stdin.lock().lines() {
@@ -307,7 +321,8 @@ fn main() {
         let id = case["id"].clone();
         let answer = match case["cmd"].as_str() {
             Some("hello") => json!({ "commands": ["touch_seq"], "v": 1, "seam": "Session::touch" }),
-            Some("touch_seq") => std::panic::catch_unwind(|| run_case(&case)).unwrap_or_else(|_| json!({ "panic": "touch_seq" })),
+            Some("touch_seq") => std::panic::catch_unwind(|| run_case(&case))
+                .unwrap_or_else(|_| json!({ "panic": PANIC.with(|held| held.borrow().clone()) })),
             _ => json!({ "unreachable": "unknown command" }),
         };
         let _ = writeln!(out, "{}", json!({ "id": id, "answer": answer }));

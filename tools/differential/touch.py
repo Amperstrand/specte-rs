@@ -31,11 +31,11 @@ even where the legacy agrees).
   installed ([`machine`]); without it the seeded generator is the whole run, and nothing here
   needs a model.
 
-    touch.py probe   --driver BIN --mode pin
-    touch.py generate --seed 2026-12-31 --cases 200 --modes pin,input --out cases.jsonl
+    touch.py probe   --driver BIN --mode pin.enter
+    touch.py generate --seed 2026-12-31 --cases 200 --modes pin.enter,input.passphrase --out cases.jsonl
     touch.py check   --driver BIN --cases cases.jsonl --out rows.jsonl   # rows for corpus.py add
     touch.py shrink  --driver BIN --case '<json>' --keep pin-unmasked
-    touch.py machine --driver BIN --mode pin --max-examples 200 --seed 1
+    touch.py machine --driver BIN --mode pin.enter --max-examples 200 --seed 1
 
 The driver: (cd rust/board && CARGO_TARGET_DIR=../../build/cargo-target cargo build --target
 x86_64-unknown-linux-gnu -p specte-device --example touch_seq).
@@ -57,15 +57,22 @@ import orchestrator as orch  # noqa: E402  (Side, wire, ROOT)
 # the board workspace builds for the board by default (rust/board/.cargo/config.toml): the example is
 # built for the host with --target x86_64-unknown-linux-gnu and lands under that triple
 TOUCH_DRIVER = Path(os.getenv("CARGO_TARGET_DIR") or orch.ROOT / "build" / "cargo-target") / "x86_64-unknown-linux-gnu" / "debug" / "examples" / "touch_seq"
-# the boot of a mode: the state of the model and the variables its screen is drawn with
+# the boot of a mode: a state of the MODEL (rust/model/spec.json names them hierarchically —
+# `input.passphrase`, not the template key `input` of spec/screens.json; a wrong id is a boot
+# the device refuses, and the probe says so), and the variables its screen is drawn with
 MODES = {
-    "input": {"state": "input", "vars": {"title": "Enter passphrase", "note": "", "suggestion": ""}},
-    "pin": {"state": "pin", "vars": {"title": "Enter PIN", "note": "", "color": "#ffffff", "keystore name": "test"}},
-    "numeric_input": {"state": "numeric_input", "vars": {"title": "Number", "note": ""}},
-    "derivation_input": {"state": "derivation_input", "vars": {"title": "Custom derivation", "note": ""}},
-    "mnemonic_recover": {"state": "mnemonic_recover", "vars": {}},
-    "mnemonic_new": {"state": "mnemonic_new", "vars": {}},
+    "input.passphrase": {"state": "input.passphrase", "vars": {}},
+    "wallet.rename": {"state": "wallet.rename", "vars": {}},
+    "storage.name": {"state": "storage.name", "vars": {}},
+    "wallet.name_input": {"state": "wallet.name_input", "vars": {}},
+    "pin.enter": {"state": "pin.enter", "vars": {}},
+    "pin.setup.choose": {"state": "pin.setup.choose", "vars": {}},
+    "numeric.account": {"state": "numeric.account", "vars": {}},
+    "derivation.input": {"state": "derivation.input", "vars": {}},
+    "mnemonic.recover": {"state": "mnemonic.recover", "vars": {}},
+    "mnemonic.new": {"state": "mnemonic.new", "vars": {}},
 }
+ALL_MODES = list(MODES)
 AT = ["center"] * 8 + ["tl", "tr", "bl", "br", "in-tl", "in-tr", "in-bl", "in-br", "out-tl", "out-tr", "out-bl", "out-br"]
 CLOCKS = [50_000_000, 200_000_000, 399_000_000, 400_000_000, 401_000_000, 999_000_000, 1_000_000_000, 1_001_000_000, 2_000_000_000]
 HOSTS = ["fingerprint", "xpub", "bogus", ""]
@@ -102,7 +109,10 @@ class TouchDriver(orch.Side):
 def probe(driver: TouchDriver, mode: str) -> dict:
     """The geometry of a mode's booted screen, as the device lays it out: [x, y, w, h, name] by kind."""
     answer = driver.run(mode, [])
-    return answer.get("geometry") if isinstance(answer, dict) else None
+    if isinstance(answer, dict) and isinstance(answer.get("geometry"), dict):
+        return answer["geometry"]
+    # what the device said of a boot it could not make is the probe's result too: said, not hidden
+    return {"unreachable": answer} if isinstance(answer, dict) else {"unreachable": repr(answer)}
 
 
 def _contains(rect, x, y) -> bool:
@@ -187,11 +197,15 @@ def generate(seed: str, cases: int, modes: list) -> list:
     for index in range(cases):
         mode = modes[index % len(modes)]
         rng = random.Random("%s:touch:%d" % (seed, index))
-        if not geometry[mode]:
+        if not geometry[mode] or "unreachable" in geometry[mode]:
             continue
         events = sequence_of(rng, mode, geometry[mode])
         out.append({"id": "touch-%s-%04d" % (seed, index), "cmd": "touch_seq", "v": 1, "mode": mode,
                     "boot": {**MODES[mode], "wallet": "vector", "clock_ns": 0}, "events": events})
+    missing = [mode for mode, said in geometry.items() if not said or "unreachable" in said]
+    if missing:
+        raise SystemExit("touch.py generate: no screen to draw from for %s: %s" % (
+            ", ".join(missing), json.dumps({mode: geometry[mode] for mode in missing})[:600]))
     return out
 
 
@@ -465,8 +479,8 @@ def tally(rows: list) -> dict:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--driver", type=Path, default=TOUCH_DRIVER)
-    parser.add_argument("--mode", default="pin")
-    parser.add_argument("--modes", default="pin,input")
+    parser.add_argument("--mode", default="pin.enter")
+    parser.add_argument("--modes", default="pin.enter,input.passphrase")
     parser.add_argument("--seed", default="2026-12-31")
     parser.add_argument("--cases", type=int, default=100, help="generate")
     parser.add_argument("--max-examples", type=int, default=100, help="machine")
@@ -484,6 +498,8 @@ def main(argv=None) -> int:
             said = probe(driver, args.mode)
         finally:
             driver.stop()
+        if "unreachable" in said:
+            raise SystemExit("touch.py probe %s: the device would not boot: %s" % (args.mode, json.dumps(said)[:400]))
     elif args.command == "generate":
         cases = generate(args.seed, args.cases, args.modes.split(","))
         if args.out:
