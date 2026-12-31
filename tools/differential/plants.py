@@ -111,7 +111,7 @@ def revert(root: Path) -> list:
         for held in json.loads(registry.read_text()):
             original = Path(root) / held["file"]
             shutil.copyfile(Path(root) / held["backup"], original)
-            Path(root) / held["backup"].unlink()
+            (Path(root) / held["backup"]).unlink()
             back.append(held["file"])
         registry.unlink()
     return back
