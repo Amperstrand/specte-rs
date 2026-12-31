@@ -51,9 +51,11 @@ upstream project moves.
   carried into this tree. What is mirrored is the user's experience of the original: the screens,
   the texts, the flows and the host protocol, as closely as the Rust stack allows. Pixel identity
   is not a goal.
-- **One backend, several faces.** The intent is that a feature flag chooses which wallet a build
-  mirrors (`specter-diy` first and alone until its port is complete; `krux` and `seedsigner`
-  only afterward, D14), so that a build boots into the one it was made for.
+- **One backend, several faces.** A feature flag chooses which wallet a build mirrors, so
+  that a build boots into the one it was made for: `specter-diy` by default, and `seedsigner`
+  behind the feature `seedsigner` since 2026-12-31 (an implementation spike authorized by the
+  owner for SEEDSIGNER-MODE-06; `docs/seedsigner.md`; D14 defers the port as a whole until
+  the Specter-DIY port is complete, and `krux` stays deferred).
 - **Nothing of our own where the ecosystem has it.** Crypto and primitives come from the crates the
   Rust wallet ecosystem uses in production;
   `docs/research/experiments/2026-12-09-rust-wallet-ecosystem.md` says who uses what. What is
@@ -309,9 +311,23 @@ firmware check PASS, 110 of 110 stories on each of `spec`, `legacy_sim` and `loo
      the rig of the scanner.
   4. Krux and SeedSigner as the next targets, when the port of Specter-DIY is complete (D14).
 
+## SeedSigner mode (2026-12-31)
+
+A second frontend over the same application: the crate `specte-seedsigner` behind the
+feature `seedsigner` of `specte-device`, selected in the loopback and the window with
+`--frontend=seedsigner`. It mirrors the screens, the joystick navigation, the entry of a
+mnemonic, the passphrase and the export of the xpub of SeedSigner/seedsigner at
+`cffdf248`, compared key by key with the actual upstream run from its pinned checkout:
+59 stories (29 journeys and 30 random walks), 2,881 steps compared, 2,863 equal
+(`docs/seedsigner.md` has the numbers, the five known divergences and the inventory of
+what is built, what says it is not, and what is missing). The Specter frontend's suites
+are unchanged and pass without the feature. Nothing of a transaction is signed in this
+mode yet.
+
 ## Read next
 
 - `docs/capabilities.md`: what a user can do, and where each thing is proven.
+- `docs/seedsigner.md`: the SeedSigner frontend, its selection, its stories and its divergences.
 - `docs/workflows.md`: the quick start, Sparrow by the card, a signature by the camera.
 - `docs/architecture.md`: the parts and how they meet.
 - `docs/verification.md`: the gate, the four tiers, the ledger.
