@@ -58,3 +58,19 @@ value-mismatch`, `divergence`, `invariants: []`). What its mapping can and canno
   legacy's INACTIVE key ignores it?) is the finding it would state.
 - **Cannot**: the (c) classes carry no invariant and, once the driver reads the panel, no
   divergence; nothing of them is a candidate.
+
+## Re-classified after the fixes (toracle-8, tree 83e434a; console, receipt, `findings/toracle-8/`)
+
+The driver reads the panel empty after its query and drops the finger on a reset; the oracle
+resolves plain names. **The port now taps 174 of 219 lifts (it tapped 3 of 261).** 104 cases:
+parity 6, oracle-gap 28, value-mismatch 69, invariant:delete-grows 1.
+
+| class (mode, place) | rows | class | evidence |
+|---|---|---|---|
+| derivation.input 16, numeric.account 13, pin.enter 12, pin.setup.choose 12: `trace.<lift>.said.0`, port `["<Screen>", false]`, legacy absent | **53** | **(a) world difference** | After a tap the port's console answers with the screen it changed (`rust/board/device/src/session.rs:54-55`: "answered with the same lines, so a console log reads the same whether the harness or a finger acted"); the legacy's wire never does: its GUI channel writes a class name at load and popup only (`src/gui/tcp_gui.py:36-52`), the trace stand-in emits at load, popup, close and the `screen` command only (`tools/legacy_sim/trace_sim.py:668-699`), and its callbacks change the widgets in LVGL alone (`src/gui/screens/input.py:288-301`). Minimized (toracle-8): `[poll, clock 1.5 s, down "8" centre, up]` - the areas agree (both `len 1`); only the wire differs. Recorded through the compare's named list with these citations (`PORT_SAYS_NOTE`, 31c00e9: a re-tell of the screen a step already holds is not compared; a popup's event is) - the walk had stopped at the first tap of every case. Re-measure: toracle-9 (queued). |
+| numeric.account 2 (toracle-8 rows `touch-2026-12-31-0017`, `-0033`): `trace.<lift>.widgets.areas.0.len`, port `0`, legacy `1` | **2** | **(a) world difference, by the firmware's design** | The finger moved from one key to another between the press and the lift (`down, move, up`: the port's pointer phases). The port's lift is no tap - a move of `MOVE_PX` = 8 ends a tap (`rust/board/device/src/pointer.rs:24-26, :112`, "what the loop of the firmware takes, `MOVE_THRESHOLD_PX`"); LVGL keeps `btn_id_act` on the key under the point while pressed (`lvgl_lv_btnm.c:743-761`) and sends `RELEASED` at the lift to the object under the last point (`lvgl_lv_indev.c:854-876`), so the legacy types the key under the lift (`PinScreen.cb`/`NumericScreen.cb` read `get_active_btn_text()`). Deliberate on the port's side (a slide is not a tap); whether the ledger accepts it is the owner's call - no entry claims it yet, so it stays a finding until then. |
+| mnemonic.recover `trace.0.widgets.buttons.Done` | **14** | **(b) port defect candidate** | as above; unchanged by the fixes. |
+| pin.enter `touch-2026-12-31-0000` (the PIN case of that id): the port's own `invariant:delete-grows` | **1** | **(c) tier defect** | The press was named for the delete key at its corner `tr`: by the port's own convention that point is one pixel outside the key (`touch_seq.rs:126-141`, `tr` = `(w, 0)`) and lay on the neighbouring digit, which the port typed (`ack digits`, `len 0 → 1`) - correctly. The invariant `delete-grows` (`touch.py:288-294`) judges the NAME of the press, not where its point landed: it must not apply when the port routed the tap as a digit (a `digits` ack). Not fixed here: outside the legacy-touch package; the row is not a finding of the port. |
+
+After toracle-8: **(a) 55, (b) 14, (c) 1** of the 70. Not classified: nothing of the 104; toracle-9
+(re-measure with the re-tell excluded) was still queued at the close of this leg.

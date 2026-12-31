@@ -209,6 +209,17 @@ What stays a gap, and why:
   finding (`oracle-gap`).
 - **The clock** is not injectable in the simulator: a `clock` event is observed and moves
   nothing (the settle and the hold are the port's own; the legacy has none in its callbacks).
+- **A re-tell of the screen a step already holds** is not compared: after a tap the port's
+  console answers with the screen it changed (`session.rs:54-55`), the legacy's wire never does
+  (`src/gui/tcp_gui.py:36-52`, `trace_sim.py:668-699`). A popup's event still is.
+- **The driver reads the panel.** Its own `screen` query is a screen shown to the device, and a
+  press counts on a screen only once a reading found the panel empty; without an empty reading
+  after the query the port tapped 3 times in 261 lifts (measured, toracle-7) - the board's loop
+  reads the panel every turn, and the driver now does what the loop does (toracle-8: 174).
+- **The ledger** is read for the touch tier too (`touch_oracle.claimed`: kind, verdict, mode, a
+  place or a place pattern, an absent side, and a `reference`): a claimed divergence is `known`.
+  No `touch_seq` entry exists yet; the classes measured so far are named by the compare itself
+  (`classification.md` in the experiments directory).
 - **PIN and mnemonic text**: a masked area is compared by masking and length only - the mask
   glyph differs (the port draws the theme's `●`, LVGL 6.0.2 `*`) - and its fingerprint is over
   the mask, never over the entry; the raw snapshot's `widgets` never leave the simulator. The
