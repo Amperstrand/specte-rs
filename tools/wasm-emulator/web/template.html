@@ -86,7 +86,8 @@
   }
   #panel {
     /* the panel keeps its 480x800 ratio and never outgrows the stage — the ratio is the
-       style's, not the backing store's, so a hi-dpi backing store cannot move the layout */
+       style's, not the backing store's, so a hi-dpi backing store cannot move the layout.
+       (The SeedSigner frontend's panel is square: the rule after this one.) */
     aspect-ratio: 480 / 800;
     width: auto;
     height: auto;
@@ -98,6 +99,40 @@
     box-shadow: 0 8px 40px rgba(0,0,0,.5);
     touch-action: none;
     cursor: crosshair;
+  }
+  /* the SeedSigner frontend draws a 240 by 240 panel: square, as its screens are made */
+  body.frontend-seedsigner #panel { aspect-ratio: 1 / 1; }
+  /* the joystick and the three buttons of the SeedSigner device, beside its panel */
+  #joystick {
+    display: grid;
+    grid-template-columns: repeat(3, 58px);
+    grid-auto-rows: 58px;
+    gap: 6px;
+    margin-left: clamp(8px, 2vw, 28px);
+    flex: none;
+    user-select: none;
+  }
+  #joystick[hidden] { display: none; }
+  #joystick button {
+    font: 600 16px/1 system-ui, sans-serif;
+    border-radius: 12px;
+    border: 1px solid var(--edge);
+    background: #1b1b1f;
+    color: #eee;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  #joystick button:active { background: #3a3a44; }
+  #joystick .joy-press { font-size: 11px; }
+  #joystick .joy-keys {
+    grid-column: 1 / 4;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  #joystick .joy-keys button { font-size: 12px; }
+  @media (max-width: 720px) {
+    #joystick { margin-left: 0; margin-top: 8px; }
   }
   /* the playback HUD: a story plays on the panel, and this slim line keeps the whole panel
      in view — the list and the log live in the drawer, one click away */
@@ -312,6 +347,10 @@
   <h1>specte-rs <small>RESEARCH BUILD — the STM32F469I-DISCO wallet firmware, as a browser module</small></h1>
   <span class="chip" id="chip-screen">booting…</span>
   <span class="grow"></span>
+  <select id="frontend" title="the frontend the device boots into (the page keeps the choice in its address: ?frontend=seedsigner)">
+    <option value="specter">Specter-DIY</option>
+    <option value="seedsigner">SeedSigner</option>
+  </select>
   <button id="btn-reset" title="reboot the device (its storage stays)">⏻ Reset</button>
   <button id="btn-drawer-toggle" title="show or hide the side panel">◧ panel</button>
   <button id="btn-console">Console</button>
@@ -329,6 +368,18 @@
       <span id="hud-status"></span>
       <button id="hud-details" title="open the story in the drawer">details</button>
       <button id="hud-stop" class="danger">■ stop</button>
+    </div>
+    <div id="joystick" hidden aria-label="the joystick and the three buttons of the SeedSigner device (the keyboard works too: the arrows, Enter or Space, 1, 2 and 3)">
+      <span></span><button data-key="UP" title="joystick up (↑)">▲</button><span></span>
+      <button data-key="LEFT" title="joystick left (←)">◀</button>
+      <button data-key="PRESS" class="joy-press" title="joystick press (Enter or Space)">PRESS</button>
+      <button data-key="RIGHT" title="joystick right (→)">▶</button>
+      <span></span><button data-key="DOWN" title="joystick down (↓)">▼</button><span></span>
+      <div class="joy-keys">
+        <button data-key="KEY1" title="KEY1 (1)">KEY1</button>
+        <button data-key="KEY2" title="KEY2 (2)">KEY2</button>
+        <button data-key="KEY3" title="KEY3 (3)">KEY3</button>
+      </div>
     </div>
   </div>
   <div id="drawer">
@@ -403,6 +454,7 @@
     <div class="tab" id="tab-storage">
       <h3>The device</h3>
       <p class="note">The storage of this page is namespaced to its address (<code id="storage-keys"></code>): a sibling project page of this account reads and writes none of it. Two tabs of this page share it, and a tab says when another changed the saved device image.</p>
+      <p class="note" id="storage-note-seedsigner" hidden>The SeedSigner frontend has no keystore and no card: nothing of it is kept in this browser — no seed, no passphrase, nothing typed, no setting. The buttons below are the Specter device's and do nothing while the SeedSigner frontend is up.</p>
       <div class="form-row">
         <label>network</label>
         <select id="network">

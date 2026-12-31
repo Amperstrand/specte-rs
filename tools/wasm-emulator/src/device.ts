@@ -15,6 +15,9 @@ export const HEIGHT = 800;
 
 export type Network = 'main' | 'test' | 'signet' | 'regtest';
 export type Wallet = 'real' | 'recorded';
+/** The frontend the device boots into: the Specter-DIY one (the page's default, as it always
+ * was), or the SeedSigner one (the module's feature `seedsigner`; its panel is 240 by 240). */
+export type Frontend = 'specter' | 'seedsigner';
 
 /** The network a device boots on: one the module knows, else regtest (a setting or a story
  * setup of another name, or none). */
@@ -41,6 +44,10 @@ export interface DeviceOptions {
   /** The model's variables over the defaults, as the setup of a story brings them. */
   vars?: Record<string, unknown>;
   persist?: Persist | null;
+  /** The frontend the device boots into (`specter` where not said). The SeedSigner frontend has
+   * no keystore and no card and keeps nothing: `flash`, `card`, `cardBlocks` and `persist` are
+   * not given to it, and nothing of it reaches the browser's storage. */
+  frontend?: Frontend;
 }
 
 export class Device {
@@ -48,6 +55,11 @@ export class Device {
   readonly name: string;
   readonly network: Network;
   readonly wallet: Wallet;
+  readonly frontend: Frontend;
+  /** The panel of this device, as the module says it: the frontend's (480 by 800, or 240 by
+   * 240 for the SeedSigner frontend). `frame()` is this many pixels; a tap is in these pixels. */
+  readonly width: number;
+  readonly height: number;
   readonly emu: Emulator;
   /** The screen the device showed last, as a story is judged on. */
   lastScreen: ScreenEvent | null = null;
@@ -77,8 +89,16 @@ export class Device {
     this.name = opts.name ?? 'device';
     this.network = opts.network ?? 'regtest';
     this.wallet = opts.wallet ?? 'real';
-    this.persist = opts.persist ?? null;
-    this.emu = new mod.Emulator(this.network, this.wallet, opts.flash ?? null, opts.card ?? null, JSON.stringify(opts.vars ?? {}));
+    this.frontend = opts.frontend ?? 'specter';
+    // the SeedSigner frontend keeps nothing: no keystore, no card, nothing saved
+    this.persist = this.frontend === 'seedsigner' ? null : (opts.persist ?? null);
+    this.emu =
+      this.frontend === 'seedsigner'
+        ? mod.Emulator.with_frontend('seedsigner', this.network, this.wallet, null, null, '')
+        : new mod.Emulator(this.network, this.wallet, opts.flash ?? null, opts.card ?? null, JSON.stringify(opts.vars ?? {}));
+    const size = this.emu.size();
+    this.width = size[0] ?? WIDTH;
+    this.height = size[1] ?? HEIGHT;
     this.consume(this.opening());
     if (opts.cardBlocks !== undefined) this.insertCard(opts.cardBlocks);
   }
@@ -153,7 +173,7 @@ export class Device {
     return this.emu.card_dump();
   }
 
-  /** The panel as the module draws it: RGBA, one byte a channel, 480 by 800. */
+  /** The panel as the module draws it: RGBA, one byte a channel, `width` by `height`. */
   frame(): Uint8Array {
     return this.emu.render();
   }
@@ -163,7 +183,7 @@ export class Device {
     if (!this.ctx) return;
     const ctx: CanvasRenderingContext2D = this.ctx;
     const frame = this.frame();
-    const img = this.img ?? (this.img = ctx.createImageData(WIDTH, HEIGHT));
+    const img = this.img ?? (this.img = ctx.createImageData(this.width, this.height));
     // the module hands the pixels as the canvas takes them: RGBA, one byte a channel, ready
     // for an `ImageData` with no pass over them here (the framebuffer the `!fb` line reads
     // keeps the ARGB8888 of the board, on the module's side of the seam)

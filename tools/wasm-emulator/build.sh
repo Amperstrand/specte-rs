@@ -73,8 +73,16 @@ if [[ -z "${AR_wasm32_unknown_unknown:-}" ]]; then
 fi
 echo "CC_wasm32_unknown_unknown=$CC_wasm32_unknown_unknown AR_wasm32_unknown_unknown=$AR_wasm32_unknown_unknown"
 
-step "cargo build -p specte-wasm --target $TARGET --release (locked; CARGO_TARGET_DIR=$CARGO_TARGET_DIR)"
-(cd "$BOARD" && cargo build -q --locked -p specte-wasm --target "$TARGET" --release)
+# The browser build is made with the feature `seedsigner`: the page chooses the frontend at
+# boot (`?frontend=seedsigner`, the control of the header), and a module built without the
+# feature refuses that choice with the device's own words (SEEDSIGNER_NOT_BUILT).
+FEATURES="${SPECTE_WASM_FEATURES-seedsigner}"
+step "cargo build -p specte-wasm --target $TARGET --release (locked; features: ${FEATURES:-none}; CARGO_TARGET_DIR=$CARGO_TARGET_DIR)"
+if [[ -n "$FEATURES" ]]; then
+  (cd "$BOARD" && cargo build -q --locked -p specte-wasm --target "$TARGET" --release --features "$FEATURES")
+else
+  (cd "$BOARD" && cargo build -q --locked -p specte-wasm --target "$TARGET" --release)
+fi
 WASM="$CARGO_TARGET_DIR/$TARGET/release/specte_wasm.wasm"
 [[ -f "$WASM" ]] || { echo "no $WASM after the build" >&2; exit 1; }
 echo "$(stat -c '%s bytes' "$WASM"): $WASM"
