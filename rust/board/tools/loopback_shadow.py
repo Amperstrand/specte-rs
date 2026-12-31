@@ -52,6 +52,7 @@ STORY_FILES = (
     "divergences_v1.json",
     "qr_payloads_v1.json",
     "research.json",
+    "sd_host_v1.json",
 )
 EXECUTORS = (("spec", "spec"), ("legacy", "legacy_sim"))
 
