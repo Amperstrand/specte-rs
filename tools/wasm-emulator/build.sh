@@ -11,6 +11,8 @@
 #   tools/wasm-emulator/build.sh --nodejs        the glue of the harnesses only (no npm)
 #   tools/wasm-emulator/build.sh --web           the glue and the bundle of the page only
 #   SPECTE_WASM_OUT=DIR tools/wasm-emulator/build.sh   another output directory
+#   SPECTE_WASM_FEATURES= tools/wasm-emulator/build.sh   the module without the feature `seedsigner`
+#                                                        (the default: with it; a list of features otherwise)
 #
 # What it needs of the host (the tree's pin gives the rest): Node 22.18 or later with npm
 # (the harnesses are TypeScript Node runs itself; the page's bundle is esbuild's); the target

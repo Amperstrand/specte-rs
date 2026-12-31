@@ -248,7 +248,7 @@ edited by hand):
 ```
 cd rust/board && SPECTE_STORY_OUT=../../build/seedsigner-stories cargo host-test \
     -p specte-device --features seedsigner --test seedsigner_stories
-python3 rust/board/tools/seedsigner_recorded.py build/seedsigner-stories
+python3 tools/seedsigner_recorded.py ../build/seedsigner-stories
 ```
 
 `rust/board/tools/test_wasm_emulator.py` is the test of it: the tree, the scripts and the

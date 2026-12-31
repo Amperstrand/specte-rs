@@ -58,7 +58,7 @@ a device that starts over boots again with what they hold, as the board does):
 | `poll()`, `render()` | the turn of the loop between events; the panel as RGBA, the size `size()` says, ready for an `ImageData` with no pass over the pixels in JS (the framebuffer the `!fb` line reads stays the ARGB8888 of the board) |
 | `screen_widgets()`, `qr_payloads()` | the geometry of the screen that is up (buttons, keys, codes), and what the codes say |
 | `flash_dump()`, `flash_dirty()`, `card_dump()`, `card_dirty()` | what the page persists, and whether it changed since it last saved |
-| `insert_card(size_blocks)`, `remove_card()` | a card in the slot, formatted FAT, or out of it: the device boots again |
+| `insert_card(size_blocks)`, `remove_card()` | a card in the slot, formatted FAT, or out of it: the device boots again; on the SeedSigner frontend `insert_card` is refused and `remove_card` does nothing (it has no card) |
 | `seed_entropy(bytes)`, `reboot()` | for a harness on a host: seed the pool, boot again (the browser never calls them) |
 | `check_expectation(story, step, event, expect, response)` | what a screen event and the answer of a host request fail of one expectation of a story step: the twelve keys, read in Rust by `specte-expect` (the reader of the story test of the device crate), so no runner in JS holds a rule of a story or parses a PSBT; the failures, none for a pass |
 

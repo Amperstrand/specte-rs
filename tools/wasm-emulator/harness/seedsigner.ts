@@ -85,6 +85,8 @@ function play(mod: Module, name: string, keys: readonly string[], want: Recorded
       if (!ack || ack.ok !== true) return `step ${at}: the key ${key} was not taken (${JSON.stringify(ack)})`;
       const step = want.steps[at];
       if (!step) return `step ${at}: the recording has no step for the key ${key}`;
+      // the recording is of these keys, in this order: a story edited since it was made is not replayed
+      if (step.key !== key) return `step ${at}: the recording is of the key ${step.key}, the story presses ${key}`;
       const d = same(said(evs), step, at);
       if (d) return d;
     }
@@ -107,7 +109,7 @@ function main(): void {
     }
     probe.free();
   } catch (e) {
-    console.log(`0 passed, 1 failed\nthe module was made without the feature \`seedsigner\` (${String(e)}): tools/wasm-emulator/build.sh makes one with it`);
+    console.log(`0 passed, 1 failed\nthe module did not boot the SeedSigner frontend (${String(e)}): a module made without the feature \`seedsigner\` refuses it, and tools/wasm-emulator/build.sh makes one with it`);
     process.exit(1);
   }
   let pass = 0;
@@ -130,9 +132,12 @@ function main(): void {
       }
     }
   }
+  if (!total) {
+    console.log('\n0 passed, 0 failed\nno story to replay: the story files of spec/seedsigner/stories give none of the suites');
+    process.exit(1);
+  }
   console.log(`\n${pass} passed, ${failed.length} failed`);
   if (failed.length) process.exit(1);
-  void total;
 }
 
 main();

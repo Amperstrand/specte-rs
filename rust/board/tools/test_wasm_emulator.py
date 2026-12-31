@@ -254,7 +254,9 @@ class TheTree(unittest.TestCase):
         """The SeedSigner frontend is chosen in the page (`?frontend=seedsigner`, the control of
         the header), its device has the joystick and the three buttons on the page, the browser
         build is made with the feature, the deploy judges the frontend's own harness, and the
-        frontend keeps nothing (the Storage tab says so, and its buttons are off)."""
+        frontend keeps nothing (the Storage tab says so, and its buttons are off); on its page
+        a key before the first boot is no device's, no story of the Specter frontend is played,
+        and the boot opens no store of the browser."""
         page = (TOOLS / "web" / "template.html").read_text()
         for id_ in ("frontend", "joystick", "storage-note-seedsigner"):
             self.assertIn(f'id="{id_}"', page)
@@ -263,6 +265,11 @@ class TheTree(unittest.TestCase):
             self.assertIn(f'data-key="{key}"', page)
         self.assertIn("with_frontend('seedsigner'", (TOOLS / "src" / "device.ts").read_text())
         self.assertIn("history.replaceState", (TOOLS / "web" / "app.ts").read_text(), "the address keeps the choice")
+        page_code = (TOOLS / "web" / "app.ts").read_text()
+        self.assertIn("device?.frontend === 'seedsigner'", page_code, "a key before the first boot is no device's: the page does not throw")
+        self.assertIn("if (storiesOff()) throw new Error(STORIES_OFF);", page_code, "no story of the Specter frontend is played on the SeedSigner page")
+        self.assertIn("pageFrontend() === 'seedsigner' ? makeMainDevice() : await bootFromStore()", page_code, "the SeedSigner boot opens no store of the browser")
+        self.assertIn("blur();", page_code, "the control of the header gives up the focus with its choice")
         build = (TOOLS / "build.sh").read_text()
         self.assertIn('FEATURES="${SPECTE_WASM_FEATURES-seedsigner}"', build)
         self.assertIn('--features "$FEATURES"', build)
@@ -407,9 +414,10 @@ class AgainstTheModule(unittest.TestCase):
     def test_the_seedsigner_frontend_boots_replays_its_stories_and_keeps_nothing(self) -> None:
         """On the module made with the feature: the SeedSigner frontend boots into a 240 by 240
         panel, replays its stories as the device application on the host recorded them, refuses
-        a frontend it does not know and a storage it does not keep, and dumps no flash and no
-        card. (A module made without the feature refuses the frontend with the device's own
-        words, `SEEDSIGNER_NOT_BUILT`: the device's tests hold that; this module has it.)"""
+        a frontend it does not know and a storage it does not keep (a card is not put in it),
+        and dumps no flash and no card. (A module made without the feature refuses the frontend
+        with the device's own words, `SEEDSIGNER_NOT_BUILT`: no test builds the module a second
+        time without the feature; the read of #650 on specte-rs says the run that holds it.)"""
         done = run("node", str(TOOLS / "harness" / "seedsigner.ts"), env=glue_env())
         self.assertEqual(done.returncode, 0, done.stdout[-4000:] + done.stderr[-2000:])
         want = seedsigner_stories_in_the_tree()
@@ -427,6 +435,8 @@ class AgainstTheModule(unittest.TestCase):
             "const size = Array.from(emu.size()); if (String(size) !== '240,240') throw new Error('the panel is ' + size);"
             "emu.opening(); const id = emu.identity(); if (!/\"frontend\":\"seedsigner\"/.test(id)) throw new Error(id);"
             "if (emu.flash_dump().length !== 0 || emu.card_dump().length !== 0) throw new Error('the SeedSigner frontend dumps a storage');"
+            "refused = false; try { emu.insert_card(32); } catch (e) { refused = /has no card/.test(String(e)); } if (!refused) throw new Error('a card was put in the SeedSigner frontend');"
+            "emu.remove_card();"
             "const op = emu.command(JSON.stringify({cmd:'button', value:'DOWN'})); if (op.lines().includes('\"ok\":false')) throw new Error('the joystick is refused'); op.free();"
             "emu.free(); console.log('OK ' + size.join('x'));"
         )

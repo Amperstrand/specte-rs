@@ -333,7 +333,8 @@ Done by #585 (this entry). Under it the agent landed #569 to #574, and #575 to #
 ## D23. The SeedSigner mode is the owner's exception to D14, landed behind its feature (2026-12-31)
 
 Given by the owner on 2026-12-31 in the session that landed it (Amperstrand/amperstrand-ops
-#766, an opencode session on x280), in the words he gave that session: to review, test and merge
+#766, an opencode session on x280), in the words he gave that session (both messages are quoted
+on #766, its comment `8262790351` of 2026-12-31): to review, test and merge
 the SeedSigner spike another agent had made in a sandbox ("its a spike another agent made to
 add a first iteration of seedsigner support. study it, review it and run the prompt. then
 commit and merge the work"), then to let it be tried in the browser ("get it to the point
@@ -359,6 +360,8 @@ as root on ai-legion on the owner's word in that session; where the gates to com
 owner's to choose (Amperstrand/amperstrand-ops #649, the HP).
 
 D1, D9, D10, D12 and D21 hold unchanged. A different word reverts any change made under this
-entry as one commit: the feature off is one line of the firmware's manifest.
+entry with one revert of the pull requests that made it (#642 to #649 and this one); the firmware
+carries none of it while nothing enables the feature, which its manifest does not
+(`rust/board/firmware/Cargo.toml`).
 
 Done by #650 (this entry).

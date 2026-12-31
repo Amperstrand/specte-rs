@@ -6,7 +6,7 @@ these stories. Generated, never edited by hand:
 
     cd rust/board && SPECTE_STORY_OUT=../../build/seedsigner-stories cargo host-test \\
         -p specte-device --features seedsigner --test seedsigner_stories
-    python3 rust/board/tools/seedsigner_recorded.py build/seedsigner-stories
+    python3 tools/seedsigner_recorded.py ../build/seedsigner-stories
 
 Every story of spec/seedsigner/stories/p0.json goes into recorded/p0.json and the export of the
 xpub of p2 (`p2_xpub_export`) into recorded/p2_xpub_export.json: the SUITES of the harness. A

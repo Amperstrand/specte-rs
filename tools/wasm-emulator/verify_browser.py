@@ -3,8 +3,8 @@
 coordinate taps, the console, a story, a card; a screenshot of each stage. Then the SeedSigner
 frontend (`?frontend=seedsigner`): the page boots its Home screen, a press of the joystick
 moves the focus, a tap on "Settings" opens the Settings menu, the keyboard and the buttons of
-the page are the joystick, nothing of it is stored, and the control of the header brings the
-Specter frontend back.
+the page are the joystick, nothing of it is stored, the control of the header brings the
+Specter frontend back and the SeedSigner one again, and gives up the focus with its choice.
 
     tools/wasm-emulator/verify_browser.py [the-packed.html]
         (default: build/wasm-emulator/specte-emulator.html; the screenshots go beside it)
@@ -120,13 +120,19 @@ async def seedsigner(pw, errors) -> None:
     """The SeedSigner frontend in the page: chosen by the address, booted into Home, driven by
     the keyboard, by the buttons of the page, by a tap on the panel and by a line of the
     console; nothing of it reaches the browser's storage; the control of the header chooses
-    the Specter frontend again."""
+    the Specter frontend again, then the SeedSigner one, and gives up the focus with its
+    choice (the arrow that follows is the joystick's)."""
     browser = await pw.chromium.launch()
     page = await browser.new_page(viewport={'width': 1280, 'height': 900})
     page.on('console', lambda m: errors.append(f'console.{m.type}: {m.text}') if m.type in ('error',) else None)
     page.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
     await page.goto(HTML.split('?')[0] + '?frontend=seedsigner')
     await page.wait_for_selector('#warn-modal:not(.hidden)', timeout=15000)
+    # a key while the warning is up is no device's: not an error of the page
+    errs = len(errors)
+    await page.keyboard.press('ArrowDown')
+    await asyncio.sleep(0.1)
+    assert len(errors) == errs, f'a key before the boot made an error of the page: {errors[errs:]}'
     await page.click('#warn-accept')
     await page.wait_for_function("() => window.specte?.device?.lastScreen", timeout=15000)
     await asyncio.sleep(0.3)
@@ -138,6 +144,29 @@ async def seedsigner(pw, errors) -> None:
     assert abs(box['width'] - box['height']) < 2, f'the panel is not square: {box}'
     size = await page.evaluate("Array.from(window.specte.device.emu.size())")
     assert size == [240, 240], f'the module says its panel is {size}'
+    # the boot of this frontend opened none of the browser's stores: no database of the page (the
+    # card's), no saved device image; the page's own settings are the Specter page's
+    stores = await page.evaluate("indexedDB.databases().then(l => [l.map(d => d.name), Object.keys(localStorage)])")
+    assert stores[0] == [], f'the SeedSigner boot opened the database of the card: {stores}'
+    assert not any(k.endswith('flash') for k in stores[1]), f'a device image is saved on the SeedSigner page: {stores[1]}'
+    # the stories of the Specter frontend are not played here: the list's play says so, and the
+    # device stays the SeedSigner one
+    await page.keyboard.press('/')
+    await asyncio.sleep(0.2)
+    await page.fill('#story-filter', 'onboarding.recover')
+    await asyncio.sleep(0.2)
+    rows = page.locator('.story-row')
+    assert await rows.count() >= 1, 'the story list is empty under the SeedSigner frontend'
+    await rows.first.locator('button.play').click()
+    await asyncio.sleep(0.3)
+    kept = await page.evaluate("[document.querySelector('#story-status').textContent, window.specte.device.frontend, window.specte.device.lastScreen.screen]")
+    assert kept[1:] == ['seedsigner', 'MainMenuView'], f'a story of the Specter frontend was played on the SeedSigner page: {kept}'
+    assert 'the Specter-DIY frontend' in kept[0], f'the list does not say whose the stories are: {kept[0]}'
+    await page.keyboard.press('Escape')
+    await page.evaluate("document.activeElement instanceof HTMLElement && document.activeElement.blur()")
+    await asyncio.sleep(0.2)
+    # the drawer was open and is closed again: the panel is where the tap below finds it
+    box = await page.locator('#panel').bounding_box()
     await page.screenshot(path=str(SHOTS / 'emu-10-seedsigner-home.png'))
     # the keyboard is the joystick: Down moves the focus from Scan to Tools (the grid does not
     # wrap: Down on its last row stays), Right to Settings
@@ -194,6 +223,19 @@ async def seedsigner(pw, errors) -> None:
     box = await page.locator('#panel').bounding_box()
     assert box['height'] > box['width'], f'the Specter panel is not tall: {box}'
     await page.screenshot(path=str(SHOTS / 'emu-12-specter-again.png'))
+    # the control chooses the SeedSigner frontend too, and gives up the focus with its choice
+    # (the control has the focus while a person chooses in it): the arrow that follows is the
+    # joystick's, not the select's
+    await page.focus('#frontend')
+    assert await page.evaluate("document.activeElement === document.querySelector('#frontend')"), 'the control did not take the focus'
+    await page.select_option('#frontend', 'seedsigner')
+    await page.wait_for_function("() => window.specte?.device?.frontend === 'seedsigner' && window.specte.device.lastScreen", timeout=15000)
+    assert 'frontend=seedsigner' in page.url, page.url
+    await asyncio.sleep(0.3)
+    await page.keyboard.press('ArrowDown')
+    await asyncio.sleep(0.15)
+    after = await page.evaluate("[window.specte.device.frontend, window.specte.device.lastScreen.screen, window.specte.device.lastScreen.note, document.querySelector('#frontend').value]")
+    assert after == ['seedsigner', 'MainMenuView', 'focus=2', 'seedsigner'], f'after the control chose the SeedSigner frontend, the arrow was not the joystick\'s: {after}'
     await browser.close()
     print('seedsigner leg: ok')
 

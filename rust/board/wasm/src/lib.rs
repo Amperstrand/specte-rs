@@ -3,7 +3,9 @@
 //! The very `Session` the window and the loopback run on the host, and the firmware runs on
 //! the STM32F469I-DISCO, behind a wasm-bindgen class. The board's seams are the web's:
 //!
-//! - the panel is a framebuffer of 480 by 800 pixels the JS side blits into a canvas;
+//! - the panel is a framebuffer of the frontend's size — 480 by 800 for the Specter-DIY
+//!   frontend, 240 by 240 for the SeedSigner one (`Emulator::size`) — that the JS side
+//!   blits into a canvas;
 //! - the touch controller is a call with one reading (x, y, down), the way the window feeds
 //!   the mouse in;
 //! - the card is a block device over bytes the browser keeps (IndexedDB), formatted with the
@@ -37,6 +39,8 @@ use specte_model::{
 use specte_render::{draw as draw_screen, Canvas};
 use wasm_bindgen::prelude::*;
 
+/// The Specter-DIY frontend's panel; the SeedSigner frontend's is 240 by 240. A device says
+/// its own in `Emulator::size`.
 pub const WIDTH: usize = 480;
 pub const HEIGHT: usize = 800;
 
@@ -395,19 +399,20 @@ impl Board for Panel {
 
 /// Whether `bytes` can be a card the browser holds: whole 512-byte blocks, 32 of them to 4 MiB,
 /// as `insert_card` makes one.
+fn is_card_sized(bytes: &[u8]) -> bool {
+    !bytes.is_empty() && bytes.len() % 512 == 0 && bytes.len() <= 4 * 1024 * 1024
+}
+
 /// The network as the SeedSigner frontend names it: its settings keep the name, the value screen
 /// offers `mainnet`, `testnet` and `regtest`, and the export of the xpub reads it. Signet is
 /// the frontend's testnet, as its three values have no name of their own for it.
+#[cfg(feature = "seedsigner")]
 fn seedsigner_network_name(network: Network) -> &'static str {
     match network {
         Network::Main => "mainnet",
         Network::Test | Network::Signet => "testnet",
         Network::Regtest => "regtest",
     }
-}
-
-fn is_card_sized(bytes: &[u8]) -> bool {
-    !bytes.is_empty() && bytes.len() % 512 == 0 && bytes.len() <= 4 * 1024 * 1024
 }
 
 /// The size of the flash image of the board (the sectors 2 to 4) in bytes: what `new` takes
@@ -558,9 +563,14 @@ impl Emulator {
         card: Option<Vec<u8>>,
         vars_json: &str,
     ) -> Result<Emulator, JsValue> {
+        // `Frontend::from_name` gives `None` for a frontend the build was not made with, so the
+        // name is asked for that case too: the SeedSigner frontend refused is the device's words
         let frontend = match Frontend::from_name(frontend) {
             Some(frontend) if frontend.built() => frontend,
             Some(_) => return Err(JsValue::from_str(SEEDSIGNER_NOT_BUILT)),
+            None if frontend.trim().eq_ignore_ascii_case("seedsigner") => {
+                return Err(JsValue::from_str(SEEDSIGNER_NOT_BUILT));
+            }
             None => {
                 return Err(JsValue::from_str(&format!(
                     "a frontend of specter or seedsigner, not {frontend:?}"
@@ -792,9 +802,9 @@ impl Emulator {
     }
 
     /// Draws the screen the device holds into the framebuffer of the panel, and hands the
-    /// bytes to the JS side: RGBA, one byte a channel, 480 by 800 pixels, ready for an
-    /// `ImageData` without another pass on the JS side (the framebuffer the `!fb` line reads
-    /// stays the ARGB8888 of the board).
+    /// bytes to the JS side: RGBA, one byte a channel, the panel's pixels (`size`: 480 by
+    /// 800, or 240 by 240), ready for an `ImageData` without another pass on the JS side (the
+    /// framebuffer the `!fb` line reads stays the ARGB8888 of the board).
     pub fn render(&mut self) -> Vec<u8> {
         let session = self.session.as_ref().expect("a booted device");
         self.panel.show(session);
@@ -896,7 +906,11 @@ impl Emulator {
 
     /// Puts a card in the slot: `size_blocks` blocks of 512 bytes, formatted as a FAT
     /// volume, and the device booted with it. What a card that is pulled and put back is.
+    /// Refused on the SeedSigner frontend: it has no card.
     pub fn insert_card(&mut self, size_blocks: u32) -> Result<(), JsValue> {
+        if self.frontend == Frontend::SeedSigner {
+            return Err(JsValue::from_str("the SeedSigner frontend has no card"));
+        }
         let len = (size_blocks as usize) * 512;
         if size_blocks < 32 || size_blocks as usize > card_max_bytes() / 512 {
             return Err(JsValue::from_str(
@@ -916,8 +930,12 @@ impl Emulator {
         Ok(())
     }
 
-    /// Takes the card out of the slot, and the device booted without one.
+    /// Takes the card out of the slot, and the device booted without one. Nothing on the
+    /// SeedSigner frontend: it has no card, and is not booted again.
     pub fn remove_card(&mut self) {
+        if self.frontend == Frontend::SeedSigner {
+            return;
+        }
         self.card = None;
         self.panel.storage = "absent";
         self.boot();
@@ -995,6 +1013,7 @@ impl Emulator {
             None => Box::new(VectorCrypto::new(&spec)),
         };
         let clock: Box<dyn Clock> = Box::new(JsClock);
+        self.panel.boot_ms = js_sys::Date::now();
         self.session = Some(match self.frontend {
             Frontend::SeedSigner => {
                 // no keystore, no card, no spec: the frontend holds its seeds in memory alone
@@ -1015,19 +1034,18 @@ impl Emulator {
             }
             Frontend::Specter => {
                 let keystore: Box<dyn KeyStore> = match &self.flash {
-            Some(flash) => {
-                let fat = open_flash(RamSectors::new(flash.clone()))
-                    .expect("the flash of the keystore is whole");
-                Box::new(FlashKeyStore::new(fat, self.random.clone()))
-            }
-            None => Box::new(AbsentKeyStore::new()),
-        };
-        let card: Box<dyn Storage> = match &self.card {
-            Some(card) => Box::new(Fat::new(MemBlocks::new(card.clone()))),
-                None => Box::new(AbsentCard::new()),
-            };
+                    Some(flash) => {
+                        let fat = open_flash(RamSectors::new(flash.clone()))
+                            .expect("the flash of the keystore is whole");
+                        Box::new(FlashKeyStore::new(fat, self.random.clone()))
+                    }
+                    None => Box::new(AbsentKeyStore::new()),
+                };
+                let card: Box<dyn Storage> = match &self.card {
+                    Some(card) => Box::new(Fat::new(MemBlocks::new(card.clone()))),
+                    None => Box::new(AbsentCard::new()),
+                };
                 self.panel.wallet_stats = stats;
-                self.panel.boot_ms = js_sys::Date::now();
                 Session::new(Model::with_keystore(
                     spec, "boot", vars, clock, wallet, card, keystore,
                 ))

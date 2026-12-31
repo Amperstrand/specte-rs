@@ -454,7 +454,7 @@
     <div class="tab" id="tab-storage">
       <h3>The device</h3>
       <p class="note">The storage of this page is namespaced to its address (<code id="storage-keys"></code>): a sibling project page of this account reads and writes none of it. Two tabs of this page share it, and a tab says when another changed the saved device image.</p>
-      <p class="note" id="storage-note-seedsigner" hidden>The SeedSigner frontend has no keystore and no card: nothing of it is kept in this browser — no seed, no passphrase, nothing typed, no setting. The buttons below are the Specter device's and do nothing while the SeedSigner frontend is up.</p>
+      <p class="note" id="storage-note-seedsigner" hidden>The SeedSigner frontend has no keystore and no card: nothing of it is kept in this browser — no seed, no passphrase, nothing typed, no setting of its own. The card and flash buttons below are the Specter device's and are off while the SeedSigner frontend is up; the network and the wallet are this page's own settings, kept as the Specter page keeps them.</p>
       <div class="form-row">
         <label>network</label>
         <select id="network">
@@ -495,7 +495,7 @@
 
     <div class="tab" id="tab-help">
       <h3>What this is</h3>
-      <p class="note">The firmware of the <b>specte-rs</b> port of the Specter-DIY hardware wallet, compiled to WebAssembly and driven the way the board drives it: the panel is a framebuffer of 480×800 the renderer of the firmware draws, a mouse or a finger is the touch controller, the card is a FAT image the browser keeps, and the keystore at rest is the internal flash of the board. The wallet behind it is the firmware's own: BIP-39 keys, BIP-32 derivations, descriptors, PSBT signing, animated QR of a signed transaction — the crate stack of the firmware, not a reimplementation.</p>
+      <p class="note">The firmware of the <b>specte-rs</b> port of the Specter-DIY hardware wallet, compiled to WebAssembly and driven the way the board drives it: the panel is a framebuffer the renderer of the firmware draws — 480×800 for the Specter-DIY frontend, 240×240 for the SeedSigner one (<code>?frontend=seedsigner</code>) — a mouse or a finger is the touch controller, the card is a FAT image the browser keeps, and the keystore at rest is the internal flash of the board. The wallet behind it is the firmware's own: BIP-39 keys, BIP-32 derivations, descriptors, PSBT signing, animated QR of a signed transaction — the crate stack of the firmware, not a reimplementation.</p>
       <h3>Two ways to watch it run</h3>
       <p class="note"><b>Drive it.</b> The panel is live: tap it, set a PIN, make or recover a key, register a wallet, sign through the console or a code. The console tab speaks the protocol the firmware tests speak.<br><b>Play a story.</b> The Stories tab replays the acceptance suite of the firmware — the same user stories the project's gate runs against the board, the legacy MicroPython firmware and the Rust build — on a fresh device of its own, checking every screen on the way. While a story plays, the side panel steps aside and a slim line under the panel carries its progress; <b>details</b> brings the step log back.</p>
       <h3>Where things come from</h3>

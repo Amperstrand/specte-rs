@@ -603,6 +603,7 @@ let storyRun: { stop: boolean } | null = null;
 /** Plays one story on a device of its own, at the pace the page is set to, and says how it
  * went: the suite's "play all" counts the outcomes. */
 async function playStory(story: Story): Promise<StoryResult> {
+  if (storiesOff()) throw new Error(STORIES_OFF);
   const dev = new Device(MOD, {
     name: 'story: ' + story.id,
     network: networkOf(setupNetwork(story)),
@@ -655,6 +656,10 @@ function buildStoryList(): void {
       b.title = 'play this story on the device';
       b.addEventListener('click', () => {
         if (storyRun || suiteRun) return;
+        if (storiesOff()) {
+          $('#story-status').textContent = STORIES_OFF;
+          return;
+        }
         // a story on the heels of another keeps the device the visitor had, not the story's
         if (!storyDevice || storyDevice.freed) mainDeviceKeep = device;
         void playStory(story).catch((err: unknown) => {
@@ -726,10 +731,21 @@ function visibleStories(): Array<{ file: string; story: Story }> {
 
 let suiteRun: { stop: boolean } | null = null; // while "play all" walks the list
 
+/** The stories of `spec/stories` are the Specter-DIY frontend's, and playing one boots a
+ *  Specter-DIY device: on the SeedSigner page none is played, from the list or from "play all". */
+const STORIES_OFF = "the stories are the Specter-DIY frontend's: choose Specter-DIY to play them";
+function storiesOff(): boolean {
+  return pageFrontend() === 'seedsigner';
+}
+
 /** Runs every story the filter leaves, one after another, on fresh devices of their own — the
  * page's own replay of the suite, with the module's own reading of every expectation and a
  * running count. */
 async function playAllVisible(): Promise<void> {
+  if (storiesOff()) {
+    $('#story-status').textContent = STORIES_OFF;
+    return;
+  }
   const list = visibleStories();
   if (!list.length) return;
   mainDeviceKeep = device;
@@ -1078,6 +1094,9 @@ function wireUI(): void {
   $<HTMLSelectElement>('#frontend').value = pageFrontend();
   $('#frontend').addEventListener('change', (e) => {
     const frontend: Frontend = (e.target as HTMLSelectElement).value === 'seedsigner' ? 'seedsigner' : 'specter';
+    // the control gives up the focus with its choice, or the arrows that follow are its own
+    // (a focused select takes them) and not the joystick's
+    (e.target as HTMLSelectElement).blur();
     const url = new URL(window.location.href);
     if (frontend === 'seedsigner') url.searchParams.set('frontend', 'seedsigner');
     else url.searchParams.delete('frontend');
@@ -1257,7 +1276,7 @@ function wireUI(): void {
   // Esc closes the drawer, / finds a story
   document.addEventListener('keydown', (e) => {
     // the keyboard is the joystick of the SeedSigner device, as the window's is
-    if (theDevice().frontend === 'seedsigner' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (device?.frontend === 'seedsigner' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const el = document.activeElement;
       const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT');
       const key = typing ? null : windowKey(e.key);
@@ -1380,7 +1399,9 @@ async function main(): Promise<void> {
   wireUI();
   wireStoredImageChanged();
   await accepted; // nothing of the device runs before the warning is acknowledged
-  const d = await bootFromStore();
+  // the SeedSigner frontend has no keystore and no card: its boot opens none of the browser's
+  // stores (the card's database stays as the Specter device left it, closed)
+  const d = pageFrontend() === 'seedsigner' ? makeMainDevice() : await bootFromStore();
   showMain(d, true);
   buildStoryList();
   $('#story-filter').addEventListener('input', buildStoryList);
