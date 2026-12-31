@@ -117,7 +117,9 @@ if can 1100; then
       # multiple times" and the run fails fast (pins-9, pins-10, pins-11: rc 4 in 60 s)
       sed -i 's/^additional_cargo_args = .*/additional_cargo_args = ["--offline", "--locked", "--lib"]/' rust/.cargo/mutants.toml
       sed -i 's/^additional_cargo_test_args = .*/additional_cargo_test_args = []/' rust/.cargo/mutants.toml
-      run_mutants() { (cd rust && timeout 1500 cargo mutants --jobs 5 --test-package specte-model "${BOUND[@]}" --timeout 180 --examine-re "$SLICE" --output "$ROOT/build/mutants" 2>&1 | tee "$LOG"); }
+      # a copy builds from a cold target directory: five at once on six cores did not finish the
+      # baseline in 180 s (pins-12: rc 1 at 180 s, no outcomes.json) — three, and 900 s each
+      run_mutants() { (cd rust && timeout 1500 cargo mutants --jobs 3 --test-package specte-model "${BOUND[@]}" --timeout 900 --examine-re "$SLICE" --output "$ROOT/build/mutants" 2>&1 | tee "$LOG"); }
     else
       cp "$ROOT/build/mutants.toml.committed-plus-judge" rust/.cargo/mutants.toml
       run_mutants() { (cd rust && timeout 1500 cargo mutants --in-place --test-package specte-model "${BOUND[@]}" --timeout 180 --examine-re "$SLICE" --output "$ROOT/build/mutants-inplace" 2>&1 | tee "$LOG"); }
@@ -134,8 +136,8 @@ if can 1100; then
     say "mutants_$attempt rc=${RC[mutants_$attempt]} in ${ELAPSED[mutants_$attempt]} s; $(judged) verdict lines"
     grep -E "Found [0-9]+ mutants|mutants tested|Unmutated baseline|^error|error:|^FAILED" "$LOG" | head -12 | cut -c1-400 | sed 's/^/PINS-MUTANTS: /'
     grep -E "$VERDICT" "$LOG" | cut -c1-260 | sed 's/^/PINS-VERDICT: /' | head -60
-    if ! finished && [ "${RC[mutants_$attempt]}" != 0 ] && [ "${ELAPSED[mutants_$attempt]}" -lt 90 ]; then
-      say "mutants_$attempt failed fast: the next way"; continue
+    if ! finished; then
+      say "mutants_$attempt did not finish (rc ${RC[mutants_$attempt]} in ${ELAPSED[mutants_$attempt]} s): the next way"; continue
     fi
     WAY=$attempt
     say "the way that ran: $attempt (finished: $(finished && echo yes || echo NO))"
