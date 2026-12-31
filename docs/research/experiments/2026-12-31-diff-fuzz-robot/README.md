@@ -54,3 +54,7 @@ Every generated `INDEX.md` now carries the legend: what maps, what is refused by
 what is refused as not confirmed and as not minimized, and what counts as confirmed and
 minimized — the same tables the rows are held to (`legend_lines()`), beside one line per
 candidate and per refusal.
+
+### robot-4 — the tenth test (2026-12-31 19:11Z, image `494e2374…`, 0 egress decisions)
+
+`test_robot_regress`: **Ran 10 tests — OK.** The two causes of the last failure are fixed in the tests commit: the leak row never carried the PIN, and the tool collected a row's secrets from its top level only — it now walks every depth and writes the refusal once. End to end, both profiles: 0 candidates, every fixture refused by name (`validate` rc 1 on `integrity errors: 0, stories failed: 0/0` — nothing generated, and 0/0 is not a pass, as `gate.sh`), `tests/robot/` changed by the job: 0 files. The schema limit stands as the README says: on this tree no real finding is expressible.
