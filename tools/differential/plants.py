@@ -11,7 +11,7 @@ fire on it, or the invariants are false-red and every kill above is in doubt.
 
     plants.py list
     plants.py apply --root DIR NAME        # exactly one occurrence of the old text, or it refuses
-    plants.py revert --root DIR            # every planted file back from its .orig copy
+    plants.py revert --root DIR            # every planted file back from its backup, by the registry
     jobs: tools/hp-qual/specter-diff-fuzz/jobs/plants.sh (amperstrand-ops) builds and checks each
 
 The plants are never committed to the tree they are applied to: a job applies them to its
@@ -19,10 +19,17 @@ disposable checkout, and the sources here are the only durable copy.
 """
 
 import argparse
+import json
 import shutil
 import sys
 from pathlib import Path
 
+# what is planted in a tree is kept in this file of the tree's root — and nowhere else: a
+# glob for `*.orig` would also find the `Cargo.toml.orig` of every vendored crate (318 of
+# them in specte-rs's two vendor trees) and copy each over its Cargo.toml (2026-12-31,
+# plants-1: every build after the first "failed to load source")
+REGISTRY = ".plants-applied.json"
+BACKUP = ".plant-orig"
 TOUCH = "rust/board/device/src/session/touch.rs"
 ENTRY = "rust/model/src/screen_entry.rs"
 MODEL = "rust/model/src/lib.rs"
@@ -85,20 +92,28 @@ def apply(root: Path, name: str) -> dict:
     count = text.count(plant["old"])
     if count != 1:
         return {"name": name, "applied": False, "why": "the old text occurs %d times, not once: the tree moved" % count}
-    backup = path.with_suffix(path.suffix + ".orig")
+    backup = Path(str(path) + BACKUP)
     if not backup.exists():
         shutil.copyfile(path, backup)
     path.write_text(text.replace(plant["old"], plant["new"]), encoding="utf-8")
+    registry = Path(root) / REGISTRY
+    held = json.loads(registry.read_text()) if registry.exists() else []
+    held.append({"plant": name, "file": plant["file"], "backup": str(backup)})
+    registry.write_text(json.dumps(held))
     return {"name": name, "applied": True, "file": plant["file"]}
 
 
 def revert(root: Path) -> list:
+    """Every planted file back from its backup, by the registry alone; nothing else is touched."""
+    registry = Path(root) / REGISTRY
     back = []
-    for backup in sorted(Path(root).rglob("*.orig")):
-        original = Path(str(backup)[:-5])
-        shutil.copyfile(backup, original)
-        backup.unlink()
-        back.append(str(original))
+    if registry.exists():
+        for held in json.loads(registry.read_text()):
+            original = Path(root) / held["file"]
+            shutil.copyfile(Path(root) / held["backup"], original)
+            Path(root) / held["backup"].unlink()
+            back.append(held["file"])
+        registry.unlink()
     return back
 
 
