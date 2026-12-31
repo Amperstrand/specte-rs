@@ -179,9 +179,9 @@ Two slices by the same regex on the plan's remaining lines, run in place (`--in-
 |---|---|
 | the 10 mutants cargo-mutants' grammar has on `enter`'s lines — rows #1, #3–#7, #10–#13 (`18:19`, `32:26`, `35:26`, `37:26`, `46:45`, `58:23`, `73:28`, `74:25`, `74:34`, `75:25`) | **10 caught, 0 missed** |
 | rows #2, #8, #9 (`false_to_true` / `true_to_false` of a literal at `28:25`, `60:47`, `61:50`) | **unmeasurable in this grammar** — a literal boolean is not replaced (as row #22 in §F) |
-| 12 of the 13 mutants on the plan's later lines — rows #25–#35, #37–#40 (`157:23`, `159:30`, `159:37`, `163:30`, `163:37`, `164:56`, `164:61`, `167:30`, `167:37`, `190:49`, `194:30`, `194:50`) | **caught** |
+| 12 of the 13 mutants on the plan's later lines — rows #25–#33 and #37–#39 (`157:23`, `159:30`, `159:37`, `163:30`, `163:37`, `164:56`, `164:61`, `167:30`, `167:37`, `190:49`, `194:30`, `194:50`) | **caught** |
 | **`screen_entry.rs:190:46: replace && with ||` in `Model::show_screen` — row #36** (`keypad_shuffled && !keys.is_empty()` → `\|\|`: the numeric and derivation pads are shuffled from the clock) | **MISSED — alive.** The plan's row says KILL by `the_keys_of_an_unshuffled_keypad_are_the_theme_keys_whatever_the_clock`; that test does not see it. Either the test is strengthened (an unshuffled screen with keys, read after a clock event, must show the theme's order — whatever the predicate's second half) or the row is equivalent on `spec.json` as it stands; that is for the package's next round |
-| rows #34, #35 (`170:20` `false_to_true`, `173:9` `true_to_false`) and row #40's literal (`227:40`) | **unmeasurable in this grammar** |
+| rows #34, #35 (`170:20` `false_to_true`, `173:9` `true_to_false`) and row #40 (`227:40` `unwrap_or(true)`) | **unmeasurable in this grammar** — a literal boolean |
 | off-file, listed by the regex in both slices again: `crypto.rs:973`, `975`; `crypto.rs:974` (`Review.signed`), `smartcard.rs:376` (`RecordedSmartcard.applet`) | `973`, `975` caught; **`974` and `376` missed** — outside this plan (§F); `PINS_FILE='**/screen_entry.rs'` did not bind them out: `--file` took no effect under `--test-package` |
 
 The receipt still names the missed mutants only (every `MISSED` line is on the console; the caught
@@ -189,7 +189,10 @@ are counted by the summary line, `N mutants tested in Mm: X missed, Y caught`): 
 was read. The job now prints what the output directory holds and how `outcomes.json` begins
 (`44e9b47`); the next run says why. Which test caught which mutant is **still not measured by name**.
 
-**The plan as a whole, now:** of its 40 rows, the 35 that cargo-mutants' grammar can mutate are
-measured — **33 caught, 1 missed (row #36), 1 equivalent on the spec (`123:53`, not a plan row)**;
-5 rows are literals no mutant of this grammar replaces. The two off-file survivors are a coverage
-finding for `specte-model`, not for `screen_entry.rs`.
+**The plan as a whole, now** (counted again from the three consoles; the first version of this
+paragraph said 35 rows and 5 literals — wrong): of its 40 rows, **33 are mutated by this grammar,
+in 34 mutants: 33 caught, 1 missed (row #36)** — §F's 11 (rows #14–#21, #23, #24), `enter`'s 10,
+the later rows' 12 of 13. The 7 others — #2, #8, #9, #22, #34, #35, #40 — are a literal boolean
+or `unwrap_or(true)`, which no mutant of this grammar replaces. One mutant off the plan's rows
+(`123:53`, §F) is equivalent on `spec.json` as it stands. The two off-file survivors are a
+coverage finding for `specte-model`, not for `screen_entry.rs`.
