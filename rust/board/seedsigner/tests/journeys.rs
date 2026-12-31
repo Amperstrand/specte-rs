@@ -388,11 +388,11 @@ fn the_settings_are_walked_and_a_value_is_chosen() {
     let s = snap(&ui);
     assert_eq!(s.legacy_class, "SettingsEntryUpdateSelectionView");
     assert_eq!(texts(&ui), ["BTC", "sats", "Threshold at 0.01", "BTC | sats hybrid"]);
-    assert!(s.note.starts_with("current=2;"), "{}", s.note);
-    keys(&mut ui, &[Key::Up, Key::Press]); // sats (one above the value that is set): another value is set and the screen stays on it
+    assert!(s.note.starts_with("current=1;"), "sats is the upstream's default: {}", s.note);
+    keys(&mut ui, &[Key::Down, Key::Press]); // Threshold at 0.01 (one below the value that is set): another value is set and the screen stays on it
     let s = snap(&ui);
-    assert!(s.note.starts_with("current=1;"), "{}", s.note);
-    assert!(s.note.ends_with("focus=1"), "{}", s.note);
+    assert!(s.note.starts_with("current=2;"), "{}", s.note);
+    assert!(s.note.ends_with("focus=2"), "{}", s.note);
     keys(&mut ui, &[Key::Press]); // the value that is set, chosen again: back to the menu
     let s = snap(&ui);
     assert_eq!(s.title, "Settings");

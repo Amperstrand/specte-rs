@@ -220,18 +220,15 @@ impl Ui {
             // (views.py:227-238): down does nothing, left from the edge reaches the arrow
             View::PowerOptions { nav } => match nav.key(key, 2, true, false) {
                 Some(Done::Back) => Nav::Back,
-                Some(Done::Choose(0)) => Nav::Replace(View::PowerOff),
+                Some(Done::Choose(0)) => Nav::Replace(View::Restart),
                 Some(Done::Choose(1)) => Nav::Replace(View::PowerOff),
                 None => Nav::Stay,
                 _ => Nav::Stay,
             },
-            View::PowerOff => {
-                if is_click(key) {
-                    Nav::Back
-                } else {
-                    Nav::Stay
-                }
-            }
+            // Both screens wait for the device (to restart, to be unplugged) and take no
+            // key: the upstream's draw on without asking (`BaseTopNavScreen._run`, with no
+            // back button and no power button). A session that wants out starts over.
+            View::Restart | View::PowerOff => Nav::Stay,
             View::SeedsMenu { nav } => {
                 let len = self.seeds.len() + 1;
                 match nav.key(key, len, true, false) {
