@@ -1,0 +1,20 @@
+ROBOT-RECEIPT-BEGIN
+{
+ "checkout": "",
+ "elapsed_s": 4,
+ "end_to_end": {
+  "candidates_generated": 0,
+  "note": "a refusal by name is the tool working: only a confirmed, minimized, expressible finding yields a candidate",
+  "rc": 1,
+  "refusals": 24
+ },
+ "format": "specte-diff-fuzz-receipt/v1",
+ "job": "robot",
+ "lane": "SPECTER-DIFF-FUZZ",
+ "ops_issue": 761,
+ "test_robot_regress": {
+  "rc": 1
+ },
+ "tests_robot_touched": false
+}
+ROBOT-RECEIPT-END
