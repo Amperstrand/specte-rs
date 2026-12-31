@@ -1,0 +1,281 @@
+ci-jobvm: egress allowlist for this factory run: /scratch/761/allow.run.list — 10 entries (the default: 10); added: 
+ci-jobvm: local mode, the specte-diff-fuzz-v2 image (built 2026-12-31T16:03:45Z), 6 vCPU / 6144 MB; 3833 entries of /scratch/761/stage/pins/src copied in — nothing comes back; layer on disk: /scratch/761/store/run/shell-20261231T162327Z-104227
+ci-jobvm: egress: the job's boundary (/usr/local/lib/ci-jobvm/ci-jobvm-allow.list.run); the VM ends after 3600 s at most
+CI_JOBVM: boot complete at guest uptime 5.90 s, 13.8, Linux 6.12.118+deb13-cloud-amd64 x86_64
+CI_JOBVM: checkout: 3833 entries unpacked in /home/runner/work, runner's
+         Stopping [0;1;39mserial-getty@ttyS0.service[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mserial-getty@ttyS0.service[0m.
+CI_JOBVM: command starts — as runner, in /home/runner/work, through the egress proxy
+PINS: unpacked vendor.tar (112 crates)
+PINS: unpacked rust/fuzz-driver/fuzz/vendor.tar (54 crates)
+PINS: guest ci-jobvm 2026-12-31T16:23:37Z nproc=6 mem_kib=6073688 user=runner
+PINS: checkout /home/runner/work head=no-git dirty=0
+PINS: image pins: {  "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz-v2 (cargo-tools feature), hook hooks/specte-diff-fuzz-v2.sh",  "cargo_fuzz": {   "path": "/home/runner/.cargo/bin/cargo-fuzz",   "sha256": "1991f76ccd2389116a2e3f3a2dd1765a4c5083840359fe02bcb3794e92dab314",   "version": {    "err": "",    "out": "cargo-fuzz 0.13.2",    "rc": 0   }  },  "cargo_mutants": {   "path": "/home/runner/.cargo/bin/cargo-mutants",   "sha256": "c1dbdc3db097e3b9580c15687d5d31b65940cbf0f125591a3e8992b2f7468da9",   "version": {    "err": "",    "out": "cargo-mutants 27.1.0",    "rc": 0   }  },  "format": "
+PINS: rustc 1.103.0-nightly (86e1353db 2026-12-29) | cargo-mutants 27.1.0 | cargo-fuzz 0.13.2
+PINS: c++ compiler: /usr/bin/c++ (c++ (Debian 14.2.0-19) 14.2.0
+PINS: mutants_tests rc=101 in 30 s: 
+PINS-DETAIL: 69:error: there is no argument named `k`
+PINS-DETAIL: 70-   --> model/src/tests/screen_entry_props.rs:229:25
+PINS-DETAIL: 71-    |
+PINS-DETAIL: 72-229 | /                         prop_assert_eq!(
+PINS-DETAIL: 73-230 | |                             result.is_ok(),
+PINS-DETAIL: 74-231 | |                             on_pad,
+PINS-DETAIL: 75-232 | |                             "key-taken: {k:?} on {screen} ({}): {:?}",
+PINS-DETAIL: 76-233 | |                             if on_pad { "a key of the pad" } else { "a key of no pad" },
+PINS-DETAIL: 77-234 | |                             result
+PINS-DETAIL: --
+PINS-DETAIL: 85:error: there is no argument named `screen`
+PINS-DETAIL: 86-   --> model/src/tests/screen_entry_props.rs:229:25
+PINS-DETAIL: 87-    |
+PINS-DETAIL: 88-229 | /                         prop_assert_eq!(
+PINS-DETAIL: 89-230 | |                             result.is_ok(),
+PINS-DETAIL: 90-231 | |                             on_pad,
+PINS-DETAIL: 91-232 | |                             "key-taken: {k:?} on {screen} ({}): {:?}",
+PINS-DETAIL: 92-233 | |                             if on_pad { "a key of the pad" } else { "a key of no pad" },
+PINS-DETAIL: 93-234 | |                             result
+PINS-DETAIL: --
+PINS-DETAIL: 101:error[E0277]: the trait bound `[&str; 3]: Into<Cow<'static, [_]>>` is not satisfied
+PINS-DETAIL: 102-   --> model/src/tests/screen_entry_props.rs:191:40
+PINS-DETAIL: 103-    |
+PINS-DETAIL: 104-191 |         screen in prop::sample::select(SCREENS),
+PINS-DETAIL: 105-    |                   -------------------- ^^^^^^^ the trait `Into<Cow<'static, [_]>>` is not implemented for `[&str; 3]`
+PINS-DETAIL: 106-    |                   |
+PINS-DETAIL: 107-    |                   required by a bound introduced by this call
+PINS-DETAIL: 108-    |
+PINS-DETAIL: 109-    = note: required for `[&str; 3]` to implement `Into<Cow<'static, [_]>>`
+PINS-DETAIL: --
+PINS-DETAIL: 122:error: could not compile `specte-model` (lib test) due to 3 previous errors
+PINS: props_model rc=101 in 2 s: 
+PINS-DETAIL: 2:error: there is no argument named `k`
+PINS-DETAIL: 3-   --> model/src/tests/screen_entry_props.rs:229:25
+PINS-DETAIL: 4-    |
+PINS-DETAIL: 5-229 | /                         prop_assert_eq!(
+PINS-DETAIL: 6-230 | |                             result.is_ok(),
+PINS-DETAIL: 7-231 | |                             on_pad,
+PINS-DETAIL: 8-232 | |                             "key-taken: {k:?} on {screen} ({}): {:?}",
+PINS-DETAIL: 9-233 | |                             if on_pad { "a key of the pad" } else { "a key of no pad" },
+PINS-DETAIL: 10-234 | |                             result
+PINS-DETAIL: --
+PINS-DETAIL: 18:error: there is no argument named `screen`
+PINS-DETAIL: 19-   --> model/src/tests/screen_entry_props.rs:229:25
+PINS-DETAIL: 20-    |
+PINS-DETAIL: 21-229 | /                         prop_assert_eq!(
+PINS-DETAIL: 22-230 | |                             result.is_ok(),
+PINS-DETAIL: 23-231 | |                             on_pad,
+PINS-DETAIL: 24-232 | |                             "key-taken: {k:?} on {screen} ({}): {:?}",
+PINS-DETAIL: 25-233 | |                             if on_pad { "a key of the pad" } else { "a key of no pad" },
+PINS-DETAIL: 26-234 | |                             result
+PINS-DETAIL: --
+PINS-DETAIL: 34:error[E0277]: the trait bound `[&str; 3]: Into<Cow<'static, [_]>>` is not satisfied
+PINS-DETAIL: 35-   --> model/src/tests/screen_entry_props.rs:191:40
+PINS-DETAIL: 36-    |
+PINS-DETAIL: 37-191 |         screen in prop::sample::select(SCREENS),
+PINS-DETAIL: 38-    |                   -------------------- ^^^^^^^ the trait `Into<Cow<'static, [_]>>` is not implemented for `[&str; 3]`
+PINS-DETAIL: 39-    |                   |
+PINS-DETAIL: 40-    |                   required by a bound introduced by this call
+PINS-DETAIL: 41-    |
+PINS-DETAIL: 42-    = note: required for `[&str; 3]` to implement `Into<Cow<'static, [_]>>`
+PINS-DETAIL: --
+PINS-DETAIL: 55:error: could not compile `specte-model` (lib test) due to 3 previous errors
+PINS: wrote /home/runner/.cargo/config.toml for the mutants step: directory = "/home/runner/work/vendor"
+PINS: mutants_a rc=1 in 0 s: 
+PINS-DETAIL: 1:error: unexpected argument '--offline' found
+PINS-DETAIL: 2-
+PINS-DETAIL: 3-  tip: a similar argument exists: '--profile'
+PINS-DETAIL: 4-  tip: to pass '--offline' as a value, use '-- --offline'
+PINS-DETAIL: 5-
+PINS-DETAIL: 6-Usage: cargo mutants --profile <PROFILE> [-- <CARGO_TEST_ARGS>...]
+PINS-DETAIL: 7-
+PINS-DETAIL: 8-For more information, try '--help'.
+PINS: mutants_a failed fast: again without --test-package (the tests of the whole workspace)
+PINS: mutants_b rc=1 in 0 s: 
+PINS-DETAIL: 1:error: unexpected argument '--offline' found
+PINS-DETAIL: 2-
+PINS-DETAIL: 3-  tip: a similar argument exists: '--profile'
+PINS-DETAIL: 4-  tip: to pass '--offline' as a value, use '-- --offline'
+PINS-DETAIL: 5-
+PINS-DETAIL: 6-Usage: cargo mutants --profile <PROFILE> [-- <CARGO_TEST_ARGS>...]
+PINS-DETAIL: 7-
+PINS-DETAIL: 8-For more information, try '--help'.
+PINS: the copied trees cannot see the vendor directory: --in-place (the checkout itself, which can)
+PINS: mutants_c rc=1 in 0 s: 
+PINS-DETAIL: 1:error: unexpected argument '--offline' found
+PINS-DETAIL: 2-
+PINS-DETAIL: 3-  tip: a similar argument exists: '--profile'
+PINS-DETAIL: 4-  tip: to pass '--offline' as a value, use '-- --offline'
+PINS-DETAIL: 5-
+PINS-DETAIL: 6-Usage: cargo mutants --profile <PROFILE> [-- <CARGO_TEST_ARGS>...]
+PINS-DETAIL: 7-
+PINS-DETAIL: 8-For more information, try '--help'.
+PINS: mutants list rc=1 lines=5
+PINS: removed /home/runner/.cargo/config.toml
+PINS: props_driver rc=101 in 30 s: 
+PINS-DETAIL: 24:error: there is no argument named `k`
+PINS-DETAIL: 25-   --> fuzz-driver/tests/screen_entry_props.rs:211:17
+PINS-DETAIL: 26-    |
+PINS-DETAIL: 27-211 |                 prop_assert_eq!(*ok, expect_ok, "key-taken: {k:?} on {}", before.legacy_class);
+PINS-DETAIL: 28-    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PINS-DETAIL: 29-    |
+PINS-DETAIL: 30-    = note: did you intend to capture a variable `k` from the surrounding scope?
+PINS-DETAIL: 31-    = note: to avoid ambiguity, `format_args!` cannot capture variables when the format string is expanded from a macro
+PINS-DETAIL: 32-    = note: this error originates in the macro `concat` which comes from the expansion of the macro `prop_assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+PINS-DETAIL: --
+PINS-DETAIL: 34:error[E0277]: the trait bound `[&str; 3]: Into<Cow<'static, [_]>>` is not satisfied
+PINS-DETAIL: 35-   --> fuzz-driver/tests/screen_entry_props.rs:130:40
+PINS-DETAIL: 36-    |
+PINS-DETAIL: 37-130 |         screen in prop::sample::select(MODES),
+PINS-DETAIL: 38-    |                   -------------------- ^^^^^ the trait `Into<Cow<'static, [_]>>` is not implemented for `[&str; 3]`
+PINS-DETAIL: 39-    |                   |
+PINS-DETAIL: 40-    |                   required by a bound introduced by this call
+PINS-DETAIL: 41-    |
+PINS-DETAIL: 42-    = note: required for `[&str; 3]` to implement `Into<Cow<'static, [_]>>`
+PINS-DETAIL: --
+PINS-DETAIL: 55:error: could not compile `specte-fuzz-driver` (test "screen_entry_props") due to 2 previous errors
+PINS-DETAIL: 56-warning: build failed, waiting for other jobs to finish...
+PINS: fuzz_screen_entry rc=2 in 0 s: 
+PINS-DETAIL: 1:error: unexpected argument '--offline' found
+PINS-DETAIL: 2-
+PINS-DETAIL: 3-  tip: to pass '--offline' as a value, use '-- --offline'
+PINS-DETAIL: 4-
+PINS-DETAIL: 5-Usage: cargo-fuzz run [OPTIONS] <TARGET> [CORPUS]... [-- <ARGS>...]
+PINS-DETAIL: 6-
+PINS-DETAIL: 7-For more information, try '--help'.
+PINS: fuzz_screen_entry: 
+PINS: fuzz_pin_pad rc=2 in 0 s: 
+PINS-DETAIL: 1:error: unexpected argument '--offline' found
+PINS-DETAIL: 2-
+PINS-DETAIL: 3-  tip: to pass '--offline' as a value, use '-- --offline'
+PINS-DETAIL: 4-
+PINS-DETAIL: 5-Usage: cargo-fuzz run [OPTIONS] <TARGET> [CORPUS]... [-- <ARGS>...]
+PINS-DETAIL: 6-
+PINS-DETAIL: 7-For more information, try '--help'.
+PINS: fuzz_pin_pad: 
+PINS: elapsed 63 s; disk used by build/ 933M
+PINS-RECEIPT-BEGIN
+{
+ "elapsed_s": 63,
+ "format": "specte-diff-fuzz-receipt/v1",
+ "fuzz": {
+  "fuzz_pin_pad": {
+   "corpus_files": 4,
+   "crash": false,
+   "first_lines": [],
+   "runs": null,
+   "seconds": null
+  },
+  "fuzz_screen_entry": {
+   "corpus_files": 9,
+   "crash": false,
+   "first_lines": [],
+   "runs": null,
+   "seconds": null
+  }
+ },
+ "guest": {
+  "host": "ci-jobvm",
+  "nproc": 6,
+  "user": "runner"
+ },
+ "image": {
+  "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz-v2 (cargo-tools feature), hook hooks/specte-diff-fuzz-v2.sh",
+  "cargo_fuzz": {
+   "path": "/home/runner/.cargo/bin/cargo-fuzz",
+   "sha256": "1991f76ccd2389116a2e3f3a2dd1765a4c5083840359fe02bcb3794e92dab314",
+   "version": {
+    "err": "",
+    "out": "cargo-fuzz 0.13.2",
+    "rc": 0
+   }
+  },
+  "cargo_mutants": {
+   "path": "/home/runner/.cargo/bin/cargo-mutants",
+   "sha256": "c1dbdc3db097e3b9580c15687d5d31b65940cbf0f125591a3e8992b2f7468da9",
+   "version": {
+    "err": "",
+    "out": "cargo-mutants 27.1.0",
+    "rc": 0
+   }
+  },
+  "format": "specte-diff-fuzz-pins/v1",
+  "nightly": {
+   "name": "nightly-2026-12-30",
+   "rustc": {
+    "err": "",
+    "out": "rustc 1.103.0-nightly (86e1353db 2026-12-29)",
+    "rc": 0
+   }
+  },
+  "proptest": "a crate of the workspace: pinned in rust/Cargo.toml and vendored \u2014 not an image package",
+  "repo_toolchain": {
+   "cargo": "/home/runner/.cargo/bin/cargo",
+   "cargo_sha256": "dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13",
+   "rustc": {
+    "err": "",
+    "out": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "rc": 0
+   }
+  }
+ },
+ "job": "pins",
+ "lane": "SPECTER-DIFF-FUZZ",
+ "mutants": {
+  "count": 0,
+  "list_lines": 5,
+  "missed": null,
+  "outcomes": [],
+  "timeout": null,
+  "totals": {},
+  "unviable": null
+ },
+ "ops_issue": 761,
+ "port": {
+  "dirty": "0",
+  "head": ""
+ },
+ "steps": {
+  "fuzz_pin_pad": {
+   "rc": "2",
+   "seconds": 0
+  },
+  "fuzz_screen_entry": {
+   "rc": "2",
+   "seconds": 0
+  },
+  "mutants_a": {
+   "rc": "1",
+   "seconds": 0
+  },
+  "mutants_b": {
+   "rc": "1",
+   "seconds": 0
+  },
+  "mutants_c": {
+   "rc": "1",
+   "seconds": 0
+  },
+  "mutants_tests": {
+   "rc": "101",
+   "seconds": 30
+  },
+  "props_driver": {
+   "rc": "101",
+   "seconds": 30
+  },
+  "props_model": {
+   "rc": "101",
+   "seconds": 2
+  }
+ },
+ "tests": {
+  "mutants_tests": [],
+  "props_driver": [],
+  "props_model": []
+ }
+}
+PINS-RECEIPT-END
+
+CI_JOBVM_SHELL: exit 0
+ci-jobvm: VM gone; layer deleted (wall 74 s)
+JOB-END: pins-1 pipestatus=0 2026-12-31T16:24:43Z
+EGRESS-LOG /scratch/761/logs/pins-1.egress.log: 0 decisions
+ci-jobvm-egress: listening on 127.0.0.1:34103 with 10 allowlist entries
