@@ -113,7 +113,10 @@ if can 1100; then
     : > "$LOG"
     if [ "$attempt" = copy ]; then
       # the baseline of a copy builds the unit tests alone: --lib is a cargo arg here, not a test arg
+      # --lib among the CARGO args, and the test args EMPTY: in both, cargo says "cannot be used
+      # multiple times" and the run fails fast (pins-9, pins-10, pins-11: rc 4 in 60 s)
       sed -i 's/^additional_cargo_args = .*/additional_cargo_args = ["--offline", "--locked", "--lib"]/' rust/.cargo/mutants.toml
+      sed -i 's/^additional_cargo_test_args = .*/additional_cargo_test_args = []/' rust/.cargo/mutants.toml
       run_mutants() { (cd rust && timeout 1500 cargo mutants --jobs 5 --test-package specte-model "${BOUND[@]}" --timeout 180 --examine-re "$SLICE" --output "$ROOT/build/mutants" 2>&1 | tee "$LOG"); }
     else
       cp "$ROOT/build/mutants.toml.committed-plus-judge" rust/.cargo/mutants.toml
@@ -139,6 +142,11 @@ if can 1100; then
     break
   done
   cp -a "$LOG" "$ROOT/build/pins-mutants_run-last.log" 2>/dev/null
+  # what the way that ran wrote, said: the files of its output directory and the shape of
+  # outcomes.json (the receipt reads it as a list; pins-10/11 found none to read)
+  for d in mutants mutants-inplace; do
+    [ -d "build/$d" ] && say "output build/$d: $(ls build/$d | tr '\n' ' ' | cut -c1-300) | outcomes.json: $(head -c 400 build/$d/outcomes.json 2>/dev/null | tr '\n' ' ' | sed 's/  */ /g')"
+  done
   # the per-mutant lists, from the directory the way that ran wrote (in place writes
   # mutants-inplace/, which pins-9 did not read: its 13 caught mutants left no name)
   for d in mutants mutants-inplace; do
