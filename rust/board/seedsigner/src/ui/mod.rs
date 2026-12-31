@@ -25,7 +25,7 @@ use specte_model::{Clock, Crypto, Snapshot};
 use zeroize::Zeroizing;
 
 use crate::nav::{is_click, Done, Exit, GridNav, KeyKind, ListNav, PlainNav, WordEntry};
-use crate::view::{Denomination, Menu, Nav, PassphraseEntry, PassphrasePolicy, Seed, Setting, Settings, View, Words};
+use crate::view::{Denomination, Menu, Nav, PassphraseEntry, PassphrasePolicy, Seed, Setting, Settings, View, Words, XpubStep};
 
 /// What a tap on the panel does on a screen: the frontend lays a screen out and says what
 /// each thing it drew is for ([`Ui::widgets`]); the device finds what a tap lands on and
@@ -451,15 +451,20 @@ impl Ui {
                     }
                 }
             }
+            // "Edit passphrase" is a new entry, empty; "Skip" or "Discard" clears the
+            // passphrase and is the Finalize screen anew (seed_views.py:388-412)
             View::PassphraseExit { seed, nav } => match nav.key(key, 2, false, false) {
                 Some(Done::Choose(0)) => Nav::Replace(View::Passphrase {
                     seed: *seed,
                     entry: PassphraseEntry::new(),
                 }),
-                Some(Done::Choose(1)) => Nav::Replace(View::SeedOptions {
-                    seed: *seed,
-                    nav: ListNav::new(),
-                }),
+                Some(Done::Choose(1)) => {
+                    self.set_passphrase(*seed, Zeroizing::new(String::new()));
+                    Nav::To(View::FinalizeSeed {
+                        seed: *seed,
+                        nav: ListNav::new(),
+                    })
+                }
                 _ => Nav::Stay,
             },
             // no back arrow here either (`SeedReviewPassphraseScreen`)
@@ -606,6 +611,60 @@ impl Ui {
                 None => Nav::Stay,
                 Some(_) => Nav::Stay,
             },
+            View::XpubStep { step, seed, path, nav } => {
+                let labels = step.labels();
+                match nav.key(key, labels.len(), true, false) {
+                    Some(Done::Back) => Nav::Back,
+                    Some(Done::Choose(i)) => match step {
+                        // Single Sig goes on to the script type; Multisig is not built
+                        XpubStep::SigType if i == 0 => Nav::To(View::XpubStep {
+                            step: XpubStep::ScriptType,
+                            seed: *seed,
+                            path: "",
+                            nav: ListNav::new(),
+                        }),
+                        XpubStep::SigType => Nav::To(View::not_implemented("Multisig xpub export")),
+                        // the account of each script type (bip84, bip49); Taproot is not in
+                        // this build (D14)
+                        XpubStep::ScriptType => {
+                            let chosen = match i {
+                                0 => Some("m/84h/0h/0h"),
+                                1 => Some("m/49h/0h/0h"),
+                                _ => None,
+                            };
+                            match chosen {
+                                Some(path) => Nav::To(View::XpubStep {
+                                    step: XpubStep::QrFormat,
+                                    seed: *seed,
+                                    path,
+                                    nav: ListNav::new(),
+                                }),
+                                None => Nav::To(View::not_implemented("Taproot xpub export")),
+                            }
+                        }
+                        // the format of the QR is asked, then the warning comes where the
+                        // privacy warnings are on, and the details replace this screen
+                        XpubStep::QrFormat => {
+                            let warn = self.settings.privacy_warnings;
+                            if warn {
+                                Nav::To(View::XpubStep {
+                                    step: XpubStep::Warning,
+                                    seed: *seed,
+                                    path,
+                                    nav: ListNav::new(),
+                                })
+                            } else {
+                                Nav::Replace(self.xpub_details(*seed, path))
+                            }
+                        }
+                        // "I understand": the details, with nothing of the warning behind them
+                        // (skip_current_view)
+                        XpubStep::Warning => Nav::Replace(self.xpub_details(*seed, path)),
+                    },
+                    None => Nav::Stay,
+                    _ => Nav::Stay,
+                }
+            }
             View::Error { nav, .. } => match nav.key(key, 1, true, false) {
                 Some(Done::Back) | Some(Done::Choose(0)) => Nav::ClearTo(View::home()),
                 None => Nav::Stay,
@@ -682,17 +741,24 @@ impl Ui {
         ]
     }
 
+    /// "Export xpub" asks the sig type first, as the upstream does (seed_views.py:664-692).
     fn export_xpub(&mut self, seed: usize) -> Nav {
-        // The upstream asks the sig type and the script type; the device today exports the
-        // single-sig native Segwit account, the path the Specter frontend exports too.
-        let path = "m/84h/0h/0h".to_string();
-        let xpub = self.xpub_of(seed, &path);
-        Nav::To(View::XpubDetails {
+        Nav::To(View::XpubStep {
+            step: XpubStep::SigType,
             seed,
-            path,
-            xpub,
+            path: "",
             nav: ListNav::new(),
         })
+    }
+
+    fn xpub_details(&mut self, seed: usize, path: &'static str) -> View {
+        let xpub = self.xpub_of(seed, path);
+        View::XpubDetails {
+            seed,
+            path: path.to_string(),
+            xpub,
+            nav: ListNav::new(),
+        }
     }
 
     fn mnemonic_done(&mut self, num_words: usize, words: Words) -> Nav {

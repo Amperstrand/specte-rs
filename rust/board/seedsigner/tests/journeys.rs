@@ -338,10 +338,14 @@ fn leaving_the_passphrase_entry_asks_whether_to_skip_it() {
     assert_eq!(s.legacy_class, "SeedAddPassphraseExitDialogView");
     assert_eq!(s.title, "Skip passphrase?");
     assert_eq!(texts(&ui), ["Edit passphrase", "Skip passphrase"]);
-    keys(&mut ui, &[Key::Down, Key::Press]); // Skip passphrase
+    keys(&mut ui, &[Key::Down, Key::Press]); // Skip passphrase: the Finalize screen anew
+    let s = snap(&ui);
+    assert_eq!(s.legacy_class, "SeedFinalizeView");
+    assert_eq!(texts(&ui), ["Done", "BIP-39 Passphrase"]);
+    assert!(!ui.seeds()[0].has_passphrase());
+    keys(&mut ui, &[Key::Press]); // Done
     assert_eq!(snap(&ui).legacy_class, "SeedOptionsView");
     assert_eq!(snap(&ui).title, TWELVE_FINGERPRINT, "no passphrase: the key is unchanged");
-    assert!(!ui.seeds()[0].has_passphrase());
 }
 
 #[test]
@@ -514,7 +518,21 @@ fn the_xpub_of_a_seed_is_read_from_the_wallet() {
     keys(&mut ui, &[Key::Right, Key::Press, Key::Down, Key::Press]);
     enter_mnemonic(&mut ui, &twelve());
     keys(&mut ui, &[Key::Press]); // Done
-    keys(&mut ui, &[Key::Down, Key::Press]); // Export xpub
+    keys(&mut ui, &[Key::Down, Key::Press]); // Export xpub: the sig type is asked first
+    let s = snap(&ui);
+    assert_eq!(s.legacy_class, "SeedExportXpubSigTypeView");
+    assert_eq!(texts(&ui), ["Single Sig", "Multisig"]);
+    keys(&mut ui, &[Key::Press]); // Single Sig
+    let s = snap(&ui);
+    assert_eq!(s.legacy_class, "SeedExportXpubScriptTypeView");
+    assert_eq!(texts(&ui), ["Native Segwit", "Nested Segwit", "Taproot"]);
+    keys(&mut ui, &[Key::Press]); // Native Segwit
+    let s = snap(&ui);
+    assert_eq!(s.legacy_class, "SeedExportXpubQRFormatView");
+    keys(&mut ui, &[Key::Press]); // Animated (default)
+    let s = snap(&ui);
+    assert_eq!(s.legacy_class, "SeedExportXpubWarningView", "the privacy warning comes first");
+    keys(&mut ui, &[Key::Press]); // I understand
     let s = snap(&ui);
     assert_eq!(s.legacy_class, "SeedExportXpubDetailsView");
     assert_eq!(s.labels[0], format!("Fingerprint: {TWELVE_FINGERPRINT}"));
