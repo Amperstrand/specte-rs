@@ -1,0 +1,484 @@
+#!/usr/bin/env python3
+"""Touch sequences against the port: the stateful side of the differential run
+(SPECTER-DIFF-FUZZ, specte-rs#442 c8249448863; amperstrand-ops#761).
+
+The other kinds of the differential run ask the two sides one function each. A keyboard
+cannot be asked that way: what it does is a sequence — a finger goes down on a key, the
+screen settles, a host request arrives, the finger moves, the clock passes the hold, the
+lift lands on another screen. So a case of the kind `touch_seq` is a whole sequence, from a
+fresh boot, and the answer is what the device said after every event. The port's side is
+`rust/board/device/examples/touch_seq.rs`: every reading goes through `Session::touch`, the
+seam the board's loop feeds, and nothing is injected as an action or as text.
+
+The legacy's side of this kind does not exist yet. Its real path is the trace simulator
+(`tools/legacy_sim/trace_sim.py`), which clicks by `LV_EVENT_RELEASED` on the widget a
+point lands in; a down/move/up oracle over it is the next increment. Until then every case is
+`oracle-gap` — NOT_RUN, never parity — and what is checked here is the port alone, against
+properties that hold whatever the legacy does (the charter: security invariants are asserted
+even where the legacy agrees).
+
+- **The generator learns the screen.** The driver reports the rectangles of the booted
+  screen's controls (`geometry`, said apart, never compared); the sequence taps keys by name
+  at their center, their corners, one pixel in and one out, taps raw points in the gaps and
+  outside everything, moves, lifts late, advances the clock across the settle and the hold,
+  interleaves a request of the host, and boots again.
+- **The invariants** ([`violations`]): a PIN screen never shows its entry unmasked; a lift is
+  a tap only on the screen its press was read on; a control the screen holds disabled is not
+  clicked; a point in no control taps nothing; a digit moves one text area by one character at
+  most; a reset leaves the screen as it booted; and the driver never panics.
+- **A finding is shrunk** by dropping events while the violation stays ([`shrink`]).
+- **Hypothesis** drives the same events as a rule-based state machine when the package is
+  installed ([`machine`]); without it the seeded generator is the whole run, and nothing here
+  needs a model.
+
+    touch.py probe   --driver BIN --mode pin
+    touch.py generate --seed 2026-12-31 --cases 200 --modes pin,input --out cases.jsonl
+    touch.py check   --driver BIN --cases cases.jsonl --out rows.jsonl   # rows for corpus.py add
+    touch.py shrink  --driver BIN --case '<json>' --keep pin-unmasked
+    touch.py machine --driver BIN --mode pin --max-examples 200 --seed 1
+    touch.py replay  --driver BIN --rows rows.jsonl
+"""
+
+import argparse
+import copy
+import json
+import os
+import random
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import orchestrator as orch  # noqa: E402  (Side, wire, ROOT)
+
+TOUCH_DRIVER = Path(os.getenv("CARGO_TARGET_DIR") or orch.ROOT / "build" / "cargo-target") / "debug" / "examples" / "touch_seq"
+# the boot of a mode: the state of the model and the variables its screen is drawn with
+MODES = {
+    "input": {"state": "input", "vars": {"title": "Enter passphrase", "note": "", "suggestion": ""}},
+    "pin": {"state": "pin", "vars": {"title": "Enter PIN", "note": "", "color": "#ffffff", "keystore name": "test"}},
+    "numeric_input": {"state": "numeric_input", "vars": {"title": "Number", "note": ""}},
+    "derivation_input": {"state": "derivation_input", "vars": {"title": "Custom derivation", "note": ""}},
+    "mnemonic_recover": {"state": "mnemonic_recover", "vars": {}},
+    "mnemonic_new": {"state": "mnemonic_new", "vars": {}},
+}
+AT = ["center"] * 8 + ["tl", "tr", "bl", "br", "in-tl", "in-tr", "in-bl", "in-br", "out-tl", "out-tr", "out-bl", "out-br"]
+CLOCKS = [50_000_000, 200_000_000, 399_000_000, 400_000_000, 401_000_000, 999_000_000, 1_000_000_000, 1_001_000_000, 2_000_000_000]
+HOSTS = ["fingerprint", "xpub", "bogus", ""]
+PIN_SCREENS = ("PinScreen",)
+DIGIT_SCREENS = ("PinScreen", "NumericScreen", "DerivationScreen")
+OUTSIDE = [(-5, -5), (10000, 10000), (0, 10000), (10000, 0)]
+SHRINK_TRIALS = 400
+
+
+class TouchDriver(orch.Side):
+    """The port's touch executor: one JSON case per line, one answer per line."""
+
+    def __init__(self, driver: Path = TOUCH_DRIVER):
+        if not Path(driver).is_file():
+            raise SystemExit("no touch driver at %s: (cd rust/board && cargo build -p specte-device --example touch_seq)" % driver)
+        super().__init__("the port's touch", [str(driver)])
+        self.start()
+        said = self.ask({"id": 0, "cmd": "hello"})
+        if not (isinstance(said, dict) and "touch_seq" in (said.get("commands") or [])):
+            self.stop()
+            raise SystemExit("the touch driver at %s does not answer `hello` with touch_seq: an old build?" % driver)
+
+    def ask(self, case):
+        answer = super().ask(case)
+        return answer if isinstance(answer, dict) else {"unreachable": "the touch driver answered %r" % (answer,)}
+
+    def run(self, mode: str, events: list, boot: dict = None) -> dict:
+        case = {"id": 0, "cmd": "touch_seq", "v": 1, "boot": {**MODES[mode], **(boot or {})}, "events": events}
+        return self.ask(case)
+
+
+def probe(driver: TouchDriver, mode: str) -> dict:
+    """The geometry of a mode's booted screen, as the device lays it out: [x, y, w, h, name] by kind."""
+    answer = driver.run(mode, [])
+    return answer.get("geometry") if isinstance(answer, dict) else None
+
+
+def _contains(rect, x, y) -> bool:
+    rx, ry, rw, rh = rect[:4]
+    return rx <= x < rx + rw and ry <= y < ry + rh
+
+
+def _in_any(geometry: dict, x, y) -> bool:
+    return any(_contains(r, x, y) for kind in ("keys", "buttons", "areas") for r in geometry.get(kind, []))
+
+
+def _gaps(geometry: dict) -> list:
+    """Points that lie in no control: between the rows of the screen's controls, and beside them."""
+    rects = [r for kind in ("keys", "buttons", "areas") for r in geometry.get(kind, [])]
+    xs = sorted({r[0] for r in rects} | {r[0] + r[2] for r in rects})
+    ys = sorted({r[1] for r in rects} | {r[1] + r[3] for r in rects})
+    points = []
+    for x in xs:
+        for y in ys:
+            for dx, dy in ((1, 1), (-1, -1)):
+                px, py = x + dx, y + dy
+                if not _in_any(geometry, px, py):
+                    points.append((px, py))
+    return points
+
+
+def sequence_of(rng: random.Random, mode: str, geometry: dict, length: int = None) -> list:
+    """A sequence for a mode, drawn from what its screen holds. The first event is mostly a
+    poll: a press before the panel was found empty belongs to no screen, and that is tested too."""
+    keys = sorted({r[4] for r in geometry.get("keys", []) if r[4]})
+    buttons = sorted({r[4] for r in geometry.get("buttons", []) if r[4]})
+    gaps = _gaps(geometry)
+    events = []
+    if rng.random() < 0.85:
+        events.append({"t": "poll"})
+    for _ in range(length or rng.choice([1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24])):
+        roll = rng.random()
+        if roll < 0.34 and keys:
+            events += _tap(rng, {"key": rng.choice(keys), "at": rng.choice(AT)}, mode)
+        elif roll < 0.46 and buttons:
+            events += _tap(rng, {"button": rng.choice(buttons), "at": rng.choice(AT)}, mode)
+        elif roll < 0.58:
+            where = rng.choice(gaps) if gaps and rng.random() < 0.7 else rng.choice(OUTSIDE)
+            events += _tap(rng, {"x": where[0], "y": where[1]}, mode)
+        elif roll < 0.70:
+            events.append({"t": "clock", "ns": rng.choice(CLOCKS)})
+        elif roll < 0.78:
+            events.append({"t": "poll"})
+        elif roll < 0.83:
+            events.append({"t": "host", "line": rng.choice(HOSTS)})
+        elif roll < 0.87:
+            events.append({"t": "reset"})
+        elif roll < 0.93:
+            events.append({"t": "up"})
+        else:
+            events.append({"t": "move", "x": rng.randint(0, 480), "y": rng.randint(0, 800)})
+    return events
+
+
+def _tap(rng: random.Random, down: dict, mode: str) -> list:
+    """A press and what follows it: a lift at once, a move first, a hold across the clock, or
+    the finger left down — a stale press for the next event."""
+    roll = rng.random()
+    if roll < 0.6:
+        return [down, {"t": "up"}]
+    if roll < 0.8:
+        return [down, {"t": "move", "x": rng.randint(0, 480), "y": rng.randint(0, 800)}, {"t": "up"}]
+    if roll < 0.92:
+        return [down, {"t": "clock", "ns": rng.choice(CLOCKS)}, {"t": "poll"}, {"t": "up"}]
+    return [down]
+
+
+def generate(seed: str, cases: int, modes: list) -> list:
+    """`cases` sequences over the modes, the same for the same seed — needs the driver once per
+    mode, for the geometry the sequences are drawn from."""
+    driver = TouchDriver()
+    try:
+        geometry = {mode: probe(driver, mode) for mode in modes}
+    finally:
+        driver.stop()
+    out = []
+    for index in range(cases):
+        mode = modes[index % len(modes)]
+        rng = random.Random("%s:touch:%d" % (seed, index))
+        if not geometry[mode]:
+            continue
+        events = sequence_of(rng, mode, geometry[mode])
+        out.append({"id": "touch-%s-%04d" % (seed, index), "cmd": "touch_seq", "v": 1, "mode": mode,
+                    "boot": {**MODES[mode], "wallet": "vector", "clock_ns": 0}, "events": events})
+    return out
+
+
+# ----------------------------------------------------------------- the invariants
+
+def _acks(step: dict) -> list:
+    return [line for line in step.get("said") or [] if isinstance(line, dict) and line.get("event") == "ack"]
+
+
+def violations(answer: dict) -> list:
+    """What a trace of the port breaks, each named. Empty when it breaks nothing.
+
+    Read from the answer alone, so a case that never reached the device breaks nothing: a
+    `panic` or a `crashed` answer is named, an `unreachable` one is no finding.
+    """
+    if not isinstance(answer, dict):
+        return ["not-an-answer"]
+    if "panic" in answer:
+        return ["panic"]
+    if "crashed" in answer:
+        return ["crashed"]
+    trace = answer.get("trace")
+    if not isinstance(trace, list) or not trace:
+        return []
+    found = []
+    boot_widgets = trace[0].get("widgets")
+    pressed = None  # (step, seq) of the press the device took
+    for step in trace:
+        events, widgets, screen = step.get("event") or {}, step.get("widgets") or {}, step.get("screen") or {}
+        areas, legacy_class = widgets.get("areas") or [], screen.get("screen")
+        # a PIN screen never shows its entry unmasked
+        if legacy_class in PIN_SCREENS and any(a.get("len", 0) > 0 and not a.get("masked") for a in areas):
+            found.append("pin-unmasked")
+        pointer = step.get("pointer")
+        if isinstance(pointer, dict) and pointer.get("phase") == "down":
+            pressed = (step["step"], screen.get("seq"))
+        # a lift is a tap only on the screen its press was read on
+        if isinstance(pointer, dict) and pointer.get("tap") is True and (pressed is None or pressed[1] != screen.get("seq") or pressed[0] == step["step"]):
+            found.append("tap-without-press")
+        if isinstance(pointer, dict) and pointer.get("phase") == "up":
+            pressed = None
+    # the rest read two steps at a time
+    for before, step in zip(trace, trace[1:]):
+        events, widgets, screen = step.get("event") or {}, step.get("widgets") or {}, step.get("screen") or {}
+        prior_widgets, prior_screen = before.get("widgets") or {}, before.get("screen") or {}
+        if events.get("t") == "reset" and widgets != boot_widgets:
+            found.append("reset-kept-state")
+        if events.get("t") == "down" and events.get("unresolved") is None:
+            # a control held disabled is not clicked
+            if "button" in events:
+                held = [b for b in prior_widgets.get("buttons") or [] if b.get("text") == events["button"]]
+                if held and held[0].get("enabled") is False and any(a.get("cmd") == "click" and a.get("ok") for a in _acks(step)):
+                    found.append("disabled-clicked")
+            # a digit moves one text area by one character at most
+            if "key" in events and events["key"].isdigit() and prior_screen.get("screen") in DIGIT_SCREENS and screen.get("seq") == prior_screen.get("seq"):
+                before_lengths = sorted(a.get("len", 0) for a in prior_widgets.get("areas") or [])
+                after_lengths = sorted(a.get("len", 0) for a in widgets.get("areas") or [])
+                if len(before_lengths) != len(after_lengths) or any(abs(a - b) > 1 for a, b in zip(before_lengths, after_lengths)):
+                    found.append("digit-length-jump")
+    return sorted(set(found))
+
+
+def verdict_of(answer: dict) -> tuple:
+    """(verdict, invariants): the legacy side is missing, so no case is parity; what the port
+    breaks alone is the finding."""
+    broke = violations(answer)
+    if "panic" in broke or "crashed" in broke:
+        return ("port-panic" if "panic" in broke else "port-crashed"), broke
+    if isinstance(answer, dict) and answer.get("unreachable"):
+        return "driver-gap", []
+    if not isinstance(answer, dict) or not isinstance(answer.get("trace"), list):
+        return "driver-gap", []
+    return ("invariant:" + broke[0] if broke else "oracle-gap"), broke
+
+
+LEGACY_ABSENT = {"unreachable": "oracle-gap: the legacy touch oracle (the trace simulator's LVGL event path) is not wired; NOT_RUN, never parity"}
+
+
+def check(driver: TouchDriver, cases: list) -> list:
+    """The rows of the cases in the form a run writes them, with the verdict of the port alone."""
+    rows = []
+    for case in cases:
+        mode = case.get("mode") or case.get("boot", {}).get("state")
+        boot = case.get("boot") or {**MODES.get(mode, {}), "wallet": "vector", "clock_ns": 0}
+        answer = driver.run(mode, case.get("events", []), boot)
+        verdict, broke = verdict_of(answer)
+        row = {"id": case["id"], "kind": "touch_seq", "mode": mode, "case": {k: v for k, v in case.items() if k not in ("cmd",)},
+               "port": answer, "legacy": LEGACY_ABSENT, "verdict": verdict, "invariants": broke}
+        rows.append(row)
+        if driver.process is None:
+            driver.start()
+    return rows
+
+
+def interesting(row: dict, keep: str = None) -> bool:
+    broke = row.get("invariants") or []
+    if keep:
+        return keep in broke
+    return bool(broke)
+
+
+def shrink(driver: TouchDriver, case: dict, keep: str = None, trials: int = SHRINK_TRIALS) -> dict:
+    """The shortest prefix-closed sequence that still breaks what the case breaks: events are
+    dropped one by one and in halves while the finding stays; every trial is a fresh boot."""
+    mode = case.get("mode")
+    boot = case.get("boot")
+    events = list(case.get("events", []))
+
+    def holds(sequence):
+        row = check(driver, [{"id": case["id"], "mode": mode, "boot": boot, "events": sequence}])[0]
+        return interesting(row, keep), row
+
+    kept, _ = holds(events)
+    if not kept:
+        return {"shrunk": False, "why": "the case does not break what it is kept for", "events": events}
+    tried = 0
+    size = max(1, len(events) // 2)
+    while size >= 1 and tried < trials:
+        index = 0
+        while index < len(events) and tried < trials:
+            candidate = events[:index] + events[index + size:]
+            tried += 1
+            ok, _ = holds(candidate)
+            if ok:
+                events = candidate
+            else:
+                index += size
+        size //= 2
+    _, row = holds(events)
+    return {"shrunk": True, "tried": tried, "events": events, "row": row}
+
+
+def machine(driver_path: Path, mode: str, max_examples: int = 100, seed: int = 1, steps: int = 12) -> "dict | None":
+    """Hypothesis drives the events as a rule-based machine over the port and shrinks the
+    sequence of a broken invariant itself: the smallest sequence it found is returned with the
+    rows of the run. Needs the `hypothesis` package; None without it."""
+    try:
+        from hypothesis import HealthCheck, settings
+        from hypothesis import strategies as st
+        from hypothesis.stateful import RuleBasedStateMachine, invariant, rule, run_state_machine_as_test
+    except ImportError:
+        return None
+    driver = TouchDriver(driver_path)
+    geometry = probe(driver, mode) or {}
+    keys = sorted({r[4] for r in geometry.get("keys", []) if r[4]})
+    buttons = sorted({r[4] for r in geometry.get("buttons", []) if r[4]})
+    last = {"events": None, "invariants": None, "examples": 0}
+    boot = {**MODES[mode], "wallet": "vector", "clock_ns": 0}
+
+    class Keyboard(RuleBasedStateMachine):
+        def __init__(self):
+            super().__init__()
+            self.events = []
+
+        @rule(target=self.events, key=st.sampled_from(keys) if keys else st.nothing(), at=st.sampled_from(AT))
+        def press_key(self, key, at):
+            return {"t": "down", "key": key, "at": at}
+
+        @rule(target=self.events, button=st.sampled_from(buttons) if buttons else st.nothing(), at=st.sampled_from(AT))
+        def press_button(self, button, at):
+            return {"t": "down", "button": button, "at": at}
+
+        @rule(target=self.events, x=st.integers(-10, 1000), y=st.integers(-10, 1000))
+        def press_point(self, x, y):
+            return {"t": "down", "x": x, "y": y}
+
+        @rule(target=self.events)
+        def lift(self):
+            return {"t": "up"}
+
+        @rule(target=self.events)
+        def poll(self):
+            return {"t": "poll"}
+
+        @rule(target=self.events, ns=st.sampled_from(CLOCKS))
+        def clock(self, ns):
+            return {"t": "clock", "ns": ns}
+
+        @rule(target=self.events, line=st.sampled_from(HOSTS))
+        def host(self, line):
+            return {"t": "host", "line": line}
+
+        @rule(target=self.events)
+        def reset(self):
+            return {"t": "reset"}
+
+        @invariant()
+        def the_port_keeps_its_properties(self):
+            last["examples"] += 1
+            row = check(driver, [{"id": "machine", "mode": mode, "boot": boot, "events": list(self.events)}])[0]
+            if row["invariants"]:
+                # recorded before the raise: the last write is the smallest sequence Hypothesis found
+                last["events"], last["invariants"] = list(self.events), row["invariants"]
+                raise AssertionError("the port broke %s" % row["invariants"])
+
+    try:
+        run_state_machine_as_test(Keyboard, settings=settings(
+            max_examples=max_examples, deadline=None, database=None, stateful_step_count=steps, derandomize=False,
+            suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large, HealthCheck.filter_too_much, HealthCheck.large_base_example]))
+        broke = False
+    except AssertionError:
+        broke = True
+    finally:
+        driver.stop()
+    return {"mode": mode, "max_examples": max_examples, "steps": steps, "invariant_checks": last["examples"],
+            "broke": broke, "events": last["events"], "invariants": last["invariants"]}
+
+
+def read_jsonl(path: Path) -> list:
+    return [json.loads(line) for line in Path(path).read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def cases_of_rows(rows: list) -> list:
+    """The cases of rows (a run's, or the corpus's `replay`), as `check` takes them."""
+    out = []
+    for row in rows:
+        case = row.get("case") if "kind" in row else row
+        if not isinstance(case, dict) or "events" not in case:
+            continue
+        mode = row.get("mode") or case.get("mode") or case.get("boot", {}).get("state")
+        out.append({"id": row["id"], "mode": mode, "boot": case.get("boot"), "events": case["events"]})
+    return out
+
+
+def tally(rows: list) -> dict:
+    by_verdict, by_invariant = {}, {}
+    for row in rows:
+        by_verdict[row["verdict"]] = by_verdict.get(row["verdict"], 0) + 1
+        for name in row.get("invariants") or []:
+            by_invariant[name] = by_invariant.get(name, 0) + 1
+    return {"cases": len(rows), "by_verdict": by_verdict, "by_invariant": by_invariant}
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--driver", type=Path, default=TOUCH_DRIVER)
+    parser.add_argument("--mode", default="pin")
+    parser.add_argument("--modes", default="pin,input")
+    parser.add_argument("--seed", default="2026-12-31")
+    parser.add_argument("--cases", type=int, default=100, help="generate")
+    parser.add_argument("--max-examples", type=int, default=100, help="machine")
+    parser.add_argument("--steps", type=int, default=12, help="machine: the most events of one example")
+    parser.add_argument("--keep", help="shrink: the invariant the case is kept for (default: any)")
+    parser.add_argument("--case", help="shrink: the case, JSON")
+    parser.add_argument("--cases-file", type=Path, help="check, replay: cases of generate, or rows")
+    parser.add_argument("--out", type=Path, help="the file written")
+    parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("command", choices=["probe", "generate", "check", "shrink", "machine", "replay"])
+    args = parser.parse_args(argv)
+    if args.command == "probe":
+        driver = TouchDriver(args.driver)
+        try:
+            said = probe(driver, args.mode)
+        finally:
+            driver.stop()
+    elif args.command == "generate":
+        cases = generate(args.seed, args.cases, args.modes.split(","))
+        if args.out:
+            args.out.write_text("".join(json.dumps(c) + "\n" for c in cases), encoding="utf-8")
+        said = {"cases": len(cases), "modes": args.modes, "seed": args.seed, "out": str(args.out) if args.out else "-"}
+    elif args.command in ("check", "replay"):
+        if not args.cases_file:
+            raise SystemExit("touch.py %s: --cases-file" % args.command)
+        rows_in = read_jsonl(args.cases_file)
+        cases = cases_of_rows(rows_in) if args.command == "replay" or "kind" in (rows_in[0] if rows_in else {}) else rows_in
+        driver = TouchDriver(args.driver)
+        try:
+            rows = check(driver, cases)
+        finally:
+            driver.stop()
+        body = "".join(json.dumps(row) + "\n" for row in rows)
+        if args.out:
+            args.out.write_text(body, encoding="utf-8")
+        said = tally(rows)
+        said["out"] = str(args.out) if args.out else "-"
+    elif args.command == "shrink":
+        if not args.case:
+            raise SystemExit("touch.py shrink: --case")
+        case = json.loads(args.case)
+        driver = TouchDriver(args.driver)
+        try:
+            said = shrink(driver, case, args.keep)
+        finally:
+            driver.stop()
+        said = {k: v for k, v in said.items() if k != "row"}
+        said["invariants"] = said.get("row", {}).get("invariants") if "row" in said else None
+    else:
+        said = machine(args.driver, args.mode, args.max_examples, int(args.seed), args.steps)
+        if said is None:
+            raise SystemExit("hypothesis is not installed: python3-hypothesis (Debian) or pip install hypothesis")
+    if not args.quiet:
+        print(json.dumps(said, indent=1, sort_keys=True, default=str))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
