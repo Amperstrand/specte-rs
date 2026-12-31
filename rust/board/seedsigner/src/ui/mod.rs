@@ -24,7 +24,7 @@ use specte_model::input::Key;
 use specte_model::{Clock, Crypto, Snapshot};
 use zeroize::Zeroizing;
 
-use crate::nav::{is_click, Done, Exit, GridNav, KeyKind, ListNav, PlainNav, WordEntry};
+use crate::nav::{Done, Exit, GridNav, KeyKind, ListNav, PlainNav, WordEntry};
 use crate::view::{Denomination, Menu, Nav, PassphraseEntry, PassphrasePolicy, Seed, Setting, Settings, View, Words, XpubStep};
 
 /// What a tap on the panel does on a screen: the frontend lays a screen out and says what
