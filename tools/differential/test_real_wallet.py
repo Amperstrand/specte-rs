@@ -23,6 +23,7 @@ properties here and to the driver in `TestDriver` (skipped where the binary is n
 """
 
 import hashlib
+import hmac
 import json
 import os
 import sys
@@ -115,6 +116,12 @@ class TestDerivation(unittest.TestCase):
         self.assertEqual(rw.case_id_text("0"), "0")
         self.assertEqual(rw.case_entropy(0), rw.case_entropy("0"))
         self.assertEqual(len(rw.case_entropy("")), 16)
+        # the vector both sides are held to: HMAC-SHA256(specter-diff-fuzz, the id)[:16], as OpenSSL
+        # gives it (the driver's test `the_derivation_is_the_documented_one_on_both_sides` says the same)
+        self.assertEqual(rw.case_entropy("touch-2026-12-31-0001").hex(), "3428d69ff1e27cebbe18c11539194ceb")
+        self.assertEqual(rw.case_entropy("0").hex(), "2a323ec912a997949465da91f78884eb")
+        said = hmac.new(b"key", b"The quick brown fox jumps over the lazy dog", hashlib.sha256).hexdigest()
+        self.assertEqual(said, "f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8")
 
     def test_words_seed_and_key_when_the_package_is_there(self):
         english = rw._mnemonic()

@@ -116,7 +116,7 @@ impl Board for LoopbackBoard {
 /// The key of the derivation of a case's wallet: a label, not a secret. The case id is the
 /// only thing that differs between the keys of two cases, and a case id is public, so the
 /// wallet made here is worth nothing off the case — which is the point.
-const DERIVATION_KEY: &[u8] = b"specte-diff-fuzz";
+const DERIVATION_KEY: &[u8] = b"specter-diff-fuzz";
 
 /// HMAC-SHA256 of `data` under `key`, the way the wallet's own BIP-85 and SLIP-77 do it
 /// (`rust/wallet/src/bip85.rs`, `rust/crypto/src/message.rs`): the hash functions the wallet
@@ -1151,6 +1151,34 @@ mod tests {
         }
     }
 
+    /// Hex, lowercase.
+    fn hex(bytes: &[u8]) -> String {
+        bytes.iter().map(|b| format!("{b:02x}")).collect()
+    }
+
+    #[test]
+    fn the_derivation_is_the_documented_one_on_both_sides() {
+        // HMAC-SHA256 through the hash functions the wallet links, held to RFC 4231 (cases 1, 2, 3, 6)
+        for (key, data, want) in [
+            ([0x0b; 20].as_slice(), &b"Hi There"[..], "b0344c61d8db38535ca8afceaf0bf12b881dc200c9833da726e9376c2e32cff7"),
+            (b"Jefe".as_slice(), &b"what do ya want for nothing?"[..], "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"),
+            ([0xaa; 20].as_slice(), &[0xdd; 50][..], "773ea91e36800e46854db8ebd09181a72959098b3ef8c122d9635514ced565fe"),
+            ([0xaa; 131].as_slice(), &b"Test Using Larger Than Block-Size Key - Hash Key First"[..], "60e431591ee0b67f0d8a26aacbf5b77f8e0bc6213728c5140546040f0ee37f54"),
+        ] {
+            assert_eq!(hex(&hmac_sha256(key, data)), want);
+        }
+        // the entropy of an id is what the host derives (tools/differential/real_wallet.py) and
+        // what OpenSSL gives for HMAC-SHA256(`specter-diff-fuzz`, the id). Until 2026-12-31 the key
+        // here read `specte-diff-fuzz` — one letter short of its own documentation — so the two
+        // writings of the derivation never met (recon-b-parity2, recon-c-hmac: the engine was
+        // right, the key was not)
+        assert_eq!(hex(&case_entropy("touch-2026-12-31-0001")), "3428d69ff1e27cebbe18c11539194ceb");
+        assert_eq!(hex(&case_entropy("0")), "2a323ec912a997949465da91f78884eb");
+        // BIP-39's own vector: 128 zero bits are eleven times abandon, then about
+        let zero = RealCrypto::with_entropy(Network::Regtest, Box::new(CaseEntropy([0u8; 16]))).generate(12).expect("twelve words of zero entropy");
+        assert_eq!(zero, "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about");
+    }
+
     #[test]
     fn with_the_real_wallet_no_word_of_the_key_and_no_key_material_reaches_the_trace() {
         let id = "touch-2026-12-31-0042";
@@ -1187,7 +1215,21 @@ mod tests {
         let mut carried = 0;
         for (state, seed) in [("pin.enter", 7), ("input.passphrase", 11), ("xpub", 13), ("wallet.address", 19)] {
             let vars = json!({"network": "regtest"});
-            let probe = run(id, state, "real", vars.clone());
+            // the probe is a boot of the screen with the real wallet: a panic of the model here
+            // is the port's finding when the recorded answers panic the same way (said below),
+            // and this test's when they do not. Measured, recon-b-parity2 and recon-c-hmac: the
+            // model panicked in snapshot() at one of these boots, and the panic escaped this
+            // unwrapped call (lib.rs:431: a state the spec does not have)
+            let probe = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(id, state, "real", vars.clone()))) {
+                Ok(probe) => probe,
+                Err(_) => match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run(id, state, "vector", vars.clone()))) {
+                    Ok(_) => panic!("{state}: the model panics booting with the real wallet and not with the recorded answers"),
+                    Err(_) => {
+                        model_panics.push(format!("{state}: either wallet, at the boot"));
+                        continue;
+                    }
+                },
+            };
             assert!(boots(&probe), "{state}: {probe}");
             let events = long_sequence(&probe, seed, 300);
             let real = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run_case(&case(id, state, "real", vars.clone(), events.clone()))));
