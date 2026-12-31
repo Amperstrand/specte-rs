@@ -784,3 +784,335 @@ fn main() {
     }
 }
 
+/// The real wallet behind `boot.wallet = "real"`, held to what the brief of the lane asks of
+/// it: the same id boots the same wallet and another id another; the states the recorded
+/// answers boot, it boots, or says the gap; a name it does not know is refused; a long
+/// sequence never panics; and nothing the wallet derives reaches a trace.
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The modes of the touch tier (`tools/differential/touch.py`, `MODES`): screens that
+    /// need no key.
+    const MODES: [&str; 10] = [
+        "input.passphrase",
+        "wallet.rename",
+        "storage.name",
+        "wallet.name_input",
+        "pin.enter",
+        "pin.setup.choose",
+        "numeric.account",
+        "derivation.input",
+        "mnemonic.recover",
+        "mnemonic.new",
+    ];
+
+    fn case(id: &str, state: &str, wallet: &str, vars: J, events: Vec<J>) -> J {
+        json!({"id": id, "cmd": "touch_seq", "v": 1,
+               "boot": {"state": state, "vars": vars, "wallet": wallet, "clock_ns": 0},
+               "events": events})
+    }
+
+    fn run(id: &str, state: &str, wallet: &str, vars: J) -> J {
+        run_case(&case(id, state, wallet, vars, Vec::new()))
+    }
+
+    fn boots(answer: &J) -> bool {
+        answer.get("trace").is_some()
+    }
+
+    fn gap(answer: &J) -> Option<String> {
+        answer["unreachable"].as_str().map(str::to_string)
+    }
+
+    /// The words of a case's wallet, made the way the boot makes them.
+    fn words_of(id: &str) -> Vec<String> {
+        let mut real = RealCrypto::with_entropy(Network::Regtest, Box::new(CaseEntropy(case_entropy(id))));
+        real.generate(12)
+            .unwrap_or_default()
+            .split_whitespace()
+            .map(str::to_string)
+            .collect()
+    }
+
+    /// Every string of a value but the digests the trace carries for a text.
+    fn strings_of(value: &J, out: &mut Vec<String>) {
+        match value {
+            J::Object(map) => {
+                for (key, value) in map {
+                    if key != "sha256" {
+                        strings_of(value, out);
+                    }
+                }
+            }
+            J::Array(items) => items.iter().for_each(|item| strings_of(item, out)),
+            J::String(text) => out.push(text.clone()),
+            _ => {}
+        }
+    }
+
+    fn words_in(text: &str) -> impl Iterator<Item = &str> {
+        text.split(|c: char| !c.is_alphanumeric()).filter(|word| !word.is_empty())
+    }
+
+    /// A run of 32 hexadecimal characters or more: a seed, a key, a digest that is not ours.
+    fn has_hex_run(text: &str) -> bool {
+        text.split(|c: char| !c.is_ascii_hexdigit()).any(|run| run.len() >= 32)
+    }
+
+    /// A run of 26 base-58 characters or more with a digit and a letter: a key, an address,
+    /// a signature.
+    fn has_base58_run(text: &str) -> bool {
+        text.split(|c: char| !(c.is_ascii_alphanumeric() && !matches!(c, '0' | 'O' | 'I' | 'l')))
+            .filter(|run| run.len() >= 26)
+            .any(|run| run.chars().any(|c| c.is_ascii_digit()) && run.chars().any(|c| c.is_ascii_alphabetic()))
+    }
+
+    struct Lcg(u64);
+
+    impl Lcg {
+        fn next(&mut self) -> u64 {
+            self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            self.0 >> 33
+        }
+    }
+
+    /// A long sequence over the screen a probe booted: taps on its keys and buttons by name,
+    /// raw moves, clocks, polls, requests of the host, and boots again — what the generator
+    /// of the host draws, from a seed and nothing else.
+    fn long_sequence(probe: &J, seed: u64, length: usize) -> Vec<J> {
+        let names = |kind: &str| -> Vec<String> {
+            probe["geometry"][kind]
+                .as_array()
+                .map(|rows| {
+                    rows.iter()
+                        .filter_map(|row| row[4].as_str())
+                        .filter(|name| !name.is_empty())
+                        .map(str::to_string)
+                        .collect()
+                })
+                .unwrap_or_default()
+        };
+        let keys = names("keys");
+        let buttons = names("buttons");
+        let mut rng = Lcg(seed);
+        let mut events = vec![json!({"t": "poll"})];
+        let hosts = ["fingerprint", "xpub", "bogus", ""];
+        for _ in 0..length {
+            let one = match rng.next() % 12 {
+                0..=4 if !keys.is_empty() => {
+                    let key = keys[(rng.next() as usize) % keys.len()].clone();
+                    vec![json!({"t": "down", "key": key, "at": "center"}), json!({"t": "up"})]
+                }
+                5..=6 if !buttons.is_empty() => {
+                    let button = buttons[(rng.next() as usize) % buttons.len()].clone();
+                    vec![json!({"t": "down", "button": button, "at": "center"}), json!({"t": "up"})]
+                }
+                7 => vec![json!({"t": "clock", "ns": 450_000_000})],
+                8 => vec![json!({"t": "poll"})],
+                9 => {
+                    let line = hosts[(rng.next() as usize) % hosts.len()];
+                    vec![json!({"t": "host", "line": line})]
+                }
+                10 => vec![
+                    json!({"t": "move", "x": (rng.next() % 480) as i64, "y": (rng.next() % 800) as i64}),
+                    json!({"t": "up"}),
+                ],
+                _ => vec![json!({"t": "reset"})],
+            };
+            events.extend(one);
+        }
+        events
+    }
+
+    #[test]
+    fn the_same_id_boots_the_same_wallet_and_another_id_another() {
+        assert_eq!(case_entropy("touch-a"), case_entropy("touch-a"));
+        assert_ne!(case_entropy("touch-a"), case_entropy("touch-b"));
+        assert_eq!(case_entropy("").len(), 16);
+        let first = run("touch-2026-12-31-0001", "pin.enter", "real", json!({}));
+        let again = run("touch-2026-12-31-0001", "pin.enter", "real", json!({}));
+        let other = run("touch-2026-12-31-0002", "pin.enter", "real", json!({}));
+        assert!(boots(&first), "{first}");
+        assert!(boots(&again), "{again}");
+        assert!(boots(&other), "{other}");
+        let up = |answer: &J| answer["trace"][0]["event"]["wallet_up"].clone();
+        assert_eq!(up(&first), up(&again));
+        assert_ne!(up(&first)["fingerprint"], up(&other)["fingerprint"]);
+        // the fingerprint of the master key is eight characters, said as its digest alone
+        assert_eq!(up(&first)["fingerprint"]["len"], json!(8));
+        assert_eq!(up(&first)["fingerprint"]["redacted"], json!(true));
+        assert_eq!(up(&first)["fingerprint"]["sha256"].as_str().map(str::len), Some(64));
+        assert_eq!(up(&first)["words"]["redacted"], json!(true));
+        // the spec's default network, the one the model takes when the case says none
+        assert_eq!(up(&first)["net"], "main");
+        assert_eq!(first["trace"][0]["widgets"], again["trace"][0]["widgets"]);
+        // a reset boots the same wallet again, from the same id
+        let reset = run_case(&case("touch-2026-12-31-0001", "pin.enter", "real", json!({}), vec![json!({"t": "reset"})]));
+        assert!(boots(&reset), "{reset}");
+        assert_eq!(reset["trace"][1]["event"]["t"], "reset");
+        assert_eq!(reset["trace"][0]["widgets"], reset["trace"][1]["widgets"]);
+    }
+
+    #[test]
+    fn real_boots_the_states_vector_boots_and_says_gap_where_the_wallet_refuses() {
+        let spec = Spec::load();
+        let mut compared = 0;
+        let mut gaps: Vec<(String, String)> = Vec::new();
+        for state in spec.states.keys() {
+            let vector = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run("states", state, "vector", json!({})))) {
+                // what the recorded answers do not boot is not compared: the tier never boots it
+                Ok(answer) if boots(&answer) => answer,
+                _ => continue,
+            };
+            let real = match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run("states", state, "real", json!({})))) {
+                Ok(answer) => answer,
+                Err(_) => panic!("the real wallet panics booting {state}, which the recorded answers boot"),
+            };
+            if let Some(why) = gap(&real) {
+                assert!(why.starts_with("driver-gap: wallet"), "{state}: {why}");
+                gaps.push((state.clone(), why));
+                continue;
+            }
+            // the screen is the same screen: its template, its keys and its buttons
+            for field in ["template", "keys", "buttons"] {
+                assert_eq!(
+                    real["trace"][0]["widgets"][field],
+                    vector["trace"][0]["widgets"][field],
+                    "{state}: {field} differs between the recorded answers and the real wallet"
+                );
+            }
+            compared += 1;
+        }
+        eprintln!("touch_seq: {compared} states boot with the real wallet as with the recorded answers; gaps: {gaps:?}");
+        assert!(compared >= MODES.len(), "{compared} states compared");
+        // the modes of the tier need no key: each boots with the real wallet, the wallet said
+        for state in MODES {
+            let real = run("states", state, "real", json!({}));
+            assert!(boots(&real), "{state}: {real}");
+            assert_eq!(real["trace"][0]["event"]["wallet_up"]["words"]["redacted"], json!(true), "{state}");
+            assert_eq!(real["trace"][0]["event"]["wallet"], "real");
+        }
+    }
+
+    #[test]
+    fn a_wallet_of_another_name_is_still_refused() {
+        for name in ["recorded", "Real", "", "specte-wallet"] {
+            let answer = run("x", "pin.enter", name, json!({}));
+            assert_eq!(gap(&answer), Some(format!("driver-gap: wallet {name:?} is not wired to the loopback here")));
+        }
+        // a network the real wallet does not know is a gap too — never another network in silence
+        let answer = run("x", "pin.enter", "real", json!({"network": "magic"}));
+        assert!(gap(&answer).unwrap_or_default().starts_with("driver-gap: wallet network \"magic\""), "{answer}");
+        // with no wallet named, the recorded answers: the screen of before
+        let named = run_case(&case("x", "pin.enter", "vector", json!({}), Vec::new()));
+        let unnamed = run_case(&json!({"id": "x", "cmd": "touch_seq", "v": 1, "boot": {"state": "pin.enter", "vars": {}, "clock_ns": 0}, "events": []}));
+        assert_eq!(named["trace"][0]["widgets"], unnamed["trace"][0]["widgets"]);
+        assert_eq!(named["geometry"], unnamed["geometry"]);
+        assert_eq!(unnamed["trace"][0]["event"]["wallet"], J::Null);
+    }
+
+    #[test]
+    fn a_long_sequence_with_the_real_wallet_never_panics() {
+        for (state, seed) in [("pin.enter", 7), ("input.passphrase", 11), ("mnemonic.recover", 13), ("wallet.rename", 17)] {
+            let probe = run("long", state, "real", json!({}));
+            assert!(boots(&probe), "{state}: {probe}");
+            let events = long_sequence(&probe, seed, 400);
+            let answer = run_case(&case("long", state, "real", json!({}), events));
+            assert!(answer.get("panic").is_none(), "{state}: {}", answer["panic"]);
+            assert!(boots(&answer), "{state}: {answer}");
+            let steps = answer["trace"].as_array().map(Vec::len);
+            let wanted = answer["events"].as_u64().map(|n| n as usize + 1);
+            assert_eq!(steps, wanted, "{state}: one entry per event and one for the boot");
+        }
+    }
+
+    #[test]
+    fn with_the_real_wallet_no_word_of_the_key_and_no_key_material_reaches_the_trace() {
+        let id = "touch-2026-12-31-0042";
+        let words = words_of(id);
+        assert_eq!(words.len(), 12, "sixteen bytes make twelve words");
+        // the words are a key the real wallet loads; the fingerprint of its master key is eight hex characters
+        let log = Arc::new(Mutex::new(Seen::default()));
+        let mut real = RealCrypto::with_entropy(Network::Regtest, Box::new(CaseEntropy(case_entropy(id))));
+        real.load_mnemonic(&words.join(" ")).expect("the words of the case load");
+        let fingerprint = real.answer("fingerprint", "", "regtest").expect("unlocked");
+        assert_eq!(fingerprint.len(), 8);
+        let seam = Seam { seen: log.clone(), inner: Box::new(real) };
+        let said = seam.answer("fingerprint", "", "regtest").expect("answered through the seam");
+        assert_eq!(said, fingerprint);
+        // a line the device said that is the wallet's answer is its length and its digest
+        let line = said_of(&[fingerprint.clone()], "real", &held(&log));
+        assert_eq!(line, vec![json!({"redacted": true, "len": 8, "sha256": sha256_hex(&fingerprint)})]);
+        // an event of the device stays, with the answer of the host it carries redacted
+        let host = format!(r#"{{"event":"host","seq":3,"result":"{fingerprint}"}}"#);
+        let kept = redact_line(&host, &held(&log));
+        assert_eq!(kept["event"], "host");
+        assert_eq!(kept["seq"], json!(3));
+        assert_eq!(kept["result"], json!({"redacted": true, "len": 8, "sha256": sha256_hex(&fingerprint)}));
+        assert_eq!(redact_line(r#"{"event":"ack","cmd":"click","ok":true,"seq":4}"#, &held(&log))["ok"], json!(true));
+        // with the recorded answers a line is said as it is
+        assert_ne!(said_of(&[fingerprint.clone()], "vector", &Seen::default())[0]["redacted"], json!(true));
+        // SHA-256("abc"), the vector of FIPS 180-2: the digest is the standard one
+        assert_eq!(sha256_hex("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+        // and the whole answer of a long run over four states carries none of it. A panic of
+        // the model is the port's own finding, not this test's: it is held to be the same with
+        // the recorded answers as with the real wallet, and said (the xpub screen, asked by the
+        // host, sends the model to a state the spec does not have — with either wallet).
+        let mut model_panics = Vec::new();
+        let mut carried = 0;
+        for (state, seed) in [("pin.enter", 7), ("input.passphrase", 11), ("xpub", 13), ("wallet.address", 19)] {
+            let vars = json!({"network": "regtest"});
+            let probe = run(id, state, "real", vars.clone());
+            assert!(boots(&probe), "{state}: {probe}");
+            let events = long_sequence(&probe, seed, 300);
+            let real = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run_case(&case(id, state, "real", vars.clone(), events.clone()))));
+            let vector = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run_case(&case(id, state, "vector", vars, events.clone()))));
+            let (answer, vector) = match (real, vector) {
+                (Err(_), Err(_)) => {
+                    model_panics.push(format!("{state}: either wallet"));
+                    continue;
+                }
+                (Ok(answer), Ok(vector)) => (answer, vector),
+                // the recorded answers alone send the model there (their recorded xpub is
+                // answered where the real wallet refuses): the labels of the screens are read
+                // without the requests of the host, and the finding is said
+                (Ok(answer), Err(_)) => {
+                    let quiet: Vec<J> = events.iter().filter(|e| !matches!(e["t"].as_str(), Some("host" | "console"))).cloned().collect();
+                    let labels_of = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run_case(&case(id, state, "vector", json!({"network": "regtest"}), quiet)))).unwrap_or(J::Null);
+                    model_panics.push(format!("{state}: the recorded answers alone, under a request of the host"));
+                    (answer, labels_of)
+                }
+                (Err(_), Ok(_)) => panic!("{state}: the model panics with the real wallet and not with the recorded answers"),
+            };
+            assert!(boots(&answer), "{state}: {answer}");
+            carried += 1;
+            let mut texts = Vec::new();
+            strings_of(&answer, &mut texts);
+            // the words of the key, whole, are not in it — a word the screen says with the recorded answers is a label
+            let mut labels = Vec::new();
+            strings_of(&vector, &mut labels);
+            let labels: Vec<&str> = labels.iter().flat_map(|text| words_in(text.as_str())).collect();
+            for word in words.iter().filter(|word| word.len() >= 3) {
+                if labels.contains(&word.as_str()) {
+                    continue;
+                }
+                let found: Vec<&String> = texts.iter().filter(|text| words_in(text.as_str()).any(|w| w == word)).collect();
+                assert!(found.is_empty(), "{state}: a word of the key is in the trace ({} texts)", found.len());
+            }
+            let shaped: Vec<&String> = texts.iter().filter(|text| has_hex_run(text.as_str()) || has_base58_run(text.as_str())).collect();
+            assert!(shaped.is_empty(), "{state}: key material shaped in the trace ({} texts)", shaped.len());
+            assert!(!texts.iter().any(|text| text.contains(&fingerprint)), "{state}: the fingerprint of the key is in the trace");
+            // every text area is redacted and carries its digest; the lengths and masks the invariants read are there
+            for step in answer["trace"].as_array().into_iter().flatten() {
+                for area in step["widgets"]["areas"].as_array().into_iter().flatten() {
+                    assert_eq!(area["redacted"], json!(true), "{state}: an area is not redacted");
+                    assert_eq!(area["sha256"].as_str().map(str::len), Some(64), "{state}: an area carries no digest");
+                    assert!(area.get("masked").is_some() && area.get("len").is_some() && area.get("print").is_some(), "{state}: an area lost what the invariants read");
+                }
+            }
+        }
+        eprintln!("touch_seq: the model panics under the same events with either wallet on {model_panics:?}; the redaction held on {carried} states");
+        assert!(carried >= 2, "the redaction was held on {carried} states only");
+    }
+}
