@@ -49,7 +49,10 @@ PLANTS = [
         "file": TOUCH,
         "old": "                if self.down_on.take() != Some(self.screen_no) {\n                    event.tap = false;\n                }\n",
         "new": "                self.down_on.take();\n",
-        "expect": ["tap-without-press"],
+        # the directed stale-press case (a key held down while a host request brings a screen up
+        # under the finger) is what reaches it; `tap-without-press` cannot: the press is the
+        # pointer's in the trace, and the device's refusal is not visible there
+        "expect": ["tap-across-screen-change"],
     },
     {
         "name": "delete-adds",

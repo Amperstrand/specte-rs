@@ -147,8 +147,11 @@ def sequence_of(rng: random.Random, mode: str, geometry: dict, length: int = Non
     gaps = _gaps(geometry)
     events = []
     # the panel is found empty, and the screen is looked at: a press counts only SETTLE_NS (400 ms)
-    # after the first reading, read through the device's clock — so most sequences wait, and one
-    # in five presses at once, which the device must refuse (a stale press, #535)
+    # after the first reading under a request of the host, read through the device's clock — so
+    # most sequences wait, and one in five presses at once. (Until 2026-12-31 that press never
+    # landed in the control either: the executor's own screen query re-armed the device's
+    # stale-press rule after every empty reading — see touch_seq.rs, observe. The draws are kept
+    # as they were, so a run compares with the runs before.)
     if rng.random() < 0.85:
         events.append({"t": "poll"})
     if rng.random() < 0.8:
@@ -233,6 +236,14 @@ def generate(seed: str, cases: int, modes: list) -> list:
                             [{"t": "poll"}, {"t": "clock", "ns": 450_000_000}, {"t": "down", "key": key, "at": "center"}, {"t": "up"}])
         for button in buttons:
             directed.append([{"t": "poll"}, {"t": "clock", "ns": 450_000_000}, {"t": "down", "button": button, "at": "center"}, {"t": "up"}])
+        # a stale press (#515): the finger goes down on a key, a request of the host brings a
+        # screen up under it, and the finger lifts — no tap. `setlabel x` opens the label prompt
+        # with no argument of its own (the model's host_begin); the host is closed to a device
+        # whose PIN is not entered, so the case is made where the menu was reached. The plant
+        # that drops the device's screen check at the lift is caught by this one
+        if digits and not mode.startswith("pin."):
+            directed.append([{"t": "poll"}, {"t": "clock", "ns": 450_000_000}, {"t": "down", "key": digits[0], "at": "center"},
+                             {"t": "host", "line": "setlabel lane"}, {"t": "up"}])
         for n, events in enumerate(directed):
             out.append({"id": "touch-%s-directed-%s-%02d" % (seed, mode, n), "cmd": "touch_seq", "v": 1, "mode": mode,
                         "boot": {**MODES[mode], "wallet": "vector", "clock_ns": 0}, "events": events, "directed": True})
@@ -267,24 +278,38 @@ def violations(answer: dict) -> list:
     found = []
     boot_widgets = trace[0].get("widgets")
     pressed = None  # (step, key, button) of the pointer's press, since the last lift or reset
+    screens_under_press = 0  # screen events the device said since the press went down
     prior = trace[0]
     for step in trace:
         events, widgets, screen = step.get("event") or {}, step.get("widgets") or {}, step.get("screen") or {}
         areas, legacy_class = widgets.get("areas") or [], screen.get("screen")
+        pointer = step.get("pointer")
+        lifting = isinstance(pointer, dict) and pointer.get("phase") == "up"
         # a PIN screen never shows its entry unmasked
         if legacy_class in PIN_SCREENS and any(a.get("len", 0) > 0 and not a.get("masked") for a in areas):
             found.append("pin-unmasked")
-        pointer = step.get("pointer")
         if events.get("t") == "reset":
             pressed = None
+            screens_under_press = 0
         if isinstance(pointer, dict) and pointer.get("phase") == "down":
             pressed = (step["step"], events.get("key"), events.get("button"))
+            screens_under_press = 0
+        # what the device said on its own while the finger was down (a request of the host that
+        # brought a screen up under it, #515): the executor's console queries are not in `said`.
+        # The lift's own lines are not counted - a tap that moves to another screen says it
+        if pressed is not None and not lifting:
+            screens_under_press += sum(1 for line in step.get("said") or [] if isinstance(line, dict) and line.get("event") == "screen")
         # a tap is a lift of a press the pointer made since the last lift or reset: the device's
         # own stale-press rule (a lift on another screen than the press is no tap) is in the
         # `tap` flag itself and is not re-judged here — the screen event's `seq` moves with
         # every console query, and comparing it called two real taps stale (2026-12-31)
         if isinstance(pointer, dict) and pointer.get("tap") is True and (pressed is None or pressed[0] == step["step"]):
             found.append("tap-without-press")
+        # a tap is made on the screen the finger went down on: a lift after a screen came up
+        # under the press taps nothing (the device's own rule, touch.rs, #515). Read from what
+        # the device said, not from the `seq` of a screen event, which moves with every query
+        if isinstance(pointer, dict) and pointer.get("tap") is True and screens_under_press:
+            found.append("tap-across-screen-change")
         if isinstance(pointer, dict) and pointer.get("tap") is True and pressed is not None:
             key, button = pressed[1], pressed[2]
             acks = _acks(step)
@@ -303,6 +328,7 @@ def violations(answer: dict) -> list:
                 found.append("disabled-clicked")
         if isinstance(pointer, dict) and pointer.get("phase") == "up":
             pressed = None
+            screens_under_press = 0
         prior = step
     # the rest read two steps at a time
     for before, step in zip(trace, trace[1:]):

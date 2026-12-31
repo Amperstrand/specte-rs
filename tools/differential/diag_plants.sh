@@ -70,11 +70,14 @@ def run(driver, mode, events):
     return driver.run(mode, events, {**touch.MODES[mode], "wallet": "vector", "clock_ns": 0})
 
 def one(driver, tag, mode, events, label):
+    """The directed case step by step; the answer is returned (diag2-1 read `areas_` None: the
+    caller wants the last step's areas, and this printed and returned nothing)."""
     a = run(driver, mode, events)
     if "trace" not in a:
         print("DIAG: %s %s %s: %s" % (tag, mode, label, json.dumps(a)[:200]))
-        return
+        return a
     print("DIAG: %s %-16s %-26s %s" % (tag, mode, label, " ".join(show(s) for s in a["trace"])))
+    return a
 
 def escaped(keys):
     return ",".join(k.encode("unicode_escape").decode() for k in keys)
