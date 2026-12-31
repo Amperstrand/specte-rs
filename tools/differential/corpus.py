@@ -160,6 +160,66 @@ def synthetic_only(case, check=None) -> list:
     return problems
 
 
+REDACTED = "<mnemonic:redacted>"
+
+
+def redact(case, check=None):
+    """The case with every valid mnemonic that is not the test mnemonic replaced by a marker.
+
+    A finding of a kind that generates mnemonics (seed, bip85, a host import) is a finding
+    worth keeping; the words it was found with are a seed by form, and the corpus holds no
+    seed. What is kept is everything else, and `regenerate` brings the words back from the
+    run's own generator — the same seed makes the same case — and is checked against this
+    redacted copy before it is replayed. Without the `mnemonic` package nothing is
+    recognised and nothing is redacted: `add` says which guard ran.
+    """
+    check = check or _mnemonic_checker()
+    if check is None:
+        return case, False
+    changed = False
+
+    def walk(value):
+        nonlocal changed
+        if isinstance(value, str):
+            out = value
+            for run in Words.findall(value.lower()):
+                if run != TEST_WORDS and check(run):
+                    out = re.sub(re.escape(run), REDACTED, out, flags=re.IGNORECASE)
+                    changed = True
+            return out
+        if isinstance(value, dict):
+            return {key: walk(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return type(value)(walk(item) for item in value)
+        return value
+
+    return walk(case), changed
+
+
+def regenerate(origin: dict):
+    """The cases of the run an entry came from, made again by the orchestrator's generator — or
+    None where it cannot (no orchestrator, no seed). The order of the kinds is the run's; when
+    the summary's order was lost to sorted keys, the kinds' own order is tried as well."""
+    try:
+        import orchestrator
+    except Exception:
+        return None
+    seed = origin.get("seed")
+    per_kind = origin.get("per_kind")
+    kinds = origin.get("kinds") or []
+    if not seed or not per_kind or not kinds:
+        return None
+    made = {}
+    for order in (list(kinds), [kind for kind in orchestrator.KINDS if kind in kinds]):
+        if not order or tuple(order) in made:
+            continue
+        try:
+            made[tuple(order)] = orchestrator.generate(seed, per_kind, order)
+        except Exception:
+            made[tuple(order)] = []
+    return [case for cases in made.values() for case in cases]
+
+
 def guard_mode() -> str:
     """Which mnemonic guard ran: `bip39` with the repository's `mnemonic` package, else the test words alone."""
     return "bip39" if _mnemonic_checker() is not None else "test-words-only"
@@ -179,11 +239,14 @@ def _walk_strings(value):
 def provenance_of(summary: dict, extra: dict = None) -> dict:
     """What a run says of itself: the digests of the two binaries, the seed, the mode — and what else it is told."""
     summary = summary or {}
+    by_kind = summary.get("by_kind") or {}
     said = {
         "port_binary_sha256": summary.get("port_binary_sha256"),
         "legacy_binary_sha256": summary.get("legacy_binary_sha256"),
         "seed": summary.get("seed"),
         "mode": summary.get("mode"),
+        "per_kind": max((sum(v.values()) if isinstance(v, dict) else v) for v in by_kind.values()) if by_kind else None,
+        "kinds": sorted(by_kind) if by_kind else None,
     }
     for key, value in (extra or {}).items():
         if value is not None:
@@ -201,8 +264,9 @@ def entry_of(row: dict, provenance: dict, run: str, now: float, minimized: bool 
     if not kind or not isinstance(case, dict):
         return None, "not a finding: no kind or no case"
     problems = synthetic_only(case)
-    if problems:
+    if any("private key" in problem for problem in problems):
         return None, "refused: " + "; ".join(sorted(set(problems)))
+    kept, redacted = redact(case) if problems else (case, False)
     divergence = divergence_of(row.get("port"), row.get("legacy"))
     signature = signature_of(kind, verdict, divergence)
     status = "harness-error" if verdict in RUN_FAILED else "new"
@@ -212,11 +276,13 @@ def entry_of(row: dict, provenance: dict, run: str, now: float, minimized: bool 
         "verdict": verdict,
         "kind": kind,
         "status": status,
-        "case": {"id": row.get("id"), "cmd": kind, **case},
+        "case": {"id": row.get("id"), "cmd": kind, **kept},
+        "redacted": redacted,
         "port": row.get("port"),
         "legacy": row.get("legacy"),
         "known": row.get("known"),
-        "origin": {"run": run, "run_id": row.get("id"), "seed": provenance.get("seed"), "shrank_from": shrank_from, "minimized": bool(minimized), "tried": None},
+        "origin": {"run": run, "run_id": row.get("id"), "seed": provenance.get("seed"), "per_kind": provenance.get("per_kind"), "kinds": provenance.get("kinds"),
+                   "shrank_from": shrank_from, "minimized": bool(minimized), "tried": None},
         "provenance": provenance,
         "replay": "orchestrator.py replay <cases.jsonl>   # corpus.py replay --store DIR --id " + signature_id(signature),
         "issue": None,
@@ -327,10 +393,37 @@ def add(store: Path, rows_path: Path, summary_path: Path = None, run: str = None
             "not_a_finding": skipped, "refused": refused, "store": len(after), "sha256": store_digest(store), "guard": guard_mode()}
 
 
-def cases_of(entries: list) -> list:
-    """The cases of entries as rows the orchestrator replays (`read_cases` reads `kind` and `case`)."""
-    return [{"id": entry["case"]["id"], "kind": entry["kind"], "case": {k: v for k, v in entry["case"].items() if k not in ("id", "cmd")},
-             "corpus": entry["id"]} for entry in entries]
+def whole_case(entry: dict, pool: list) -> tuple:
+    """(case, why): the entry's case with its words back, found in the regenerated pool and
+    checked against the redacted copy; never a case that is merely similar."""
+    if not entry.get("redacted"):
+        return entry["case"], None
+    if pool is None:
+        return None, "unreproducible: the run's generator cannot be run here (no orchestrator, no seed)"
+    check = _mnemonic_checker()
+    for case in pool:
+        if case.get("cmd") != entry["kind"]:
+            continue
+        stripped = {k: v for k, v in case.items() if k != "id"}
+        again, _ = redact(stripped, check)
+        if again == {k: v for k, v in entry["case"].items() if k != "id"}:
+            return {"id": entry["case"]["id"], **stripped}, None
+    return None, "unreproducible: the generator of this run does not make this case again"
+
+
+def cases_of(entries: list, pool: list = None) -> tuple:
+    """(rows, left_out): the cases of entries as rows the orchestrator replays (`read_cases`
+    reads `kind` and `case`). A redacted entry needs `pool` — the regenerated cases of its
+    run (`regenerate`) — and is left out, named, when its words cannot be brought back."""
+    rows, left_out = [], []
+    for entry in entries:
+        case, why = whole_case(entry, pool)
+        if case is None:
+            left_out.append({"id": entry["id"], "why": why})
+            continue
+        rows.append({"id": case["id"], "kind": entry["kind"], "case": {k: v for k, v in case.items() if k not in ("id", "cmd")},
+                     "corpus": entry["id"]})
+    return rows, left_out
 
 
 def export(store: Path, out: Path, host: str = None) -> dict:
@@ -457,13 +550,14 @@ def main(argv=None) -> int:
         if args.status:
             wanted = set(args.status.split(","))
             entries = [e for e in entries if e["status"] in wanted]
-        rows = cases_of(entries)
+        pool = regenerate({"seed": None, **next((e["origin"] for e in entries if e.get("redacted")), {})}) if any(e.get("redacted") for e in entries) else None
+        rows, left_out = cases_of(entries, pool)
         body = "".join(json.dumps(row) + "\n" for row in rows)
         if args.out:
             args.out.write_text(body, encoding="utf-8")
         else:
             sys.stdout.write(body)
-        said = {"cases": len(rows), "out": str(args.out) if args.out else "-"}
+        said = {"cases": len(rows), "left_out": left_out, "out": str(args.out) if args.out else "-"}
     elif args.command == "export":
         if not args.out:
             raise SystemExit("corpus export: --out")

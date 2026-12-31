@@ -126,10 +126,44 @@ class SyntheticOnly(unittest.TestCase):
         finally:
             corpus._mnemonic_checker = held
 
-    def test_the_entry_of_a_row_with_a_seed_is_refused_not_stored(self):
-        identity, why = corpus.entry_of(row("r", "host_import_mnemonic", {"words": OTHER_WORDS}, {"v": 1}, {"v": 2}), {}, "run", 1.0)
-        self.assertIsNone(identity)
-        self.assertTrue(why.startswith("refused:"))
+    def test_a_row_with_a_generated_mnemonic_is_kept_redacted_never_with_its_words(self):
+        held = corpus._mnemonic_checker
+        corpus._mnemonic_checker = lambda: (lambda words: words == OTHER_WORDS)
+        try:
+            identity, entry = corpus.entry_of(row("r", "host_import_mnemonic", {"words": OTHER_WORDS, "n": 3}, {"v": 1}, {"v": 2}), {"seed": "s"}, "run", 1.0)
+        finally:
+            corpus._mnemonic_checker = held
+        self.assertIsNotNone(identity)
+        self.assertTrue(entry["redacted"])
+        self.assertEqual(entry["case"]["words"], corpus.REDACTED)
+        self.assertEqual(entry["case"]["n"], 3)
+        self.assertNotIn("zoo", json.dumps(entry))
+
+    def test_a_redacted_entry_replays_only_when_the_generator_makes_it_again(self):
+        # the run's generator, deterministic from its seed, is the only way the words come back
+        try:
+            import orchestrator
+        except Exception:
+            self.skipTest("orchestrator.py does not import here")
+        pool = orchestrator.generate("2026-12-31", 6, ["mnemonic_is_valid"])
+        picked = None
+        for case in pool:
+            kept, changed = corpus.redact({k: v for k, v in case.items() if k != "id"})
+            if changed:
+                picked = (case, kept)
+                break
+        if picked is None:
+            self.skipTest("no generated case of this seed carries a valid mnemonic")
+        case, kept = picked
+        entry = {"id": "c-x", "kind": "mnemonic_is_valid", "case": {"id": case["id"], "cmd": "mnemonic_is_valid", **kept}, "redacted": True,
+                 "origin": {"seed": "2026-12-31", "per_kind": 6, "kinds": ["mnemonic_is_valid"]}}
+        rows, left_out = corpus.cases_of([entry], corpus.regenerate(entry["origin"]))
+        self.assertEqual(left_out, [])
+        self.assertEqual(rows[0]["case"]["words"], case["words"])
+        self.assertNotEqual(rows[0]["case"]["words"], corpus.REDACTED)
+        rows, left_out = corpus.cases_of([entry], [{"id": 1, "cmd": "mnemonic_is_valid", "words": TEST_WORDS}])
+        self.assertEqual(rows, [])
+        self.assertTrue(left_out[0]["why"].startswith("unreproducible"))
 
 
 class Store(unittest.TestCase):
@@ -179,12 +213,12 @@ class Store(unittest.TestCase):
     def test_the_same_divergence_from_another_host_counts_and_is_seen_there(self):
         a_run(self.rows, self.findings())
         corpus.add(self.store, self.rows, self.summary, run="run-a", extra={"host": "hp-a"})
-        a_run(self.rows, self.findings()[:3])
+        a_run(self.rows, self.findings()[1:3])
         corpus.add(self.store, self.rows, self.summary, run="run-b", extra={"host": "hp-b"})
         entries = corpus.load_store(self.store)
         self.assertEqual(len(entries), 2)
         touch = [e for e in entries if e["kind"] == "touch_seq"][0]
-        self.assertEqual(touch["seen"]["count"], 3)
+        self.assertEqual(touch["seen"]["count"], 4)
         self.assertEqual(touch["seen"]["hosts"], ["hp-a", "hp-b"])
         self.assertEqual(touch["seen"]["runs"], ["run-a", "run-b"])
 
@@ -217,18 +251,21 @@ class Store(unittest.TestCase):
     def test_replay_rows_are_what_the_orchestrator_reads(self):
         a_run(self.rows, self.findings())
         corpus.add(self.store, self.rows, self.summary, run="run-a")
-        rows = corpus.cases_of(corpus.load_store(self.store))
+        entries = corpus.load_store(self.store)
+        entry = [e for e in entries if e["kind"] == "touch_seq"][0]
+        rows, left_out = corpus.cases_of([entry])
+        self.assertEqual(left_out, [])
         out = self.dir / "cases.jsonl"
         a_run(out, rows)
-        self.assertEqual(corpus.main(["replay", "--store", str(self.store), "--ids", rows[0]["id"], "--out", str(out), "--quiet"]), 0)
+        self.assertEqual(corpus.main(["replay", "--store", str(self.store), "--ids", entry["id"], "--out", str(out), "--quiet"]), 0)
         try:
             import orchestrator
         except Exception:  # the tool's own imports are not what this test is about
             self.skipTest("orchestrator.py does not import here")
         cases = orchestrator.read_cases([str(out)])
         self.assertEqual(len(cases), 1)
-        self.assertEqual(cases[0]["id"], rows[0]["case"]["id"])
-        self.assertEqual(cases[0]["cmd"], rows[0]["kind"])
+        self.assertEqual(cases[0]["id"], entry["case"]["id"])
+        self.assertEqual(cases[0]["cmd"], entry["kind"])
 
     def test_export_is_the_same_bytes_twice_and_restores_verified(self):
         a_run(self.rows, self.findings())
