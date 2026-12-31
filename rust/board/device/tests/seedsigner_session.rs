@@ -142,8 +142,8 @@ fn the_specter_frontend_takes_no_buttons() {
 #[test]
 fn the_whole_journey_of_a_seed_runs_through_the_console() {
     let mut s = session();
-    // Home -> Seeds -> Load a seed -> Enter 12-word seed
-    for name in ["RIGHT", "PRESS", "PRESS", "DOWN", "PRESS"] {
+    // Home -> Seeds (no seed: the entry comes at once) -> Enter 12-word seed
+    for name in ["RIGHT", "PRESS", "DOWN", "PRESS"] {
         button(&mut s, name);
     }
     assert_eq!(screen(&button(&mut s, "PRESS")).title, "Seed Word #1"); // a (and the ack is a screen)
@@ -170,7 +170,7 @@ fn the_whole_journey_of_a_seed_runs_through_the_console() {
 #[test]
 fn an_invalid_mnemonic_is_refused_by_the_acknowledgement() {
     let mut s = session();
-    for name in ["RIGHT", "PRESS", "PRESS", "DOWN", "PRESS"] {
+    for name in ["RIGHT", "PRESS", "DOWN", "PRESS"] {
         button(&mut s, name);
     }
     let lines = say(&mut s, "{\"cmd\":\"mnemonic\",\"value\":\"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon zoo\"}");
@@ -188,17 +188,21 @@ fn a_tap_on_the_panel_is_made_through_the_hit_testing_of_the_device() {
     let (x, y) = (seeds.x + seeds.w / 2, seeds.y + seeds.h / 2);
     let mut out = Vec::new();
     s.tap(x, y, &mut out);
-    assert_eq!(screen(&out).title, "In-Memory Seeds", "{out:?}");
-    let load = s.screen().buttons[s.screen().buttons.len() - 1].clone();
+    assert_eq!(screen(&out).title, "Load a Seed", "no seed loaded: the entry comes at once: {out:?}");
+    let twelve = s.screen().buttons.iter().find(|b| b.text == "Enter 12-word seed").cloned().expect("the button");
     let mut out = Vec::new();
-    s.tap(load.x + load.w / 2, load.y + load.h / 2, &mut out);
-    assert_eq!(screen(&out).title, "Load a Seed");
-    // the back arrow of the top bar
+    s.tap(twelve.x + twelve.w / 2, twelve.y + twelve.h / 2, &mut out);
+    assert_eq!(screen(&out).title, "Seed Word #1");
+    // the back arrow of the top bar: out of the entry
     let back = s.screen().buttons[0].clone();
     assert_eq!(back.text, "←");
     let mut out = Vec::new();
     s.tap(back.x + back.w / 2, back.y + back.h / 2, &mut out);
-    assert_eq!(screen(&out).title, "In-Memory Seeds");
+    assert_eq!(screen(&out).title, "Load a Seed");
+    let back = s.screen().buttons[0].clone();
+    let mut out = Vec::new();
+    s.tap(back.x + back.w / 2, back.y + back.h / 2, &mut out);
+    assert_eq!(screen(&out).title, "Home", "nothing is behind the entry: the Home screen");
 }
 
 #[test]
@@ -242,7 +246,7 @@ fn the_specter_lines_the_frontend_does_not_take_are_refused_not_ignored() {
     let lines = say(&mut s, "{\"cmd\":\"pin\",\"value\":\"1234\"}");
     assert!(lines.iter().any(|l| l.contains("\"ok\":false")), "{lines:?}");
     let lines = say(&mut s, "{\"cmd\":\"click\",\"text\":\"Seeds\"}");
-    assert_eq!(screen(&lines).title, "In-Memory Seeds", "a click by its text is a tap");
+    assert_eq!(screen(&lines).title, "Load a Seed", "a click by its text is a tap");
 }
 
 #[test]
@@ -282,8 +286,6 @@ fn the_screens_are_drawn_as_pictures() {
     shot(&s, "01-home", &mut pictures);
     button(&mut s, "RIGHT");
     shot(&s, "02-home-focus-seeds", &mut pictures);
-    button(&mut s, "PRESS");
-    shot(&s, "03-seeds-menu", &mut pictures);
     button(&mut s, "PRESS");
     shot(&s, "04-load-seed", &mut pictures);
     button(&mut s, "DOWN");

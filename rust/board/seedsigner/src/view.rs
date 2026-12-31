@@ -12,7 +12,7 @@ use alloc::vec::Vec;
 use specte_model::entry::TextEntry;
 use zeroize::Zeroizing;
 
-use crate::nav::{GridNav, Keyboard, KeyKind, ListNav, WordEntry};
+use crate::nav::{GridNav, Keyboard, KeyKind, ListNav, PlainNav, WordEntry};
 
 /// Where the user goes after a screen.
 #[derive(Clone)]
@@ -121,6 +121,25 @@ impl Settings {
     }
 }
 
+/// A level of the Settings menu (`SettingsMenuView.visibility`): "Settings", "Advanced"
+/// and the "Hardware" level under Advanced.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Menu {
+    General,
+    Advanced,
+    Hardware,
+}
+
+impl Menu {
+    pub fn title(&self) -> &'static str {
+        match self {
+            Menu::General => "Settings",
+            Menu::Advanced => "Advanced",
+            Menu::Hardware => "Hardware",
+        }
+    }
+}
+
 /// An entry of the Settings menu.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Setting {
@@ -131,10 +150,29 @@ pub enum Setting {
     IoTest,
     Donate,
     Version,
-    /// the entries of "Advanced"
+    /// the entries of "Advanced", in the order the upstream shows them
+    /// (settings_definition.py:556-587)
     Network,
+    QrDensity,
+    SigTypes,
+    ScriptTypes,
+    XpubQrFormat,
+    ShowXpubDetails,
     Passphrase,
+    CameraRotation,
+    CompactSeedQr,
+    Bip85,
+    ElectrumSeeds,
+    MicrosdDuration,
+    MessageSigning,
     PrivacyWarnings,
+    DireWarnings,
+    QrBrightnessTips,
+    PartnerLogos,
+    Hardware,
+    /// the entries of the "Hardware" level
+    DisplayType,
+    InvertColors,
 }
 
 impl Setting {
@@ -148,8 +186,51 @@ impl Setting {
             Setting::Donate => "Donate",
             Setting::Version => "Version",
             Setting::Network => "Bitcoin network",
+            Setting::QrDensity => "QR code density",
+            Setting::SigTypes => "Sig types",
+            Setting::ScriptTypes => "Script types",
+            Setting::XpubQrFormat => "Xpub QR format",
+            Setting::ShowXpubDetails => "Show xpub details",
             Setting::Passphrase => "BIP-39 passphrase",
+            Setting::CameraRotation => "Camera rotation",
+            Setting::CompactSeedQr => "Compact SeedQR",
+            Setting::Bip85 => "BIP-85 child seeds",
+            Setting::ElectrumSeeds => "Electrum seeds",
+            Setting::MicrosdDuration => "MicroSD notification duration",
+            Setting::MessageSigning => "Message signing",
             Setting::PrivacyWarnings => "Show privacy warnings",
+            Setting::DireWarnings => "Show dire warnings",
+            Setting::QrBrightnessTips => "Show QR brightness tips",
+            Setting::PartnerLogos => "Show partner logos",
+            Setting::Hardware => "Hardware",
+            Setting::DisplayType => "Display type",
+            Setting::InvertColors => "Invert colors",
+        }
+    }
+
+    /// The level of the menu that lists the entry.
+    pub fn menu(&self) -> Menu {
+        match self {
+            Setting::Network
+            | Setting::QrDensity
+            | Setting::SigTypes
+            | Setting::ScriptTypes
+            | Setting::XpubQrFormat
+            | Setting::ShowXpubDetails
+            | Setting::Passphrase
+            | Setting::CameraRotation
+            | Setting::CompactSeedQr
+            | Setting::Bip85
+            | Setting::ElectrumSeeds
+            | Setting::MicrosdDuration
+            | Setting::MessageSigning
+            | Setting::PrivacyWarnings
+            | Setting::DireWarnings
+            | Setting::QrBrightnessTips
+            | Setting::PartnerLogos
+            | Setting::Hardware => Menu::Advanced,
+            Setting::DisplayType | Setting::InvertColors => Menu::Hardware,
+            _ => Menu::General,
         }
     }
 
@@ -165,20 +246,48 @@ impl Setting {
         Setting::Version,
     ];
 
-    pub const ADVANCED: [Setting; 3] = [Setting::Network, Setting::Passphrase, Setting::PrivacyWarnings];
+    pub const HARDWARE: [Setting; 2] = [Setting::DisplayType, Setting::InvertColors];
+
+    /// The entries of the Advanced level: the 17 the definition lists for it, then
+    /// "Hardware", the way to the level under it (settings_views.py:47-49).
+    pub const ADVANCED: [Setting; 18] = [
+        Setting::Network,
+        Setting::QrDensity,
+        Setting::SigTypes,
+        Setting::ScriptTypes,
+        Setting::XpubQrFormat,
+        Setting::ShowXpubDetails,
+        Setting::Passphrase,
+        Setting::CameraRotation,
+        Setting::CompactSeedQr,
+        Setting::Bip85,
+        Setting::ElectrumSeeds,
+        Setting::MicrosdDuration,
+        Setting::MessageSigning,
+        Setting::PrivacyWarnings,
+        Setting::DireWarnings,
+        Setting::QrBrightnessTips,
+        Setting::PartnerLogos,
+        Setting::Hardware,
+    ];
 
     /// The entries of the menu at a level.
-    pub fn at(advanced: bool) -> &'static [Setting] {
-        if advanced {
-            &Self::ADVANCED
-        } else {
-            &Self::MENU
+    pub fn at(menu: Menu) -> &'static [Setting] {
+        match menu {
+            Menu::General => &Self::MENU,
+            Menu::Advanced => &Self::ADVANCED,
+            Menu::Hardware => &Self::HARDWARE,
         }
     }
 
-    /// Whether the entry can be changed on this device.
+    /// Whether the entry can be changed in this build: what has a value the build reads.
+    /// The others are listed as the upstream lists them and say, when chosen, that they
+    /// are not built yet.
     pub fn enabled(&self) -> bool {
-        !matches!(self, Setting::Language | Setting::PersistentSettings | Setting::IoTest)
+        matches!(
+            self,
+            Setting::Denomination | Setting::Advanced | Setting::Version | Setting::Network | Setting::Passphrase | Setting::PrivacyWarnings
+        )
     }
 }
 
@@ -323,7 +432,7 @@ pub enum View {
     /// The Home screen (`MainMenuView`).
     Home { nav: GridNav },
     /// "Reset / Power" (`PowerOptionsView`).
-    PowerOptions { nav: ListNav },
+    PowerOptions { nav: GridNav },
     /// "Power off" (`PowerOffView`): the device needs no power off; back.
     PowerOff,
     /// "In-Memory Seeds" (`SeedsMenuView`).
@@ -355,11 +464,12 @@ pub enum View {
     /// The words of a seed, four to a page (`SeedWordsView`).
     SeedWords { seed: usize, page: usize, nav: ListNav },
     /// "Settings" (`SettingsMenuView`): the menu, or its "Advanced" part (`advanced`).
-    Settings { advanced: bool, nav: ListNav },
+    Settings { menu: Menu, nav: ListNav },
     /// One setting and its values (`SettingsEntryUpdateSelectionView`).
     SettingValue { setting: Setting, nav: ListNav },
-    /// "Version" (`VersionView`).
-    Version { nav: ListNav },
+    /// "Version" (`VersionView`): a plain screen under the top bar, nothing else to take
+    /// input.
+    Version { nav: PlainNav },
     /// "Tools" (`ToolsMenuView`): what is not built yet says so.
     Tools { nav: ListNav },
     /// A warning with a headline and a text (`WarningScreen`, `DireWarningScreen`).
@@ -390,8 +500,12 @@ impl View {
                 nav.selected = index.min(3);
                 nav.top_nav = false;
             }
-            View::PowerOptions { nav }
-            | View::SeedsMenu { nav }
+            View::PowerOptions { nav } => {
+                nav.selected = index.min(1);
+                nav.top_nav = false;
+            }
+            View::Version { nav } => nav.top_nav = false,
+            View::SeedsMenu { nav }
             | View::LoadSeed { nav }
             | View::SeedOptions { nav, .. }
             | View::DiscardSeed { nav, .. }
@@ -404,7 +518,6 @@ impl View {
             | View::SeedWords { nav, .. }
             | View::Settings { nav, .. }
             | View::SettingValue { nav, .. }
-            | View::Version { nav }
             | View::Tools { nav }
             | View::Warning { nav, .. }
             | View::NotImplemented { nav, .. }
@@ -421,9 +534,9 @@ impl View {
     /// A tap on the top bar: it takes the focus, wherever the list's was.
     pub fn focus_top_bar(&mut self) {
         match self {
-            View::Home { nav } => nav.top_nav = true,
-            View::PowerOptions { nav }
-            | View::SeedsMenu { nav }
+            View::Home { nav } | View::PowerOptions { nav } => nav.top_nav = true,
+            View::Version { nav } => nav.top_nav = true,
+            View::SeedsMenu { nav }
             | View::LoadSeed { nav }
             | View::SeedOptions { nav, .. }
             | View::DiscardSeed { nav, .. }
@@ -436,7 +549,6 @@ impl View {
             | View::SeedWords { nav, .. }
             | View::Settings { nav, .. }
             | View::SettingValue { nav, .. }
-            | View::Version { nav }
             | View::Tools { nav }
             | View::Warning { nav, .. }
             | View::NotImplemented { nav, .. }
@@ -454,8 +566,13 @@ impl View {
     }
 
     pub fn settings() -> View {
+        View::settings_at(Menu::General)
+    }
+
+    /// The menu at a level, with the entry at `selected` focused.
+    pub fn settings_at(menu: Menu) -> View {
         View::Settings {
-            advanced: false,
+            menu,
             nav: ListNav::new(),
         }
     }
@@ -503,6 +620,49 @@ impl View {
             View::Error { .. } => "ErrorView",
             View::Scan { .. } => "ScanView",
             View::XpubDetails { .. } => "SeedExportXpubDetailsView",
+        }
+    }
+
+    /// What a new instance of the view is. The upstream makes a new View every time it
+    /// shows one (`Destination.run` instantiates the class, controller.py:312), so a View
+    /// returned to by the back arrow starts over: its focus is where it starts, and what was
+    /// typed on it is gone. The words of a mnemonic are the view's own (`initial_letters`
+    /// read the stored word), so they stay.
+    pub fn fresh(&mut self) {
+        match self {
+            View::Home { nav } | View::PowerOptions { nav } => *nav = GridNav::new(),
+            View::SeedsMenu { nav }
+            | View::LoadSeed { nav }
+            | View::SeedOptions { nav, .. }
+            | View::DiscardSeed { nav, .. }
+            | View::MnemonicInvalid { nav, .. }
+            | View::FinalizeSeed { nav, .. }
+            | View::PassphraseExit { nav, .. }
+            | View::ReviewPassphrase { nav, .. }
+            | View::BackupMenu { nav, .. }
+            | View::SeedWordsWarning { nav, .. }
+            | View::Settings { nav, .. }
+            | View::SettingValue { nav, .. }
+            | View::Tools { nav }
+            | View::NotImplemented { nav, .. }
+            | View::Error { nav, .. }
+            | View::Warning { nav, .. }
+            | View::XpubDetails { nav, .. } => *nav = ListNav::new(),
+            View::Version { nav } => *nav = PlainNav::new(),
+            // the words start at their first page (`SeedWordsView(seed, page=0)`)
+            View::SeedWords { page, nav, .. } => {
+                *nav = ListNav::new();
+                *page = 0;
+            }
+            // the entry of a passphrase starts over too (`SeedAddPassphraseView` is made
+            // anew with the seed's passphrase, which is empty until it is saved)
+            View::Passphrase { entry, .. } => *entry = PassphraseEntry::new(),
+            View::PowerOff | View::Scan { .. } => {}
+            View::MnemonicEntry { index, word, words, .. } => {
+                // the word the entry shows is the stored one, as a new instance would read it
+                *index = 0;
+                *word = WordEntry::from_word(words.first().map_or("", |w| w.as_str()));
+            }
         }
     }
 

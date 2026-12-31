@@ -257,6 +257,9 @@ pub fn snapshot(w: i64, h: i64, view: &View, ui: &Ui) -> Snapshot {
     };
     let _ = (w, h);
     let focus = |nav: &crate::nav::ListNav| if nav.top_nav { "focus=top".to_string() } else { format!("focus={}", nav.selected) };
+    let focus_grid = |nav: &crate::nav::GridNav| if nav.top_nav { "focus=top".to_string() } else { format!("focus={}", nav.selected) };
+    // a plain screen has no button to focus: only the bar can be
+    let focus_plain = |nav: &crate::nav::PlainNav| if nav.top_nav { "focus=top".to_string() } else { String::new() };
     let button = |text: &str| Button {
         text: text.to_string(),
         value: None,
@@ -274,7 +277,7 @@ pub fn snapshot(w: i64, h: i64, view: &View, ui: &Ui) -> Snapshot {
             snap.template = "ss.list".into();
             snap.title = "Reset / Power".into();
             snap.buttons = vec![button("Restart"), button("Power off")];
-            snap.note = focus(nav);
+            snap.note = focus_grid(nav);
         }
         View::PowerOff => {
             snap.template = "ss.status".into();
@@ -302,7 +305,7 @@ pub fn snapshot(w: i64, h: i64, view: &View, ui: &Ui) -> Snapshot {
         View::LoadSeed { nav } => {
             snap.template = "ss.list".into();
             snap.title = "Load a Seed".into();
-            snap.buttons = vec![button("Scan a SeedQR"), button("Enter 12-word seed"), button("Enter 24-word seed")];
+            snap.buttons = vec![button("Scan a SeedQR"), button("Enter 12-word seed"), button("Enter 24-word seed"), button("Create a seed")];
             snap.note = focus(nav);
         }
         View::SeedOptions { seed, nav } => {
@@ -327,14 +330,17 @@ pub fn snapshot(w: i64, h: i64, view: &View, ui: &Ui) -> Snapshot {
             snap.buttons = vec![button("Keep seed"), button("Discard")];
             snap.note = focus(nav);
         }
-        View::MnemonicEntry { num_words, words, index, word } => {
+        View::MnemonicEntry { num_words, index, word, .. } => {
             snap.template = "ss.mnemonic".into();
             snap.title = format!("Seed Word #{}", index + 1);
             snap.note = format!(
                 "{} of {} words; {} letters; {} matches; highlight={}",
-                words.len(),
+                // the words taken before this one (in a review, the words are all in place)
+                index,
                 num_words,
-                word.len(),
+                // the letters the entry shows: the locked ones and the one over the cursor,
+                // as the upstream counts them (`letters`, seed_screens.py:404-405)
+                word.shown_letters().chars().count(),
                 word.words().len(),
                 word.highlighted()
             );
@@ -346,12 +352,12 @@ pub fn snapshot(w: i64, h: i64, view: &View, ui: &Ui) -> Snapshot {
                 snap.note = format!("{};focus=top", snap.note);
             }
         }
-        View::MnemonicInvalid { num_words, .. } => {
+        View::MnemonicInvalid { num_words, nav, .. } => {
             snap.template = "ss.warning".into();
             snap.title = "Invalid Mnemonic!".into();
             snap.message = "Checksum failure; not a valid seed phrase.".into();
             snap.buttons = vec![button("Review & edit"), button("Discard")];
-            snap.note = format!("{num_words} words");
+            snap.note = format!("{num_words} words; {}", focus(nav));
         }
         View::FinalizeSeed { seed, nav } => {
             snap.template = "ss.status".into();
@@ -425,10 +431,10 @@ pub fn snapshot(w: i64, h: i64, view: &View, ui: &Ui) -> Snapshot {
             }
             snap.note = focus(nav);
         }
-        View::Settings { advanced, nav } => {
+        View::Settings { menu, nav } => {
             snap.template = "ss.list".into();
-            snap.title = if *advanced { "Advanced" } else { "Settings" }.into();
-            snap.buttons = Setting::at(*advanced).iter().map(|s| button(s.label())).collect();
+            snap.title = menu.title().into();
+            snap.buttons = Setting::at(*menu).iter().map(|s| button(s.label())).collect();
             snap.note = focus(nav);
         }
         View::SettingValue { setting, nav } => {
@@ -444,8 +450,7 @@ pub fn snapshot(w: i64, h: i64, view: &View, ui: &Ui) -> Snapshot {
             snap.template = "ss.status".into();
             snap.title = "Version".into();
             snap.message = format!("specte-rs SeedSigner mode {}", ui.version);
-            snap.buttons = vec![button("OK")];
-            snap.note = focus(nav);
+            snap.note = focus_plain(nav);
         }
         View::Tools { nav } => {
             snap.template = "ss.list".into();
@@ -526,9 +531,17 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<(Thi
                 s.button(x, y, bw, bh, label, !nav.top_nav && nav.selected == i, true, Tap::Choose(i));
             }
         }
+        // two large buttons on one row (`LargeButtonScreen` of two buttons)
         View::PowerOptions { nav } => {
             s.top_bar("Reset / Power", true, nav.top_nav);
-            s.list(&[("Restart", true, Tap::Choose(0)), ("Power off", true, Tap::Choose(1))], nav.selected, None);
+            let gap = t::COMPONENT_PADDING;
+            let bw = (w - 2 * t::EDGE_PADDING - gap) / 2;
+            let bh = 2 * t::BUTTON_HEIGHT;
+            let y = body_top + (h - body_top - bh) / 2;
+            for (i, label) in ["Restart", "Power off"].iter().enumerate() {
+                let x = t::EDGE_PADDING + i as i64 * (bw + gap);
+                s.button(x, y, bw, bh, label, !nav.top_nav && nav.selected == i, true, Tap::Choose(i));
+            }
         }
         View::PowerOff => {
             s.top_bar("Power", true, false);
@@ -554,6 +567,7 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<(Thi
                     ("Scan a SeedQR".to_string(), true, Tap::Choose(0)),
                     ("Enter 12-word seed".to_string(), true, Tap::Choose(1)),
                     ("Enter 24-word seed".to_string(), true, Tap::Choose(2)),
+                    ("Create a seed".to_string(), true, Tap::Choose(3)),
                 ],
                 nav,
                 true,
@@ -577,7 +591,7 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<(Thi
         }
         View::DiscardSeed { seed, nav } => {
             let text = format!("Wipe seed {} from the device?", ui.seeds().get(*seed).map_or("", |s| s.fingerprint.as_str()));
-            s.top_bar("Discard Seed?", true, nav.top_nav);
+            s.top_bar("Discard Seed?", false, nav.top_nav);
             s.label(t::EDGE_PADDING, body_top + t::COMPONENT_PADDING, w - 2 * t::EDGE_PADDING, 3 * t::BODY_SIZE, &text, t::BODY_SIZE, t::BUTTON_FONT, true, true);
             s.bottom_buttons(&[("Keep seed", true, Tap::Choose(0)), ("Discard", true, Tap::Choose(1))], nav.selected);
         }
@@ -636,7 +650,7 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<(Thi
             let hl = word.highlighted();
             let first = hl.saturating_sub(t::CANDIDATE_HIGHLIGHT_ROW);
             for (row, i) in (first..words.len().min(first + t::CANDIDATE_ROWS)).enumerate() {
-                let y = if row < t::CANDIDATE_HIGHLIGHT_ROW {
+                let y = if row <= t::CANDIDATE_HIGHLIGHT_ROW {
                     y0 + row as i64 * row_h
                 } else {
                     y0 + t::CANDIDATE_HIGHLIGHT_ROW as i64 * row_h + hl_h + (row - t::CANDIDATE_HIGHLIGHT_ROW - 1) as i64 * row_h
@@ -654,7 +668,7 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<(Thi
             s.bottom_buttons(&[("Review & edit", true, Tap::Choose(0)), ("Discard", true, Tap::Choose(1))], nav.selected);
         }
         View::FinalizeSeed { seed, nav } => {
-            s.top_bar("Finalize Seed", true, nav.top_nav);
+            s.top_bar("Finalize Seed", false, nav.top_nav);
             let fp = ui.seeds().get(*seed).map_or("", |s| s.fingerprint.as_str()).to_string();
             s.label(t::EDGE_PADDING, body_top + t::COMPONENT_PADDING, w - 2 * t::EDGE_PADDING, 40, &fp, t::ENTRY_SIZE, t::ACCENT, true, false);
             if ui.settings.passphrase == crate::view::PassphrasePolicy::Disabled {
@@ -714,7 +728,7 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<(Thi
             );
         }
         View::ReviewPassphrase { seed, nav } => {
-            s.top_bar("Verify Passphrase", true, nav.top_nav);
+            s.top_bar("Verify Passphrase", false, nav.top_nav);
             let fp = ui.seeds().get(*seed).map_or("", |s| s.fingerprint.as_str()).to_string();
             s.label(t::EDGE_PADDING, body_top + t::COMPONENT_PADDING, w - 2 * t::EDGE_PADDING, t::BODY_SIZE, "changes fingerprint", t::BODY_SIZE, t::LABEL_FONT, true, false);
             s.label(t::EDGE_PADDING, body_top + t::COMPONENT_PADDING + t::BODY_SIZE, w - 2 * t::EDGE_PADDING, t::ENTRY_SIZE, &fp, t::ENTRY_SIZE, t::ACCENT, true, false);
@@ -725,7 +739,7 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<(Thi
             list_of(&mut s, &[("View seed words".to_string(), true, Tap::Choose(0)), ("Export as SeedQR".to_string(), true, Tap::Choose(1))], nav, true);
         }
         View::SeedWordsWarning { nav, .. } => {
-            s.top_bar("Caution", false, nav.top_nav);
+            s.top_bar("Caution", true, nav.top_nav);
             s.label(t::EDGE_PADDING, body_top + t::COMPONENT_PADDING, w - 2 * t::EDGE_PADDING, 80, "You must keep your seed words private & away from all online devices.", t::BODY_SIZE, t::WARNING, true, true);
             s.bottom_buttons(&[("I understand", true, Tap::Choose(0))], nav.selected);
         }
@@ -743,9 +757,9 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<(Thi
                 s.bottom_buttons(&[("Done", true, Tap::Choose(0))], nav.selected);
             }
         }
-        View::Settings { advanced, nav } => {
-            s.top_bar(if *advanced { "Advanced" } else { "Settings" }, true, nav.top_nav);
-            let labels: Vec<(String, bool, Tap)> = crate::view::Setting::at(*advanced)
+        View::Settings { menu, nav } => {
+            s.top_bar(menu.title(), true, nav.top_nav);
+            let labels: Vec<(String, bool, Tap)> = crate::view::Setting::at(*menu)
                 .iter()
                 .enumerate()
                 .map(|(i, s)| (s.label().to_string(), s.enabled(), Tap::Choose(i)))
@@ -762,7 +776,6 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<(Thi
         View::Version { nav } => {
             s.top_bar("Version", true, nav.top_nav);
             s.label(t::EDGE_PADDING, body_top + t::COMPONENT_PADDING, w - 2 * t::EDGE_PADDING, 80, &format!("specte-rs SeedSigner mode {}", ui.version), t::BODY_SIZE, t::ACCENT, true, true);
-            s.bottom_buttons(&[("OK", true, Tap::Choose(0))], nav.selected);
         }
         View::Tools { nav } => {
             s.top_bar("Tools", true, nav.top_nav);
