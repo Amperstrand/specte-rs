@@ -1873,6 +1873,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "specte-seedsigner"
+version = "0.1.0"
+dependencies = [
+ "embedded-graphics",
+ "serde_json",
+ "specte-crypto",
+ "specte-model",
+ "specte-render",
+ "zeroize",
+]
+
+[[package]]
 name = "specte-smartcard"
 version = "0.1.0"
 dependencies = [
