@@ -116,7 +116,13 @@ frame's font set by `fitDevice`: 39.7 at 390 by 844, 19.3 inside the 35.8 strip 
 sideways, where a fixed 44 outgrew it); the maskable icon is its own file, bleeding to its
 edges; the packer needs Python 3.9 as it says (the future import); `verify_live.py` drops only
 the browser's two lines for a manifest on `file://`, not every line with the word; and the two
-numbers above are measured again at the second head.
+numbers above are measured again at the second head. The confirmation of that head (APPROVE
+WITH NITS) found one MINOR and two nits, put right in the third: a touch held for 700 ms or
+more on a key pressed twice (the stamp is renewed on the touch-up, and only where the finger
+lifted on the button: a second's hold is one press, measured — and a touch that slides off
+makes no click and takes no stamp); the HUD of a story stood in the home-indicator zone of an
+iPhone (the inset is in its `bottom`); RESET was 39.7 px at 390 by 844, under the 44 held for the
+keys (49.6 and 45.8 at 360 by 740 now, in the strip's room).
 
 **Found on the way, and put right in the lane.** (1) The wide SeedSigner page sized its panel
 by the backing store of the canvas — a canvas with no size of its own takes the size of its

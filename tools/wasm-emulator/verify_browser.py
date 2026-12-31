@@ -278,6 +278,18 @@ async def device_mode(pw, errors) -> None:
     await asyncio.sleep(0.3)
     opened = await page.evaluate("[window.specte.device.lastScreen.screen, window.specte.device.lastScreen.title]")
     assert opened == ['SettingsMenuView', 'Settings'], f'a touch on Settings in the case opened {opened}'
+    # a touch held a second is one press: it acts on the touch-down, and the click of its lift is not another
+    acks = "[...document.querySelectorAll('#console-log .log-line')].filter(l => l.textContent.startsWith('ack button')).length"
+    cdp = await context.new_cdp_session(page)
+    held = keys['PRESS']
+    at = {'x': held['x'] + held['width'] / 2, 'y': held['y'] + held['height'] / 2}
+    before = await page.evaluate(acks)
+    await cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': at['x'], 'y': at['y']}]})
+    await asyncio.sleep(1.0)
+    await cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+    await asyncio.sleep(0.3)
+    pressed = (await page.evaluate(acks)) - before
+    assert pressed == 1, f'a touch held a second on PRESS made {pressed} presses'
     await leave_device_mode(page)
     assert await page.is_visible('#joystick'), 'the joystick is not back in the page'
     await context.close()

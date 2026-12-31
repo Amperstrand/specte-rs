@@ -1390,14 +1390,29 @@ function wireUI(): void {
   // the joystick and the three buttons of the SeedSigner device, beside its panel in the page
   // and under it in the device mode. A finger or a pen presses on the touch-down — a tactile
   // switch acts the moment it is pressed, and a tap should not wait for the finger to lift —
-  // and the click that follows that press is not a second one; a mouse and a keyboard press
-  // on the click. The click is known as the press's by its time alone (within 700 ms of it): a
-  // press that ends off the button makes no click, and the next click is nobody's to swallow.
+  // and the click that follows that press is not a second one, however long the press was
+  // held: the stamp is renewed on the touch-up, and the click within 700 ms of it is the
+  // press's. A mouse and a keyboard press on the click; a press that ends off the button makes
+  // no click, and its stamp goes by itself, so the next click is nobody's to swallow.
   for (const b of document.querySelectorAll<HTMLButtonElement>('#joystick button[data-key]')) {
+    const stamp = (): void => {
+      b.dataset['pressed'] = String(performance.now());
+      setTimeout(() => {
+        if (b.dataset['pressed'] !== undefined && performance.now() - Number(b.dataset['pressed']) >= 700) delete b.dataset['pressed'];
+      }, 750);
+    };
     b.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse') return;
-      b.dataset['pressed'] = String(performance.now());
+      stamp();
       pressButton(b.dataset['key'] ?? '');
+    });
+    b.addEventListener('pointerup', (e) => {
+      // the stamp is renewed where the finger lifted on the button; a press that slid off it
+      // makes no click, and takes no stamp with it
+      const r = b.getBoundingClientRect();
+      const onIt = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (e.pointerType !== 'mouse' && onIt) stamp();
+      else delete b.dataset['pressed'];
     });
     b.addEventListener('click', () => {
       const pressed = Number(b.dataset['pressed']);
