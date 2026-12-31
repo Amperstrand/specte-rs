@@ -1,0 +1,227 @@
+ci-jobvm: egress allowlist for this factory run: /scratch/761/allow.run.list — 10 entries (the default: 10); added: 
+ci-jobvm: local mode, the specte-diff-fuzz image (built 2026-12-31T11:25:32Z), 6 vCPU / 6144 MB; 3795 entries of /scratch/761/stage/smoke/src copied in — nothing comes back; layer on disk: /scratch/761/store/run/shell-20261231T133836Z-3755035
+ci-jobvm: egress: the job's boundary (/usr/local/lib/ci-jobvm/ci-jobvm-allow.list.run); the VM ends after 3600 s at most
+CI_JOBVM: boot complete at guest uptime 6.14 s, 13.8, Linux 6.12.118+deb13-cloud-amd64 x86_64
+CI_JOBVM: checkout: 3795 entries unpacked in /home/runner/work, runner's
+         Stopping [0;1;39mserial-getty@ttyS0.service[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mserial-getty@ttyS0.service[0m.
+CI_JOBVM: command starts — as runner, in /home/runner/work, through the egress proxy
+SMOKE: unpacked vendor.tar (74 crates)
+SMOKE: unpacked rust/board/vendor.tar (252 crates)
+SMOKE: guest ci-jobvm 2026-12-31T13:38:47Z nproc=6 mem_kib=6073692 user=runner
+SMOKE: checkout /home/runner/work head=no-git dirty=0
+SMOKE: egress-env https_proxy=http://10.0.2.100:34111
+SMOKE: oracle identity: fa39eb7f9787c59a2a7f47e7970b2f281be606cd 1b6b06e00628a76f433854adba481eafc4d4809b10bdaa352f8e5ac12409721e 14.2.0 micropython 1 12 3.4.0 fetch by SHA: the pin is on no branch head of the repository (a pull request keeps it)
+SMOKE: oracle binary now: 1b6b06e00628a76f433854adba481eafc4d4809b10bdaa352f8e5ac12409721e MATCH
+SMOKE: python Python 3.13.5 hypothesis=6.130.5 mnemonic=0.21 (Debian packages of the image; nothing installed)
+SMOKE: driver built in 37 s sha256=93acdc10c3ea8e55088152ccdf5717635dc971de6cc6e68061b4acca7aed8f43
+SMOKE: test_corpus rc=0 Ran 25 tests in 0.041s; OK
+SMOKE: test_orchestrator rc=0 Ran 40 tests in 8.814s; OK
+SMOKE: test_orchestrator_run rc=0 Ran 5 tests in 7.864s skipped=; OK
+SMOKE: differential run rc=0 in 11 s; known taproot-not-in-this-build          accepted 2 known verify-index-radix                 accepted 12 known wallet-name-over-usb               accepted 1 
+SMOKE: corpus add rc=0; { "added": 71, "distinct": 71, "guard": "bip39", "not_a_finding": 1225, "refused": {}, "rows_with_a_finding": 125, "seen_again": 54, "sha256": "4fa9df2ea202f3a87e4674fb8de105dcfea17153008cefd201a2e2dcca269479", "store": 71}
+SMOKE: touch_seq built in 20 s sha256=c1adc643299ffed8774521e160053572eb555fdbc058957e9b57b949211be430
+SMOKE: touch probe pin.enter: { "areas": [  [   20,   109,   440,   31,   true  ] ], "buttons": [  [   20,   700,   440,   70,   "Next"  ] ], "keys": [  [   0,   220,   160,   120,   "6"  ],  [   160,   220,   160,   120,   "8"  ],  [   320,   220,   160,   120,   "2"  ],  [   0,   340,   160,   120,   "5"  ],  [   160,   340,   160,   120,   "9"  ],  [   320,   340,   160,   120,   "4"  ],  [   0,   460,   160,   120,   "1"  ],  [   160,   460,   160,   120,   "0"  ],  [   320,   460,   160,   120,   "7"  ],  [   0,   580,   160,   120,   "\uf
+SMOKE: touch probe input.passphrase: { "areas": [  [   20,   170,   440,   31,   false  ] ], "buttons": [  [   20,   700,   440,   70,   "Back"  ],  [   20,   615,   440,   70,   "Done"  ] ], "keys": []}
+SMOKE: touch probe wallet.rename: { "areas": [  [   20,   170,   440,   31,   false  ] ], "buttons": [  [   20,   700,   440,   70,   "Back"  ],  [   20,   615,   440,   70,   "Done"  ] ], "keys": []}
+SMOKE: touch probe storage.name: { "areas": [  [   20,   170,   440,   31,   false  ] ], "buttons": [  [   20,   700,   440,   70,   "Back"  ],  [   20,   615,   440,   70,   "Done"  ] ], "keys": []}
+SMOKE: touch probe wallet.name_input: { "areas": [  [   20,   170,   440,   31,   false  ] ], "buttons": [  [   20,   700,   440,   70,   "Back"  ],  [   20,   615,   440,   70,   "Done"  ] ], "keys": []}
+SMOKE: touch probe numeric.account: { "areas": [  [   60,   170,   400,   31,   false  ] ], "buttons": [], "keys": [  [   0,   400,   160,   100,   "1"  ],  [   160,   400,   160,   100,   "2"  ],  [   320,   400,   160,   100,   "3"  ],  [   0,   500,   160,   100,   "4"  ],  [   160,   500,   160,   100,   "5"  ],  [   320,   500,   160,   100,   "6"  ],  [   0,   600,   160,   100,   "7"  ],  [   160,   600,   160,   100,   "8"  ],  [   320,   600,   160,   100,   "9"  ],  [   0,   700,   160,   100,   "\uf053"  ],  [   160,   700,   160,   100,  
+SMOKE: touch probe derivation.input: { "areas": [  [   60,   170,   400,   31,   false  ] ], "buttons": [], "keys": [  [   0,   400,   120,   100,   "1"  ],  [   120,   400,   120,   100,   "2"  ],  [   240,   400,   120,   100,   "3"  ],  [   360,   400,   120,   100,   "\uf053"  ],  [   0,   500,   120,   100,   "4"  ],  [   120,   500,   120,   100,   "5"  ],  [   240,   500,   120,   100,   "6"  ],  [   360,   500,   120,   100,   "h"  ],  [   0,   600,   120,   100,   "7"  ],  [   120,   600,   120,   100,   "8"  ],  [   240,   600,   120,   100,
+SMOKE: touch probe mnemonic.recover: { "areas": [], "buttons": [  [   -380,   0,   55,   70,   "fix"  ],  [   20,   700,   440,   70,   "Back"  ],  [   20,   615,   440,   70,   "Next word"  ],  [   20,   530,   440,   70,   "Done"  ] ], "keys": []}
+SMOKE: touch probe mnemonic.new: { "areas": [], "buttons": [  [   20,   700,   210,   70,   "Back"  ],  [   250,   700,   210,   70,   "Done"  ] ], "keys": []}
+SMOKE: touch generate: { "cases": 120, "modes": "pin.enter,input.passphrase,wallet.rename,storage.name,wallet.name_input,numeric.account,derivation.input,mnemonic.recover,mnemonic.new", "out": "build/touch-cases.jsonl", "se
+SMOKE: touch check rc=0: { "by_invariant": {}, "by_verdict": {  "oracle-gap": 120 }, "cases": 120, "out": "build/touch-rows.jsonl"}
+SMOKE: touch shrink: no case broke an invariant in this run
+SMOKE: touch machine (pin) rc=0: { "broke": false, "events": null, "invariant_checks": 427, "invariants": null, "max_examples": 40, "mode": "pin.enter", "steps": 10} 
+SMOKE: corpus add (touch): { "added": 0, "distinct": 0, "guard": "bip39", "not_a_finding": 120, "refused": {}, "rows_with_a_finding": 0, "seen_again": 0, "sha256": "4fa9df2ea202f3a87e4674fb8de105dcfea17153008cefd201a2e2dcca269479", "store": 71}
+SMOKE: elapsed 108 s; disk used by build/ 1.8G
+SMOKE-RECEIPT-BEGIN
+{
+ "artifacts": {
+  "corpus.jsonl": {
+   "bytes": 0,
+   "sha256": null
+  },
+  "corpus.tar": {
+   "bytes": 286720,
+   "sha256": "e0839cc0fc61418a996778b3e01910b55e35c6d3038d828bec5c0f63c1bd24f0"
+  },
+  "smoke-rows.jsonl": {
+   "bytes": 1027866,
+   "sha256": "443d5daf95410c31e871be8b1bc7862dd5bfd658262e3ef53d235cb932437457"
+  },
+  "smoke-summary.json": {
+   "bytes": 2961,
+   "sha256": "b0e82bcd19f3aeff31d1a3fe30b795363b5b53601eebc36c5e0777465156128e"
+  },
+  "touch-cases.jsonl": {
+   "bytes": 79430,
+   "sha256": "b2f66c5db0a30a79e3c6aaa8cd6c282ab8168425ac9a7832e3c5a03d5d88545d"
+  },
+  "touch-probe.json": {
+   "bytes": 146,
+   "sha256": "939fa89cba94acfca3b7989a658fb1205193bfdf41139edeb0775ef0923fca82"
+  },
+  "touch-rows.jsonl": {
+   "bytes": 1893363,
+   "sha256": "7fa6197ec18a039de56b233d144d6012fac7bc6fc2ea1b2f950172ce0836dd31"
+  }
+ },
+ "corpus": {
+  "by_kind": {
+   "descriptor_address": 1,
+   "descriptor_parse": 1,
+   "descriptor_wallet": 2,
+   "host_addwallet": 13,
+   "host_import_mnemonic": 13,
+   "host_showaddr": 1,
+   "host_signmessage": 7,
+   "host_verify_address": 6,
+   "host_verify_address_multi": 6,
+   "host_xpub": 9,
+   "path_parse": 3,
+   "qr_bcur_parts": 1,
+   "slip132": 2,
+   "xpub_export": 6
+  },
+  "by_status": {
+   "new": 71
+  },
+  "entries": 71,
+  "minimized": 0,
+  "seen_total": 125
+ },
+ "differential": {
+  "cases": 1350,
+  "legacy_binary_sha256": "1b6b06e00628a76f433854adba481eafc4d4809b10bdaa352f8e5ac12409721e",
+  "process_deaths": {
+   "legacy": 0,
+   "port": 0
+  },
+  "rc": "0",
+  "seconds": 10.3,
+  "seed": "2026-12-17",
+  "verdicts": {
+   "known": 125,
+   "parity": 1180,
+   "unreachable-input": 45
+  }
+ },
+ "egress": "denied for the whole run (allow.run.list); the proxy's decisions are in the console",
+ "elapsed_s": 108,
+ "format": "specte-diff-fuzz-receipt/v1",
+ "guest": {
+  "host": "ci-jobvm",
+  "nproc": 6,
+  "user": "runner"
+ },
+ "job": "smoke-1",
+ "lane": "SPECTER-DIFF-FUZZ",
+ "ops_issue": 761,
+ "oracle": {
+  "binary_says": "micropython 1 12 3.4.0",
+  "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz, hook hooks/specte-diff-fuzz.sh",
+  "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+  "gcc": "14.2.0",
+  "git_info_sha256": "e7eeea2c4092dabcce48db2846555dc148abf979de770db9a4a20e856d6129b5",
+  "machine": "x86_64",
+  "micropython_unix_sha256": "1b6b06e00628a76f433854adba481eafc4d4809b10bdaa352f8e5ac12409721e",
+  "mpy_cross_sha256": "21849c0e26f4fed3ffa600737f19806bb565e8d516965c28af151d4dc120992e",
+  "reached_by": "fetch by SHA: the pin is on no branch head of the repository (a pull request keeps it)",
+  "repo": "cryptoadvance/specter-diy",
+  "submodules": {
+   "bootloader": {
+    "as_recorded": false,
+    "sha": "97192322c32f3fc54a93c2049b800e9c21f27c0"
+   },
+   "bootloader/lib/fatfs": {
+    "as_recorded": true,
+    "sha": "8ea398023265f9fdec98b3a3f7c670681b1484cf"
+   },
+   "bootloader/lib/secp256k1": {
+    "as_recorded": true,
+    "sha": "5e1c885efb0f400d024efc259eddd6a5ee9cba7b"
+   },
+   "f469-disco": {
+    "as_recorded": true,
+    "sha": "ada1de273a08701a7c504d6b348677246c48f957"
+   },
+   "f469-disco/libs/common/embit": {
+    "as_recorded": true,
+    "sha": "eb6104fd85d3becabba628756cd5e1b75619f3a1"
+   },
+   "f469-disco/libs/common/embit/secp256k1/secp256k1-zkp": {
+    "as_recorded": true,
+    "sha": "d9560e0af78d9059bba0c4845a310387abfa4e5e"
+   },
+   "f469-disco/micropython": {
+    "as_recorded": true,
+    "sha": "728f633529477617f8d51a4755e11b18b34b8159"
+   },
+   "f469-disco/usermods/secp256k1": {
+    "as_recorded": true,
+    "sha": "1e74fc3c617222396d9a49dd53f6c4bb28a9c117"
+   },
+   "f469-disco/usermods/secp256k1/secp256k1": {
+    "as_recorded": true,
+    "sha": "d9560e0af78d9059bba0c4845a310387abfa4e5e"
+   },
+   "f469-disco/usermods/udisplay_f469/lvgl": {
+    "as_recorded": true,
+    "sha": "dd100e5e07c8ae18c6e885d97d9c5938049fff44"
+   }
+  }
+ },
+ "port": {
+  "driver_sha256": "93acdc10c3ea8e55088152ccdf5717635dc971de6cc6e68061b4acca7aed8f43",
+  "head": ""
+ },
+ "tests": {
+  "test_corpus": "0",
+  "test_orchestrator": "0",
+  "test_orchestrator_run": "0"
+ },
+ "tool": {
+  "corpus_sha256": "457ebffb12370fbc2b1a5e293e7e9b39225d405a87efce6591721a223dd6da9d",
+  "mp_oracle_sha256": "d352f80b1499eaca802ec12a0b5e62d891ac8c99bbaec47b872071ecb227d529",
+  "orchestrator_sha256": "8f9c7f2339439d03c2971cf5b20cc58d935ee7c6f7276d5c4374678d3646a718"
+ },
+ "touch": {
+  "build": "0",
+  "check": "0",
+  "driver_sha256": "c1adc643299ffed8774521e160053572eb555fdbc058957e9b57b949211be430",
+  "legacy": "oracle-gap (the trace-simulator touch oracle is not wired): NOT_RUN, never parity",
+  "machine": {
+   "broke": false,
+   "events": null,
+   "invariant_checks": 427,
+   "invariants": null,
+   "max_examples": 40,
+   "mode": "pin.enter",
+   "steps": 10
+  },
+  "shrink": null,
+  "tally": {
+   "by_invariant": {},
+   "by_verdict": {
+    "oracle-gap": 120
+   },
+   "cases": 120,
+   "out": "build/touch-rows.jsonl"
+  }
+ },
+ "touch_rc": {
+  "build": "0",
+  "check": "0",
+  "machine": "0",
+  "shrink": "NOT_RUN"
+ }
+}
+SMOKE-RECEIPT-END
+
+CI_JOBVM_SHELL: exit 0
+ci-jobvm: VM gone; layer deleted (wall 119 s)
+JOB-END: smoke-1 pipestatus=0 2026-12-31T13:40:38Z
+EGRESS-LOG /scratch/761/logs/smoke-1.egress.log: 0 decisions
+ci-jobvm-egress: listening on 127.0.0.1:34111 with 10 allowlist entries
