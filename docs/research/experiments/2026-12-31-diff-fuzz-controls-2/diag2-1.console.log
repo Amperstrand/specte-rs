@@ -1,0 +1,36 @@
+ci-jobvm: egress allowlist for this factory run: /scratch/761/allow.run.list — 10 entries (the default: 10); added: 
+ci-jobvm: local mode, the specte-diff-fuzz image (built 2026-12-31T11:25:32Z), 6 vCPU / 6144 MB; 3811 entries of /scratch/761/stage/plants/src copied in — nothing comes back; layer on disk: /scratch/761/store/run/shell-20261231T164447Z-150487
+ci-jobvm: egress: the job's boundary (/usr/local/lib/ci-jobvm/ci-jobvm-allow.list.run); the VM ends after 3600 s at most
+CI_JOBVM: boot complete at guest uptime 6.23 s, 13.8, Linux 6.12.118+deb13-cloud-amd64 x86_64
+CI_JOBVM: checkout: 3811 entries unpacked in /home/runner/work, runner's
+         Stopping [0;1;39mserial-getty@ttyS0.service[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mserial-getty@ttyS0.service[0m.
+CI_JOBVM: command starts — as runner, in /home/runner/work, through the egress proxy
+DIAG: built 2026-12-31T16:45:22Z sha256=da26ab997e053ef5
+DIAG-RECEIPT-BEGIN
+DIAG: legend: 0=af63ad 1=af63ac 2=af63af 3=af63ae 4=af63a9 5=af63a8 6=af63ab 7=af63aa 8=af63b5 9=af63b4 \u25cf=566c99 \u25cf\u25cf=cd21c2 *=af63a7 **=07e79e \u2022=564086 \u2022\u2022=df4d33 \u2219=565a8f \u2219\u2219=e766b6 \uf053=703f50 \uf00d=703bd6
+DIAG: === control built=True sha=da26ab997e053ef5
+DIAG: control keys pin.enter        digits=0123456789 deletes=\uf00d buttons=Next
+DIAG: control keys numeric.account  digits=0123456789 deletes=\uf053 buttons=
+DIAG: control keys derivation.input digits=0123456789 deletes=Back,\uf00d,\uf053 buttons=
+DIAG: control pin.enter        digit 0                    boot{M0:cbf29c} poll>None[-]{M0:cbf29c} clock>None[-]{M0:cbf29c} down=0@240,520>down[-]{M0:cbf29c} up>up[-]{M0:cbf29c}
+DIAG: control pin.enter        digit 1                    boot{M0:cbf29c} poll>None[-]{M0:cbf29c} clock>None[-]{M0:cbf29c} down=1@80,520>down[-]{M0:cbf29c} up>up[-]{M0:cbf29c}
+DIAG: control pin.enter        digit 2                    boot{M0:cbf29c} poll>None[-]{M0:cbf29c} clock>None[-]{M0:cbf29c} down=2@400,280>down[-]{M0:cbf29c} up>up[-]{M0:cbf29c}
+DIAG: control pin.enter        digit 3                    boot{M0:cbf29c} poll>None[-]{M0:cbf29c} clock>None[-]{M0:cbf29c} down=3@240,640>down[-]{M0:cbf29c} up>up[-]{M0:cbf29c}
+DIAG: control pin.enter        digit 4                    boot{M0:cbf29c} poll>None[-]{M0:cbf29c} clock>None[-]{M0:cbf29c} down=4@400,400>down[-]{M0:cbf29c} up>up[-]{M0:cbf29c}
+DIAG: control pin.enter        digit 5                    boot{M0:cbf29c} poll>None[-]{M0:cbf29c} clock>None[-]{M0:cbf29c} down=5@80,400>down[-]{M0:cbf29c} up>up[-]{M0:cbf29c}
+DIAG: control pin.enter        digit 6                    boot{M0:cbf29c} poll>None[-]{M0:cbf29c} clock>None[-]{M0:cbf29c} down=6@80,280>down[-]{M0:cbf29c} up>up[-]{M0:cbf29c}
+DIAG: control pin.enter        digit 7                    boot{M0:cbf29c} poll>None[-]{M0:cbf29c} clock>None[-]{M0:cbf29c} down=7@400,520>down[-]{M0:cbf29c} up>up[-]{M0:cbf29c}
+DIAG: control pin.enter        digit 8                    boot{M0:cbf29c} poll>None[-]{M0:cbf29c} clock>None[-]{M0:cbf29c} down=8@240,280>down[-]{M0:cbf29c} up>up[-]{M0:cbf29c}
+DIAG: control pin.enter        digit 9                    boot{M0:cbf29c} poll>None[-]{M0:cbf29c} clock>None[-]{M0:cbf29c} down=9@240,400>down[-]{M0:cbf29c} up>up[-]{M0:cbf29c}
+DIAG: control pin.enter        two digits 0 poll 9        boot{M0:cbf29c} poll>None[-]{M0:cbf29c} clock>None[-]{M0:cbf29c} down=0@240,520>down[-]{M0:cbf29c} up>up[-]{M0:cbf29c} poll>None[-]{M0:cbf29c} down=9@240,400>down[-]{M0:cbf29c} up>up[-]{M0:cbf29c}
+Traceback (most recent call last):
+  File "<stdin>", line 103, in <module>
+TypeError: 'NoneType' object is not iterable
+DIAG-RECEIPT-END
+
+CI_JOBVM_SHELL: exit 0
+ci-jobvm: VM gone; layer deleted (wall 38 s)
+JOB-END: diag2-1 pipestatus=0 2026-12-31T16:45:27Z
+EGRESS-LOG /scratch/761/logs/diag2-1.egress.log: 0 decisions
+ci-jobvm-egress: listening on 127.0.0.1:38863 with 10 allowlist entries
