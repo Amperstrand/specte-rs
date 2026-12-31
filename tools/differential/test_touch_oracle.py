@@ -457,6 +457,18 @@ class TestLedger(unittest.TestCase):
         self.assertIsNone(to.known_of("mnemonic.recover", found, "value-mismatch", [dict(entry, kinds=["path_parse"])]), "another kind")
         self.assertEqual(to.known_of("mnemonic.recover", found, "value-mismatch", [dict(entry, kinds=["*"])])["id"], "recover-done-inactive")
 
+    def test_an_entry_claims_by_place_pattern_and_an_absent_side(self):
+        # the class "the port says a screen event where the legacy says nothing on the wire":
+        # any step, said.<n>, the port's value present and the legacy's absent
+        entry = {"id": "port-announces-the-screen", "state": "accepted", "reference": "tools/legacy_sim/trace_sim.py:678-699", "kinds": ["touch_seq"],
+                 "when": {"verdict": ["value-mismatch"], "path_re": r"^trace\.\d+\.said\.\d+$", "legacy_absent": True}}
+        said = {"step": 3, "path": "trace.3.said.0", "port": ["NumericScreen", False], "legacy": {"absent": True}}
+        self.assertEqual(to.known_of("numeric.account", said, "value-mismatch", [entry])["id"], "port-announces-the-screen")
+        self.assertIsNone(to.known_of("numeric.account", dict(said, path="trace.3.widgets.areas.0.len"), "value-mismatch", [entry]))
+        self.assertIsNone(to.known_of("numeric.account", dict(said, legacy=3), "value-mismatch", [entry]), "the legacy's value present: not this class")
+        self.assertIsNone(to.known_of("numeric.account", dict(said, port={"absent": True}, legacy=["NumericScreen", False]), "value-mismatch", [entry]),
+                         "the other way round is not this class")
+
     def test_tally_counts_a_claimed_row_as_known(self):
         rows = [{"id": "a", "verdict": "value-mismatch", "known": "x", "invariants": []},
                 {"id": "b", "verdict": "parity", "invariants": ["pin-unmasked"]}]

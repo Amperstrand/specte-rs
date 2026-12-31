@@ -432,6 +432,13 @@ def claimed(entry: dict, mode: str, divergence: dict, verdict: str) -> bool:
     found = divergence or {}
     if "path" in when and not str(found.get("path", "")).startswith(when["path"]):
         return False
+    if "path_re" in when and not re.search(when["path_re"], str(found.get("path", ""))):
+        return False
+    # a side's value absent at the place (`corpus._ABSENT`), or present: for the class "the port
+    # says a screen event where the legacy says nothing on the wire"
+    for side in ("port", "legacy"):
+        if when.get(side + "_absent") is not None and (isinstance(found.get(side), dict) and found[side].get("absent") is True) != bool(when[side + "_absent"]):
+            return False
     for side in ("port", "legacy"):
         if side in when and found.get(side) != when[side]:
             return False
