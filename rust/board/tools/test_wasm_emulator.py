@@ -36,7 +36,8 @@ GLUE = Path(os.environ.get("SPECTE_WASM_GLUE") or BUILD / "nodejs" / "specte_was
 WEB = BUILD / "web"
 
 MARKERS = ("__WASM_B64__", "__STORIES_JSON__", "__GLUE_JS__", "__APP_JS__")
-HARNESSES = ("harness/smoke.ts", "harness/stories.ts", "harness/trace.ts", "harness/expectations.ts")
+HARNESSES = ("harness/smoke.ts", "harness/stories.ts", "harness/trace.ts", "harness/expectations.ts",
+             "harness/seedsigner.ts")
 
 
 def stories_in_the_tree() -> int:
@@ -45,6 +46,16 @@ def stories_in_the_tree() -> int:
     for path in sorted(STORIES.glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         count += len(data.get("stories", []))
+    return count
+
+
+def seedsigner_stories_in_the_tree() -> int:
+    """What harness/seedsigner.ts replays, counted where it lies: every story of p0, and the
+    export of the xpub of p2 (the SUITES of the harness)."""
+    seed = ROOT / "spec" / "seedsigner" / "stories"
+    count = len(json.loads((seed / "p0.json").read_text(encoding="utf-8"))["stories"])
+    count += sum(1 for story in json.loads((seed / "p2.json").read_text(encoding="utf-8"))["stories"]
+                 if story["name"] == "p2_xpub_export")
     return count
 
 
@@ -180,7 +191,12 @@ class TheTree(unittest.TestCase):
             # the page's settings and its stories: JSON the browser kept, or the packer wrote;
             # the platform's barcode reader has no DOM type yet: the page asks the window for
             # its `BarcodeDetector` and takes jsQR where the answer is none (readQR)
-            "web/app.ts": {"Record<string, unknown>", "Node", "Record<string, StoryFile>", "{ BarcodeDetector?: new (o?: { formats?: string[] }"},
+            "web/app.ts": {"Record<string, unknown>", "Node", "Record<string, StoryFile>", "{ BarcodeDetector?: new (o?: { formats?: string[] }",
+                           # the control of the frontend (a select) and the buttons of the Storage tab it turns off
+                           "HTMLSelectElement", "HTMLButtonElement"},
+            # the recordings of the SeedSigner frontend (spec/seedsigner/recorded) and its story
+            # files, read from the tree
+            "harness/seedsigner.ts": {"Record<string, Recorded>", "SeedSignerStories"},
             # jsQR's types are an ES module written over a UMD library (web/jsqr.ts says it)
             "web/jsqr.ts": {"{ default: Decode }"},
         }
@@ -233,6 +249,45 @@ class TheTree(unittest.TestCase):
                      'id="stored-changed-reload"', 'id="stored-changed-keep"', 'never for real funds',
                      'not safe to use other than for testing', 'anything that runs on this origin can still read'):
             self.assertIn(must, template, must)
+
+    def test_the_page_chooses_the_frontend_and_the_module_is_made_with_it(self) -> None:
+        """The SeedSigner frontend is chosen in the page (`?frontend=seedsigner`, the control of
+        the header), its device has the joystick and the three buttons on the page, the browser
+        build is made with the feature, the deploy judges the frontend's own harness, and the
+        frontend keeps nothing (the Storage tab says so, and its buttons are off)."""
+        page = (TOOLS / "web" / "template.html").read_text()
+        for id_ in ("frontend", "joystick", "storage-note-seedsigner"):
+            self.assertIn(f'id="{id_}"', page)
+        self.assertIn('value="seedsigner"', page)
+        for key in ("UP", "DOWN", "LEFT", "RIGHT", "PRESS", "KEY1", "KEY2", "KEY3"):
+            self.assertIn(f'data-key="{key}"', page)
+        self.assertIn("with_frontend('seedsigner'", (TOOLS / "src" / "device.ts").read_text())
+        self.assertIn("history.replaceState", (TOOLS / "web" / "app.ts").read_text(), "the address keeps the choice")
+        build = (TOOLS / "build.sh").read_text()
+        self.assertIn('FEATURES="${SPECTE_WASM_FEATURES-seedsigner}"', build)
+        self.assertIn('--features "$FEATURES"', build)
+        manifest = (BOARD / "wasm" / "Cargo.toml").read_text()
+        self.assertIn('seedsigner = ["dep:specte-seedsigner", "specte-device/seedsigner"]', manifest)
+        workflow = (ROOT / ".github" / "workflows" / "pages.yml").read_text()
+        self.assertIn("harness/seedsigner.ts", workflow)
+        self.assertIn('grep -qx "${want} passed, 0 failed" build/wasm-emulator/seedsigner.txt', workflow)
+
+    def test_the_recordings_of_the_seedsigner_frontend_are_what_its_harness_replays(self) -> None:
+        """Every story harness/seedsigner.ts replays has its recording beside the stories, made
+        by the device's own test (docs/development.md says the command), and no frame is in them."""
+        recorded = ROOT / "spec" / "seedsigner" / "recorded"
+        names = [story["name"] for story in json.loads((ROOT / "spec" / "seedsigner" / "stories" / "p0.json").read_text(encoding="utf-8"))["stories"]]
+        names.append("p2_xpub_export")
+        seen = 0
+        for path in sorted(recorded.glob("*.json")):
+            for name, story in json.loads(path.read_text(encoding="utf-8")).items():
+                self.assertIn(name, names)
+                seen += 1
+                for step in story["steps"]:
+                    self.assertNotIn("frame", step, "the recordings carry no frame")
+                    for field in ("screen", "title", "buttons", "keys", "labels", "note", "message"):
+                        self.assertIn(field, step)
+        self.assertEqual(seen, len(names))
 
     def test_the_page_keeps_one_handle_for_its_console_and_its_live_test(self) -> None:
         """The bundle is one IIFE: nothing of the page is global unless it is put there. The
@@ -348,6 +403,36 @@ class AgainstTheModule(unittest.TestCase):
         self.assertNotIn("not read", done.stdout, "every expectation is read, by the module")
         self.assertNotIn("FAIL", done.stdout)
         print(f"\n  {count} stories in {took:.1f} s under node", file=sys.stderr)
+
+    def test_the_seedsigner_frontend_boots_replays_its_stories_and_keeps_nothing(self) -> None:
+        """On the module made with the feature: the SeedSigner frontend boots into a 240 by 240
+        panel, replays its stories as the device application on the host recorded them, refuses
+        a frontend it does not know and a storage it does not keep, and dumps no flash and no
+        card. (A module made without the feature refuses the frontend with the device's own
+        words, `SEEDSIGNER_NOT_BUILT`: the device's tests hold that; this module has it.)"""
+        done = run("node", str(TOOLS / "harness" / "seedsigner.ts"), env=glue_env())
+        self.assertEqual(done.returncode, 0, done.stdout[-4000:] + done.stderr[-2000:])
+        want = seedsigner_stories_in_the_tree()
+        self.assertRegex(done.stdout.rstrip().splitlines()[-1], rf"^{want} passed, 0 failed$")
+        self.assertNotIn("FAIL", done.stdout)
+        script = (
+            "const wasm = require(process.env.SPECTE_WASM_GLUE_TEST);"
+            "let refused = false;"
+            "try { wasm.Emulator.with_frontend('nope', 'regtest', 'real', null, null, ''); } catch (e) { refused = /a frontend of specter or seedsigner/.test(String(e)); }"
+            "if (!refused) throw new Error('a frontend of another name was taken');"
+            "const n = wasm.flash_size(); refused = false;"
+            "try { wasm.Emulator.with_frontend('seedsigner', 'regtest', 'real', new Uint8Array(n).fill(0xFF), null, ''); } catch (e) { refused = /no keystore and no card/.test(String(e)); }"
+            "if (!refused) throw new Error('a flash was taken for the SeedSigner frontend');"
+            "const emu = wasm.Emulator.with_frontend('seedsigner', 'regtest', 'real', null, null, '');"
+            "const size = Array.from(emu.size()); if (String(size) !== '240,240') throw new Error('the panel is ' + size);"
+            "emu.opening(); const id = emu.identity(); if (!/\"frontend\":\"seedsigner\"/.test(id)) throw new Error(id);"
+            "if (emu.flash_dump().length !== 0 || emu.card_dump().length !== 0) throw new Error('the SeedSigner frontend dumps a storage');"
+            "const op = emu.command(JSON.stringify({cmd:'button', value:'DOWN'})); if (op.lines().includes('\"ok\":false')) throw new Error('the joystick is refused'); op.free();"
+            "emu.free(); console.log('OK ' + size.join('x'));"
+        )
+        done = run("node", "-e", script, env={"SPECTE_WASM_GLUE_TEST": str(GLUE)})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertTrue(done.stdout.startswith("OK 240x240"), done.stdout)
 
     def test_the_twelfth_key_is_compared_on_the_module(self) -> None:
         """The story that checks signing passes by its signatures, and fails on another
