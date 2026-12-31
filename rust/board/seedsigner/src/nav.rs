@@ -41,6 +41,32 @@ pub fn top_nav_choice(has_back: bool) -> Done {
     }
 }
 
+// ---------------------------------------------------------------- the plain screen
+/// The top bar of a screen that has nothing else to take input (the Version screen): left or
+/// up selects the bar, down or right leaves it, a click on the bar is the button of the bar,
+/// and every other key does nothing (`BaseTopNavScreen._run`, screen.py:233-262).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PlainNav {
+    pub top_nav: bool,
+}
+
+impl PlainNav {
+    pub fn new() -> PlainNav {
+        PlainNav { top_nav: false }
+    }
+
+    pub fn key(&mut self, key: Key, has_back: bool, has_power: bool) -> Option<Done> {
+        match key {
+            Key::Left | Key::Up if !self.top_nav => self.top_nav = true,
+            Key::Down | Key::Right if self.top_nav => self.top_nav = false,
+            Key::Press | Key::Key1 | Key::Key2 | Key::Key3 if self.top_nav => return Some(top_nav_choice(has_back)),
+            _ => {}
+        }
+        let _ = has_power;
+        None
+    }
+}
+
 // ---------------------------------------------------------------- the list
 
 /// The focus in a list of buttons under the top bar (`ButtonListScreen`).
@@ -436,21 +462,22 @@ pub struct WordEntry {
 
 impl WordEntry {
     /// The keyboard of a mnemonic word: `a` to `z` on five rows of six, and a delete key on
-    /// the last row four cells wide (seed_screens.py:52-65); the cursor starts on `a`.
+    /// the last row four cells wide (seed_screens.py:52-65); the cursor starts on `a`, which
+    /// is the live letter (`initial_letters = ["a"]`, :79-90), and no word is listed until
+    /// the joystick moves or the letter is locked in (`possible_words = []`).
     pub fn new() -> WordEntry {
         let mut keys: Vec<(KeyKind, usize)> = ('a'..='z').map(|c| (KeyKind::Char(c), 1)).collect();
         keys.push((KeyKind::Backspace, 4));
         let keyboard = Keyboard::new(theme_rows(), theme_cols(), &keys);
-        let mut e = WordEntry {
+        let e = WordEntry {
             keyboard,
             locked: Vec::new(),
-            live: None,
-            alphabet: Vec::new(),
+            live: Some('a'),
+            alphabet: ('a'..='z').collect(),
             words: Vec::new(),
             highlighted: 0,
             top_nav: false,
         };
-        e.recalc();
         e
     }
 
@@ -484,11 +511,19 @@ impl WordEntry {
     /// taken apart letter by letter).
     pub fn from_word(word: &str) -> WordEntry {
         let mut e = WordEntry::new();
+        if word.is_empty() {
+            return e;
+        }
         for c in word.chars().take(8) {
             e.locked.push(c);
         }
         e.live = None;
         e.recalc();
+        // the cursor goes to the last letter locked in (`set_selected_key(letters[-2])`,
+        // seed_screens.py:86-89)
+        if let Some(&last) = e.locked.last() {
+            e.keyboard.select_kind(KeyKind::Char(last));
+        }
         e
     }
 
