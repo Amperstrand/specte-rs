@@ -4,7 +4,7 @@
 //! their text came by the `text` row alone.
 
 use super::*;
-use crate::keyboard::{BACK, BACKSPACE, DONE, SHIFT, SPACE, SYMBOLS_PAGE};
+use crate::keyboard::{BACK, BACKSPACE, DONE, MAX_TYPED, SHIFT, SPACE, SYMBOLS_PAGE};
 
 /// The keys of the screen as the panel draws them.
 fn drawn(model: &Model) -> Vec<KeyVm> {
@@ -31,6 +31,15 @@ fn press(model: &mut Model, key: &str) {
         .act(&Action::Key(key.into()))
         .expect("a key of the keyboard");
     assert_eq!(shown.state, before, "the screen stays");
+}
+
+/// The variable the `text` row of the screen names — where the keyboard types, as the model
+/// finds it for itself (`Model::text_row_buffer`).
+fn buffer_of(state: &str) -> String {
+    let (model, _) = vm_of(state);
+    model
+        .text_row_buffer(state)
+        .unwrap_or_else(|| panic!("{state}: a text screen has a text row"))
 }
 
 const TEXT_SCREENS: [&str; 4] = [
@@ -224,7 +233,11 @@ fn done_judges_the_text_and_returns_it_stripped_where_the_caller_asks() {
     for key in ["n", "e", "w", SPACE] {
         press(&mut model, key);
     }
-    assert_eq!(model.str_var("rename_text"), " new ", "as typed, the spaces included");
+    assert_eq!(
+        model.str_var("rename_text"),
+        " new ",
+        "as typed, the spaces included"
+    );
     assert_eq!(model.str_var("warning"), "", "a name is there: no warning");
     model
         .act(&Action::Key(DONE.into()))
@@ -324,4 +337,181 @@ fn the_other_keypads_are_as_they_were() {
     assert!(refused.contains("no transition"), "{refused}");
     assert!(model.snapshot().keys.is_empty());
     assert!(model.vars.get("warning").is_none());
+}
+
+/// A deterministic walk over the keyboards of the four text screens — the pages, the case,
+/// letters, digits, symbols, spaces and the backspace, 400 keys a screen — read by the model
+/// and by a transcription of the legacy's screen side by side (`InputScreen.cb` and
+/// `check_text`, src/gui/screens/input.py:150-207): the same text after every key, the same
+/// warning, the same labels on the keys, the screen the same, and nothing typed the keyboard
+/// cannot type. Then Done: the legacy submits where its check passes, and the model leaves the
+/// screen exactly then, with the text as the legacy returns it. No randomness but the
+/// generator's: the walk is the same at every run.
+#[test]
+fn the_keyboard_walks_like_the_legacy_s_screen() {
+    /// The legacy's screen, as its code says it: the text area, the case of its map, its page,
+    /// its warning. Its text area grows without bound; the port's keyboard holds
+    /// [`MAX_TYPED`] characters, so the walk holds the line there for both.
+    struct Legacy {
+        text: String,
+        upper: bool,
+        symbols: bool,
+        warning: String,
+    }
+    impl Legacy {
+        /// `check_text`: the warning for the text as it stands.
+        fn check(&mut self, limits: crate::keyboard::Limits) {
+            self.warning = limits.warning(&self.text).unwrap_or_default();
+        }
+        /// `InputScreen.cb`, for a key of the map by its name: a character, a space and the
+        /// backspace are followed by `check_text` — where they changed the text or not — and
+        /// the shift and the pages change the map alone (:157-175, :189-192).
+        fn press(&mut self, key: &str, limits: crate::keyboard::Limits) {
+            match crate::keyboard::KeyId::of(key) {
+                Some(crate::keyboard::KeyId::Backspace) => {
+                    self.text.pop();
+                    self.check(limits);
+                }
+                Some(crate::keyboard::KeyId::Shift) => self.upper = !self.upper,
+                Some(crate::keyboard::KeyId::Symbols) => self.symbols = true,
+                Some(crate::keyboard::KeyId::Letters) => self.symbols = false,
+                Some(crate::keyboard::KeyId::Space) => {
+                    if self.text.chars().count() < MAX_TYPED {
+                        self.text.push(' ');
+                    }
+                    self.check(limits);
+                }
+                Some(crate::keyboard::KeyId::Char(c)) => {
+                    if self.text.chars().count() < MAX_TYPED {
+                        self.text.push(if c.is_ascii_alphabetic() && self.upper {
+                            c.to_ascii_uppercase()
+                        } else {
+                            c
+                        });
+                    }
+                    self.check(limits);
+                }
+                _ => {}
+            }
+        }
+        /// The text of the key as the legacy's map shows it: the letters in the case of the
+        /// map, the shift key the arrow of the case it changes to, the backspace the glyph the
+        /// theme gives its symbol.
+        fn shows(&self, key: &str) -> String {
+            match crate::keyboard::KeyId::of(key) {
+                Some(crate::keyboard::KeyId::Char(c)) if c.is_ascii_alphabetic() => {
+                    (if self.upper {
+                        c.to_ascii_uppercase()
+                    } else {
+                        c
+                    })
+                    .to_string()
+                }
+                Some(crate::keyboard::KeyId::Shift) => {
+                    String::from(if self.upper { "\u{2193}" } else { "\u{2191}" })
+                }
+                Some(crate::keyboard::KeyId::Backspace) => String::from("\u{2190}"),
+                _ => key.to_string(),
+            }
+        }
+    }
+    let mut seed = 0x5eed_1234_abcd_0000u64;
+    let mut next = move || {
+        seed = seed
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
+        (seed >> 33) as usize
+    };
+    for state in TEXT_SCREENS {
+        let buffer = buffer_of(state);
+        let limits = crate::keyboard::Limits::of(state).unwrap();
+        let (mut model, _) = vm_of(state);
+        model
+            .vars
+            .insert("wallet.name".to_string(), Var::Str("Old".into()));
+        let mut legacy = Legacy {
+            text: String::new(),
+            upper: false,
+            symbols: false,
+            warning: String::new(),
+        };
+        for _ in 0..400 {
+            // a key of the page the keyboard shows, as the panel draws it — not Back or Done,
+            // which would leave the screen
+            let page: Vec<String> = names(&model)
+                .into_iter()
+                .filter(|key| key != BACK && key != DONE)
+                .collect();
+            let key = page[next() % page.len()].clone();
+            let drawn = key_named(&model, &key).text;
+            assert_eq!(drawn, legacy.shows(&key), "{state}: what {key:?} draws");
+            press(&mut model, &key);
+            legacy.press(&key, limits);
+            assert_eq!(model.state, state, "{state}: the screen stays while typing");
+            // the page the legacy's map shows is the page the panel draws, key for key
+            let map: Vec<String> = if legacy.symbols {
+                crate::keyboard::SYMBOLS
+            } else {
+                crate::keyboard::LETTERS
+            }
+            .iter()
+            .copied()
+            .flatten()
+            .copied()
+            .map(str::to_string)
+            .collect();
+            assert_eq!(names(&model), map, "{state}: the page after {key:?}");
+            assert_eq!(
+                model.str_var(&buffer),
+                legacy.text,
+                "{state}: after {key:?}"
+            );
+            assert_eq!(
+                model.str_var("warning"),
+                legacy.warning,
+                "{state}: the warning after {key:?}"
+            );
+            assert!(
+                model.str_var(&buffer).is_ascii(),
+                "{state}: the keyboard types ASCII and nothing else"
+            );
+            assert!(model.str_var(&buffer).chars().count() <= MAX_TYPED);
+        }
+        // Done: the legacy checks the text once more (`check_text` before it submits, :178-181)
+        // and submits where its check passes, with the text stripped where the caller asks;
+        // the model leaves the screen exactly then
+        legacy.check(limits);
+        let submits = legacy.warning.is_empty();
+        model
+            .act(&Action::Key(DONE.into()))
+            .expect("Done is a key either way");
+        assert_eq!(
+            model.state != state,
+            submits,
+            "{state}: Done submits iff the check passes"
+        );
+        if submits {
+            let returned = limits.judged(&legacy.text).to_string();
+            match state {
+                "wallet.rename" => assert_eq!(
+                    model.str_var("wallet.name"),
+                    returned,
+                    "the rows take the text as Done returns it"
+                ),
+                "input.passphrase" => assert_eq!(
+                    model.str_var("passphrase"),
+                    "",
+                    "the passphrase left with the screen"
+                ),
+                _ => {}
+            }
+        } else {
+            assert_eq!(
+                model.str_var(&buffer),
+                legacy.text,
+                "{state}: the text stays"
+            );
+            assert_eq!(model.str_var("warning"), legacy.warning);
+        }
+    }
 }
