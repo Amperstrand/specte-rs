@@ -131,6 +131,26 @@ for line in open("build/touch-oracle-rows.jsonl"):
         seen.add(why)
         print("%s: %s" % (row.get("mode"), why))
 PY2
+    # what the comparison found, said in the console (the receipt may fail: this may not):
+    # every finding by mode and place, counted, then the first ones whole
+    $PY - <<'PY3' 2>&1 | head -60 | cut -c1-700 | sed 's/^/TOUCH-ORACLE-DETAIL: finding: /'
+import json
+rows = [json.loads(l) for l in open("build/touch-oracle-rows.jsonl") if l.strip()]
+places, by_mode = {}, {}
+for row in rows:
+    mode = row.get("mode")
+    by_mode.setdefault(mode, {}).setdefault(row.get("verdict"), []).append(row["id"])
+    if row.get("divergence"):
+        d = row["divergence"]
+        places.setdefault((mode, d.get("path")), []).append(row["id"])
+for mode in sorted(by_mode):
+    print("%s: %s" % (mode, json.dumps({v: len(ids) for v, ids in sorted(by_mode[mode].items())}, sort_keys=True)))
+for (mode, path), ids in sorted(places.items(), key=lambda kv: (-len(kv[1]), kv[0][0], str(kv[0][1])))[:24]:
+    first = next(r for r in rows if r["id"] == ids[0])
+    d = first["divergence"]
+    print("%d x %s %s (first %s, compared %s): port=%s legacy=%s" % (len(ids), mode, path, ids[0], first.get("compared_steps"), json.dumps(d.get("port"))[:120], json.dumps(d.get("legacy"))[:120]))
+print("parity: %s" % json.dumps(sorted(i for m in by_mode for i in by_mode[m].get("parity", []))))
+PY3
   fi
 else
   say "check --legacy-touch NOT_RUN (no driver)"
@@ -190,6 +210,9 @@ def tally(mode):
         if said is None and r.get("verdict") == "oracle-gap":
             whats = sorted({str(w.get("what")) for w in r.get("world") or [] if isinstance(w, dict)})
             said = "; ".join(whats)[:300] or "no reason named"
+        # a string key: a receipt is JSON with sorted keys, and None does not sort with str
+        # (toracle-5's receipt died on it)
+        said = said or "(not a gap)"
         reasons[said] = reasons.get(said, 0) + 1
     out["gap_reasons"] = reasons
     return out
