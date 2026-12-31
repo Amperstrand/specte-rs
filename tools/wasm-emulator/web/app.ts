@@ -286,6 +286,11 @@ function applyFrontend(frontend: Frontend): void {
   stories.title = seedsigner ? "the stories are the Specter-DIY frontend's: choose Specter-DIY to play them" : '';
   const note = document.getElementById('storage-note-seedsigner');
   if (note) note.hidden = !seedsigner;
+  // the stories are the Specter frontend's: the list says so, and nothing in it plays
+  const storiesOffNote = document.getElementById('stories-off-note');
+  if (storiesOffNote) storiesOffNote.hidden = !seedsigner;
+  $<HTMLButtonElement>('#btn-play-all').disabled = seedsigner;
+  for (const play of document.querySelectorAll<HTMLButtonElement>('.story-row button.play')) play.disabled = seedsigner;
   for (const id of ['btn-card-in', 'btn-card-out', 'btn-card-save', 'btn-flash-save', 'btn-flash-wipe', 'file-flash', 'file-card']) {
     const el = document.getElementById(id);
     if (el) (el as HTMLButtonElement | HTMLInputElement).disabled = seedsigner;
@@ -652,6 +657,7 @@ function buildStoryList(): void {
       meta.className = 'story-meta';
       const b = document.createElement('button');
       b.className = 'play';
+      b.disabled = storiesOff();
       b.textContent = '▶';
       b.title = 'play this story on the device';
       b.addEventListener('click', () => {
@@ -1399,8 +1405,9 @@ async function main(): Promise<void> {
   wireUI();
   wireStoredImageChanged();
   await accepted; // nothing of the device runs before the warning is acknowledged
-  // the SeedSigner frontend has no keystore and no card: its boot opens none of the browser's
-  // stores (the card's database stays as the Specter device left it, closed)
+  // the SeedSigner frontend has no keystore and no card: its boot opens no database of the
+  // browser and reads no saved device image (the card's database stays as the Specter device
+  // left it, closed); the page's own settings are read as on any load
   const d = pageFrontend() === 'seedsigner' ? makeMainDevice() : await bootFromStore();
   showMain(d, true);
   buildStoryList();

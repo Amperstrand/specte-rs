@@ -100,7 +100,7 @@ export class Device {
     this.width = size[0] ?? WIDTH;
     this.height = size[1] ?? HEIGHT;
     this.consume(this.opening());
-    if (opts.cardBlocks !== undefined) this.insertCard(opts.cardBlocks);
+    if (opts.cardBlocks !== undefined && this.frontend !== 'seedsigner') this.insertCard(opts.cardBlocks);
   }
 
   /** Boots the device again with what the browser keeps: the reboot of the board. A harness

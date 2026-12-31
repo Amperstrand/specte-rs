@@ -144,24 +144,24 @@ async def seedsigner(pw, errors) -> None:
     assert abs(box['width'] - box['height']) < 2, f'the panel is not square: {box}'
     size = await page.evaluate("Array.from(window.specte.device.emu.size())")
     assert size == [240, 240], f'the module says its panel is {size}'
-    # the boot of this frontend opened none of the browser's stores: no database of the page (the
-    # card's), no saved device image; the page's own settings are the Specter page's
+    # the boot of this frontend opened no database of the page (the card's) and read no saved
+    # device image; the page's own settings are the Specter page's
     stores = await page.evaluate("indexedDB.databases().then(l => [l.map(d => d.name), Object.keys(localStorage)])")
     assert stores[0] == [], f'the SeedSigner boot opened the database of the card: {stores}'
     assert not any(k.endswith('flash') for k in stores[1]), f'a device image is saved on the SeedSigner page: {stores[1]}'
-    # the stories of the Specter frontend are not played here: the list's play says so, and the
-    # device stays the SeedSigner one
+    # the stories of the Specter frontend are not played here: the list says why where the
+    # visitor reads it, its play button and "play all" are off, and the device stays the SeedSigner one
     await page.keyboard.press('/')
     await asyncio.sleep(0.2)
+    assert await page.is_visible('#stories-off-note'), "the list does not say that the stories are the Specter frontend's"
+    assert await page.is_disabled('#btn-play-all'), '"play all" is live under the SeedSigner frontend'
     await page.fill('#story-filter', 'onboarding.recover')
     await asyncio.sleep(0.2)
     rows = page.locator('.story-row')
     assert await rows.count() >= 1, 'the story list is empty under the SeedSigner frontend'
-    await rows.first.locator('button.play').click()
-    await asyncio.sleep(0.3)
-    kept = await page.evaluate("[document.querySelector('#story-status').textContent, window.specte.device.frontend, window.specte.device.lastScreen.screen]")
-    assert kept[1:] == ['seedsigner', 'MainMenuView'], f'a story of the Specter frontend was played on the SeedSigner page: {kept}'
-    assert 'the Specter-DIY frontend' in kept[0], f'the list does not say whose the stories are: {kept[0]}'
+    assert await rows.first.locator('button.play').is_disabled(), "a story's play is live under the SeedSigner frontend"
+    kept = await page.evaluate("[window.specte.device.frontend, window.specte.device.lastScreen.screen]")
+    assert kept == ['seedsigner', 'MainMenuView'], f'the device is not the SeedSigner one: {kept}'
     await page.keyboard.press('Escape')
     await page.evaluate("document.activeElement instanceof HTMLElement && document.activeElement.blur()")
     await asyncio.sleep(0.2)

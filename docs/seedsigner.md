@@ -67,10 +67,11 @@ SeedSigner mode the page shows the joystick and the three buttons beside the 240
 the keyboard is the joystick (the arrows; Enter or Space is the press; 1, 2 and 3 are KEY1, KEY2
 and KEY3); a tap on the panel works as the device hit-tests it. The mode has no keystore and no
 card and persists nothing: no seed, no passphrase, nothing typed and no setting of its own
-reaches the browser's storage, and its boot opens none of the browser's stores (the Storage tab
-says so; its card and flash buttons are off, and the network and the wallet are the page's own
-settings, kept as the Specter page keeps them). The stories of the Specter frontend are not
-played on it. The module is built with the feature (`tools/wasm-emulator/build.sh`); a module
+reaches the browser's storage, and its boot opens no database of the browser and reads no saved
+device image (the Storage tab says so; its card and flash buttons are off, and the network and
+the wallet are the page's own settings, read and kept as the Specter page keeps them). The
+stories of the Specter frontend are not played on it: the list says why, and its buttons are
+off. The module is built with the feature (`tools/wasm-emulator/build.sh`); a module
 built without it refuses the choice with the device's own words (`SEEDSIGNER_NOT_BUILT`).
 `harness/seedsigner.ts` replays `p0` and the export of the xpub of `p2`
 on the module against `spec/seedsigner/recorded/` (docs/development.md, "Build the browser

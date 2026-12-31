@@ -258,7 +258,7 @@ class TheTree(unittest.TestCase):
         a key before the first boot is no device's, no story of the Specter frontend is played,
         and the boot opens no store of the browser."""
         page = (TOOLS / "web" / "template.html").read_text()
-        for id_ in ("frontend", "joystick", "storage-note-seedsigner"):
+        for id_ in ("frontend", "joystick", "storage-note-seedsigner", "stories-off-note"):
             self.assertIn(f'id="{id_}"', page)
         self.assertIn('value="seedsigner"', page)
         for key in ("UP", "DOWN", "LEFT", "RIGHT", "PRESS", "KEY1", "KEY2", "KEY3"):
@@ -270,6 +270,9 @@ class TheTree(unittest.TestCase):
         self.assertIn("if (storiesOff()) throw new Error(STORIES_OFF);", page_code, "no story of the Specter frontend is played on the SeedSigner page")
         self.assertIn("pageFrontend() === 'seedsigner' ? makeMainDevice() : await bootFromStore()", page_code, "the SeedSigner boot opens no store of the browser")
         self.assertIn("blur();", page_code, "the control of the header gives up the focus with its choice")
+        self.assertIn("b.disabled = storiesOff();", page_code, "a story's play is off under the SeedSigner frontend")
+        device = (TOOLS / "src" / "device.ts").read_text()
+        self.assertIn("this.frontend !== 'seedsigner') this.insertCard(opts.cardBlocks)", device, "the typed Device gives no card to the SeedSigner frontend")
         build = (TOOLS / "build.sh").read_text()
         self.assertIn('FEATURES="${SPECTE_WASM_FEATURES-seedsigner}"', build)
         self.assertIn('--features "$FEATURES"', build)
@@ -443,6 +446,32 @@ class AgainstTheModule(unittest.TestCase):
         done = run("node", "-e", script, env={"SPECTE_WASM_GLUE_TEST": str(GLUE)})
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertTrue(done.stdout.startswith("OK 240x240"), done.stdout)
+
+    @unittest.skipUnless(os.environ.get("SPECTE_WASM_GLUE_NOFEATURE"),
+                         "no module built without the feature is named: SPECTE_WASM_GLUE_NOFEATURE=<the nodejs/specte_wasm.js of SPECTE_WASM_FEATURES= SPECTE_WASM_OUT=DIR tools/wasm-emulator/build.sh --nodejs>")
+    def test_a_module_made_without_the_feature_refuses_the_frontend_in_the_words_of_the_device(self) -> None:
+        """The arm no build of the page makes twice: on a module built WITHOUT the feature
+        `with_frontend('seedsigner')` is refused with `SEEDSIGNER_NOT_BUILT`, the device's own
+        words (whatever the case or the spaces of the name), a name that is no frontend with the
+        other words, and the Specter frontend boots there. Runs only where such a module is named
+        (`SPECTE_WASM_GLUE_NOFEATURE`); skipped elsewhere, as a skip."""
+        script = (
+            "const wasm = require(process.env.SPECTE_WASM_GLUE_NOFEATURE);"
+            "const words = /this build was not made with the SeedSigner frontend/;"
+            "for (const name of ['seedsigner', 'SEEDSIGNER', ' SeedSigner ']) {"
+            "  try { wasm.Emulator.with_frontend(name, 'regtest', 'real', null, null, ''); throw new Error(name + ' was taken'); }"
+            "  catch (e) { if (!words.test(String(e))) throw new Error(name + ': ' + e); }"
+            "}"
+            "try { wasm.Emulator.with_frontend('nope', 'regtest', 'real', null, null, ''); throw new Error('nope was taken'); }"
+            "catch (e) { if (!/a frontend of specter or seedsigner/.test(String(e))) throw new Error('nope: ' + e); }"
+            "const emu = new wasm.Emulator('regtest', 'real', null, null, ''); emu.opening();"
+            "const id = emu.identity(); if (!/\"frontend\":\"specter-diy\"/.test(id)) throw new Error(id);"
+            "const size = emu.size().join('x'); if (size !== '480x800') throw new Error('the panel is ' + size);"
+            "emu.free(); console.log('OK ' + size);"
+        )
+        done = run("node", "-e", script, env={"SPECTE_WASM_GLUE_NOFEATURE": os.environ["SPECTE_WASM_GLUE_NOFEATURE"]})
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertTrue(done.stdout.startswith("OK 480x800"), done.stdout)
 
     def test_the_twelfth_key_is_compared_on_the_module(self) -> None:
         """The story that checks signing passes by its signatures, and fails on another
