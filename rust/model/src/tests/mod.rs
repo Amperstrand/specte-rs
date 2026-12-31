@@ -29,6 +29,8 @@ mod qr_codes;
 #[cfg(test)]
 mod screen_entry_mutants;
 #[cfg(test)]
+mod screen_entry_props;
+#[cfg(test)]
 mod transaction_lines;
 #[cfg(test)]
 mod wallet_address_line;
