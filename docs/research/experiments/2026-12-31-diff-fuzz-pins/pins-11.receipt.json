@@ -1,0 +1,140 @@
+{
+ "console_bytes": 114778,
+ "console_sha256": "859ab8888fcd0f5fa911ad6d5d8c52fd1a9d51b9455613186a74c29e500f6b61",
+ "egress": {
+  "logs": [
+   [
+    "/scratch/761/logs/pins-11.egress.log",
+    "0"
+   ]
+  ],
+  "note": "the tool's default allowlist; the decisions of the run are the evidence of what was used"
+ },
+ "elapsed_s": 301,
+ "format": "specte-diff-fuzz-receipt/v1",
+ "fuzz": {},
+ "guest": {
+  "host": "ci-jobvm",
+  "nproc": 6,
+  "user": "runner"
+ },
+ "image": {
+  "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz-v2 (cargo-tools feature), hook hooks/specte-diff-fuzz-v2.sh",
+  "cargo_fuzz": {
+   "path": "/home/runner/.cargo/bin/cargo-fuzz",
+   "sha256": "1991f76ccd2389116a2e3f3a2dd1765a4c5083840359fe02bcb3794e92dab314",
+   "version": {
+    "err": "",
+    "out": "cargo-fuzz 0.13.2",
+    "rc": 0
+   }
+  },
+  "cargo_mutants": {
+   "path": "/home/runner/.cargo/bin/cargo-mutants",
+   "sha256": "c1dbdc3db097e3b9580c15687d5d31b65940cbf0f125591a3e8992b2f7468da9",
+   "version": {
+    "err": "",
+    "out": "cargo-mutants 27.1.0",
+    "rc": 0
+   }
+  },
+  "format": "specte-diff-fuzz-pins/v1",
+  "nightly": {
+   "name": "nightly-2026-12-30",
+   "rustc": {
+    "err": "",
+    "out": "rustc 1.103.0-nightly (86e1353db 2026-12-29)",
+    "rc": 0
+   }
+  },
+  "proptest": "a crate of the workspace: pinned in rust/Cargo.toml and vendored \u2014 not an image package",
+  "repo_toolchain": {
+   "cargo": "/home/runner/.cargo/bin/cargo",
+   "cargo_sha256": "dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13",
+   "rustc": {
+    "err": "",
+    "out": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "rc": 0
+   }
+  }
+ },
+ "job": "pins-11",
+ "job_end": [
+  "pins-11",
+  "0",
+  "2026-12-31T20:20:45Z"
+ ],
+ "lane": "SPECTER-DIFF-FUZZ",
+ "mutants": {
+  "caught": null,
+  "complete": false,
+  "examine_re": "screen_entry\\.rs:(157|159|163|164|167|170|173|190|194|227):",
+  "file": "**/screen_entry.rs",
+  "judge": "cargo test -p specte-model --lib (the unit tests of the crate), in copies five at a time or in place",
+  "judged": 3,
+  "listed": 13,
+  "listed_names": [
+   "model/src/screen_entry.rs:157:23: replace == with != in Model::key_taken",
+   "model/src/screen_entry.rs:159:30: replace && with || in Model::key_taken",
+   "model/src/screen_entry.rs:159:37: replace == with != in Model::key_taken",
+   "model/src/screen_entry.rs:163:30: replace && with || in Model::key_taken",
+   "model/src/screen_entry.rs:163:37: replace == with != in Model::key_taken",
+   "model/src/screen_entry.rs:164:56: replace || with && in Model::key_taken",
+   "model/src/screen_entry.rs:164:61: replace == with != in Model::key_taken",
+   "model/src/screen_entry.rs:167:30: replace && with || in Model::key_taken",
+   "model/src/screen_entry.rs:167:37: replace == with != in Model::key_taken",
+   "model/src/screen_entry.rs:190:46: replace && with || in Model::show_screen",
+   "model/src/screen_entry.rs:190:49: delete ! in Model::show_screen",
+   "model/src/screen_entry.rs:194:50: replace && with || in Model::show_screen",
+   "model/src/screen_entry.rs:194:30: delete ! in Model::show_screen"
+  ],
+  "missed": null,
+  "only": "mutants",
+  "outcomes": [
+   {
+    "caught_by": null,
+    "line": null,
+    "mutant": "model/src/crypto.rs:974:13: delete field signed from struct Review expression in <impl Crypto for VectorCrypto>::review in 3s build + 7s test",
+    "outcome": "missed",
+    "replacement": null
+   },
+   {
+    "caught_by": null,
+    "line": null,
+    "mutant": "model/src/smartcard.rs:376:13: delete field applet from struct RecordedSmartcard expression in RecordedSmartcard::from_transcript in 6s build + 5s test",
+    "outcome": "missed",
+    "replacement": null
+   },
+   {
+    "caught_by": null,
+    "line": 190,
+    "mutant": "model/src/screen_entry.rs:190:46: replace && with || in Model::show_screen in 8s build + 7s test",
+    "outcome": "missed",
+    "replacement": null
+   }
+  ],
+  "scope": "key_taken's tail, the keypad and start_pipeline: kill-plan rows #25-#40 (lines 157, 159, 163, 164, 167, 170, 173, 190, 194, 227), the unit tests as the judge, nothing else of pins.sh",
+  "timeout": null,
+  "totals": {
+   "missed": 3
+  },
+  "unviable": null,
+  "way": "inplace"
+ },
+ "ops_issue": 761,
+ "port": {
+  "dirty": "0",
+  "head": ""
+ },
+ "steps": {
+  "mutants_copy": {
+   "rc": "4",
+   "seconds": 60
+  },
+  "mutants_inplace": {
+   "rc": "2",
+   "seconds": 240
+  }
+ },
+ "tests": {}
+}
