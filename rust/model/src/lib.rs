@@ -58,9 +58,12 @@ mod crypto;
 #[cfg(test)]
 mod device_spec;
 mod hex_codec;
+pub mod entry;
+pub mod wordlist;
 mod host;
 mod host_answer;
 mod hostlines;
+pub mod input;
 mod kept;
 mod keypad;
 pub mod keystore;
