@@ -279,11 +279,15 @@ pub fn snapshot(w: i64, h: i64, view: &View, ui: &Ui) -> Snapshot {
             snap.buttons = vec![button("Restart"), button("Power off")];
             snap.note = focus_grid(nav);
         }
+        View::Restart => {
+            snap.template = "ss.status".into();
+            snap.title = "Restarting".into();
+            snap.message = "SeedSigner is restarting.\n\nAll in-memory data will be wiped.".into();
+        }
         View::PowerOff => {
             snap.template = "ss.status".into();
-            snap.title = "Power".into();
-            snap.message = "Power off not required".into();
-            snap.buttons = vec![button("OK")];
+            snap.title = "Just Unplug It".into();
+            snap.message = "It is safe to disconnect power at any time.".into();
         }
         View::SeedsMenu { nav } => {
             snap.template = "ss.list".into();
@@ -557,10 +561,13 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<(Thi
                 s.button(x, y, bw, bh, label, !nav.top_nav && nav.selected == i, true, Tap::Choose(i));
             }
         }
+        View::Restart => {
+            s.top_bar("Restarting", false, false);
+            s.label(t::EDGE_PADDING, body_top + t::COMPONENT_PADDING, w - 2 * t::EDGE_PADDING, h - body_top - 2 * t::COMPONENT_PADDING, "SeedSigner is restarting.\n\nAll in-memory data will be wiped.", t::BODY_SIZE, t::BUTTON_FONT, true, true);
+        }
         View::PowerOff => {
-            s.top_bar("Power", true, false);
-            s.label(t::EDGE_PADDING, body_top + 2 * t::COMPONENT_PADDING, w - 2 * t::EDGE_PADDING, 40, "Power off not required", t::BODY_SIZE, t::BUTTON_FONT, true, true);
-            s.bottom_buttons(&[("OK", true, Tap::Choose(0))], 0);
+            s.top_bar("Just Unplug It", false, false);
+            s.label(t::EDGE_PADDING, body_top + t::COMPONENT_PADDING, w - 2 * t::EDGE_PADDING, h - body_top - 2 * t::COMPONENT_PADDING, "It is safe to disconnect power at any time.", t::BODY_SIZE, t::BUTTON_FONT, true, true);
         }
         View::SeedsMenu { nav } => {
             s.top_bar("In-Memory Seeds", true, nav.top_nav);

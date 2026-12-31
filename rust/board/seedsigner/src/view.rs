@@ -114,7 +114,8 @@ impl Settings {
     pub fn new(network: &str) -> Settings {
         Settings {
             network: network.to_string(),
-            denomination: Denomination::Threshold,
+            // the upstream's default (SETTING__DENOMINATION: sats)
+            denomination: Denomination::Sats,
             passphrase: PassphrasePolicy::Enabled,
             privacy_warnings: true,
         }
@@ -454,7 +455,11 @@ pub enum View {
     Home { nav: GridNav },
     /// "Reset / Power" (`PowerOptionsView`).
     PowerOptions { nav: GridNav },
-    /// "Power off" (`PowerOffView`): the device needs no power off; back.
+    /// "Restart" (`RestartView`, the `ResetScreen`): the device restarts; the simulator
+    /// cannot, and the screen waits as the upstream's does.
+    Restart,
+    /// "Power off" (`PowerOffView`, the `PowerOffNotRequiredScreen`): the device needs no
+    /// power off; the screen waits as the upstream's does.
     PowerOff,
     /// "In-Memory Seeds" (`SeedsMenuView`).
     SeedsMenu { nav: ListNav },
@@ -624,6 +629,7 @@ impl View {
         match self {
             View::Home { .. } => "MainMenuView",
             View::PowerOptions { .. } => "PowerOptionsView",
+            View::Restart => "RestartView",
             View::PowerOff => "PowerOffView",
             View::SeedsMenu { .. } => "SeedsMenuView",
             View::LoadSeed { .. } => "LoadSeedView",
@@ -691,7 +697,7 @@ impl View {
             // the entry of a passphrase starts over too (`SeedAddPassphraseView` is made
             // anew with the seed's passphrase, which is empty until it is saved)
             View::Passphrase { entry, .. } => *entry = PassphraseEntry::new(),
-            View::PowerOff | View::Scan { .. } => {}
+            View::Restart | View::PowerOff | View::Scan { .. } => {}
             View::MnemonicEntry { index, word, words, .. } => {
                 // the word the entry shows is the stored one, as a new instance would read it
                 *index = 0;
@@ -705,6 +711,7 @@ impl View {
         match self {
             View::Home { .. } => "home",
             View::PowerOptions { .. } => "power.options",
+            View::Restart => "restart",
             View::PowerOff => "power.off",
             View::SeedsMenu { .. } => "seeds.menu",
             View::LoadSeed { .. } => "seed.load",
