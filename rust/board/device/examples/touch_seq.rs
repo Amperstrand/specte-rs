@@ -36,6 +36,20 @@
 //! would. A key or a button the screen does not hold is `unresolved` in the trace and no reading
 //! is made: it is an observation, not an error. `index` takes the n-th of one name.
 //!
+//! `boot.frontend` names the frontend the device boots — the names the host's tier gives its
+//! `--profile` (`tools/differential/touch.py`), said once: `specter-diy` (also `specter`), the
+//! default, the model on `boot.state` as before; or `seedsigner`, the SeedSigner frontend
+//! (`specte_seedsigner::Ui`, booted as `examples/loopback/common.rs` boots it), built with the
+//! feature `seedsigner` of the device crate. A build without it answers `driver-gap: frontend
+//! "seedsigner": …`, never a panic. The SeedSigner UI boots to its own first screen (Home):
+//! `boot.state` means nothing to it and is not read, `boot.vars` gives the network alone and
+//! `boot.wallet` the wallet behind its `Crypto` seam, as for the model. The boot entry of the
+//! trace says the frontend (`frontend`, beside the event: the event as taken is what a
+//! comparison with the legacy reads), its `state` is null for the SeedSigner frontend, and that
+//! frontend's answer carries `geometry_end`, the controls of the screen the case ended on — a
+//! host reaches a screen of it by a way of real taps, and draws from what it reached. `hello`
+//! says which frontends the build has (`frontends`) and the display of each (`display`).
+//!
 //! The answer: `{"v": 1, "trace": […]}`, one entry per event and one for the boot: the event as
 //! taken, the pointer event `touch` returned, the screen event the console hears (`{"cmd":
 //! "screen"}`), what the screen holds — buttons with their `enabled`, the names of its keys
@@ -70,7 +84,7 @@ use bitcoin::hashes::{sha256, Hash, HashEngine, Hmac};
 use serde_json::{json, Value as J};
 use specte_crypto::{Entropy, Network, RealCrypto};
 use specte_device::pointer::{Pointer, Sample, Slide, Phase, MOVE_PX};
-use specte_device::{Board, Session};
+use specte_device::{Board, Frontend, Session, SEEDSIGNER_NOT_BUILT};
 use specte_model::{
     Bip85, Clock, Crypto, Model, Review, Saved, SeedQr, ShownAddress, ShownMessage, ShownXpub,
     Sighash, Spec, Var, VectorCrypto,
@@ -408,10 +422,61 @@ fn network_name(spec: &Spec, vars: &BTreeMap<String, Var>) -> String {
         .to_string()
 }
 
-/// The device of a case, booted on `boot.state` with the wallet `boot.wallet` names.
+/// The frontend a case boots (`boot.frontend`): `specter-diy` (also `specter`), the default —
+/// the model on the screen the case names, as before; or `seedsigner`, the SeedSigner frontend.
+/// Built with the feature `seedsigner` of the device crate, and a gap without it — never a
+/// panic, whatever the case says.
+fn frontend_of(boot: &J) -> Result<Frontend, String> {
+    let named = match &boot["frontend"] {
+        J::Null => "specter-diy",
+        J::String(text) => text.trim(),
+        other => return Err(format!("driver-gap: frontend {other}: `specter-diy` or `seedsigner`")),
+    };
+    if !Frontend::SeedSigner.built() && named.eq_ignore_ascii_case("seedsigner") {
+        return Err(format!("driver-gap: frontend \"seedsigner\": {SEEDSIGNER_NOT_BUILT}"));
+    }
+    match Frontend::from_name(named) {
+        Some(frontend) => Ok(frontend),
+        None => Err(format!("driver-gap: frontend {named:?}: `specter-diy` or `seedsigner`")),
+    }
+}
+
+/// The SeedSigner frontend on the wallet the case names, as the loopback boots it
+/// (`examples/loopback/common.rs`, `seedsigner_session`): `Ui::new` on the panel of its theme
+/// (240 by 240), on the network the case's, else the spec's default ([`network_name`]). Built
+/// with the feature `seedsigner`; without it [`frontend_of`] says the gap before this is asked.
+#[cfg(feature = "seedsigner")]
+fn seedsigner_session(crypto: Box<dyn Crypto>, clock: Arc<AtomicU64>, network: &str) -> Result<Session, String> {
+    Ok(Session::with_seedsigner(specte_seedsigner::Ui::new(
+        crypto,
+        Box::new(SharedClock(clock)),
+        network,
+        specte_seedsigner::theme::WIDTH,
+        specte_seedsigner::theme::HEIGHT,
+    )))
+}
+
+#[cfg(not(feature = "seedsigner"))]
+fn seedsigner_session(_crypto: Box<dyn Crypto>, _clock: Arc<AtomicU64>, _network: &str) -> Result<Session, String> {
+    // not reached: `frontend_of` says the gap first; said all the same, never a panic
+    Err(format!("driver-gap: frontend \"seedsigner\": {SEEDSIGNER_NOT_BUILT}"))
+}
+
+/// The device of a case, booted on `boot.state` with the wallet `boot.wallet` names — or, with
+/// `boot.frontend = "seedsigner"`, the SeedSigner frontend on that wallet, from its Home screen
+/// ([`frontend_of`]).
 fn boot(spec: Spec, boot: &J, clock: Arc<AtomicU64>, id: &str) -> Result<Device, String> {
-    let Some(state) = boot["state"].as_str() else {
-        return Err("boot.state: the screen the device starts on".into());
+    let frontend = frontend_of(boot)?;
+    // The Specter-DIY frontend starts on the screen the case names. The SeedSigner frontend
+    // boots to its own first screen: `boot.state` means nothing to it and is not read.
+    let state = match frontend {
+        Frontend::Specter => {
+            let Some(state) = boot["state"].as_str() else {
+                return Err("boot.state: the screen the device starts on".into());
+            };
+            state
+        }
+        Frontend::SeedSigner => "seedsigner",
     };
     let wallet = match boot["wallet"].as_str().unwrap_or("vector") {
         "vector" => "vector",
@@ -457,14 +522,21 @@ fn boot(spec: Spec, boot: &J, clock: Arc<AtomicU64>, id: &str) -> Result<Device,
             )
         }
     };
-    let model = Model::with_crypto(spec, state, vars, Box::new(SharedClock(clock)), crypto);
-    // a screen the real wallet refused while it opened is not shown half: said as the gap
-    let refused: Vec<String> = held(&seen).refusals.clone();
-    if let Some(why) = refused.first() {
-        return Err(format!("driver-gap: wallet {state}: the real wallet refused as the screen opened: {why}"));
-    }
+    let session = match frontend {
+        Frontend::Specter => {
+            let model = Model::with_crypto(spec, state, vars, Box::new(SharedClock(clock)), crypto);
+            // a screen the real wallet refused while it opened is not shown half: said as the gap
+            let refused: Vec<String> = held(&seen).refusals.clone();
+            if let Some(why) = refused.first() {
+                return Err(format!("driver-gap: wallet {state}: the real wallet refused as the screen opened: {why}"));
+            }
+            Session::new(model)
+        }
+        // the UI's first screen asks the wallet nothing: there is no half-shown screen to refuse
+        Frontend::SeedSigner => seedsigner_session(crypto, clock, &network_name(&spec, &vars))?,
+    };
     Ok(Device {
-        session: Session::new(model),
+        session,
         pointer: Pointer::new(MOVE_PX),
         slide: Slide::new(),
         board: LoopbackBoard { wallet, crypto: if wallet == "real" { "specte-wallet" } else { "vector" } },
@@ -703,12 +775,21 @@ fn run_case(case: &J) -> J {
     let mut trace = Vec::new();
     let geometry = geometry_of(device.session.screen());
     let mut last_screen = J::Null;
-    let mut booted = json!({ "t": "boot", "state": boot_json["state"], "wallet": boot_json["wallet"] });
+    // the SeedSigner frontend boots to its own first screen: a state the case may name means nothing to it
+    let state = match device.session.frontend() {
+        Frontend::Specter => boot_json["state"].clone(),
+        Frontend::SeedSigner => J::Null,
+    };
+    let mut booted = json!({ "t": "boot", "state": state, "wallet": boot_json["wallet"] });
     // how the real wallet was brought up, said where the trace begins
     if let Some(up) = device.wallet_up.take() {
         booted["wallet_up"] = up;
     }
     trace.push(observe(&mut device, 0, booted, None, false, &mut last_screen));
+    // which frontend the device boots, said of the boot entry itself and not inside its
+    // `event`: the event as taken is what a comparison with the legacy reads
+    // (tools/differential/touch_oracle.py, normalise), and the legacy has no such field
+    trace[0]["frontend"] = json!(device.session.frontend().name());
     let Some(events) = case["events"].as_array() else {
         return json!({ "unreachable": "events: a list" });
     };
@@ -762,7 +843,13 @@ fn run_case(case: &J) -> J {
         trace.push(observe(&mut device, step, taken, pointer_event, finger_down, &mut last_screen));
     }
     let injected = events.iter().any(|e| e["t"] == "console");
-    json!({ "v": 1, "events": events.len(), "console_injected": injected, "geometry": geometry, "trace": trace })
+    let mut answer = json!({ "v": 1, "events": events.len(), "console_injected": injected, "geometry": geometry, "trace": trace });
+    if device.session.frontend() == Frontend::SeedSigner {
+        // the controls of the screen the case ended on, said apart as `geometry` is: this
+        // frontend boots to Home alone, and a host reaches its other screens by real taps
+        answer["geometry_end"] = geometry_of(device.session.screen());
+    }
+    answer
 }
 
 thread_local! {
@@ -795,7 +882,23 @@ fn main() {
         };
         let id = case["id"].clone();
         let answer = match case["cmd"].as_str() {
-            Some("hello") => json!({ "commands": ["touch_seq"], "v": 1, "seam": "Session::touch", "wallet": ["vector", "real"] }),
+            Some("hello") => {
+                // which frontends this build has, and the display each draws on: the host's tier
+                // asks before it draws a case for a frontend (`touch.py --profile`)
+                let mut frontends = vec![Frontend::Specter];
+                #[cfg(feature = "seedsigner")]
+                frontends.push(Frontend::SeedSigner);
+                let display: BTreeMap<&str, (u32, u32)> =
+                    frontends.iter().map(|f| (f.name(), specte_device::display_of(*f))).collect();
+                json!({
+                    "commands": ["touch_seq"],
+                    "v": 1,
+                    "seam": "Session::touch",
+                    "wallet": ["vector", "real"],
+                    "frontends": frontends.iter().map(|f| f.name()).collect::<Vec<_>>(),
+                    "display": display,
+                })
+            }
             Some("touch_seq") => std::panic::catch_unwind(|| run_case(&case))
                 .unwrap_or_else(|_| json!({ "panic": PANIC.with(|held| held.borrow().clone()) })),
             _ => json!({ "unreachable": "unknown command" }),
@@ -1135,5 +1238,176 @@ mod tests {
         }
         eprintln!("touch_seq: the model panics under the same events with either wallet on {model_panics:?}; the redaction held on {carried} states");
         assert!(carried >= 2, "the redaction was held on {carried} states only");
+    }
+
+    /// A case that names no frontend, or names `specter-diy`, is the case of before: the same
+    /// trace and the same geometry, and the boot entry says the frontend and nothing more. A
+    /// name that is no frontend is the gap, never a panic.
+    #[test]
+    fn the_specter_arm_is_what_it_was_and_says_its_frontend() {
+        let events = json!([{"t": "poll"}, {"t": "down", "key": "5", "at": "center"}, {"t": "up"}]);
+        let case = |frontend: Option<&str>| {
+            let mut boot = json!({"state": "pin.enter", "vars": {}, "wallet": "vector", "clock_ns": 0});
+            if let Some(frontend) = frontend {
+                boot["frontend"] = json!(frontend);
+            }
+            json!({"id": "x", "cmd": "touch_seq", "v": 1, "boot": boot, "events": events})
+        };
+        let plain = run_case(&case(None));
+        let named = run_case(&case(Some("specter-diy")));
+        assert!(boots(&plain) && boots(&named), "{plain}");
+        assert_eq!(named, plain, "a case that names the frontend it boots is the case that does not");
+        assert_eq!(named["trace"][0]["frontend"], "specter-diy");
+        assert_eq!(named["trace"][0]["event"]["state"], "pin.enter");
+        // the frontend is said beside the event, never in it: the event as taken is compared
+        assert!(named["trace"][0]["event"].get("frontend").is_none());
+        // and no screen at the end is said apart: the model's screen is the boot's (`geometry`)
+        assert!(named.get("geometry_end").is_none());
+        assert_eq!(run_case(&case(Some("specter"))), named);
+        for name in ["krux", ""] {
+            let answer = run_case(&case(Some(name)));
+            assert_eq!(gap(&answer), Some(format!("driver-gap: frontend {name:?}: `specter-diy` or `seedsigner`")));
+        }
+        let answer = run_case(&case(Some("SeedSigner")));
+        assert_eq!(gap(&answer).unwrap_or_default().starts_with("driver-gap: frontend \"seedsigner\""), true, "{answer}");
+        let answer = run_case(&json!({"id": "x", "cmd": "touch_seq", "v": 1, "boot": {"frontend": 5, "state": "pin.enter", "vars": {}, "wallet": "vector", "clock_ns": 0}, "events": events}));
+        assert_eq!(gap(&answer), Some("driver-gap: frontend 5: `specter-diy` or `seedsigner`".into()));
+        // the model still wants its screen: a Specter case with no state is refused as before
+        let answer = run_case(&json!({"id": "x", "cmd": "touch_seq", "v": 1, "boot": {"frontend": "specter-diy", "vars": {}, "wallet": "vector", "clock_ns": 0}, "events": events}));
+        assert_eq!(gap(&answer), Some("boot.state: the screen the device starts on".into()));
+    }
+
+    /// Without the feature `seedsigner` a case that names the SeedSigner frontend is the gap the
+    /// build owes, said with the name of the feature.
+    #[cfg(not(feature = "seedsigner"))]
+    #[test]
+    fn without_the_feature_the_seedsigner_frontend_is_a_gap() {
+        let answer = run_case(&json!({"id": "x", "cmd": "touch_seq", "v": 1, "boot": {"frontend": "seedsigner", "state": "home", "wallet": "vector", "clock_ns": 0}, "events": []}));
+        assert_eq!(gap(&answer), Some(format!("driver-gap: frontend \"seedsigner\": {SEEDSIGNER_NOT_BUILT}")));
+    }
+
+    /// The SeedSigner frontend behind the executor (the feature `seedsigner`): the same case
+    /// boots the same UI; a tap lands through `Session::touch` on the control it names, by its
+    /// place on the screen, and brings the screen the UI says it does; `boot.state` moves
+    /// nothing; a reset is Home again; and nothing the wallet derives reaches a trace.
+    #[cfg(feature = "seedsigner")]
+    mod seedsigner {
+        use super::*;
+
+        fn ss(id: &str, boot: J, events: Vec<J>) -> J {
+            run_case(&json!({"id": id, "cmd": "touch_seq", "v": 1, "boot": boot, "events": events}))
+        }
+
+        fn names(widgets: &J, kind: &str) -> Vec<String> {
+            widgets[kind].as_array().into_iter().flatten().map(|item| match kind {
+                "buttons" => item["text"].as_str().unwrap_or_default().to_string(),
+                _ => item.as_str().unwrap_or_default().to_string(),
+            }).collect()
+        }
+
+        /// The rectangle of the control `name` of a `geometry`, as the answer says it.
+        fn rect_of(geometry: &J, kind: &str, name: &str) -> (i64, i64, i64, i64) {
+            let row = geometry[kind].as_array().into_iter().flatten().find(|r| r[4] == name).unwrap_or_else(|| panic!("no {name:?} in {geometry}"));
+            (row[0].as_i64().unwrap(), row[1].as_i64().unwrap(), row[2].as_i64().unwrap(), row[3].as_i64().unwrap())
+        }
+
+        fn said_screens(answer: &J, step: usize) -> Vec<String> {
+            answer["trace"][step]["said"].as_array().into_iter().flatten().filter(|l| l["event"] == "screen").map(|l| l["screen"].as_str().unwrap_or_default().to_string()).collect()
+        }
+
+        #[test]
+        fn the_same_case_boots_the_same_ui_and_the_boot_entry_says_so() {
+            let boot = json!({"frontend": "seedsigner", "wallet": "vector", "clock_ns": 0});
+            let first = ss("touch-2026-12-31-0001", boot.clone(), Vec::new());
+            let again = ss("touch-2026-12-31-0001", boot.clone(), Vec::new());
+            assert!(boots(&first), "{first}");
+            assert_eq!(first, again);
+            assert_eq!(first["trace"][0]["frontend"], "seedsigner");
+            // the UI boots to its own first screen: a state the case names means nothing
+            assert_eq!(first["trace"][0]["event"]["state"], J::Null);
+            let with_state = ss("touch-2026-12-31-0001", json!({"frontend": "seedsigner", "state": "pin.enter", "wallet": "vector", "clock_ns": 0}), Vec::new());
+            assert_eq!(with_state["trace"][0]["event"]["state"], J::Null);
+            assert_eq!(with_state["trace"][0]["widgets"], first["trace"][0]["widgets"]);
+            assert_eq!(with_state["geometry"], first["geometry"]);
+            // Home (layout.rs, View::Home): the power button of the top bar and four buttons, on 240 by 240
+            let home = &first["geometry"];
+            let mut buttons = names(home, "buttons");
+            buttons.sort();
+            assert_eq!(buttons, ["⏻", "Scan", "Seeds", "Tools", "Settings"]);
+            assert!(home["keys"].as_array().unwrap().is_empty(), "{home}");
+            for row in home["buttons"].as_array().unwrap() {
+                let (x, w) = (row[0].as_i64().unwrap(), row[2].as_i64().unwrap());
+                assert!(x >= 0 && x + w <= 240, "{row}");
+            }
+            assert_eq!(first["trace"][0]["widgets"]["template"], "ss.home");
+            // the console hears the screen the UI is on
+            assert_eq!(first["trace"][0]["screen"]["screen"], "MainMenuView");
+            assert_eq!(first["trace"][0]["screen"]["title"], "Home");
+            // nothing was tapped: the screen at the end is the one at the boot
+            assert_eq!(first["geometry_end"], first["geometry"]);
+            // the real wallet behind the seam as for the model: brought up as the model's is, and said as digest
+            let real = ss("touch-2026-12-31-0001", json!({"frontend": "seedsigner", "wallet": "real", "clock_ns": 0}), Vec::new());
+            assert!(boots(&real), "{real}");
+            assert_eq!(real["trace"][0]["event"]["wallet"], "real");
+            assert_eq!(real["trace"][0]["event"]["wallet_up"]["words"]["redacted"], json!(true));
+            assert_eq!(real["trace"][0]["widgets"], first["trace"][0]["widgets"]);
+        }
+
+        #[test]
+        fn a_tap_lands_through_session_touch_on_the_control_it_names() {
+            let boot = json!({"frontend": "seedsigner", "wallet": "vector", "clock_ns": 0});
+            // "Seeds" with no seed loaded: the UI goes to its Load a Seed screen at once (ui/mod.rs, View::Home)
+            let answer = ss("touch-2026-12-31-0002", boot.clone(), vec![json!({"t": "down", "button": "Seeds", "at": "center"}), json!({"t": "up"})]);
+            assert!(boots(&answer), "{answer}");
+            let (x, y, w, h) = rect_of(&answer["geometry"], "buttons", "Seeds");
+            assert_eq!(answer["trace"][1]["event"]["x"], json!(x + w / 2));
+            assert_eq!(answer["trace"][1]["event"]["y"], json!(y + h / 2));
+            assert_eq!(answer["trace"][1]["pointer"]["phase"], "down");
+            assert_eq!(answer["trace"][2]["pointer"]["phase"], "up");
+            assert_eq!(answer["trace"][2]["pointer"]["tap"], true);
+            // the tap's own screen event, and the executor's query after it, say the screen it brought
+            let screens = said_screens(&answer, 2);
+            assert!(!screens.is_empty() && screens.iter().all(|s| s == "LoadSeedView"), "{screens:?}");
+            let said = answer["trace"][2]["said"].as_array().cloned().unwrap_or_default();
+            assert!(said.iter().any(|l| l["event"] == "ack" && l["cmd"] == "click" && l["ok"] == true), "{said:?}");
+            let mut buttons = names(&answer["trace"][2]["widgets"], "buttons");
+            buttons.sort();
+            assert_eq!(buttons, ["←", "Create a seed", "Enter 12-word seed", "Enter 24-word seed", "Scan a SeedQR"]);
+            assert_eq!(answer["geometry_end"]["buttons"].as_array().unwrap().len(), 5);
+            // a press that lands on nothing is silent: outside every control
+            let quiet = ss("touch-2026-12-31-0002", boot.clone(), vec![json!({"t": "down", "x": -5, "y": -5}), json!({"t": "up"})]);
+            assert_eq!(quiet["trace"][2]["pointer"]["tap"], true);
+            assert_eq!(quiet["trace"][2]["widgets"]["template"], "ss.home");
+            let said = quiet["trace"][2]["said"].as_array().cloned().unwrap_or_default();
+            assert!(!said.iter().any(|l| l["event"] == "ack" && l["cmd"] == "click"), "{said:?}");
+            // the way goes on: "Enter 12-word seed" is the mnemonic keyboard, its backspace named DEL
+            let (x, y, _, _) = rect_of(&answer["geometry_end"], "buttons", "Enter 12-word seed");
+            let way = vec![json!({"t": "down", "button": "Seeds", "at": "center"}), json!({"t": "up"}), json!({"t": "down", "x": x, "y": y}), json!({"t": "up"})];
+            let keyboard = ss("touch-2026-12-31-0002", boot.clone(), way.clone());
+            assert!(boots(&keyboard), "{keyboard}");
+            assert_eq!(keyboard["trace"][4]["pointer"]["tap"], true);
+            let screens = said_screens(&keyboard, 4);
+            assert!(!screens.is_empty() && screens.iter().all(|s| s == "SeedMnemonicEntryView"), "{screens:?}");
+            let mut keys = names(&keyboard["trace"][4]["widgets"], "keys");
+            keys.sort();
+            assert!(keys.contains(&"DEL".to_string()) && keys.contains(&"a".to_string()), "{keys:?}");
+            // a letter pressed by its name is taken — the entry grows by one character — and the
+            // delete key takes it back: the premise of the host's `delete-grows`
+            let empty = keyboard["trace"][4]["widgets"]["areas"][0]["len"].as_u64().unwrap();
+            let mut typed = way.clone();
+            typed.extend([json!({"t": "down", "key": "a", "at": "center"}), json!({"t": "up"}), json!({"t": "down", "key": "DEL", "at": "center"}), json!({"t": "up"})]);
+            let typed = ss("touch-2026-12-31-0002", boot, typed);
+            assert!(boots(&typed), "{typed}");
+            assert_eq!(typed["trace"][6]["pointer"]["tap"], true);
+            assert_eq!(typed["trace"][6]["widgets"]["areas"][0]["len"].as_u64().unwrap(), empty + 1, "{}", typed["trace"][6]["widgets"]["areas"]);
+            assert_eq!(typed["trace"][8]["pointer"]["tap"], true);
+            assert_eq!(typed["trace"][8]["widgets"]["areas"][0]["len"].as_u64().unwrap(), empty, "{}", typed["trace"][8]["widgets"]["areas"]);
+            // a reset boots the UI again: Home, as it booted
+            let reset = ss("touch-2026-12-31-0003", json!({"frontend": "seedsigner", "wallet": "vector", "clock_ns": 0}), vec![json!({"t": "down", "button": "Tools", "at": "center"}), json!({"t": "up"}), json!({"t": "reset"})]);
+            let screens = said_screens(&reset, 2);
+            assert!(!screens.is_empty() && screens.iter().all(|s| s == "ToolsMenuView"), "{screens:?}");
+            assert_eq!(reset["trace"][3]["event"]["t"], "reset");
+            assert_eq!(reset["trace"][3]["widgets"], reset["trace"][0]["widgets"]);
+        }
     }
 }

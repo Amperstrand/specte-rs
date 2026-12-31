@@ -30,6 +30,16 @@ without the flag the legacy's side is absent, every case is `oracle-gap` — NOT
 - **Hypothesis** drives the same events as a rule-based state machine when the package is
   installed ([`machine`]); without it the seeded generator is the whole run, and nothing here
   needs a model.
+- **A profile names the frontend** (`--profile specter-diy|seedsigner`, the default
+  `specter-diy`; the executor's case field is `boot.frontend`, the values are the same names).
+  Specter-DIY is the model's screens, a boot per state ([`MODES`]). The SeedSigner frontend
+  (specte-rs#642–#649) boots to its Home screen alone, so a mode of that profile is a screen
+  REACHED from Home by a `way` of real taps — resolved on the device, never injected — and its
+  classes are the UI's own ([`PROFILES`]). That profile is port-only: no legacy oracle exists
+  for the SeedSigner frontend, `check --legacy-touch` is refused under it, every unbroken case is
+  `oracle-gap` (NOT_RUN, never parity), and the invariants whose premise is a PIN or a digit
+  screen of the Specter spec are not judged there — said by name in every output of `check`
+  ([`NOT_JUDGED`]), never dropped in silence.
 
     touch.py probe   --driver BIN --mode pin.enter
     touch.py generate --seed 2026-12-31 --cases 200 --modes pin.enter,input.passphrase --out cases.jsonl
@@ -37,9 +47,12 @@ without the flag the legacy's side is absent, every case is `oracle-gap` — NOT
     touch.py check   --driver BIN --cases cases.jsonl --legacy-touch --out rows.jsonl   # + the legacy's touch oracle
     touch.py shrink  --driver BIN --case '<json>' --keep pin-unmasked
     touch.py machine --driver BIN --mode pin.enter --max-examples 200 --seed 1
+    touch.py probe   --driver BIN_SS --profile seedsigner --mode seed.mnemonic.entry      # BIN_SS: built with --features specte-device/seedsigner
+    touch.py generate --driver BIN_SS --profile seedsigner --modes home,seed.load,seed.mnemonic.entry --out cases-ss.jsonl
 
 The driver: (cd rust/board && CARGO_TARGET_DIR=../../build/cargo-target cargo build --target
-x86_64-unknown-linux-gnu -p specte-device --example touch_seq).
+x86_64-unknown-linux-gnu -p specte-device --example touch_seq); the SeedSigner frontend behind it
+with `--features specte-device/seedsigner` (a second target dir keeps the two builds apart).
     touch.py replay  --driver BIN --rows rows.jsonl
 """
 
@@ -87,35 +100,133 @@ DELETE_KEYS = ("\uf053", "\uf00d", "Back", "Delete", "<")
 ON_CONTROL = (None, "center", "tl", "in-tl", "in-tr", "in-bl", "in-br")
 OUTSIDE = [(-5, -5), (10000, 10000), (0, 10000), (10000, 0)]
 SHRINK_TRIALS = 400
+DEFAULT_PROFILE = "specter-diy"
+
+
+def _tap_button(name: str) -> list:
+    """One tap of a way: a press on a button by its name, at its center, and the lift. The device
+    resolves the name to the button's place on the screen it holds (touch_seq.rs, reading_of)."""
+    return [{"t": "down", "button": name, "at": "center"}, {"t": "up"}]
+
+
+# The profiles a case is drawn for (`--profile`; the executor's `boot.frontend` takes the same
+# names). Specter-DIY: the model's screens, a boot per state, the legacy's twin (`legacy`).
+# SeedSigner (rust/board/seedsigner/src): the UI boots to Home and nothing else (ui/mod.rs, Ui::new),
+# so a mode is a screen REACHED from Home by a `way` of real taps, each resolved on the device;
+# `expect` is the class the UI gives that screen (view.rs, View::name) and `generate` holds the
+# driver to it — a way that reaches another screen stops the run, it never draws from the wrong
+# one. The controls and the ways are read from the UI's code (view.rs, layout.rs, ui/mod.rs).
+# No legacy oracle exists for that frontend: `legacy` false refuses `check --legacy-touch`.
+PROFILES = {
+    "specter-diy": {"display": (480, 800), "legacy": True, "deletes": DELETE_KEYS, "modes": MODES},
+    "seedsigner": {
+        # the panel its screens are made for (theme.rs: WIDTH, HEIGHT)
+        "display": (240, 240),
+        "legacy": False,
+        # the UI names its backspace DEL (layout.rs:647, KeyKind::Backspace on the mnemonic keyboard)
+        # and its delete-forward DEL→ (layout.rs:881, the passphrase keyboard); the Specter glyphs are not its
+        "deletes": ("DEL", "DEL→"),
+        "modes": {
+            "home": {"frontend": "seedsigner", "vars": {}, "expect": "MainMenuView", "way": []},
+            # the power button of Home's top bar (layout.rs, top_bar_power) is "Reset / Power"
+            "power.options": {"frontend": "seedsigner", "vars": {}, "expect": "PowerOptionsView", "way": _tap_button("⏻")},
+            # with no seed loaded, Seeds goes straight to Load a Seed (ui/mod.rs, View::Home, Done::Choose(1))
+            "seed.load": {"frontend": "seedsigner", "vars": {}, "expect": "LoadSeedView", "way": _tap_button("Seeds")},
+            "seed.mnemonic.entry": {"frontend": "seedsigner", "vars": {}, "expect": "SeedMnemonicEntryView",
+                                   "way": _tap_button("Seeds") + _tap_button("Enter 12-word seed")},
+            "seed.mnemonic.entry.24": {"frontend": "seedsigner", "vars": {}, "expect": "SeedMnemonicEntryView",
+                                      "way": _tap_button("Seeds") + _tap_button("Enter 24-word seed")},
+            "tools": {"frontend": "seedsigner", "vars": {}, "expect": "ToolsMenuView", "way": _tap_button("Tools")},
+            "settings": {"frontend": "seedsigner", "vars": {}, "expect": "SettingsMenuView", "way": _tap_button("Settings")},
+        },
+    },
+}
+# every invariant `violations` names, and the ones a profile does not judge — those whose premise is
+# a screen of the Specter-DIY spec. Said by name in every output of `check`: never dropped in silence.
+ALL_INVARIANTS = ("not-an-answer", "panic", "crashed", "tap-without-press", "tap-across-screen-change", "pin-unmasked",
+                  "digit-routed-as-key", "delete-grows", "disabled-clicked", "reset-kept-state", "digit-length-jump",
+                  "masked-area-leaks-content")
+NOT_JUDGED = {
+    "specter-diy": {},
+    "seedsigner": {
+        "pin-unmasked": "no PIN screen: the SeedSigner frontend holds its seeds in memory and has no PIN "
+                        "(rust/board/seedsigner/src/view.rs has no such View; its areas are unmasked, layout.rs:634,716)",
+        "digit-routed-as-key": "no digit screen: the finding reads a digit of a PinScreen, NumericScreen or DerivationScreen "
+                               "acked `key` instead of `digits`; the frontend has no such screen and acks every landed tap "
+                               "`click` (rust/board/device/src/session/touch.rs, tap_frontend)",
+        "digit-length-jump": "no digit screen: the same premise — a digit of a PinScreen, NumericScreen or DerivationScreen",
+    },
+}
+
+
+def boot_of(mode: dict) -> dict:
+    """The boot a mode's case carries: its frontend, its state and its variables — never its `way`
+    (events of the case) nor the class it expects (the host's own check)."""
+    return {k: v for k, v in mode.items() if k not in ("way", "expect")}
 
 
 class TouchDriver(orch.Side):
-    """The port's touch executor: one JSON case per line, one answer per line."""
+    """The port's touch executor: one JSON case per line, one answer per line, asked for one profile.
+    The build must have the profile's frontend (`hello` says which it has: `frontends`)."""
 
-    def __init__(self, driver: Path = TOUCH_DRIVER):
+    def __init__(self, driver: Path = TOUCH_DRIVER, profile: str = DEFAULT_PROFILE):
+        if profile not in PROFILES:
+            raise SystemExit("touch.py: unknown profile %r (known: %s)" % (profile, ", ".join(PROFILES)))
         if not Path(driver).is_file():
             raise SystemExit("no touch driver at %s: (cd rust/board && cargo build --target x86_64-unknown-linux-gnu -p specte-device --example touch_seq)" % driver)
         super().__init__("the port's touch", [str(driver)])
+        self.profile = profile
+        self.modes = PROFILES[profile]["modes"]
         self.start()
         said = self.ask({"id": 0, "cmd": "hello"})
         if not (isinstance(said, dict) and "touch_seq" in (said.get("commands") or [])):
             self.stop()
             raise SystemExit("the touch driver at %s does not answer `hello` with touch_seq: an old build?" % driver)
+        # which frontends the build has: a build of before said nothing, and has the Specter one alone
+        self.frontends = [str(name) for name in said.get("frontends") or ["specter-diy"]]
+        if profile not in self.frontends:
+            self.stop()
+            raise SystemExit("the touch driver at %s was not built with the %s frontend (cargo build ... --features "
+                             "specte-device/seedsigner): its hello says %s" % (driver, profile, self.frontends))
+        # the display each frontend draws on, as the build says it (else the profile's table)
+        self.display = {str(name): (int(size[0]), int(size[1])) for name, size in (said.get("display") or {}).items()
+                        if isinstance(size, (list, tuple)) and len(size) == 2}
+        for name in self.frontends:
+            self.display.setdefault(name, PROFILES[name]["display"])
 
     def ask(self, case):
         answer = super().ask(case)
         return answer if isinstance(answer, dict) else {"unreachable": "the touch driver answered %r" % (answer,)}
 
     def run(self, mode: str, events: list, boot: dict = None) -> dict:
-        case = {"id": 0, "cmd": "touch_seq", "v": 1, "boot": {**MODES[mode], **(boot or {})}, "events": events}
+        if mode not in self.modes:
+            raise SystemExit("touch.py: mode %r is not a mode of the %s profile (its modes: %s)" % (mode, self.profile, ", ".join(self.modes)))
+        case = {"id": 0, "cmd": "touch_seq", "v": 1, "boot": {**boot_of(self.modes[mode]), **(boot or {})}, "events": events}
         return self.ask(case)
 
 
 def probe(driver: TouchDriver, mode: str) -> dict:
-    """The geometry of a mode's booted screen, as the device lays it out: [x, y, w, h, name] by kind."""
-    answer = driver.run(mode, [])
+    """The geometry of the screen a mode is drawn on, as the device lays it out: [x, y, w, h, name] by kind.
+    A mode of the Specter-DIY profile is its booted screen. A mode of the SeedSigner profile is the screen
+    its `way` reaches — real taps, resolved on the device — said with the way (`way`: what the case's
+    events begin with) and what was reached (`reached`: the screen's class, template and title). A way
+    that reaches another screen than the mode expects is said, never drawn from."""
+    spec = driver.modes[mode]
+    way = list(spec.get("way") or [])
+    answer = driver.run(mode, way)
     if isinstance(answer, dict) and isinstance(answer.get("geometry"), dict):
-        return answer["geometry"]
+        if not way:
+            return answer["geometry"]
+        end = answer.get("geometry_end")
+        if not isinstance(end, dict):
+            return {"unreachable": "the driver says no `geometry_end` for a way: a build of before the SeedSigner frontend"}
+        steps = answer.get("trace") or []
+        last = steps[-1] if steps and isinstance(steps[-1], dict) else {}
+        reached = {"screen": (last.get("screen") or {}).get("screen"), "template": (last.get("widgets") or {}).get("template"),
+                   "title": (last.get("screen") or {}).get("title")}
+        if spec.get("expect") and reached["screen"] != spec["expect"]:
+            return {"unreachable": "the way reached %s, not the %s the mode expects" % (json.dumps(reached), spec["expect"])}
+        return {**end, "way": way, "reached": reached}
     # what the device said of a boot it could not make is the probe's result too: said, not hidden
     return {"unreachable": answer} if isinstance(answer, dict) else {"unreachable": repr(answer)}
 
@@ -144,9 +255,10 @@ def _gaps(geometry: dict) -> list:
     return points
 
 
-def sequence_of(rng: random.Random, mode: str, geometry: dict, length: int = None) -> list:
+def sequence_of(rng: random.Random, mode: str, geometry: dict, length: int = None, display: tuple = (480, 800)) -> list:
     """A sequence for a mode, drawn from what its screen holds. The first event is mostly a
-    poll: a press before the panel was found empty belongs to no screen, and that is tested too."""
+    poll: a press before the panel was found empty belongs to no screen, and that is tested too.
+    `display` is the panel the raw points are drawn over (480 by 800, the Specter panel)."""
     keys = sorted({r[4] for r in geometry.get("keys", []) if r[4]})
     buttons = sorted({r[4] for r in geometry.get("buttons", []) if r[4]})
     gaps = _gaps(geometry)
@@ -164,12 +276,12 @@ def sequence_of(rng: random.Random, mode: str, geometry: dict, length: int = Non
     for _ in range(length or rng.choice([1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 24])):
         roll = rng.random()
         if roll < 0.34 and keys:
-            events += _tap(rng, {"key": rng.choice(keys), "at": rng.choice(AT)}, mode)
+            events += _tap(rng, {"key": rng.choice(keys), "at": rng.choice(AT)}, mode, display)
         elif roll < 0.46 and buttons:
-            events += _tap(rng, {"button": rng.choice(buttons), "at": rng.choice(AT)}, mode)
+            events += _tap(rng, {"button": rng.choice(buttons), "at": rng.choice(AT)}, mode, display)
         elif roll < 0.58:
             where = rng.choice(gaps) if gaps and rng.random() < 0.7 else rng.choice(OUTSIDE)
-            events += _tap(rng, {"x": where[0], "y": where[1]}, mode)
+            events += _tap(rng, {"x": where[0], "y": where[1]}, mode, display)
         elif roll < 0.70:
             events.append({"t": "clock", "ns": rng.choice(CLOCKS)})
         elif roll < 0.78:
@@ -181,11 +293,11 @@ def sequence_of(rng: random.Random, mode: str, geometry: dict, length: int = Non
         elif roll < 0.93:
             events.append({"t": "up"})
         else:
-            events.append({"t": "move", "x": rng.randint(0, 480), "y": rng.randint(0, 800)})
+            events.append({"t": "move", "x": rng.randint(0, display[0]), "y": rng.randint(0, display[1])})
     return events
 
 
-def _tap(rng: random.Random, down: dict, mode: str) -> list:
+def _tap(rng: random.Random, down: dict, mode: str, display: tuple = (480, 800)) -> list:
     """A press and what follows it: a lift at once, a move first, a hold across the clock, or
     the finger left down — a stale press for the next event."""
     down = {"t": "down", **down}
@@ -193,38 +305,46 @@ def _tap(rng: random.Random, down: dict, mode: str) -> list:
     if roll < 0.6:
         return [down, {"t": "up"}]
     if roll < 0.8:
-        return [down, {"t": "move", "x": rng.randint(0, 480), "y": rng.randint(0, 800)}, {"t": "up"}]
+        return [down, {"t": "move", "x": rng.randint(0, display[0]), "y": rng.randint(0, display[1])}, {"t": "up"}]
     if roll < 0.92:
         return [down, {"t": "clock", "ns": rng.choice(CLOCKS)}, {"t": "poll"}, {"t": "up"}]
     return [down]
 
 
-def generate(seed: str, cases: int, modes: list) -> list:
+def generate(seed: str, cases: int, modes: list, profile: str = DEFAULT_PROFILE, driver_path: Path = None) -> list:
     """`cases` sequences over the modes, the same for the same seed — needs the driver once per
-    mode, for the geometry the sequences are drawn from."""
-    driver = TouchDriver()
+    mode, for the geometry the sequences are drawn from. Under a profile whose modes have a
+    `way` (SeedSigner), every case begins with the way: the screen is reached by real taps, then
+    the sequence runs on it. The ids of a profile other than the default name it (rows of both
+    profiles may share a corpus)."""
+    driver = TouchDriver(driver_path or TOUCH_DRIVER, profile=profile)
     try:
         geometry = {mode: probe(driver, mode) for mode in modes}
     finally:
         driver.stop()
+    display = driver.display.get(profile) or PROFILES[profile]["display"]
+    prefix = "touch-%s" if profile == DEFAULT_PROFILE else "touch-%s-%s" % (profile, "%s")
     out = []
     for index in range(cases):
         mode = modes[index % len(modes)]
-        rng = random.Random("%s:touch:%d" % (seed, index))
+        rng = random.Random("%s:touch:%d" % (seed, index) if profile == DEFAULT_PROFILE else "%s:touch:%s:%d" % (seed, profile, index))
         if not geometry[mode] or "unreachable" in geometry[mode]:
             continue
-        events = sequence_of(rng, mode, geometry[mode])
-        out.append({"id": "touch-%s-%04d" % (seed, index), "cmd": "touch_seq", "v": 1, "mode": mode,
-                    "boot": {**MODES[mode], "wallet": "vector", "clock_ns": 0}, "events": events})
+        events = sequence_of(rng, mode, geometry[mode], display=display)
+        out.append({"id": "%s-%04d" % (prefix % seed, index), "cmd": "touch_seq", "v": 1, "mode": mode, "profile": profile,
+                    "boot": {**boot_of(driver.modes[mode]), "wallet": "vector", "clock_ns": 0},
+                    "events": list(geometry[mode].get("way") or []) + events})
     # the directed cases: what a random sequence reaches once in a hundred, said once each —
     # every digit key tapped after the settle (the masked pad typed with different digits, the
     # pair the masking property needs), a digit then the delete key, a press on every button
+    deletes_of = PROFILES[profile]["deletes"]
     for index, mode in enumerate(modes):
         said = geometry[mode]
         if not said or "unreachable" in said:
             continue
+        way = list(said.get("way") or [])
         digits = sorted({r[4] for r in said.get("keys", []) if r[4] and r[4].isdigit()})
-        deletes = sorted({r[4] for r in said.get("keys", []) if r[4] in DELETE_KEYS})
+        deletes = sorted({r[4] for r in said.get("keys", []) if r[4] in deletes_of})
         buttons = sorted({r[4] for r in said.get("buttons", []) if r[4]})
         directed = []
         for key in digits:
@@ -253,8 +373,8 @@ def generate(seed: str, cases: int, modes: list) -> list:
             directed.append([{"t": "poll"}, {"t": "clock", "ns": 450_000_000}, {"t": "down", "key": digits[0], "at": "center"},
                              {"t": "host", "line": '{"cmd":"host","request":"setlabel lane"}'}, {"t": "up"}])
         for n, events in enumerate(directed):
-            out.append({"id": "touch-%s-directed-%s-%02d" % (seed, mode, n), "cmd": "touch_seq", "v": 1, "mode": mode,
-                        "boot": {**MODES[mode], "wallet": "vector", "clock_ns": 0}, "events": events, "directed": True})
+            out.append({"id": "%s-directed-%s-%02d" % (prefix % seed, mode, n), "cmd": "touch_seq", "v": 1, "mode": mode, "profile": profile,
+                        "boot": {**boot_of(driver.modes[mode]), "wallet": "vector", "clock_ns": 0}, "events": way + events, "directed": True})
     missing = [mode for mode, said in geometry.items() if not said or "unreachable" in said]
     if missing:
         raise SystemExit("touch.py generate: no screen to draw from for %s: %s" % (
@@ -268,12 +388,26 @@ def _acks(step: dict) -> list:
     return [line for line in step.get("said") or [] if isinstance(line, dict) and line.get("event") == "ack"]
 
 
-def violations(answer: dict) -> list:
+def profile_of(answer: dict, profile: str = None) -> str:
+    """The profile a trace is of: the one given, else what its boot entry says (`frontend`,
+    touch_seq.rs), else the default."""
+    if profile:
+        return profile
+    if isinstance(answer, dict):
+        trace = answer.get("trace")
+        if isinstance(trace, list) and trace and isinstance(trace[0], dict) and trace[0].get("frontend") in PROFILES:
+            return trace[0]["frontend"]
+    return DEFAULT_PROFILE
+
+
+def violations(answer: dict, profile: str = None) -> list:
     """What a trace of the port breaks, each named. Empty when it breaks nothing.
 
     Read from the answer alone, so a case that never reached the device breaks nothing: a
-    `panic` or a `crashed` answer is named, an `unreachable` one is no finding.
-    """
+    `panic` or a `crashed` answer is named, an `unreachable` one is no finding. The profile
+    (given, else the trace's boot entry) chooses the keys that are deletes; the invariants whose
+    premise is a screen the profile's frontend has not are not judged there — `NOT_JUDGED`
+    says which, and `check` says it with the rows."""
     if not isinstance(answer, dict):
         return ["not-an-answer"]
     if "panic" in answer:
@@ -283,6 +417,7 @@ def violations(answer: dict) -> list:
     trace = answer.get("trace")
     if not isinstance(trace, list) or not trace:
         return []
+    deletes = PROFILES[profile_of(answer, profile)]["deletes"]
     found = []
     boot_widgets = trace[0].get("widgets")
     pressed = None  # (step, key, button) of the pointer's press, since the last lift or reset
@@ -337,7 +472,7 @@ def violations(answer: dict) -> list:
             # fired here; diag-3 names the rows). A key named like a delete that leaves the
             # screen (the Back of a derivation screen) is compared with nothing: the areas that
             # follow are another screen's
-            if on_control and (key in DELETE_KEYS or button in DELETE_KEYS):
+            if on_control and (key in deletes or button in deletes):
                 prior_screen = prior.get("screen") or {}
                 same_screen = all(screen.get(f) == prior_screen.get(f) for f in ("screen", "template", "title"))
                 before = sorted(a.get("len", 0) for a in (prior.get("widgets") or {}).get("areas") or [])
@@ -368,10 +503,10 @@ def violations(answer: dict) -> list:
     return sorted(set(found))
 
 
-def verdict_of(answer: dict) -> tuple:
+def verdict_of(answer: dict, profile: str = None) -> tuple:
     """(verdict, invariants): the legacy side is missing, so no case is parity; what the port
     breaks alone is the finding."""
-    broke = violations(answer)
+    broke = violations(answer, profile)
     if "panic" in broke or "crashed" in broke:
         return ("port-panic" if "panic" in broke else "port-crashed"), broke
     if isinstance(answer, dict) and answer.get("unreachable"):
@@ -382,6 +517,8 @@ def verdict_of(answer: dict) -> tuple:
 
 
 LEGACY_ABSENT = {"unreachable": "oracle-gap: the legacy touch oracle (the trace simulator's LVGL event path) is not wired; NOT_RUN, never parity"}
+# the SeedSigner frontend has no legacy twin at all: its screens are not the legacy firmware's
+LEGACY_ABSENT_SEEDSIGNER = {"unreachable": "oracle-gap: no legacy oracle exists for the SeedSigner frontend; NOT_RUN, never parity"}
 
 
 def masked_leaks(rows: list) -> None:
@@ -395,9 +532,9 @@ def masked_leaks(rows: list) -> None:
         for step in answer.get("trace") or []:
             for area in (step.get("widgets") or {}).get("areas") or []:
                 if area.get("masked") and area.get("len", 0) > 0:
-                    key = (row.get("mode"), area["len"])
+                    key = (row.get("profile") or DEFAULT_PROFILE, row.get("mode"), area["len"])
                     seen.setdefault(key, {}).setdefault(area.get("print"), []).append(row["id"])
-    for (mode, length), prints in seen.items():
+    for (profile, mode, length), prints in seen.items():
         if len(prints) > 1:
             for ids in prints.values():
                 for identity in ids:
@@ -407,7 +544,7 @@ def masked_leaks(rows: list) -> None:
                             row["verdict"] = "invariant:masked-area-leaks-content"
 
 
-def check(driver: TouchDriver, cases: list, legacy_touch=None) -> list:
+def check(driver: TouchDriver, cases: list, legacy_touch=None, profile: str = None) -> list:
     """The rows of the cases in the form a run writes them.
 
     Without `legacy_touch` the legacy's side is absent: every case is `oracle-gap` and the verdict
@@ -416,15 +553,33 @@ def check(driver: TouchDriver, cases: list, legacy_touch=None) -> list:
     broke nothing of its own, the verdict is the comparison's - parity, value-mismatch (with the
     divergence path) or oracle-gap - and `row["world"]` names every difference the comparison
     left out (touch_oracle.compare). A port that broke an invariant keeps that finding whatever
-    the legacy did: security invariants are asserted even where the legacy agrees."""
+    the legacy did: security invariants are asserted even where the legacy agrees.
+
+    `profile` (given, else the driver's) names the frontend in every row; a case of another
+    profile, or one that booted another frontend, is refused. The legacy's oracle is asked only
+    for a profile that has one: under `seedsigner` there is none, and `legacy_touch` is refused."""
+    profile = profile or getattr(driver, "profile", DEFAULT_PROFILE)
+    if legacy_touch is not None and not PROFILES[profile]["legacy"]:
+        raise SystemExit("touch.py check: --legacy-touch is refused under the %s profile: no legacy oracle exists for the SeedSigner frontend" % profile)
+    not_judged = list(NOT_JUDGED.get(profile, {}))
+    absent = LEGACY_ABSENT if PROFILES[profile]["legacy"] else LEGACY_ABSENT_SEEDSIGNER
     rows = []
     for case in cases:
+        if case.get("profile") not in (None, profile):
+            raise SystemExit("touch.py check: case %r is of the %s profile and this run is %s" % (case.get("id"), case.get("profile"), profile))
         mode = case.get("mode") or case.get("boot", {}).get("state")
-        boot = case.get("boot") or {**MODES.get(mode, {}), "wallet": "vector", "clock_ns": 0}
+        boot = case.get("boot") or {**getattr(driver, "modes", MODES).get(mode, {}), "wallet": "vector", "clock_ns": 0}
         answer = driver.run(mode, case.get("events", []), boot)
-        verdict, broke = verdict_of(answer)
-        row = {"id": case["id"], "kind": "touch_seq", "mode": mode, "case": {k: v for k, v in case.items() if k not in ("cmd",)},
-               "port": answer, "legacy": LEGACY_ABSENT, "verdict": verdict, "invariants": broke}
+        booted = profile_of(answer)
+        # a case that reached the device under another frontend than the run's is refused; an
+        # answer with no trace (a gap) is the row it is
+        if isinstance(answer.get("trace"), list) and booted != profile:
+            raise SystemExit("touch.py check: case %r booted the %s frontend under the %s profile: pass --profile %s" % (case.get("id"), booted, profile, booted))
+        verdict, broke = verdict_of(answer, profile)
+        row = {"id": case["id"], "kind": "touch_seq", "mode": mode, "profile": profile, "case": {k: v for k, v in case.items() if k not in ("cmd",)},
+               "port": answer, "legacy": absent, "verdict": verdict, "invariants": broke}
+        if not_judged:
+            row["not_judged"] = not_judged
         if legacy_touch is not None and verdict == "oracle-gap":
             legacy = legacy_touch.ask({**case, "cmd": "touch_seq", "boot": boot})
             row["legacy"] = legacy
@@ -489,11 +644,12 @@ def shrink(driver: TouchDriver, case: dict, keep: str = None, trials: int = SHRI
     claims (`known`) is not kept - it is not a finding. The output is the row shape
     robot_regress.py reads (`shrunk`, `tried`, `events`, `row`)."""
     mode = case.get("mode")
+    profile = case.get("profile")
     boot = case.get("boot")
     events = list(case.get("events", []))
 
     def holds(sequence):
-        row = check(driver, [{"id": case["id"], "mode": mode, "boot": boot, "events": sequence}], legacy_touch)[0]
+        row = check(driver, [{"id": case["id"], "mode": mode, "profile": profile, "boot": boot, "events": sequence}], legacy_touch, profile)[0]
         if keep_path is not None:
             found = row.get("divergence") or {}
             return row.get("verdict") == "value-mismatch" and not row.get("known") and found.get("path") == keep_path, row
@@ -520,22 +676,24 @@ def shrink(driver: TouchDriver, case: dict, keep: str = None, trials: int = SHRI
     return {"shrunk": True, "tried": tried, "events": events, "row": row}
 
 
-def machine(driver_path: Path, mode: str, max_examples: int = 100, seed: int = 1, steps: int = 12) -> "dict | None":
+def machine(driver_path: Path, mode: str, max_examples: int = 100, seed: int = 1, steps: int = 12, profile: str = DEFAULT_PROFILE) -> "dict | None":
     """Hypothesis drives the events as a rule-based machine over the port and shrinks the
     sequence of a broken invariant itself: the smallest sequence it found is returned with the
-    rows of the run. Needs the `hypothesis` package; None without it."""
+    rows of the run. Needs the `hypothesis` package; None without it. Under a profile whose mode
+    has a `way` (SeedSigner), every example begins with the way: the rules run on the screen it reaches."""
     try:
         from hypothesis import HealthCheck, settings
         from hypothesis import strategies as st
         from hypothesis.stateful import RuleBasedStateMachine, invariant, rule, run_state_machine_as_test
     except ImportError:
         return None
-    driver = TouchDriver(driver_path)
+    driver = TouchDriver(driver_path, profile=profile)
     geometry = probe(driver, mode) or {}
     keys = sorted({r[4] for r in geometry.get("keys", []) if r[4]})
     buttons = sorted({r[4] for r in geometry.get("buttons", []) if r[4]})
     last = {"events": None, "invariants": None, "examples": 0}
-    boot = {**MODES[mode], "wallet": "vector", "clock_ns": 0}
+    boot = {**boot_of(driver.modes[mode]), "wallet": "vector", "clock_ns": 0}
+    way = list(geometry.get("way") or [])
 
     class Keyboard(RuleBasedStateMachine):
         """The rules append to `self.events` themselves: a rule's `target=self.x` is for several
@@ -581,7 +739,7 @@ def machine(driver_path: Path, mode: str, max_examples: int = 100, seed: int = 1
         @invariant()
         def the_port_keeps_its_properties(self):
             last["examples"] += 1
-            row = check(driver, [{"id": "machine", "mode": mode, "boot": boot, "events": list(self.events)}])[0]
+            row = check(driver, [{"id": "machine", "mode": mode, "profile": profile, "boot": boot, "events": way + list(self.events)}], profile=profile)[0]
             if row["invariants"]:
                 # recorded before the raise: the last write is the smallest sequence Hypothesis found
                 last["events"], last["invariants"] = list(self.events), row["invariants"]
@@ -596,7 +754,7 @@ def machine(driver_path: Path, mode: str, max_examples: int = 100, seed: int = 1
         broke = True
     finally:
         driver.stop()
-    return {"mode": mode, "max_examples": max_examples, "steps": steps, "invariant_checks": last["examples"],
+    return {"mode": mode, "profile": profile, "max_examples": max_examples, "steps": steps, "invariant_checks": last["examples"],
             "broke": broke, "events": last["events"], "invariants": last["invariants"]}
 
 
@@ -612,7 +770,7 @@ def cases_of_rows(rows: list) -> list:
         if not isinstance(case, dict) or "events" not in case:
             continue
         mode = row.get("mode") or case.get("mode") or case.get("boot", {}).get("state")
-        out.append({"id": row["id"], "mode": mode, "boot": case.get("boot"), "events": case["events"]})
+        out.append({"id": row["id"], "mode": mode, "profile": row.get("profile"), "boot": case.get("boot"), "events": case["events"]})
     return out
 
 
@@ -631,6 +789,9 @@ def tally(rows: list) -> dict:
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--driver", type=Path, default=TOUCH_DRIVER)
+    parser.add_argument("--profile", choices=list(PROFILES), default=DEFAULT_PROFILE,
+                        help="the frontend the cases are for: specter-diy (the model's screens; the default) or seedsigner "
+                             "(the SeedSigner frontend: port-only, no legacy oracle)")
     parser.add_argument("--mode", default="pin.enter")
     parser.add_argument("--modes", default="pin.enter,input.passphrase")
     parser.add_argument("--seed", default="2026-12-31")
@@ -651,31 +812,36 @@ def main(argv=None) -> int:
     parser.add_argument("command", choices=["probe", "generate", "check", "shrink", "machine", "replay"])
     args = parser.parse_args(argv)
     if args.command == "probe":
-        driver = TouchDriver(args.driver)
+        driver = TouchDriver(args.driver, profile=args.profile)
         try:
             said = probe(driver, args.mode)
         finally:
             driver.stop()
+        if isinstance(said, dict):
+            said["profile"] = args.profile
         if "unreachable" in said:
             raise SystemExit("touch.py probe %s: the device would not boot: %s" % (args.mode, json.dumps(said)[:400]))
     elif args.command == "generate":
-        cases = generate(args.seed, args.cases, args.modes.split(","))
+        cases = generate(args.seed, args.cases, args.modes.split(","), profile=args.profile, driver_path=args.driver)
         if args.out:
             args.out.write_text("".join(json.dumps(c) + "\n" for c in cases), encoding="utf-8")
-        said = {"cases": len(cases), "modes": args.modes, "seed": args.seed, "out": str(args.out) if args.out else "-"}
+        said = {"cases": len(cases), "modes": args.modes, "seed": args.seed, "profile": args.profile, "out": str(args.out) if args.out else "-"}
     elif args.command in ("check", "replay"):
         if not args.cases_file:
             raise SystemExit("touch.py %s: --cases-file" % args.command)
+        if args.legacy_touch and not PROFILES[args.profile]["legacy"]:
+            raise SystemExit("touch.py check: --legacy-touch is refused under --profile %s: no legacy oracle exists for the "
+                             "SeedSigner frontend (its screens are not the legacy firmware's)" % args.profile)
         rows_in = read_jsonl(args.cases_file)
         cases = cases_of_rows(rows_in) if args.command == "replay" or "kind" in (rows_in[0] if rows_in else {}) else rows_in
-        driver = TouchDriver(args.driver)
+        driver = TouchDriver(args.driver, profile=args.profile)
         legacy_touch = None
         try:
             if args.legacy_touch:
                 import touch_oracle
                 legacy_touch = touch_oracle.LegacyTouch(log_path=args.sim_log)
                 legacy_touch.start()
-            rows = check(driver, cases, legacy_touch)
+            rows = check(driver, cases, legacy_touch, profile=args.profile)
         finally:
             driver.stop()
             if legacy_touch is not None:
@@ -685,6 +851,9 @@ def main(argv=None) -> int:
             args.out.write_text(body, encoding="utf-8")
         said = tally(rows)
         said["out"] = str(args.out) if args.out else "-"
+        said["profile"] = args.profile
+        said["invariants"] = {"judged": [name for name in ALL_INVARIANTS if name not in NOT_JUDGED.get(args.profile, {})],
+                              "not_judged": NOT_JUDGED.get(args.profile, {})}
         if args.legacy_touch:
             said["legacy_touch"] = "wired" if legacy_touch.hello else (legacy_touch.gap or "not started")
             said["world"] = _world_tally(rows)
@@ -692,7 +861,9 @@ def main(argv=None) -> int:
         if not args.case:
             raise SystemExit("touch.py shrink: --case")
         case = json.loads(args.case)
-        driver = TouchDriver(args.driver)
+        if case.get("profile") not in (None, args.profile):
+            raise SystemExit("touch.py shrink: the case is of the %s profile and --profile says %s" % (case.get("profile"), args.profile))
+        driver = TouchDriver(args.driver, profile=args.profile)
         legacy_touch = None
         if args.keep_path and not args.legacy_touch:
             raise SystemExit("touch.py shrink --keep-path needs --legacy-touch: the divergence is the legacy's answer")
@@ -714,8 +885,9 @@ def main(argv=None) -> int:
         said["invariants"] = held.get("invariants")
         said["divergence"] = held.get("divergence")
         said["verdict"] = held.get("verdict")
+        said["profile"] = args.profile
     else:
-        said = machine(args.driver, args.mode, args.max_examples, int(args.seed), args.steps)
+        said = machine(args.driver, args.mode, args.max_examples, int(args.seed), args.steps, profile=args.profile)
         if said is None:
             raise SystemExit("hypothesis is not installed: python3-hypothesis (Debian) or pip install hypothesis")
     if not args.quiet:
