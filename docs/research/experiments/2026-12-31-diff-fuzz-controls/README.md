@@ -44,3 +44,16 @@ lift after it was no tap — a hazard for any loopback driver that polls `screen
 touch, recorded for #598's loopback. With the query only while no finger is down: 170 cases,
 2 invariant firings (the false positives above), Hypothesis 445 checks and nothing broken,
 and the shrinker's demonstration — 15 trials to a 4-event sequence — on one of them.
+
+## The mutation baseline slice (mutate-1, 14:14Z)
+
+`tools/research/mutate_model.py` — the existing custom mutation tool (EXP-E), not
+cargo-mutants — on `rust/model/src/screen_entry.rs`: 41 mutants enumerated, **24 judged in
+110 s with 4 workers: 5 killed by gate stories, 2 killed with no story named, 17 alive; 0
+timeout, 0 no-end, 0 build-timeout, 0 unviable**; the unmutated control was `alive` before
+and after each worker's run. Alive is not killed and no timeout was counted as one. This
+job made 2 egress decisions (github.com, index.crates.io): the tool's scratch copy of
+`rust/` does not carry the checkout's root `.cargo/config.toml`, so cargo fetched the
+git-sourced crate and the index through the proxy (pinned by the lockfile; checksums
+verified by cargo). The job now writes the vendored-source config into the scratch; the
+next run should show 0 decisions.
