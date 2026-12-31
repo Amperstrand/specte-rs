@@ -1414,6 +1414,9 @@ function wireUI(): void {
       if (e.pointerType !== 'mouse' && onIt) stamp();
       else delete b.dataset['pressed'];
     });
+    b.addEventListener('pointercancel', () => {
+      delete b.dataset['pressed']; // the browser took the gesture: no click will follow this press
+    });
     b.addEventListener('click', () => {
       const pressed = Number(b.dataset['pressed']);
       delete b.dataset['pressed'];

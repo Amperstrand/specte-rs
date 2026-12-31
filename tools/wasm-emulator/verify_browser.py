@@ -279,7 +279,8 @@ async def device_mode(pw, errors) -> None:
     opened = await page.evaluate("[window.specte.device.lastScreen.screen, window.specte.device.lastScreen.title]")
     assert opened == ['SettingsMenuView', 'Settings'], f'a touch on Settings in the case opened {opened}'
     # a touch held a second is one press: it acts on the touch-down, and the click of its lift is not another
-    acks = "[...document.querySelectorAll('#console-log .log-line')].filter(l => l.textContent.startsWith('ack button')).length"
+    # (the console folds a line that repeats the last one into "… ×n": the count reads the multiplier)
+    acks = "[...document.querySelectorAll('#console-log .log-line')].filter(l => l.textContent.startsWith('ack button')).reduce((n, l) => n + (Number((l.textContent.match(/×(\\d+)$/) || [])[1]) || 1), 0)"
     cdp = await context.new_cdp_session(page)
     held = keys['PRESS']
     at = {'x': held['x'] + held['width'] / 2, 'y': held['y'] + held['height'] / 2}
