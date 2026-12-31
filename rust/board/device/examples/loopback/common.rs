@@ -375,9 +375,15 @@ impl DeviceArgs {
             None => Frontend::Specter,
             Some(arg) => {
                 let name = &arg["--frontend=".len()..];
+                // `Frontend::from_name` gives `None` for a frontend the build was not made with:
+                // the SeedSigner frontend named is then refused with the device's own words
                 match Frontend::from_name(name) {
                     Some(frontend) if frontend.built() => frontend,
                     Some(_) => {
+                        eprintln!("--frontend={name}: {}", specte_device::SEEDSIGNER_NOT_BUILT);
+                        std::process::exit(2);
+                    }
+                    None if name.trim().eq_ignore_ascii_case("seedsigner") => {
                         eprintln!("--frontend={name}: {}", specte_device::SEEDSIGNER_NOT_BUILT);
                         std::process::exit(2);
                     }

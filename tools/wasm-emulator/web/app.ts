@@ -9,7 +9,7 @@
  * the node harnesses; the device calls and the stories' expectations are the module's own.
  */
 import { jsQR } from './jsqr.ts';
-import { Device, HEIGHT, networkOf, type Persist, type Wallet, WIDTH } from '../src/device.ts';
+import { Device, networkOf, type Frontend, type Persist, type Wallet } from '../src/device.ts';
 import { isScreen, type Module, type QrCode, type WireEvent } from '../src/module.ts';
 import { runStory, setupNetwork, setupVars, stepKind, type Story, type StoryFile, type StoryResult } from '../src/runner.ts';
 
@@ -265,9 +265,66 @@ function showDevice(d: Device): void {
   device = d;
   if (old && old !== d && old !== mainDeviceKeep) old.free();
   PanelView.bind($<HTMLCanvasElement>('#panel'));
-  d.ctx = PanelView.surface();
+  // the panel takes the frontend's shape: 480 by 800, or the SeedSigner frontend's 240 by 240
+  document.body.classList.toggle('frontend-seedsigner', d.frontend === 'seedsigner');
+  applyFrontend(d.frontend);
+  d.ctx = PanelView.surface(d.width, d.height);
   d.onFrame = () => PanelView.blit();
   d.render();
+}
+
+/** What the page shows for the frontend that is up. The SeedSigner frontend has the joystick
+ *  and the three buttons of its device beside the panel (the keyboard is the joystick too), no
+ *  keystore and no card (the buttons of the Storage tab are the Specter device's, and off),
+ *  and the stories of `spec/stories` are the Specter frontend's. */
+function applyFrontend(frontend: Frontend): void {
+  const seedsigner = frontend === 'seedsigner';
+  const joystick = document.getElementById('joystick');
+  if (joystick) joystick.hidden = !seedsigner;
+  const stories = $<HTMLButtonElement>('#btn-stories');
+  stories.disabled = seedsigner;
+  stories.title = seedsigner ? "the stories are the Specter-DIY frontend's: choose Specter-DIY to play them" : '';
+  const note = document.getElementById('storage-note-seedsigner');
+  if (note) note.hidden = !seedsigner;
+  // the stories are the Specter frontend's: the list says so, and nothing in it plays
+  const storiesOffNote = document.getElementById('stories-off-note');
+  if (storiesOffNote) storiesOffNote.hidden = !seedsigner;
+  $<HTMLButtonElement>('#btn-play-all').disabled = seedsigner;
+  for (const play of document.querySelectorAll<HTMLButtonElement>('.story-row button.play')) play.disabled = seedsigner;
+  for (const id of ['btn-card-in', 'btn-card-out', 'btn-card-save', 'btn-flash-save', 'btn-flash-wipe', 'file-flash', 'file-card']) {
+    const el = document.getElementById(id);
+    if (el) (el as HTMLButtonElement | HTMLInputElement).disabled = seedsigner;
+  }
+}
+
+/** The frontend the page boots the device into: `seedsigner` where the address says so
+ *  (`?frontend=seedsigner`, kept by the control of the header), else the Specter-DIY frontend,
+ *  as the page always did. */
+function pageFrontend(): Frontend {
+  return new URLSearchParams(window.location.search).get('frontend') === 'seedsigner' ? 'seedsigner' : 'specter';
+}
+
+/** A press of a button of the SeedSigner device — the joystick, the three buttons beside it —
+ *  as the console's `{"cmd":"button","value":"UP"}` gives it. */
+function pressButton(key: string): void {
+  guard(() => theDevice().command(JSON.stringify({ cmd: 'button', value: key })));
+}
+
+/** The button of the device a key of the keyboard presses, as the window's keyboard does
+ *  (`specte_model::input` names the same codes): the arrows, Enter or Space as the press, 1, 2
+ *  and 3 as KEY1, KEY2 and KEY3; `null` for any other key. */
+function windowKey(k: string): string | null {
+  switch (k) {
+    case 'ArrowUp': return 'UP';
+    case 'ArrowDown': return 'DOWN';
+    case 'ArrowLeft': return 'LEFT';
+    case 'ArrowRight': return 'RIGHT';
+    case 'Enter': case ' ': return 'PRESS';
+    case '1': return 'KEY1';
+    case '2': return 'KEY2';
+    case '3': return 'KEY3';
+    default: return null;
+  }
 }
 
 /** The device of the page, as its first boot shows it: its events reach the console and the
@@ -277,7 +334,7 @@ function showMain(d: Device, booted: boolean): void {
   d.onEvent = logEvent;
   showDevice(d);
   if (d.lastScreen) logEvent(d.lastScreen);
-  if (booted) logEvent({ event: 'identity', board: 'browser', network: d.network, wallet: d.wallet, note: 'booted' });
+  if (booted) logEvent({ event: 'identity', board: 'browser', network: d.network, wallet: d.wallet, frontend: d.frontend, note: 'booted' });
 }
 
 /** A start-over of the device of the page. While a story runs, the story returns to the new
@@ -320,6 +377,20 @@ function bytesOrNull(b64: string | null): Uint8Array | null {
  * saved, and the card when it saved one. */
 function makeMainDevice(card: Uint8Array | null = null): Device {
   const settings = Store.settings();
+  // in the SeedSigner frontend (`?frontend=seedsigner`) the device has no keystore and no card
+  // and nothing is kept: the browser's flash and card stay as they are, for the Specter device
+  const frontend = pageFrontend();
+  if (frontend === 'seedsigner') {
+    return new Device(MOD, {
+      name: 'my device',
+      network: networkOf(settings.network),
+      wallet: walletOf(settings.wallet),
+      frontend,
+      flash: null,
+      card: null,
+      persist: null,
+    });
+  }
   const flash = storedFlash();
   const persist: Persist = {
     saveFlash: (d) => {
@@ -443,7 +514,7 @@ const PanelView: {
   off: HTMLCanvasElement | null;
   offCtx: CanvasRenderingContext2D | null;
   bind(canvas: HTMLCanvasElement): void;
-  surface(): CanvasRenderingContext2D;
+  surface(width: number, height: number): CanvasRenderingContext2D;
   blit(): void;
 } = {
   canvas: null,
@@ -454,15 +525,19 @@ const PanelView: {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
   },
-  /** The 480×800 surface a device draws on: one offscreen canvas, kept between screens. */
-  surface(): CanvasRenderingContext2D {
+  /** The surface a device draws on, the size of its panel (480×800, or 240×240 for the
+   *  SeedSigner frontend): one offscreen canvas, made again when the size changes. */
+  surface(width: number, height: number): CanvasRenderingContext2D {
     if (!this.off || !this.offCtx) {
       this.off = document.createElement('canvas');
-      this.off.width = WIDTH;
-      this.off.height = HEIGHT;
+      this.off.width = width;
+      this.off.height = height;
       const c = this.off.getContext('2d');
       if (!c) throw new Error('the page has no 2d context for the surface of the panel');
       this.offCtx = c;
+    } else if (this.off.width !== width || this.off.height !== height) {
+      this.off.width = width;
+      this.off.height = height;
     }
     return this.offCtx;
   },
@@ -488,8 +563,9 @@ function bindPointer(canvas: HTMLCanvasElement, getDevice: () => Device): void {
   let down = false;
   const toPanel = (e: PointerEvent): [number, number] => {
     const r = canvas.getBoundingClientRect();
-    const x = Math.max(0, Math.min(WIDTH - 1, Math.round(((e.clientX - r.left) * WIDTH) / r.width)));
-    const y = Math.max(0, Math.min(HEIGHT - 1, Math.round(((e.clientY - r.top) * HEIGHT) / r.height)));
+    const dev = getDevice();
+    const x = Math.max(0, Math.min(dev.width - 1, Math.round(((e.clientX - r.left) * dev.width) / r.width)));
+    const y = Math.max(0, Math.min(dev.height - 1, Math.round(((e.clientY - r.top) * dev.height) / r.height)));
     return [x, y];
   };
   canvas.addEventListener('pointerdown', (e) => {
@@ -532,6 +608,7 @@ let storyRun: { stop: boolean } | null = null;
 /** Plays one story on a device of its own, at the pace the page is set to, and says how it
  * went: the suite's "play all" counts the outcomes. */
 async function playStory(story: Story): Promise<StoryResult> {
+  if (storiesOff()) throw new Error(STORIES_OFF);
   const dev = new Device(MOD, {
     name: 'story: ' + story.id,
     network: networkOf(setupNetwork(story)),
@@ -580,10 +657,15 @@ function buildStoryList(): void {
       meta.className = 'story-meta';
       const b = document.createElement('button');
       b.className = 'play';
+      b.disabled = storiesOff();
       b.textContent = '▶';
       b.title = 'play this story on the device';
       b.addEventListener('click', () => {
         if (storyRun || suiteRun) return;
+        if (storiesOff()) {
+          $('#story-status').textContent = STORIES_OFF;
+          return;
+        }
         // a story on the heels of another keeps the device the visitor had, not the story's
         if (!storyDevice || storyDevice.freed) mainDeviceKeep = device;
         void playStory(story).catch((err: unknown) => {
@@ -655,10 +737,21 @@ function visibleStories(): Array<{ file: string; story: Story }> {
 
 let suiteRun: { stop: boolean } | null = null; // while "play all" walks the list
 
+/** The stories of `spec/stories` are the Specter-DIY frontend's, and playing one boots a
+ *  Specter-DIY device: on the SeedSigner page none is played, from the list or from "play all". */
+const STORIES_OFF = "the stories are the Specter-DIY frontend's: choose Specter-DIY to play them";
+function storiesOff(): boolean {
+  return pageFrontend() === 'seedsigner';
+}
+
 /** Runs every story the filter leaves, one after another, on fresh devices of their own — the
  * page's own replay of the suite, with the module's own reading of every expectation and a
  * running count. */
 async function playAllVisible(): Promise<void> {
+  if (storiesOff()) {
+    $('#story-status').textContent = STORIES_OFF;
+    return;
+  }
   const list = visibleStories();
   if (!list.length) return;
   mainDeviceKeep = device;
@@ -1003,6 +1096,26 @@ function wireUI(): void {
     startOver(makeMainDevice());
   });
 
+  // the frontend of the page: the control of the header, and the address that keeps the choice
+  $<HTMLSelectElement>('#frontend').value = pageFrontend();
+  $('#frontend').addEventListener('change', (e) => {
+    const frontend: Frontend = (e.target as HTMLSelectElement).value === 'seedsigner' ? 'seedsigner' : 'specter';
+    // the control gives up the focus with its choice, or the arrows that follow are its own
+    // (a focused select takes them) and not the joystick's
+    (e.target as HTMLSelectElement).blur();
+    const url = new URL(window.location.href);
+    if (frontend === 'seedsigner') url.searchParams.set('frontend', 'seedsigner');
+    else url.searchParams.delete('frontend');
+    history.replaceState(null, '', url);
+    if (storyRun) storyRun.stop = true;
+    closeStoryDevice();
+    startOver(makeMainDevice());
+  });
+  // the joystick and the three buttons of the SeedSigner device, beside the panel
+  for (const b of document.querySelectorAll<HTMLButtonElement>('#joystick button[data-key]')) {
+    b.addEventListener('click', () => pressButton(b.dataset['key'] ?? ''));
+  }
+
   $('#btn-card-in').addEventListener('click', () => {
     try {
       theDevice().insertCard(4096);
@@ -1168,6 +1281,17 @@ function wireUI(): void {
   $('#btn-drawer-toggle').addEventListener('click', () => showDrawer(!drawerVisible()));
   // Esc closes the drawer, / finds a story
   document.addEventListener('keydown', (e) => {
+    // the keyboard is the joystick of the SeedSigner device, as the window's is
+    if (device?.frontend === 'seedsigner' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const el = document.activeElement;
+      const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT');
+      const key = typing ? null : windowKey(e.key);
+      if (key) {
+        pressButton(key);
+        e.preventDefault();
+        return;
+      }
+    }
     if (e.key === 'Escape' && drawerVisible()) showDrawer(false);
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const el = document.activeElement;
@@ -1281,7 +1405,10 @@ async function main(): Promise<void> {
   wireUI();
   wireStoredImageChanged();
   await accepted; // nothing of the device runs before the warning is acknowledged
-  const d = await bootFromStore();
+  // the SeedSigner frontend has no keystore and no card: its boot opens no database of the
+  // browser and reads no saved device image (the card's database stays as the Specter device
+  // left it, closed); the page's own settings are read as on any load
+  const d = pageFrontend() === 'seedsigner' ? makeMainDevice() : await bootFromStore();
   showMain(d, true);
   buildStoryList();
   $('#story-filter').addEventListener('input', buildStoryList);

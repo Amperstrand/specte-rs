@@ -29,7 +29,7 @@ impl Clock for Still {
 
 fn session() -> Session {
     Session::with_seedsigner(specte_seedsigner::Ui::new(
-        Box::new(RealCrypto::new(Network::Regtest)),
+        Box::new(RealCrypto::new(Network::Main)),
         Box::new(Still),
         "mainnet",
         theme::WIDTH,
@@ -132,7 +132,7 @@ fn the_specter_frontend_takes_no_buttons() {
         "boot",
         BTreeMap::new(),
         Box::new(Still),
-        Box::new(RealCrypto::new(Network::Regtest)),
+        Box::new(RealCrypto::new(Network::Main)),
     ));
     assert_eq!(s.frontend(), specte_device::Frontend::Specter);
     let lines = say(&mut s, "{\"cmd\":\"button\",\"value\":\"UP\"}");

@@ -9,8 +9,10 @@
 # of the page with the wasm-bindgen the lock names and the page's bundle (TypeScript, checked
 # by `tsc --noEmit` and bundled by esbuild: part of the build script), runs the smoke test, the
 # proof of the reader of the expectations and the whole story suite on the module under node —
-# the harnesses are TypeScript Node runs itself — the deploy's own gate, judged on exit codes
-# and on the count of stories in the tree: a red test publishes nothing — packs the page, and
+# the harnesses are TypeScript Node runs itself — and the SeedSigner frontend's own harness (p0
+# and the export of the xpub of p2, against the recordings of the device application) — the
+# deploy's own gate, judged on exit codes and on the counts read from the tree: a red test
+# publishes nothing — packs the page, and
 # deploys it with GitHub Pages. From `main` on a push that touches what the module is made of; by hand
 # with workflow_dispatch, from `main` only. Two jobs: the build (and every build script of
 # every crate it compiles) holds no Pages token; the deploy does, and nothing else.
@@ -108,6 +110,19 @@ jobs:
           grep -qx "${want} passed, 0 failed" build/wasm-emulator/suite.txt
           # every expectation is read by the module itself: nothing is reported as not read
           ! grep -q 'not read' build/wasm-emulator/suite.log
+
+      - name: The SeedSigner frontend on the module — p0 and the export of the xpub of p2, against the recordings of the device application; the count read from the tree
+        run: |
+          want=$(python3 - <<'PY'
+          import json
+          p0 = json.load(open("spec/seedsigner/stories/p0.json"))["stories"]
+          p2 = [s for s in json.load(open("spec/seedsigner/stories/p2.json"))["stories"] if s["name"] == "p2_xpub_export"]
+          print(len(p0) + len(p2))
+          PY
+          )
+          node tools/wasm-emulator/harness/seedsigner.ts > build/wasm-emulator/seedsigner.log 2>&1 || { tail -20 build/wasm-emulator/seedsigner.log; exit 1; }
+          tail -1 build/wasm-emulator/seedsigner.log | tee build/wasm-emulator/seedsigner.txt
+          grep -qx "${want} passed, 0 failed" build/wasm-emulator/seedsigner.txt
 
       - name: Pack the page, and refuse one without the warning of the research build
         run: |

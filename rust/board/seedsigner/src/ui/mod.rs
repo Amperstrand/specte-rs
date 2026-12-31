@@ -896,7 +896,7 @@ impl Ui {
 
     /// A frame the camera read while the scan screen is up. The frame is not kept: a code
     /// may carry a seed (a SeedQR), and nothing is done with it yet.
-    pub fn scan(&mut self, frame: &str) -> Scanned {
+    pub fn scan(&mut self, _frame: &str) -> Scanned {
         if self.scan_open() {
             // The device today reads a frame and says so; what a SeedQR or a PSBT becomes
             // is the work that follows (docs/seedsigner.md, "Not yet").

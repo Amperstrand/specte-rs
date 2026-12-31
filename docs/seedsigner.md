@@ -60,6 +60,23 @@ cd rust/board && cargo build -p specte-device --features seedsigner --example lo
 cd rust/board && cargo host-run -p specte-device --features seedsigner --example window -- regtest --scale 1 --frontend=seedsigner
 ```
 
+The browser module selects it too (since 2026-12-31): the page at
+https://amperstrand.github.io/specte-rs/ takes `?frontend=seedsigner`, and its header has a
+control that boots the device into either frontend and keeps the choice in the address. In the
+SeedSigner mode the page shows the joystick and the three buttons beside the 240×240 panel, and
+the keyboard is the joystick (the arrows; Enter or Space is the press; 1, 2 and 3 are KEY1, KEY2
+and KEY3); a tap on the panel works as the device hit-tests it. The mode has no keystore and no
+card and persists nothing: no seed, no passphrase, nothing typed and no setting of its own
+reaches the browser's storage, and its boot opens no database of the browser and reads no saved
+device image (the Storage tab says so; its card and flash buttons are off, and the network and
+the wallet are the page's own settings, read and kept as the Specter page keeps them). The
+stories of the Specter frontend are not played on it: the list says why, and its buttons are
+off. The module is built with the feature (`tools/wasm-emulator/build.sh`); a module
+built without it refuses the choice with the device's own words (`SEEDSIGNER_NOT_BUILT`).
+`harness/seedsigner.ts` replays `p0` and the export of the xpub of `p2`
+on the module against `spec/seedsigner/recorded/` (docs/development.md, "Build the browser
+module"), and the Pages workflow judges it before it publishes.
+
 `Frontend` (`specte_device::Frontend`) names the two; `Session::with_seedsigner(ui)` is
 the session of the SeedSigner frontend and `Session::new(model)` the Specter one. The
 console says which one is up: `!identity` carries `"frontend"`, and the screen event's
@@ -166,6 +183,7 @@ alphabet or candidates.
 
 ## Not in this build
 
-The WASM module and the browser simulator do not select the frontend yet (the board's
-loopback and window do). No transaction is signed in this mode. The persistent settings,
-the languages and the hardware settings are listed and say they are not built.
+The browser module selects the frontend since 2026-12-31 ("Selection"); the Specter mode
+stays the page's default and is unchanged. No transaction is signed in this mode. The camera
+closes the scan screen and does nothing with the frame yet. The persistent settings, the
+languages and the hardware settings are listed and say they are not built.

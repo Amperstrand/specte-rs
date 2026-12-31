@@ -1922,6 +1922,7 @@ dependencies = [
  "specte-expect",
  "specte-model",
  "specte-render",
+ "specte-seedsigner",
  "wasm-bindgen",
  "web-sys",
 ]

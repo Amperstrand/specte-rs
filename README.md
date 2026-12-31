@@ -315,7 +315,9 @@ firmware check PASS, 110 of 110 stories on each of `spec`, `legacy_sim` and `loo
 
 A second frontend over the same application: the crate `specte-seedsigner` behind the
 feature `seedsigner` of `specte-device`, selected in the loopback and the window with
-`--frontend=seedsigner`. It mirrors the screens, the joystick navigation, the entry of a
+`--frontend=seedsigner`, and in the browser page since 2026-12-31
+(https://amperstrand.github.io/specte-rs/?frontend=seedsigner: the joystick and its three
+buttons on the page, the keyboard as the joystick, nothing kept in the browser). It mirrors the screens, the joystick navigation, the entry of a
 mnemonic, the passphrase and the export of the xpub of SeedSigner/seedsigner at
 `cffdf248`, compared key by key with the actual upstream run from its pinned checkout:
 59 stories (29 journeys and 30 random walks), 2,881 steps compared, 2,863 equal

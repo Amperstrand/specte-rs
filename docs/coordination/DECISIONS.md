@@ -329,3 +329,39 @@ under this entry as one commit.
 
 Done by #585 (this entry). Under it the agent landed #569 to #574, and #575 to #577 by (1), on
 2026-12-28; the comparison before and after is on #442 (comment 8153564928).
+
+## D23. The SeedSigner mode is the owner's exception to D14, landed behind its feature (2026-12-31)
+
+Given by the owner on 2026-12-31 in the session that landed it (Amperstrand/amperstrand-ops
+#766, an opencode session on x280), in the words he gave that session (both messages are quoted
+on #766, its comment `8262790351` of 2026-12-31): to review, test and merge
+the SeedSigner spike another agent had made in a sandbox ("its a spike another agent made to
+add a first iteration of seedsigner support. study it, review it and run the prompt. then
+commit and merge the work"), then to let it be tried in the browser ("get it to the point
+where i can try it out in wasm through github pages"); and, asked where the full gate could
+run, "you can either run it on ai-legion or see what it would take to start running this kind
+of thing on the ephemeral hp fleets".
+
+(1) D14 keeps its direction — the Specter-DIY port first — and this entry is the one exception
+it names: the SeedSigner frontend (the crate `specte-seedsigner` behind the feature `seedsigner`
+of `specte-device`, `docs/seedsigner.md`) is in the tree, landed as #642 to #649 on 2026-12-31
+with the full gate on every pull request and an independent read, and the browser module
+selects it (the pull request of this entry). (2) A build without the feature has none of it;
+the firmware is built without the feature unless the owner decides otherwise. (3) Each frontend
+keeps its own security policy, and neither stands in for the other's checks: the Specter
+session refuses the device's keys by name, the SeedSigner session refuses a PIN, text and every
+request of a host, and a request a frontend takes not is refused, never answered. (4) The
+SeedSigner mode persists nothing, signs no transaction, and is a mirror, not a fork: nothing of
+the upstream is carried into the tree, and a difference from it is a known divergence named in
+`docs/seedsigner.md`. (5) The work that follows it — the inventory of `docs/seedsigner.md`: the
+PSBT flow, the address verification, the Tools, the persistent settings — is not authorized by
+this entry and waits for the owner's word, as D14 says. (6) The full gates of these landings ran
+as root on ai-legion on the owner's word in that session; where the gates to come run is the
+owner's to choose (Amperstrand/amperstrand-ops #649, the HP).
+
+D1, D9, D10, D12 and D21 hold unchanged. A different word reverts any change made under this
+entry with one revert of the pull requests that made it (#642 to #649 and this one); the firmware
+carries none of it while nothing enables the feature, which its manifest does not
+(`rust/board/firmware/Cargo.toml`).
+
+Done by #650 (this entry).
