@@ -45,6 +45,7 @@ without the flag the legacy's side is absent, every case is `oracle-gap` — NOT
     touch.py generate --seed 2026-12-31 --cases 200 --modes pin.enter,input.passphrase --out cases.jsonl
     touch.py check   --driver BIN --cases cases.jsonl --out rows.jsonl   # rows for corpus.py add
     touch.py check   --driver BIN --cases cases.jsonl --legacy-touch --out rows.jsonl   # + the legacy's touch oracle
+    touch.py check   --driver BIN --cases cases.jsonl --wallet real --out rows.jsonl   # the real wallet behind the model's Crypto seam
     touch.py shrink  --driver BIN --case '<json>' --keep pin-unmasked
     touch.py machine --driver BIN --mode pin.enter --max-examples 200 --seed 1
     touch.py probe   --driver BIN_SS --profile seedsigner --mode seed.mnemonic.entry      # BIN_SS: built with --features specte-device/seedsigner
@@ -90,6 +91,10 @@ ALL_MODES = list(MODES)
 AT = ["center"] * 8 + ["tl", "tr", "bl", "br", "in-tl", "in-tr", "in-bl", "in-br", "out-tl", "out-tr", "out-bl", "out-br"]
 CLOCKS = [50_000_000, 200_000_000, 399_000_000, 400_000_000, 401_000_000, 999_000_000, 1_000_000_000, 1_001_000_000, 2_000_000_000]
 HOSTS = ["fingerprint", "xpub", "bogus", ""]
+# the wallet behind the model's Crypto seam: the recorded answers (`vector`, the default), or
+# with `--wallet real` the wallet the loopback runs with, its key made from the case id
+# (`real_wallet.md`: nothing persisted, every wallet text redacted in the trace)
+WALLET = "vector"
 PIN_SCREENS = ("PinScreen",)
 DIGIT_SCREENS = ("PinScreen", "NumericScreen", "DerivationScreen")
 # the keys that take a character back: the legacy's glyphs (theme.json) and the word
@@ -332,7 +337,7 @@ def generate(seed: str, cases: int, modes: list, profile: str = DEFAULT_PROFILE,
             continue
         events = sequence_of(rng, mode, geometry[mode], display=display)
         out.append({"id": "%s-%04d" % (prefix % seed, index), "cmd": "touch_seq", "v": 1, "mode": mode, "profile": profile,
-                    "boot": {**boot_of(driver.modes[mode]), "wallet": "vector", "clock_ns": 0},
+                    "boot": {**boot_of(driver.modes[mode]), "wallet": WALLET, "clock_ns": 0},
                     "events": list(geometry[mode].get("way") or []) + events})
     # the directed cases: what a random sequence reaches once in a hundred, said once each —
     # every digit key tapped after the settle (the masked pad typed with different digits, the
@@ -374,7 +379,7 @@ def generate(seed: str, cases: int, modes: list, profile: str = DEFAULT_PROFILE,
                              {"t": "host", "line": '{"cmd":"host","request":"setlabel lane"}'}, {"t": "up"}])
         for n, events in enumerate(directed):
             out.append({"id": "%s-directed-%s-%02d" % (prefix % seed, mode, n), "cmd": "touch_seq", "v": 1, "mode": mode, "profile": profile,
-                        "boot": {**boot_of(driver.modes[mode]), "wallet": "vector", "clock_ns": 0}, "events": way + events, "directed": True})
+                        "boot": {**boot_of(driver.modes[mode]), "wallet": WALLET, "clock_ns": 0}, "events": way + events, "directed": True})
     missing = [mode for mode, said in geometry.items() if not said or "unreachable" in said]
     if missing:
         raise SystemExit("touch.py generate: no screen to draw from for %s: %s" % (
@@ -568,7 +573,7 @@ def check(driver: TouchDriver, cases: list, legacy_touch=None, profile: str = No
         if case.get("profile") not in (None, profile):
             raise SystemExit("touch.py check: case %r is of the %s profile and this run is %s" % (case.get("id"), case.get("profile"), profile))
         mode = case.get("mode") or case.get("boot", {}).get("state")
-        boot = case.get("boot") or {**getattr(driver, "modes", MODES).get(mode, {}), "wallet": "vector", "clock_ns": 0}
+        boot = case.get("boot") or {**getattr(driver, "modes", MODES).get(mode, {}), "wallet": WALLET, "clock_ns": 0}
         answer = driver.run(mode, case.get("events", []), boot)
         booted = profile_of(answer)
         # a case that reached the device under another frontend than the run's is refused; an
@@ -692,7 +697,7 @@ def machine(driver_path: Path, mode: str, max_examples: int = 100, seed: int = 1
     keys = sorted({r[4] for r in geometry.get("keys", []) if r[4]})
     buttons = sorted({r[4] for r in geometry.get("buttons", []) if r[4]})
     last = {"events": None, "invariants": None, "examples": 0}
-    boot = {**boot_of(driver.modes[mode]), "wallet": "vector", "clock_ns": 0}
+    boot = {**boot_of(driver.modes[mode]), "wallet": WALLET, "clock_ns": 0}
     way = list(geometry.get("way") or [])
 
     class Keyboard(RuleBasedStateMachine):
@@ -787,6 +792,7 @@ def tally(rows: list) -> dict:
 
 
 def main(argv=None) -> int:
+    global WALLET  # --wallet names it; every boot of generate, check, shrink and machine reads it
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--driver", type=Path, default=TOUCH_DRIVER)
     parser.add_argument("--profile", choices=list(PROFILES), default=DEFAULT_PROFILE,
@@ -808,9 +814,13 @@ def main(argv=None) -> int:
                              "SPECTER_LEGACY_ROOT names the tree at the pin, port 8787 must be free")
     parser.add_argument("--sim-log", type=Path, help="check --legacy-touch: where the legacy simulator's output goes")
     parser.add_argument("--out", type=Path, help="the file written")
+    parser.add_argument("--wallet", choices=["vector", "real"], default=WALLET,
+                        help="generate, check, shrink, machine: the wallet behind the model's Crypto seam — the recorded "
+                             "answers (vector), or the real one with a key made from the case id (real; real_wallet.md)")
     parser.add_argument("--quiet", action="store_true")
     parser.add_argument("command", choices=["probe", "generate", "check", "shrink", "machine", "replay"])
     args = parser.parse_args(argv)
+    WALLET = args.wallet
     if args.command == "probe":
         driver = TouchDriver(args.driver, profile=args.profile)
         try:
@@ -825,7 +835,7 @@ def main(argv=None) -> int:
         cases = generate(args.seed, args.cases, args.modes.split(","), profile=args.profile, driver_path=args.driver)
         if args.out:
             args.out.write_text("".join(json.dumps(c) + "\n" for c in cases), encoding="utf-8")
-        said = {"cases": len(cases), "modes": args.modes, "seed": args.seed, "profile": args.profile, "out": str(args.out) if args.out else "-"}
+        said = {"cases": len(cases), "modes": args.modes, "seed": args.seed, "profile": args.profile, "wallet": WALLET, "out": str(args.out) if args.out else "-"}
     elif args.command in ("check", "replay"):
         if not args.cases_file:
             raise SystemExit("touch.py %s: --cases-file" % args.command)
@@ -857,6 +867,7 @@ def main(argv=None) -> int:
         if args.legacy_touch:
             said["legacy_touch"] = "wired" if legacy_touch.hello else (legacy_touch.gap or "not started")
             said["world"] = _world_tally(rows)
+        said["wallet"] = WALLET
     elif args.command == "shrink":
         if not args.case:
             raise SystemExit("touch.py shrink: --case")

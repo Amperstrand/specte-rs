@@ -70,30 +70,21 @@ long, or several words, or hexadecimal) is found inside it. The tests (`touch_se
 answers say that word on the same screen too — a label), no run of 32 hexadecimal characters
 or more, no run of 26 base-58 characters or more, and every area redacted with its digest.
 
-## The wiring into `tools/differential/touch.py` — for the coordinator (not applied here)
+## The wiring into `tools/differential/touch.py` (applied, leg 3)
 
-`tools/differential/` belongs to another agent now; this is the change as text. Five lines, the
-generator and the check boot the wallet the option names, and nothing else moves:
+`touch.py --wallet {vector,real}` names the wallet the generator and the check boot — the
+default is `vector`, the recorded answers, and nothing else moves:
 
-```diff
-@@ the module, under HOSTS
-+    WALLET = "vector"   # --wallet: the recorded answers, or the real one with a key made from the case id
-@@ generate(), the two cases (lines ~210 and ~232)
--                        "boot": {**MODES[mode], "wallet": "vector", "clock_ns": 0}, "events": events})
-+                        "boot": {**MODES[mode], "wallet": WALLET, "clock_ns": 0}, "events": events})
-@@ check(), the boot of a case without one (line ~361)
--        boot = case.get("boot") or {**MODES.get(mode, {}), "wallet": "vector", "clock_ns": 0}
-+        boot = case.get("boot") or {**MODES.get(mode, {}), "wallet": WALLET, "clock_ns": 0}
-@@ main(), the parser and after it
-+    parser.add_argument("--wallet", choices=["vector", "real"], default="vector")
-+    globals()["WALLET"] = args.wallet
-```
+- `WALLET` (module constant, `"vector"`) is read by every boot `generate`, `check` (a case
+  without one), `shrink` (through `check`) and `machine` make; `main` sets it from `--wallet`.
+- `generate` and `check` say the wallet in their output (`"wallet": "real"`), so a receipt names
+  what ran.
+- `driver-gap` rows are unchanged: a case the driver cannot boot is `driver-gap` through
+  `verdict_of`, as before. The redaction makes no reader of `touch.py` change: `violations` reads
+  `len`, `masked`, `screen.screen`, `seq`, `event`, `pointer`, `said[].event/cmd/ok`;
+  `masked_leaks` reads `print`.
 
-`machine()` hardcodes `"wallet": "vector"` too (line ~426) and reads no option: leave it, or
-give it `WALLET` the same way. `driver-gap` rows are unchanged: a case the driver cannot boot
-is `driver-gap` through `verdict_of`, as today. The redaction makes no reader of `touch.py`
-change: `violations` reads `len`, `masked`, `screen.screen`, `seq`, `event`, `pointer`,
-`said[].event/cmd/ok`; `masked_leaks` reads `print`.
+The measured tier with `--wallet real` is under `docs/research/experiments/` (leg 3's record).
 
 ## On the HP
 
