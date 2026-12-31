@@ -1,0 +1,13 @@
+getDevices: [] (no device granted to this origin yet)
+granted: 08e6:3437 "USB SmartCard Reader" serial=BCF852F0 class=0/0/0
+open(): ok; configuration 1, 1 interface
+error: SecurityError: Failed to execute 'claimInterface' on 'USBDevice': The requested interface implements a protected class.
+UA: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36
+surfaces: navigator.usb=object 'webcard' in navigator=false 'scard' in navigator=false navigator.hid=object navigator.serial=object
+isSecureContext=true origin=http://localhost:8000
+getDevices on a fresh load (no chooser): 08e6:3437
+interface 0: class=000b subclass=0000 protocol=0000 name="null"
+transferOut without a claim: NotFoundError: Failed to execute 'transferOut' on 'USBDevice': The specified endpoint is not part of a claimed and selected alternate interface.
+claimInterface(0): SecurityError: Failed to execute 'claimInterface' on 'USBDevice': The requested interface implements a protected class.
+reset(): ok
+done: no byte was sent to the reader

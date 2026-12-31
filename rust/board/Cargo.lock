@@ -1807,7 +1807,9 @@ dependencies = [
  "specte-qr-encode",
  "specte-render",
  "specte-satochip",
+ "specte-seedsigner",
  "specte-wallet",
+ "zeroize",
 ]
 
 [[package]]
@@ -1869,6 +1871,18 @@ dependencies = [
  "specte-model",
  "specte-smartcard",
  "specte-wallet",
+ "zeroize",
+]
+
+[[package]]
+name = "specte-seedsigner"
+version = "0.1.0"
+dependencies = [
+ "embedded-graphics",
+ "serde_json",
+ "specte-crypto",
+ "specte-model",
+ "specte-render",
  "zeroize",
 ]
 

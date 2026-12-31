@@ -10,6 +10,7 @@ use serde_json::{json, Value as J};
 
 use crate::board::{Board, CardAsk};
 use crate::frame;
+use specte_model::input::Key;
 use specte_model::{Action, Snapshot};
 
 use super::line::{ack, from_hex, merge, said, to_hex, trim};
@@ -66,7 +67,7 @@ impl Session {
         let word = line.split(|b| *b == b' ').next().unwrap_or_default();
         match word {
             b"!status" => {
-                let snap = self.model.snapshot();
+                let snap = self.app.snapshot();
                 let mut event = json!({
                     "event": "status",
                     "seq": self.seq,
@@ -94,7 +95,7 @@ impl Session {
                 // failed, the acknowledgement says `ok` false and why, and the device starts
                 // over all the same; a medium that has no erase keeps the bytes of the files
                 // it took off, and the acknowledgement does not say so
-                let wiped = self.model.wipe_keystore();
+                let wiped = self.app.wipe_keystore();
                 out.push(
                     json!({
                         "event": "ack",
@@ -170,7 +171,15 @@ impl Session {
                         .or_else(|_| self.act(&Action::Click(value))),
                 }
             }
-            "screen" => Ok(self.model.snapshot()),
+            "screen" => Ok(self.app.snapshot()),
+            "button" => match Key::from_name(&text("value")) {
+                Some(key) => self
+                    .app
+                    .press(key)
+                    .then(|| self.app.snapshot())
+                    .ok_or_else(|| "this frontend takes no buttons".to_string()),
+                None => Err("`value` is no button of the device".to_string()),
+            },
             "cancel" => self.act(&Action::Click("\u{F053} Cancel".into())),
             "host" => return self.host(&text("request"), cmd["confirm"].as_str(), out),
             "qr" | "scan" => return self.scan_named(&kind, &text("frame"), out),
@@ -208,18 +217,18 @@ impl Session {
     /// [`Session::scan`] under the command name the line used (`qr`, or `scan`, the name the
     /// spec gives the step).
     fn scan_named(&mut self, name: &str, frame: &str, out: &mut Vec<String>) {
-        let held = self.model.scan_progress().unwrap_or((0, 0));
-        let result = self.model.scan_frame(frame);
+        let held = self.app.scan_progress().unwrap_or((0, 0));
+        let result = self.app.scan_frame(frame);
         self.forget();
         let mut fields = json!({});
         let mut taken = (true, None);
-        if let Some(kind) = self.model.scan_refused() {
+        if let Some(kind) = self.app.scan_refused() {
             fields["refused"] = json!(kind);
             fields["part"] = json!(held.0);
             fields["of"] = json!(held.1);
             taken = (false, result.as_ref().ok().map(|snap| snap.message.clone()));
         } else {
-            match self.model.scan_progress() {
+            match self.app.scan_progress() {
                 Some((done, total)) => {
                     fields["part"] = json!(done);
                     fields["of"] = json!(total);
@@ -253,10 +262,10 @@ impl Session {
         match refused {
             Some(why) => out.push(ack("tick", self.seq, false, Some(why))),
             None => {
-                let snap = self.model.snapshot();
+                let snap = self.app.snapshot();
                 self.said_again(&snap, out);
                 let mut fields = json!({ "ms": ms });
-                if let Some((part, total)) = self.model.signed_psbt_frame_index() {
+                if let Some((part, total)) = self.app.signed_psbt_frame_index() {
                     fields["part"] = json!(part);
                     fields["of"] = json!(total);
                 }
@@ -322,14 +331,14 @@ impl Session {
         self.host_open = true;
         let mut refused = None;
         if let Some(confirm) = confirm {
-            let before = self.model.trace.len();
+            let before = self.app.trace_len();
             // driven by the model's own driver: the screens on the way are what it noted since,
             // and the panel draws the last of them
-            if let Err(e) = self.model.host(request, Some(confirm)) {
+            if let Err(e) = self.app.host(request, Some(confirm)) {
                 refused = Some(e);
             }
             // the alert of a signed request is not among them: USB answers with the PSBT itself
-            let way: Vec<Snapshot> = self.model.trace[before..]
+            let way: Vec<Snapshot> = self.app.trace_since(before)
                 .iter()
                 .filter(|snap| snap.state != "alert.tx_signed")
                 .cloned()
@@ -342,7 +351,12 @@ impl Session {
                     self.told(snap, out);
                 }
             }
-        } else if let Some(snap) = self.model.host_begin(request) {
+        } else if !self.app.takes_host() {
+            // the frontend takes no request of a host: it is refused, never answered, and
+            // no request is open to finish
+            refused = Some("the SeedSigner frontend takes no request of a host".to_string());
+            self.host_open = false;
+        } else if let Some(snap) = self.app.host_begin(request) {
             self.shown(&snap, out);
         }
         self.forget();
@@ -361,11 +375,10 @@ impl Session {
             return;
         }
         let result = self
-            .model
+            .app
             .take_busy_answer()
-            .map(String::from)
-            .or_else(|| self.model.host_result.clone())
-            .or_else(|| (!self.model.in_host_request()).then(|| "success".to_string()));
+            .or_else(|| self.app.host_result())
+            .or_else(|| (!self.app.in_host_request()).then(|| "success".to_string()));
         if let Some(result) = result {
             self.host_open = false;
             out.push(json!({ "event": "host", "seq": self.seq, "result": result }).to_string());

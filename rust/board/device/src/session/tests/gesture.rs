@@ -67,8 +67,8 @@ const SETTLE_MS: u64 = SETTLE_NS / 1_000_000;
 /// The clock of the device stands `ms` later than it stood: the person has had the screen
 /// before them for that long since the reading before.
 fn later(s: &mut Session, ms: u64) {
-    let now = s.model.now_ns() + ms * 1_000_000;
-    s.model.set_clock(Box::new(Ticking(now)));
+    let now = s.model().now_ns() + ms * 1_000_000;
+    s.model_mut().set_clock(Box::new(Ticking(now)));
 }
 
 /// The answer to the host among the lines the device said, if there is one.

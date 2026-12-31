@@ -308,3 +308,7 @@ scripts of the bench as they ran, are report 6.
   bench are T=1 with the LRC, in the negotiable mode).
 - A simulator of jcardsim cannot be reset by a relay (`reset-seed` on v0.14 and
   `factory-reset` on v0.14 need it): the tool says so.
+- **A web page cannot drive a CCID reader.** Chromium grants the reader over WebUSB and then
+  refuses `claimInterface` on its smart-card interface ("a protected class"), so no transfer
+  reaches a card from a page; the spike of 2026-12-30 recommends a bridge to the relay instead
+  (`docs/research/experiments/2026-12-30-webusb-smartcard-spike.md`).

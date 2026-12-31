@@ -29,5 +29,5 @@ pub mod wire;
 
 pub use frame::{Frame, Geometry};
 pub use scanner::{Scanner, ScannerSaid, ScannerTold};
-pub use session::{Board, Flow, Session};
+pub use session::{display_of, Board, Flow, Frontend, Session, SEEDSIGNER_NOT_BUILT};
 pub use wallet::WalletMode;

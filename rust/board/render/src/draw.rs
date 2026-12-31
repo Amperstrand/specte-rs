@@ -392,6 +392,14 @@ fn message_box<C: TrueColor>(canvas: &mut Canvas<'_, C>, m: &MboxVm) {
 /// A button: solid when it can be pressed, half transparent when it cannot. Under a hold
 /// the words of a short tap stand in place of its text; the blocks of the hold are not
 /// drawn here, but across the top of the screen ([`hold_line`]).
+/// The size of a button's text: the theme's ([`BUTTON_TEXT`]) for the buttons the theme
+/// lays out (70 px high on the Specter panel), and for a lower button a size that fits its
+/// height: seven sixteenths of it, so a button of 32 px (the SeedSigner screens) reads at 14.
+/// A button of 70 px or more keeps the theme's size.
+pub(crate) fn button_text_size(height: i64) -> i32 {
+    BUTTON_TEXT.min((height.max(1) * 7 / 16) as i32)
+}
+
 fn button<C: TrueColor>(canvas: &mut Canvas<'_, C>, b: &BtnVm, hold: Option<HoldVm>) {
     let rect = rect(b.x, b.y, b.w, b.h);
     let color = parse_color(&b.color);
@@ -405,7 +413,7 @@ fn button<C: TrueColor>(canvas: &mut Canvas<'_, C>, b: &BtnVm, hold: Option<Hold
         rect,
         TextStyle {
             text: hold.and_then(|h| h.words).unwrap_or(&b.text),
-            size: BUTTON_TEXT,
+            size: button_text_size(b.h),
             color: parse_color(&b.text_color),
             align: Align::Center,
             valign: VAlign::Middle,

@@ -8,6 +8,12 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+[features]
+default = []
+# The SeedSigner frontend behind the session (`Session::with_seedsigner`): the simulators of
+# the host are built with it; a build of the Specter frontend alone links none of it.
+seedsigner = ["dep:specte-seedsigner"]
+
 [lints]
 workspace = true
 
@@ -20,6 +26,8 @@ embedded-io-async = { workspace = true }
 gm65-scanner = { workspace = true }
 serde_json = { workspace = true }
 specte-model = { workspace = true }
+# The second frontend, when the build is made with it (the feature `seedsigner`).
+specte-seedsigner = { path = "../seedsigner", optional = true }
 
 [dev-dependencies]
 # What a step of a story is held to on the wire: the reader of the twelve keys of an
@@ -52,3 +60,6 @@ specte-qr-encode = { path = "../../qr-encode" }
 # The desktop framebuffer window example (`examples/window.rs`): host-only, never linked
 # into the firmware.
 minifb = "0.28"
+# The test of the SeedSigner frontend behind the session holds the words it gave as the
+# frontend does.
+zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
