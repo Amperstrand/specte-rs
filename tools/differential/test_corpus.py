@@ -196,10 +196,16 @@ class Store(unittest.TestCase):
     def test_add_keeps_one_entry_per_divergence_and_says_what_it_dropped(self):
         a_run(self.rows, self.findings())
         said = corpus.add(self.store, self.rows, self.summary, run="run-a")
-        self.assertEqual((said["rows_with_a_finding"], said["distinct"], said["added"], said["store"]), (3, 2, 2, 2))
+        # f1 and f2 are one divergence; g1 another; s1 is kept with its words redacted
+        self.assertEqual((said["rows_with_a_finding"], said["distinct"], said["added"], said["store"]), (4, 3, 3, 3))
         self.assertEqual(said["not_a_finding"], 2)
-        self.assertEqual(said["refused"], {"refused: a valid mnemonic that is not the test mnemonic": 1})
+        self.assertEqual(said["refused"], {})
+        self.assertEqual(said["guard"], "bip39")
         entries = corpus.load_store(self.store)
+        kept = [e for e in entries if e["kind"] == "host_import_mnemonic"][0]
+        self.assertTrue(kept["redacted"])
+        self.assertEqual(kept["case"]["words"], corpus.REDACTED)
+        self.assertNotIn("zoo", json.dumps(kept))
         touch = [e for e in entries if e["kind"] == "touch_seq"][0]
         self.assertEqual(touch["seen"]["count"], 2)
         self.assertEqual(touch["origin"]["run"], "run-a")
@@ -216,7 +222,7 @@ class Store(unittest.TestCase):
         a_run(self.rows, self.findings()[1:3])
         corpus.add(self.store, self.rows, self.summary, run="run-b", extra={"host": "hp-b"})
         entries = corpus.load_store(self.store)
-        self.assertEqual(len(entries), 2)
+        self.assertEqual(len(entries), 3)
         touch = [e for e in entries if e["kind"] == "touch_seq"][0]
         self.assertEqual(touch["seen"]["count"], 4)
         self.assertEqual(touch["seen"]["hosts"], ["hp-a", "hp-b"])
@@ -278,7 +284,7 @@ class Store(unittest.TestCase):
         elsewhere = self.dir / "elsewhere"
         said = corpus.restore(elsewhere, one)
         self.assertTrue(said["verified"])
-        self.assertEqual(said["added"], 2)
+        self.assertEqual(said["added"], 3)
         self.assertEqual(corpus.store_digest(elsewhere), corpus.store_digest(self.store))
         with tarfile.open(one) as tar:
             self.assertEqual(sorted(tar.getnames()), ["MANIFEST.json", "SHA256SUMS", corpus.FILE])
@@ -328,9 +334,9 @@ class Store(unittest.TestCase):
         a_run(self.rows, self.findings())
         corpus.add(self.store, self.rows, self.summary, run="run-a")
         said = corpus.summary_of(corpus.load_store(self.store))
-        self.assertEqual(said["entries"], 2)
-        self.assertEqual(said["by_status"], {"new": 2})
-        self.assertEqual(said["seen_total"], 3)
+        self.assertEqual(said["entries"], 3)
+        self.assertEqual(said["by_status"], {"new": 3})
+        self.assertEqual(said["seen_total"], 4)
         self.assertEqual(said["top"][0]["count"], 2)
 
 
