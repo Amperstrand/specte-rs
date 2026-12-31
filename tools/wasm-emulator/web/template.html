@@ -2,9 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="The specte-rs firmware (a Rust port of the Specter-DIY wallet for the STM32F469I-DISCO board) as a WebAssembly module: a research emulator in the browser. Research build, not a wallet, never for real funds.">
 <meta name="theme-color" content="#0e1116">
+<!-- the page as an app of a phone or a desktop: added to the home screen (a browser that installs
+     a web app shows its own prompt; an iPhone's Safari takes it from its Share menu), it opens
+     with no bar of the browser around it, and the device mode fills the screen. The manifest and
+     the icons are written beside the page by pack_emulator.py; the modal of the research build
+     is on every load of the app as on every load of the page. -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="specte-rs">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
 <title>specte-rs in the browser — RESEARCH BUILD, not a wallet, never for real funds</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e1116'/%3E%3Crect x='8' y='5' width='16' height='22' rx='3' fill='none' stroke='%234da3ff' stroke-width='2'/%3E%3Ccircle cx='16' cy='24' r='1.6' fill='%234da3ff'/%3E%3C/svg%3E">
 <style>
@@ -18,6 +29,13 @@
     --ok: #3fbf7f;
     --err: #ff6b6b;
     --chip: #1d2530;
+    /* the device mode: the frame of each device, in the pixels of its panel (480x800 for the
+       Specter-DIY, 240x240 for the SeedSigner) — the numbers of FRAMES in app.ts, which sizes
+       the frame; here they place the panel, the strip of the board and the controls in it */
+    --disco-w: 532; --disco-h: 956;   /* the panel in a bezel of 26, over a strip of 104 */
+    --pill-w: 268; --pill-h: 408;     /* the panel in a bezel of 14, over the controls' 140 */
+    --board: #7d1d2b;                 /* the DISCO's board */
+    --pill: #e2751f;                  /* the SeedSigner's case */
   }
   * { box-sizing: border-box; }
   html, body { height: 100%; }
@@ -31,7 +49,10 @@
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
   }
+  button, select, input, textarea { touch-action: manipulation; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   header {
     display: flex;
@@ -84,6 +105,11 @@
     min-width: 0;
     position: relative;
   }
+  /* the frame of the device: in the page it is nothing — the panel, the joystick and the strip
+     of the board are laid out by the stage as they always were; in the device mode the frame
+     is a box app.ts sizes to the stage, and places them by percentages of itself */
+  #device, #bezel { display: contents; }
+  #board, #bezel-label { display: none; }
   #panel {
     /* the panel keeps its 480x800 ratio and never outgrows the stage — the ratio is the
        style's, not the backing store's, so a hi-dpi backing store cannot move the layout.
@@ -99,9 +125,18 @@
     box-shadow: 0 8px 40px rgba(0,0,0,.5);
     touch-action: none;
     cursor: crosshair;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
   }
   /* the SeedSigner frontend draws a 240 by 240 panel: square, as its screens are made */
   body.frontend-seedsigner #panel { aspect-ratio: 1 / 1; }
+  /* beside its joystick on a wide page, a square panel is bound by neither edge of the stage,
+     and a canvas with no size of its own takes the size of its backing store: the panel is
+     given the height of the stage, so it does not stand at whatever the last frame's store was */
+  @media (min-width: 721px) {
+    body.frontend-seedsigner:not(.device-mode) #panel { height: 100%; }
+  }
   /* the joystick and the three buttons of the SeedSigner device, beside its panel */
   #joystick {
     display: grid;
@@ -121,6 +156,8 @@
     color: #eee;
     cursor: pointer;
     touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
   }
   #joystick button:active { background: #3a3a44; }
   #joystick .joy-press { font-size: 11px; }
@@ -131,9 +168,206 @@
     gap: 6px;
   }
   #joystick .joy-keys button { font-size: 12px; }
+  /* a narrow page (a phone): the joystick goes under the panel, and the panel takes the width
+     it leaves — beside it, the two would squeeze the panel to a thumbnail. The header and the
+     banner take less of the screen: the one bold sentence of the warning stays (the modal of
+     every load says the rest), the subtitle of the title and the long buttons give way */
   @media (max-width: 720px) {
-    #joystick { margin-left: 0; margin-top: 8px; }
+    #stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      justify-items: center;
+      align-items: center;
+    }
+    #panel { grid-area: 1 / 1; }
+    #joystick { grid-area: 2 / 1; margin: 10px 0 0; grid-template-columns: repeat(3, minmax(44px, 58px)); grid-auto-rows: minmax(44px, 58px); gap: 5px; }
+    header { gap: 6px; }
+    header h1 small { display: none; }
+    header button, header select { padding: 5px 8px; font-size: 13px; }
+    #research-banner .long { display: none; }
   }
+  /* the device mode: the device alone, on the whole screen. The header steps aside, the banner
+     is a strip that keeps the warning of the research build and carries the way back, and the
+     stage is the rest of the screen. The browser's own bars go when its Fullscreen API is
+     there (app.ts asks); where it is not (an iPhone's Safari) the mode fills the page. */
+  body.device-mode { grid-template-rows: auto minmax(0, 1fr); }
+  body.device-mode #page-header { display: none; }
+  body.device-mode #stage {
+    padding: clamp(6px, 1.6vw, 22px);
+    padding-bottom: calc(clamp(6px, 1.6vw, 22px) + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(clamp(6px, 1.6vw, 22px) + env(safe-area-inset-left, 0px));
+    padding-right: calc(clamp(6px, 1.6vw, 22px) + env(safe-area-inset-right, 0px));
+    touch-action: none;
+  }
+  body.device-mode #device { display: block; position: relative; }
+  body.device-mode #bezel {
+    display: block;
+    position: absolute;
+    left: 0; top: 0; right: 0;
+    height: calc(100% * 852 / var(--disco-h));
+    background: linear-gradient(160deg, #14181f 0%, #05070a 55%, #0c1016 100%);
+    border-radius: 18px;
+    border: 1px solid #1c232d;
+    box-shadow: 0 18px 60px rgba(0,0,0,.65), inset 0 0 0 1px rgba(255,255,255,.03);
+  }
+  body.device-mode #bezel::after {
+    /* the glass: a sheen across the panel, above the pixels and nothing a finger would hit */
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    background: linear-gradient(118deg, rgba(255,255,255,.055) 0%, rgba(255,255,255,.015) 28%, rgba(0,0,0,0) 46%);
+    box-shadow: inset 0 0 14px rgba(0,0,0,.55);
+    pointer-events: none;
+  }
+  body.device-mode #bezel-label {
+    display: block;
+    position: absolute;
+    left: 0; right: 0;
+    bottom: 0;
+    height: calc(100% * 26 / 852);
+    text-align: center;
+    font: 500 10px/1 system-ui, sans-serif;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: #5d6877;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  body.device-mode #bezel-label b { color: #8b96a5; font-weight: 600; }
+  body.device-mode #panel {
+    position: absolute;
+    z-index: 1;
+    left: calc(100% * 26 / var(--disco-w));
+    top: calc(100% * 26 / var(--disco-h));
+    width: calc(100% * 480 / var(--disco-w));
+    height: calc(100% * 800 / var(--disco-h));
+    max-width: none;
+    max-height: none;
+    border: none;
+    border-radius: 3px;
+    box-shadow: 0 0 0 1px #000, inset 0 0 6px rgba(0,0,0,.8);
+  }
+  /* the strip of the board under the glass: its RESET button starts the device over as the
+     header's Reset does (the storage stays), and its light is on while the device answers */
+  body.device-mode #board {
+    display: flex;
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: calc(100% * 104 / var(--disco-h));
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 calc(100% * 34 / var(--disco-w));
+    background: linear-gradient(180deg, #8a2233 0%, var(--board) 60%, #65151f 100%);
+    border-radius: 0 0 16px 16px;
+    border: 1px solid #4b0e17;
+    border-top: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .board-part { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .board-part small { font: 600 9px/1 system-ui, sans-serif; letter-spacing: .14em; color: #f1d9dd; }
+  #led {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #1c3a24;
+    box-shadow: inset 0 0 2px #000;
+  }
+  #led.on { background: #48e06f; box-shadow: 0 0 6px 2px rgba(72,224,111,.55), inset 0 0 2px rgba(0,0,0,.5); }
+  #btn-board-reset {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    padding: 0;
+    background: radial-gradient(circle at 35% 30%, #3a3a40 0%, #101014 60%, #000 100%);
+    border: 2px solid #c9ced6;
+    box-shadow: 0 2px 4px rgba(0,0,0,.6), inset 0 -2px 3px rgba(0,0,0,.8);
+    color: transparent;
+    font-size: 0;
+  }
+  #btn-board-reset:hover { border-color: #fff; }
+  #btn-board-reset:active { transform: translateY(1px); box-shadow: 0 0 2px rgba(0,0,0,.6), inset 0 2px 4px rgba(0,0,0,.9); }
+  /* the SeedSigner device in the device mode: its case holds the panel, and under it the
+     joystick at the left and the three buttons in a column at the right, as the Waveshare HAT
+     lays them beside its screen; the corner cells of the page's joystick are not drawn */
+  body.device-mode.frontend-seedsigner #bezel {
+    height: 100%;
+    border-radius: 26px;
+    background: linear-gradient(160deg, #f08a3a 0%, var(--pill) 50%, #b8580f 100%);
+    border: 1px solid #8f430c;
+  }
+  body.device-mode.frontend-seedsigner #bezel::after { border-radius: 14px; }
+  body.device-mode.frontend-seedsigner #bezel-label { display: none; }
+  body.device-mode.frontend-seedsigner #board { display: none; }
+  body.device-mode.frontend-seedsigner #panel {
+    left: calc(100% * 14 / var(--pill-w));
+    top: calc(100% * 14 / var(--pill-h));
+    width: calc(100% * 240 / var(--pill-w));
+    height: calc(100% * 240 / var(--pill-h));
+    border-radius: 2px;
+    box-shadow: 0 0 0 2px #000, 0 2px 10px rgba(0,0,0,.5);
+  }
+  body.device-mode.frontend-seedsigner #joystick {
+    display: grid;
+    position: absolute;
+    left: 6%; right: 6%;
+    top: calc(100% * 276 / var(--pill-h));
+    height: calc(100% * 124 / var(--pill-h));
+    margin: 0;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 4%;
+  }
+  body.device-mode.frontend-seedsigner #joystick > span { display: none; }
+  body.device-mode.frontend-seedsigner #joystick button {
+    border-radius: 50%;
+    place-self: center;
+    width: 100%; height: 100%;
+    max-width: 56px; max-height: 56px;
+    font-size: 12px;
+    background: radial-gradient(circle at 35% 30%, #2c2c33 0%, #141418 55%, #000 100%);
+    border: 2px solid #050505;
+    box-shadow: 0 3px 5px rgba(0,0,0,.55), inset 0 -2px 3px rgba(0,0,0,.9), inset 0 1px 1px rgba(255,255,255,.08);
+    touch-action: none;
+  }
+  body.device-mode.frontend-seedsigner #joystick button:active { background: radial-gradient(circle at 35% 30%, #1c1c21 0%, #0a0a0c 55%, #000 100%); box-shadow: 0 1px 1px rgba(0,0,0,.55), inset 0 2px 4px rgba(0,0,0,.95); transform: translateY(1px); }
+  body.device-mode.frontend-seedsigner #joystick .joy-press { font-size: 9px; letter-spacing: .08em; }
+  body.device-mode.frontend-seedsigner #joystick [data-key="UP"] { grid-area: 1 / 2; }
+  body.device-mode.frontend-seedsigner #joystick [data-key="LEFT"] { grid-area: 2 / 1; }
+  body.device-mode.frontend-seedsigner #joystick [data-key="PRESS"] { grid-area: 2 / 2; }
+  body.device-mode.frontend-seedsigner #joystick [data-key="RIGHT"] { grid-area: 2 / 3; }
+  body.device-mode.frontend-seedsigner #joystick [data-key="DOWN"] { grid-area: 3 / 2; }
+  body.device-mode.frontend-seedsigner #joystick .joy-keys {
+    grid-area: 1 / 4 / 4 / 5;
+    display: grid;
+    grid-template-columns: none;
+    grid-template-rows: repeat(3, 1fr);
+    gap: 4%;
+  }
+  body.device-mode.frontend-seedsigner #joystick .joy-keys button { font-size: 9px; }
+  /* a phone held sideways in the device mode: the device stays upright (where the browser can
+     lock the orientation, app.ts locks it), and the one line says why the screen is mostly dark */
+  #turn-hint { display: none; }
+  @media (orientation: landscape) and (max-height: 560px) {
+    body.device-mode #turn-hint {
+      display: block;
+      position: absolute;
+      top: 10px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      background: color-mix(in srgb, var(--panel) 90%, transparent);
+      border: 1px solid var(--edge);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: var(--dim);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+  }
+  /* the playback HUD in the device mode sits at the top of the stage: the board's strip is at
+     the bottom of the device */
+  body.device-mode #hud { bottom: auto; top: calc(clamp(6px, 1.6vw, 22px) + 4px); }
   /* the playback HUD: a story plays on the panel, and this slim line keeps the whole panel
      in view — the list and the log live in the drawer, one click away */
   #hud {
@@ -253,29 +487,47 @@
   h3 { font-size: 14px; margin: 14px 0 6px; color: var(--accent); }
   hr { border: none; border-top: 1px solid var(--edge); margin: 12px 0; }
   code { background: var(--chip); padding: 1px 6px; border-radius: 5px; font-size: 12px; }
-  /* narrow screens: the drawer becomes a sheet */
+  /* narrow screens, and the device mode at any width: the drawer becomes a sheet. The page
+     says which it is (app.ts keeps the class `sheet` on the body after its own
+     `sheetMode()`: the device mode is a sheet's at any width), so the rules are written once */
   #btn-drawer-toggle { display: inline-block; }
-  @media (max-width: 1000px) {
-    main { flex-direction: column; }
-    #stage { min-height: 40vh; }
-    #drawer {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      width: auto;
-      height: 55vh;
-      border-left: none;
-      border-top: 1px solid var(--edge);
-      border-radius: 16px 16px 0 0;
-      transform: translateY(100%);
-      transition: transform .25s;
-      z-index: 30;
-      box-shadow: 0 -10px 40px rgba(0,0,0,.55);
-    }
-    #drawer.open { transform: translateY(0); }
-    #drawer.closed { display: flex; }
-    #btn-drawer-toggle { display: none; }
-    .story-tags { display: none; }
-    #hud { width: 94%; }
+  #drawer-handle { display: none; }
+  body.sheet main { flex-direction: column; }
+  body.sheet #stage { min-height: 40vh; }
+  body.sheet #drawer {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    width: auto;
+    height: min(62vh, 62dvh);
+    border-left: none;
+    border-top: 1px solid var(--edge);
+    border-radius: 16px 16px 0 0;
+    transform: translateY(100%);
+    transition: transform .25s;
+    z-index: 30;
+    box-shadow: 0 -10px 40px rgba(0,0,0,.55);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  body.sheet #drawer.open { transform: translateY(0); }
+  body.sheet #drawer.closed { display: flex; }
+  body.sheet #btn-drawer-toggle { display: none; }
+  body.sheet .story-tags { display: none; }
+  body.sheet #hud { width: 94%; }
+  /* the sheet's handle: a bar to drag it down by */
+  body.sheet #drawer-handle {
+    display: flex;
+    flex: none;
+    height: 18px;
+    cursor: grab;
+    touch-action: none;
+    align-items: center;
+    justify-content: center;
+  }
+  body.sheet #drawer-handle::before { content: ""; width: 44px; height: 4px; border-radius: 2px; background: #3a4656; }
+  header {
+    padding-top: calc(8px + env(safe-area-inset-top, 0px));
+    padding-left: calc(clamp(8px, 2vw, 18px) + env(safe-area-inset-left, 0px));
+    padding-right: calc(clamp(8px, 2vw, 18px) + env(safe-area-inset-right, 0px));
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
@@ -283,9 +535,28 @@
   /* the warning: a banner that stays, and a modal every load asks to be acknowledged */
   #research-banner {
     background: #3b1113; color: #ffd9d9; border-bottom: 1px solid #a3262b;
-    padding: 7px 16px; font-size: 13px; line-height: 1.4; text-align: center;
+    padding: 7px 16px;
+    padding-top: calc(7px + env(safe-area-inset-top, 0px));
+    padding-left: calc(16px + env(safe-area-inset-left, 0px));
+    padding-right: calc(16px + env(safe-area-inset-right, 0px));
+    font-size: 13px; line-height: 1.4; text-align: center;
   }
   #research-banner b { color: #fff; }
+  #research-banner[inert] { user-select: none; }
+  /* in the device mode the banner is the one strip over the device: the warning stays on it,
+     and beside it are the ways of the mode — the whole screen where the browser has the API,
+     the tools of the page (the drawer, as a sheet), and the way back to the page */
+  #device-controls { display: none; margin-left: auto; gap: 6px; flex: none; }
+  #device-controls button { padding: 3px 9px; font-size: 12px; white-space: nowrap; }
+  body.device-mode #research-banner {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    text-align: left; font-size: 11.5px; padding-bottom: 4px; padding-top: calc(4px + env(safe-area-inset-top, 0px));
+    padding-left: calc(10px + env(safe-area-inset-left, 0px));
+    padding-right: calc(10px + env(safe-area-inset-right, 0px));
+  }
+  body.device-mode #research-banner .long, body.device-mode #research-banner .mid { display: none; }
+  body.device-mode #device-controls { display: flex; }
+  #device-controls [hidden] { display: none; }
   /* another tab of this page changed the stored device image (#615): said, and nothing replaced */
   #stored-changed {
     background: #3a2d0e; color: #ffe9b3; border-bottom: 1px solid #c99a1e;
@@ -297,13 +568,17 @@
   #warn-modal {
     position: fixed; inset: 0; z-index: 1000;
     background: rgba(4, 6, 10, 0.86);
-    display: flex; align-items: center; justify-content: center;
+    display: flex;
     padding: 16px;
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    overflow: auto; /* a small phone's screen is shorter than the warning: the box scrolls to its button */
   }
   #warn-modal.hidden { display: none; }
   #warn-modal .box {
     background: var(--panel); border: 2px solid #a3262b; border-radius: 10px;
     max-width: 560px; width: 100%; padding: 22px 26px;
+    margin: auto; /* centred where it fits, from the top where the screen scrolls it */
     color: var(--text); font-size: 14px; line-height: 1.55;
     box-shadow: 0 18px 60px rgba(0, 0, 0, 0.6);
   }
@@ -320,9 +595,14 @@
 <noscript><div style="background:#3b1113;color:#ffd9d9;padding:10px 16px;text-align:center">
   This page runs the firmware of the research device in your browser: it needs JavaScript to boot the module.
 </div></noscript>
-<div id="research-banner" role="note">
-  <b>RESEARCH BUILD — not production ready, never for real funds.</b>
-  This page runs an experimental port of a wallet firmware for testing only. Treat every key it shows as a test key — a key it generates or recovers can hold real funds, and must not.
+<div id="research-banner" role="region" aria-label="research build" inert>
+  <span id="research-words"><b>RESEARCH BUILD — <span class="mid">not production ready, </span>never for real funds.</b>
+  <span class="long">This page runs an experimental port of a wallet firmware for testing only. Treat every key it shows as a test key — a key it generates or recovers can hold real funds, and must not.</span></span>
+  <span id="device-controls" aria-label="the device mode">
+    <button id="btn-device-fullscreen" title="the whole screen, without the bars of the browser (Esc leaves it)">⛶ full screen</button>
+    <button id="btn-device-tools" title="the console, the scan, the storage and the help of the page (a sheet over the device)">◧ tools</button>
+    <button id="btn-device-exit" class="danger" title="back to the page (Esc leaves the device mode too)">⤡ back</button>
+  </span>
 </div>
 <div id="stored-changed" class="hidden" role="status" aria-live="assertive">
   <b>Another tab of this page changed the saved device image.</b> This tab keeps the device it shows; its next save (a PIN change, a new wallet) would replace that image.
@@ -351,6 +631,8 @@
     <option value="specter">Specter-DIY</option>
     <option value="seedsigner">SeedSigner</option>
   </select>
+  <button id="btn-install" hidden title="install this page as an app of this device: it opens with no bar of the browser around it">⤓ Install</button>
+  <button id="btn-device" title="the device alone on the whole screen: its glass, its frame, its buttons — the way the board is held in a hand (Esc or the strip's button leaves it)">⤢ Device</button>
   <button id="btn-reset" title="reboot the device (its storage stays)">⏻ Reset</button>
   <button id="btn-drawer-toggle" title="show or hide the side panel">◧ panel</button>
   <button id="btn-console">Console</button>
@@ -361,7 +643,27 @@
 </header>
 <main id="page-main" inert>
   <div id="stage">
-    <canvas id="panel" width="480" height="800"></canvas>
+    <div id="device">
+      <div id="bezel" aria-hidden="true"><span id="bezel-label"><b>specte-rs</b> · research build</span></div>
+      <canvas id="panel" width="480" height="800" aria-label="the touch panel of the device"></canvas>
+      <div id="joystick" hidden aria-label="the joystick and the three buttons of the SeedSigner device (the keyboard works too: the arrows, Enter or Space, 1, 2 and 3)">
+        <span></span><button data-key="UP" title="joystick up (↑)">▲</button><span></span>
+        <button data-key="LEFT" title="joystick left (←)">◀</button>
+        <button data-key="PRESS" class="joy-press" title="joystick press (Enter or Space)">PRESS</button>
+        <button data-key="RIGHT" title="joystick right (→)">▶</button>
+        <span></span><button data-key="DOWN" title="joystick down (↓)">▼</button><span></span>
+        <div class="joy-keys">
+          <button data-key="KEY1" title="KEY1 (1)">KEY1</button>
+          <button data-key="KEY2" title="KEY2 (2)">KEY2</button>
+          <button data-key="KEY3" title="KEY3 (3)">KEY3</button>
+        </div>
+      </div>
+      <div id="board" aria-label="the strip of the STM32F469I-DISCO board under the panel">
+        <span class="board-part"><span id="led" title="the power light of the board: on while the device answers"></span><small>PWR</small></span>
+        <span class="board-part"><button id="btn-board-reset" title="the RESET button of the board: the device starts over, its storage stays">RESET</button><small>RESET</small></span>
+      </div>
+    </div>
+    <div id="turn-hint" aria-hidden="true">the device stands upright — turn the phone round</div>
     <div id="hud" hidden>
       <span id="hud-id"></span>
       <div id="hud-progress-outer"><div id="hud-progress"></div></div>
@@ -369,20 +671,9 @@
       <button id="hud-details" title="open the story in the drawer">details</button>
       <button id="hud-stop" class="danger">■ stop</button>
     </div>
-    <div id="joystick" hidden aria-label="the joystick and the three buttons of the SeedSigner device (the keyboard works too: the arrows, Enter or Space, 1, 2 and 3)">
-      <span></span><button data-key="UP" title="joystick up (↑)">▲</button><span></span>
-      <button data-key="LEFT" title="joystick left (←)">◀</button>
-      <button data-key="PRESS" class="joy-press" title="joystick press (Enter or Space)">PRESS</button>
-      <button data-key="RIGHT" title="joystick right (→)">▶</button>
-      <span></span><button data-key="DOWN" title="joystick down (↓)">▼</button><span></span>
-      <div class="joy-keys">
-        <button data-key="KEY1" title="KEY1 (1)">KEY1</button>
-        <button data-key="KEY2" title="KEY2 (2)">KEY2</button>
-        <button data-key="KEY3" title="KEY3 (3)">KEY3</button>
-      </div>
-    </div>
   </div>
   <div id="drawer">
+    <div id="drawer-handle" title="drag down to close"></div>
     <div class="tabs">
       <button class="tab-btn" data-tab="console">Console</button>
       <button class="tab-btn" data-tab="stories">Stories</button>
@@ -503,6 +794,9 @@
       <p class="note"><code>specte-device / specte-model / specte-wallet / specte-crypto / specte-card / specte-render</code> — the crates of the uploaded project, built for <code>wasm32-unknown-unknown</code> unchanged; the browser module (<code>specte-wasm</code>) holds the board's seams. Codes are decoded in the page by the browser's own <code>BarcodeDetector</code> where it has one, and by <a href="https://github.com/cozmo/jsQR" style="color:var(--accent)">jsQR</a> where it has not. The device itself draws its own QR codes.</p>
       <h3>Not for mainnet</h3>
       <p class="note">A research emulator of a research firmware. Treat every key it shows as a test key, whatever network it says.</p>
+      <h3>The device mode, and the page as an app</h3>
+      <p class="note"><b>⤢ Device</b> in the header puts the device alone on the screen: the panel in its glass and its frame, the board's RESET button under it (the storage stays), the joystick and the three buttons of the SeedSigner under its screen — and no header, no side panel. The strip above keeps the warning of the research build and the way back (<b>back to the page</b>, or Esc). Where the browser has the Fullscreen API its bars go too, and where it can lock the orientation the device stays upright; <b>tools</b> brings the console, the scan, the storage and this help back as a sheet. The page remembers the mode: it comes up as it was left. A phone that dims its screen is held awake while the device mode is up, and a phone with an actuator clicks on a press of a button, as the tactile switches of the board do.</p>
+      <p class="note"><b>As an app:</b> a browser that installs web apps offers <b>⤓ Install</b> (Chrome on Android and on the desktop, Edge, Samsung Internet); an iPhone's or an iPad's Safari takes it from its <i>Share → Add to Home Screen</i>. The app opens with no bar of the browser around it — on an iPhone, that is the only full screen a page can have — and its icon and name are the page's. Nothing is installed on this device beyond the page itself: no copy of the firmware, nothing offline.</p>
     </div>
   </div>
 </main>

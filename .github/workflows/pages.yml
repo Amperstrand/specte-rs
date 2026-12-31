@@ -14,7 +14,10 @@
 # deploy's own gate, judged on exit codes and on the counts read from the tree: a red test
 # publishes nothing — packs the page, and
 # deploys it with GitHub Pages. From `main` on a push that touches what the module is made of; by hand
-# with workflow_dispatch, from `main` only. Two jobs: the build (and every build script of
+# with workflow_dispatch, from `main` only. Beside the page the packer writes the manifest and
+# the icons that let a visitor install it as an app (no bar of the browser around it: the one
+# full screen an iPhone has); the manifest says what the page is, and the deploy checks it.
+# Two jobs: the build (and every build script of
 # every crate it compiles) holds no Pages token; the deploy does, and nothing else.
 # docs/development.md, "Build the browser module".
 name: Pages · the browser module as a research page
@@ -131,6 +134,22 @@ jobs:
           grep -q 'id="research-banner"' build/wasm-emulator/site/index.html
           grep -q 'never for real funds' build/wasm-emulator/site/index.html
           grep -q 'inert' build/wasm-emulator/site/index.html
+
+      - name: The page as an app — the manifest it links is the packer's, says what it is, and its icons are there
+        run: |
+          grep -q 'rel="manifest" href="manifest.webmanifest"' build/wasm-emulator/site/index.html
+          python3 tools/wasm-emulator/pack_emulator.py --check --out build/wasm-emulator/site/index.html
+          python3 - <<'PY'
+          import json, pathlib, struct
+          site = pathlib.Path('build/wasm-emulator/site')
+          m = json.loads((site / 'manifest.webmanifest').read_text())
+          assert m['display'] == 'standalone' and m['orientation'] == 'portrait', m
+          assert 'never for real funds' in m['name'] and 'never for real funds' in m['description'], m
+          for icon in m['icons']:
+              data = (site / icon['src']).read_bytes()
+              w, h = struct.unpack('>II', data[16:24])
+              assert data[:8] == b'\x89PNG\r\n\x1a\n' and [w, h] == [int(s) for s in icon['sizes'].split('x')], icon
+          PY
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
         with:

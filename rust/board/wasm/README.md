@@ -36,7 +36,8 @@ reads and writes none of them) but readable by anything on that origin; the entr
 generated key is
 `crypto.getRandomValues`: fine for a demo, not a claim of hardware-grade entropy. The packed
 page (https://amperstrand.github.io/specte-rs/, deployed by `.github/workflows/pages.yml`)
-shows this warning as a modal on every load and keeps a banner up; the source of the modal is
+shows this warning as a modal on every load and keeps a banner up (in the page's device mode the
+banner is the strip over the device, with the same words); the source of the modal is
 in `tools/wasm-emulator/web/template.html`.
 
 ## What it exports

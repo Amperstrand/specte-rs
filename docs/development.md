@@ -266,7 +266,7 @@ builds the module twice). The packed page is a deliverable, rebuilt from the tre
 playwright); `verify_browser.py` ends with the SeedSigner leg — the page boots its Home screen
 by `?frontend=seedsigner`, the keyboard and the page's buttons move the joystick, a tap on
 "Settings" opens the Settings menu, nothing is stored, and the header's control brings the
-Specter frontend back. `.github/workflows/pages.yml` builds the module on a hosted runner, runs
+Specter frontend back; then the legs of the device mode (below), on a phone and on a wide page. `.github/workflows/pages.yml` builds the module on a hosted runner, runs
 the smoke test, the whole suite and the SeedSigner harness on it, and publishes the packed page
 to GitHub Pages
 (https://amperstrand.github.io/specte-rs/, from `main`) — a research page for testing only,
@@ -286,6 +286,30 @@ keys of the page before moved once; another tab of the page changing the stored 
 nothing replaced (#615) — `ok` or `FAIL` a line, the timings in parentheses; it reads the page's
 handle, `window.specte`.
 What it found on 2026-12-30 and what became of it: `docs/research/experiments/2026-12-30-browser-module-live.md`.
+
+The device mode (2026-12-31) is the page's full screen: **⤢ Device** in the header puts the
+device alone on the screen — the Specter-DIY panel (the 4-inch 480×800 touch panel of an
+STM32F469I-DISCO) in its glass, on the strip of its board with the RESET button and the power
+light; the SeedSigner panel in its case with the joystick and the three keys under the screen,
+as the Waveshare HAT lays them — and no header and no side panel: a strip keeps the warning of
+the research build and the way back (`back`, or Esc), **tools** brings the drawer as a sheet,
+and the page remembers the mode. Where the browser has the Fullscreen API its bars go when the
+mode is entered by the button (a load enters the mode and asks no fullscreen: that needs a
+gesture), the orientation is locked upright where the browser grants it (Android's browsers, in
+a fullscreen document), the Screen Wake Lock holds the screen while the mode is up, and a press
+of a button of the device vibrates where the device has an actuator; an iPhone's Safari has
+no fullscreen for a page, so there the mode fills the viewport, and the page installed as an
+app is the full screen. Beside the packed page `pack_emulator.py` writes `manifest.webmanifest`
+and its icons, which the page links: a visitor installs it as an app and it opens with no bar
+of the browser around it — the manifest says what it is (a research build, never for real
+funds), `pages.yml` checks it before the deploy, and nothing is installed beyond the page.
+On a phone the page also keeps to the safe areas, the SeedSigner joystick stands under its
+panel instead of squeezing it, the drawer is a sheet with a handle a finger drags down, a
+finger presses a button on the touch-down, and the warning of the research build scrolls to
+its button where the screen is short. `verify_browser.py` and `verify_live.py` end with legs
+for the mode (on a phone, by touch, kept across a reload; the manifest read back through the
+browser). The patterns and the platform APIs it builds on, what was taken and what was not,
+and the measurements: `docs/research/experiments/2026-12-31-browser-device-mode.md`.
 
 ## The tools over a console
 

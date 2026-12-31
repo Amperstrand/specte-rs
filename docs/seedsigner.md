@@ -63,7 +63,10 @@ cd rust/board && cargo host-run -p specte-device --features seedsigner --example
 The browser module selects it too (since 2026-12-31): the page at
 https://amperstrand.github.io/specte-rs/ takes `?frontend=seedsigner`, and its header has a
 control that boots the device into either frontend and keeps the choice in the address. In the
-SeedSigner mode the page shows the joystick and the three buttons beside the 240×240 panel, and
+SeedSigner mode the page shows the joystick and the three buttons beside the 240×240 panel (on
+a phone, under it), and in the page's device mode the panel stands in the case of a SeedSigner
+with the joystick at the left and the three keys in a column at the right, under the screen, as
+the Waveshare HAT lays them beside it; and
 the keyboard is the joystick (the arrows; Enter or Space is the press; 1, 2 and 3 are KEY1, KEY2
 and KEY3); a tap on the panel works as the device hit-tests it. The mode has no keystore and no
 card and persists nothing: no seed, no passphrase, nothing typed and no setting of its own

@@ -29,7 +29,10 @@ renderer is `embedded-graphics` (`specte-render`); Slint is deferred to a later 
 It runs in a browser as well, since 2026-12-30: the same device application compiled to
 WebAssembly, at **https://amperstrand.github.io/specte-rs/** — a research emulator for testing
 and exploration only (`rust/board/wasm/README.md`). The page says so on every load: it is
-absolutely not production ready, and its storage lives in the browser that shows it.
+absolutely not production ready, and its storage lives in the browser that shows it. On a phone
+it has a device mode (since 2026-12-31): the device alone on the screen, the panel in the glass
+and the board of an STM32F469I-DISCO, the page installable as an app (`docs/development.md`,
+"Build the browser module").
 
 Public since 2026-12-30, as a research project (it was private until then). The behaviour
 mirrors specter-diy (MIT); the spec and screen frames are derived from it and are published
@@ -317,7 +320,7 @@ A second frontend over the same application: the crate `specte-seedsigner` behin
 feature `seedsigner` of `specte-device`, selected in the loopback and the window with
 `--frontend=seedsigner`, and in the browser page since 2026-12-31
 (https://amperstrand.github.io/specte-rs/?frontend=seedsigner: the joystick and its three
-buttons on the page, the keyboard as the joystick, nothing kept in the browser). It mirrors the screens, the joystick navigation, the entry of a
+buttons on the page — in the page's device mode, in the case of a SeedSigner under the screen — the keyboard as the joystick, nothing kept in the browser). It mirrors the screens, the joystick navigation, the entry of a
 mnemonic, the passphrase and the export of the xpub of SeedSigner/seedsigner at
 `cffdf248`, compared key by key with the actual upstream run from its pinned checkout:
 59 stories (29 journeys and 30 random walks), 2,881 steps compared, 2,863 equal

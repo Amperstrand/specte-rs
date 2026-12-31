@@ -19,7 +19,10 @@ a card in IndexedDB that is a FAT volume); the Storage tab's confirmations and r
 (wipe, card out, a wrong-size image, a corrupt stored image); an induced failure of the
 module and Reset (the device boots again and still reports to the console); the webcam path
 (jsQR decodes a frame, the scan takes it, the wallet verifies the address); the page's own
-player (a story, two in a row, and back to the device the visitor had); a phone's touch;
+player (a story, two in a row, and back to the device the visitor had); a phone's touch, and the
+device mode on it (the device alone on the screen in its frame, a touch inside the frame, the
+tools as a sheet, the mode kept, the way back); the manifest and its icons served beside the
+page (not from `file://`, where no browser reads a manifest);
 Firefox and WebKit (if their browsers are installed); the storage of the page namespaced to its
 address (#615: the keys the page had before are moved once, another tab's change of the stored
 image is said visibly, and nothing is replaced under the visitor until they decide). Lines in
@@ -32,7 +35,7 @@ from playwright.async_api import async_playwright
 URL = next((a for a in sys.argv[1:] if a.startswith('http')), None) or next(
     (pathlib.Path(a).resolve().as_uri() for a in sys.argv[1:] if a.endswith('.html')),
     'https://amperstrand.github.io/specte-rs/')
-LOCAL = URL.startswith('file:')     # a packed page of a branch, before it is deployed
+LOCAL = URL.startswith('file:')     # a packed page of a branch, before it is deployed; its manifest cannot be read from file:// (the browser's rule), so that one error line is not the page's
 Y4M = next((a for a in sys.argv[1:] if a.endswith('.y4m')), None)
 VECTOR = 'abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about'
 # one engine's leg alone (`--engine=firefox`, `--engine=webkit`), or the whole visit with the sweep
@@ -55,7 +58,8 @@ async def open_page(browser, **ctx):
     page = await context.new_page()
     errs = []
     page.on('pageerror', lambda e: errs.append(f'pageerror: {e}'))
-    page.on('console', lambda m: errs.append(f'console.{m.type}: {m.text}') if m.type == 'error' and 'favicon' not in (m.location or {}).get('url', '') else None)
+    page.on('console', lambda m: errs.append(f'console.{m.type}: {m.text}') if m.type == 'error' and 'favicon' not in (m.location or {}).get('url', '') and not (LOCAL and 'manifest' in m.text) else None)
+    # (a packed page opened from file:// cannot have its manifest read — the browser's own rule for file — so that one line is not a page's error)
     t0 = time.monotonic()
     await page.goto(URL, wait_until='load', timeout=90000)
     await page.wait_for_selector('#warn-modal:not(.hidden)', timeout=30000)
@@ -425,6 +429,38 @@ async def main():
         await asyncio.sleep(0.2)
         downs = await p3.evaluate("[...document.querySelectorAll('#console-log .log-line')].filter(l => l.textContent.includes('touch down')).length")
         say('a phone tap on the keypad reaches the device', downs >= 1, f'{downs} presses')
+        # --- the device mode on the phone: the device alone on the screen, in its frame; a touch inside
+        #     the frame reaches the device; the strip gives the tools and the way back; the mode is kept
+        box0 = await p3.locator('#panel').bounding_box()
+        say('the panel of a phone fills the width of the page', box0['width'] > 340, str(box0))
+        await p3.click('#btn-device'); await asyncio.sleep(0.6)
+        on = await p3.evaluate("document.body.classList.contains('device-mode') && document.getElementById('page-header').offsetParent === null")
+        frame = await p3.locator('#device').bounding_box()
+        panel = await p3.locator('#panel').bounding_box()
+        say('the header\'s button puts the device mode on: no header, the device on the screen', bool(on) and frame['width'] > 300 and frame['x'] >= 0 and frame['y'] >= 0, f'{frame}')
+        say('the panel keeps its ratio inside the frame of the device', abs(panel['height'] / panel['width'] - 800 / 480) < 0.01, str(panel))
+        words = await p3.text_content('#research-banner')
+        say('the warning of the research build stays on the strip of the device mode', 'never for real funds' in words, words[:80])
+        typed = await p3.evaluate("[...document.querySelectorAll('#console-log .log-line')].filter(l => l.textContent.includes('ack digits ok')).length")
+        await p3.touchscreen.tap(panel['x'] + panel['width'] * 0.25, panel['y'] + panel['height'] * 0.535)
+        await asyncio.sleep(0.3)
+        typed2 = await p3.evaluate("[...document.querySelectorAll('#console-log .log-line')].filter(l => l.textContent.includes('ack digits ok')).length")
+        say('a touch on the panel inside the frame reaches the device', typed2 == typed + 1, f'{typed} then {typed2}')
+        await p3.click('#btn-device-tools'); await asyncio.sleep(0.4)
+        say('the tools come as a sheet over the device', await p3.is_visible('#console-input') and await p3.evaluate("document.getElementById('drawer').classList.contains('open')"))
+        await p3.click('#btn-drawer-close'); await asyncio.sleep(0.4)
+        kept = await p3.evaluate("JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.endsWith('settings')))).device")
+        say('the device mode is kept in the settings of the page', kept is True, str(kept))
+        await p3.click('#btn-device-exit'); await asyncio.sleep(0.5)
+        box1 = await p3.locator('#panel').bounding_box()
+        say('the strip\'s button brings the page back, the panel where it stood', await p3.is_visible('#page-header') and abs(box1['width'] - box0['width']) < 1, f'{box0} {box1}')
+        # --- the manifest and its icons, served beside the page: an app that stands alone, upright, saying what it is
+        if not LOCAL:
+            base = await p3.evaluate("location.pathname.replace(/[^/]*$/, '')")
+            manifest = await p3.evaluate("(base) => fetch(base + 'manifest.webmanifest').then(r => r.ok ? r.json() : null)", base)
+            icons = await p3.evaluate("(urls) => Promise.all(urls.map(u => fetch(u).then(r => [r.status, r.headers.get('content-type')])))", [base + n for n in ('icon-192.png', 'icon-512.png', 'apple-touch-icon.png')])
+            say('the manifest is served beside the page: standalone, upright, a research build never for real funds', bool(manifest) and manifest['display'] == 'standalone' and manifest['orientation'] == 'portrait' and 'never for real funds' in manifest['name'], json.dumps(manifest)[:160] if manifest else 'no manifest')
+            say('the icons of the manifest are served as PNGs', all(s == 200 and 'image/png' in (t or '') for s, t in icons), str(icons))
         say('the phone leg: no page error', not errs3, [e[:120] for e in errs3[:2]])
         await ctx3.close()
 

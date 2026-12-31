@@ -1,7 +1,9 @@
 /**
  * specte in the browser: the device application of the board as a module, a panel of 480x800
  * pixels, a touch controller of mouse and finger events, a card and a flash the browser
- * keeps, and the stories replayed on the device.
+ * keeps, and the stories replayed on the device. The device mode puts the device alone on the
+ * screen in its frame (glass, board, case), asks the platform for its fullscreen, its
+ * orientation lock and its wake lock, and keeps the mode in the settings.
  *
  * Bundled by esbuild (`npm run build:web`) into one IIFE with jsQR from npm, and inlined into
  * the page by `pack_emulator.py` after the glue of wasm-bindgen, which defines the global
@@ -58,6 +60,8 @@ interface Settings {
   wallet?: string;
   /** Whether the side panel stood open at the last visit (a wide page keeps it as it was). */
   drawer?: boolean;
+  /** Whether the page was left in the device mode: it comes up in it again. */
+  device?: boolean;
 }
 
 function walletOf(name: string | undefined): Wallet {
@@ -71,6 +75,7 @@ function settingsOf(parsed: unknown): Settings {
     network: typeof o['network'] === 'string' ? o['network'] : undefined,
     wallet: typeof o['wallet'] === 'string' ? o['wallet'] : undefined,
     drawer: typeof o['drawer'] === 'boolean' ? o['drawer'] : undefined,
+    device: typeof o['device'] === 'boolean' ? o['device'] : undefined,
   };
 }
 
@@ -268,9 +273,12 @@ function showDevice(d: Device): void {
   // the panel takes the frontend's shape: 480 by 800, or the SeedSigner frontend's 240 by 240
   document.body.classList.toggle('frontend-seedsigner', d.frontend === 'seedsigner');
   applyFrontend(d.frontend);
+  fitDevice(); // the frame of the device mode is the frontend's too
   d.ctx = PanelView.surface(d.width, d.height);
   d.onFrame = () => PanelView.blit();
   d.render();
+  const led = document.getElementById('led');
+  if (led) led.classList.add('on'); // the board's light: on while the device answers
 }
 
 /** What the page shows for the frontend that is up. The SeedSigner frontend has the joystick
@@ -304,10 +312,31 @@ function pageFrontend(): Frontend {
   return new URLSearchParams(window.location.search).get('frontend') === 'seedsigner' ? 'seedsigner' : 'specter';
 }
 
+/** A vibration, where the device the page runs on has an actuator (the browsers of Android;
+ *  an iPhone has none for a page): the click of a tactile switch of the board. Short, and
+ *  only on a press of a button of the device — the panel of the real device gives none. */
+function click(): void {
+  try {
+    navigator.vibrate(8);
+  } catch {
+    // refused: nothing to feel
+  }
+}
+
 /** A press of a button of the SeedSigner device — the joystick, the three buttons beside it —
  *  as the console's `{"cmd":"button","value":"UP"}` gives it. */
 function pressButton(key: string): void {
+  click();
   guard(() => theDevice().command(JSON.stringify({ cmd: 'button', value: key })));
+}
+
+/** A start-over of the device of the page by hand — the header's Reset and the RESET button
+ *  of the board in the device mode: the device boots again, its storage stays. */
+function rebootDevice(): void {
+  click();
+  if (storyRun) storyRun.stop = true;
+  closeStoryDevice();
+  startOver(makeMainDevice());
 }
 
 /** The button of the device a key of the keyboard presses, as the window's keyboard does
@@ -421,6 +450,165 @@ async function bootFromStore(): Promise<Device> {
   const card = await Store.idbGet('card');
   const whole = card !== null && card.length >= 512 && card.length % 512 === 0 && card.length <= MOD.card_max_bytes();
   return makeMainDevice(whole && card ? card : null);
+}
+
+/* --------------------------------------------------------------- the device mode */
+
+/** The frame of each device in the pixels of its panel: what the device mode draws around the
+ *  panel — the glass and the strip of the board under it, with the RESET button and the power
+ *  light of an STM32F469I-DISCO; the case of a SeedSigner with the joystick and the three
+ *  buttons of the Waveshare HAT under the screen — and the ratio the frame keeps. The page's
+ *  style places the panel and the controls by the same numbers (`--disco-*`, `--pill-*`). */
+const FRAMES: Record<Frontend, { w: number; h: number }> = {
+  specter: { w: 532, h: 956 }, // 480x800 in a bezel of 26, over a strip of 104
+  seedsigner: { w: 268, h: 408 }, // 240x240 in a bezel of 14, over the controls' 140
+};
+
+function deviceModeOn(): boolean {
+  return document.body.classList.contains('device-mode');
+}
+
+/** Sizes the frame of the device mode to the stage: the largest the stage holds at the
+ *  frame's ratio, so the device stands in the middle of the screen and nothing of it is cut.
+ *  The panel, the board's strip and the controls are placed in it by percentages of its box. */
+function fitDevice(): void {
+  if (!deviceModeOn()) return;
+  const frame = FRAMES[device?.frontend ?? pageFrontend()];
+  const stage = $('#stage');
+  const r = stage.getBoundingClientRect();
+  const cs = getComputedStyle(stage);
+  const availW = r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const availH = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const s = Math.max(0, Math.min(availW / frame.w, availH / frame.h));
+  const box = $('#device');
+  box.style.width = Math.floor(frame.w * s) + 'px';
+  box.style.height = Math.floor(frame.h * s) + 'px';
+}
+
+/** The page is a sheet's — the drawer comes from the bottom — on a narrow screen and at any
+ *  width in the device mode. The body carries the class the style reads; this keeps it true
+ *  as the window and the mode change. */
+const NARROW = window.matchMedia('(max-width: 1000px)');
+function syncSheet(): void {
+  document.body.classList.toggle('sheet', deviceModeOn() || NARROW.matches);
+}
+
+/** The Fullscreen API of the browser, where it has one: the whole document, so that the sheet
+ *  of the drawer still comes over the device. An iPhone's Safari has none for a page, and a
+ *  browser may refuse the request: the device mode fills the page's viewport there. */
+function goFullscreen(): Promise<void> {
+  if (!document.documentElement.requestFullscreen || document.fullscreenElement) return Promise.resolve();
+  return document.documentElement
+    .requestFullscreen({ navigationUI: 'hide' })
+    .then(() => lockPortrait())
+    .catch(() => {
+      // not this browser's, or refused: the device mode stands in the page's viewport
+    });
+}
+
+/** The device stands upright where the browser can lock the orientation — only in a fullscreen
+ *  document, and only on Android's browsers; the rest turn with the phone, and the style's
+ *  one line asks for it to be turned back. */
+async function lockPortrait(): Promise<void> {
+  try {
+    await screen.orientation.lock('portrait');
+  } catch {
+    // not granted here: nothing to lock
+  }
+}
+
+function leaveFullscreen(): void {
+  if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+}
+
+/** The Screen Wake Lock: while the device mode is up the screen is held awake, as a device's
+ *  panel stays lit while it is used. A browser releases the lock when the page is hidden;
+ *  it is asked for again when the page is seen. Where there is no API (an old browser) or the
+ *  browser refuses, nothing is held. */
+let wakeLock: WakeLockSentinel | null = null;
+async function holdScreenAwake(hold: boolean): Promise<void> {
+  try {
+    if (hold) {
+      if (!('wakeLock' in navigator) || wakeLock) return;
+      wakeLock = await navigator.wakeLock.request('screen');
+      wakeLock.addEventListener('release', () => {
+        wakeLock = null;
+      });
+    } else if (wakeLock) {
+      await wakeLock.release();
+      wakeLock = null;
+    }
+  } catch {
+    // refused or unsupported: the screen dims as the device's would
+  }
+}
+
+/** Puts the device mode on or off. On, the header steps aside, the frame of the device takes
+ *  the stage and the choice is kept — the page comes up in the mode it was left in. Entered by
+ *  a gesture (the header's button), the browser's bars go too where the API is; entered at a
+ *  load, nothing is asked of the browser — a request of fullscreen needs a gesture. Off, by
+ *  the strip's button, by Esc or by the browser's own way out of fullscreen (below), the page
+ *  is the page again. */
+function setDeviceMode(on: boolean, byGesture: boolean): void {
+  document.body.classList.toggle('device-mode', on);
+  const settings = Store.settings();
+  settings.device = on;
+  Store.saveSettings(settings);
+  $<HTMLButtonElement>('#btn-device').setAttribute('aria-pressed', String(on));
+  syncSheet();
+  syncDeviceControls();
+  if (on) {
+    fitDevice();
+    if (byGesture) void goFullscreen();
+    void holdScreenAwake(true);
+  } else {
+    leaveFullscreen();
+    void holdScreenAwake(false);
+    const box = $('#device');
+    box.style.width = '';
+    box.style.height = '';
+  }
+  device?.render(); // the panel's backing store follows its new size
+}
+
+/** What the strip of the device mode offers: the way to the whole screen only where the
+ *  browser has the Fullscreen API and the page is not in it already. */
+function syncDeviceControls(): void {
+  const can = !!document.documentElement.requestFullscreen && !document.fullscreenElement;
+  $<HTMLButtonElement>('#btn-device-fullscreen').hidden = !can;
+}
+
+/* ----------------------------------------------------------- installing the page */
+
+/** The event a browser that installs web apps fires when the page could be installed. The DOM
+ *  has no type for it: `prompt()` shows the browser's own prompt, `userChoice` says what the
+ *  visitor answered. Safari and Firefox fire none: their visitor adds the page from the menu
+ *  of the browser, as the Help tab says. */
+interface InstallPrompt extends Event {
+  prompt(): Promise<void>;
+  readonly userChoice: Promise<{ outcome: string }>;
+}
+
+let installPrompt: InstallPrompt | null = null;
+
+function wireInstall(): void {
+  const button = $<HTMLButtonElement>('#btn-install');
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); // the browser's own mini-infobar waits for the page's button
+    installPrompt = e as InstallPrompt;
+    button.hidden = false;
+  });
+  button.addEventListener('click', () => {
+    const p = installPrompt;
+    installPrompt = null;
+    button.hidden = true;
+    if (p) void p.prompt().catch(() => {});
+  });
+  window.addEventListener('appinstalled', () => {
+    installPrompt = null;
+    button.hidden = true;
+    logEvent({ event: 'install', said: 'the page was installed as an app: it opens with no bar of the browser around it' });
+  });
 }
 
 /* ----------------------------------------------------------------- console UI */
@@ -561,6 +749,8 @@ const PanelView: {
 
 function bindPointer(canvas: HTMLCanvasElement, getDevice: () => Device): void {
   let down = false;
+  // a finger held on the glass is a press, not a menu: no callout, no context menu on the panel
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   const toPanel = (e: PointerEvent): [number, number] => {
     const r = canvas.getBoundingClientRect();
     const dev = getDevice();
@@ -855,9 +1045,46 @@ function openTab(tab: string): void {
   for (const t of document.querySelectorAll('.tab')) t.classList.toggle('active', t.id === 'tab-' + tab);
 }
 
-/** Whether the narrow-sheet media query is the one in force. */
+/** Whether the drawer is a sheet from the bottom — on a narrow page, and at any width in the
+ *  device mode — or a side panel. (`syncSheet` keeps the body's class after this.) */
 function sheetMode(): boolean {
-  return window.matchMedia('(max-width: 1000px)').matches;
+  return deviceModeOn() || NARROW.matches;
+}
+
+/** The sheet follows a finger on its handle, and a drag down of a fifth of its height closes
+ *  it; a shorter one lets it snap back. */
+function wireSheetDrag(): void {
+  const drawer = $('#drawer');
+  const handle = $('#drawer-handle');
+  let startY = 0;
+  let dy = 0;
+  let dragging = false;
+  handle.addEventListener('pointerdown', (e) => {
+    if (!drawerVisible()) return;
+    dragging = true;
+    startY = e.clientY;
+    dy = 0;
+    drawer.style.transition = 'none';
+    try {
+      handle.setPointerCapture(e.pointerId);
+    } catch {
+      // no capture on this browser
+    }
+  });
+  handle.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    dy = Math.max(0, e.clientY - startY);
+    drawer.style.transform = `translateY(${dy}px)`;
+  });
+  const end = (): void => {
+    if (!dragging) return;
+    dragging = false;
+    drawer.style.transition = '';
+    drawer.style.transform = '';
+    if (dy > drawer.getBoundingClientRect().height / 5) showDrawer(false);
+  };
+  handle.addEventListener('pointerup', end);
+  handle.addEventListener('pointercancel', end);
 }
 
 /** Shows or hides the drawer: a side panel on a wide page (kept as the visitor left it), a
@@ -868,6 +1095,7 @@ function showDrawer(show: boolean): void {
   const settings = Store.settings();
   if (sheetMode()) {
     drawer.classList.toggle('open', show);
+    if (!show) drawer.style.transform = ''; // a drag that left it half-way lets go here
   } else {
     drawer.classList.toggle('closed', !show);
     settings.drawer = show;
@@ -1090,11 +1318,29 @@ function wireUI(): void {
     logRaw = inputOf(e).checked;
   });
 
-  $('#btn-reset').addEventListener('click', () => {
-    if (storyRun) storyRun.stop = true;
-    closeStoryDevice();
-    startOver(makeMainDevice());
+  $('#btn-reset').addEventListener('click', rebootDevice);
+
+  // the device mode: the header's button enters it by a gesture (the browser's bars go where
+  // the API is); the strip's button, and Esc, leave it; the browser's own way out of the
+  // fullscreen leaves the mode too — the mode is the full screen, and its exit is a way back
+  $('#btn-device').addEventListener('click', () => setDeviceMode(!deviceModeOn(), true));
+  $('#btn-device-exit').addEventListener('click', () => setDeviceMode(false, false));
+  $('#btn-device-fullscreen').addEventListener('click', () => void goFullscreen().then(syncDeviceControls));
+  $('#btn-device-tools').addEventListener('click', () => {
+    openTab('console');
+    showDrawer(true);
   });
+  $('#btn-board-reset').addEventListener('click', rebootDevice);
+  document.addEventListener('fullscreenchange', () => {
+    syncDeviceControls();
+    if (!document.fullscreenElement && deviceModeOn()) setDeviceMode(false, false);
+  });
+  NARROW.addEventListener('change', syncSheet);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && deviceModeOn()) void holdScreenAwake(true); // the browser released the lock when the page was hidden
+  });
+  wireInstall();
+  wireSheetDrag();
 
   // the frontend of the page: the control of the header, and the address that keeps the choice
   $<HTMLSelectElement>('#frontend').value = pageFrontend();
@@ -1111,9 +1357,26 @@ function wireUI(): void {
     closeStoryDevice();
     startOver(makeMainDevice());
   });
-  // the joystick and the three buttons of the SeedSigner device, beside the panel
+  // the joystick and the three buttons of the SeedSigner device, beside its panel in the page
+  // and under it in the device mode. A finger presses on the touch-down — a tactile switch acts
+  // the moment it is pressed, and a tap should not wait for the finger to lift — and the click
+  // that follows that press is not a second one; a mouse and a keyboard press on the click.
   for (const b of document.querySelectorAll<HTMLButtonElement>('#joystick button[data-key]')) {
-    b.addEventListener('click', () => pressButton(b.dataset['key'] ?? ''));
+    b.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse') return;
+      b.dataset['pressed'] = '1';
+      pressButton(b.dataset['key'] ?? '');
+    });
+    b.addEventListener('click', () => {
+      if (b.dataset['pressed'] === '1') {
+        delete b.dataset['pressed'];
+        return;
+      }
+      pressButton(b.dataset['key'] ?? '');
+    });
+    b.addEventListener('pointercancel', () => {
+      delete b.dataset['pressed'];
+    });
   }
 
   $('#btn-card-in').addEventListener('click', () => {
@@ -1293,6 +1556,14 @@ function wireUI(): void {
       }
     }
     if (e.key === 'Escape' && drawerVisible()) showDrawer(false);
+    // Esc leaves the device mode once the sheet of its tools is closed — the browser's own Esc
+    // out of its fullscreen comes as the event below it listens to; where there is no fullscreen
+    // (an iPhone's Safari, a refusal) the key is the page's
+    else if (e.key === 'Escape' && deviceModeOn()) {
+      setDeviceMode(false, false);
+      e.preventDefault();
+      return;
+    }
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const el = document.activeElement;
       const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT');
@@ -1376,7 +1647,7 @@ function wireWarning(): Promise<void> {
       () => {
         modal.classList.add('hidden');
         modal.setAttribute('aria-hidden', 'true');
-        for (const id of ['page-header', 'page-main']) {
+        for (const id of ['page-header', 'page-main', 'research-banner']) {
           const el = document.getElementById(id);
           if (el) el.removeAttribute('inert');
         }
@@ -1413,14 +1684,30 @@ async function main(): Promise<void> {
   buildStoryList();
   $('#story-filter').addEventListener('input', buildStoryList);
   // the drawer where the visitor left it (the sheet of a narrow page starts closed)
+  syncSheet();
   if (!sheetMode() && settings.drawer === false) $('#drawer').classList.add('closed');
   // the panel re-draws its backing store whenever the page moves it — a rotation, a drawer
-  // that opens, a window that grows — not only when the window as a whole is resized
+  // that opens, a window that grows — not only when the window as a whole is resized; and the
+  // frame of the device mode follows the stage the same way
+  const stage = $('#stage');
   if (typeof ResizeObserver !== 'undefined') {
-    new ResizeObserver(() => device?.render()).observe($<HTMLCanvasElement>('#panel'));
+    new ResizeObserver(() => {
+      fitDevice();
+      device?.render();
+    }).observe($<HTMLCanvasElement>('#panel'));
+    new ResizeObserver(() => {
+      fitDevice();
+      device?.render();
+    }).observe(stage);
   } else {
-    window.addEventListener('resize', () => device?.render());
+    window.addEventListener('resize', () => {
+      fitDevice();
+      device?.render();
+    });
   }
+  // the mode the page was left in: the device comes up alone on the screen, as it was
+  syncDeviceControls();
+  if (settings.device === true) setDeviceMode(true, false);
   setInterval(() => {
     if (device && !document.hidden) {
       try {
