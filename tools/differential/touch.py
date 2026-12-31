@@ -36,6 +36,9 @@ even where the legacy agrees).
     touch.py check   --driver BIN --cases cases.jsonl --out rows.jsonl   # rows for corpus.py add
     touch.py shrink  --driver BIN --case '<json>' --keep pin-unmasked
     touch.py machine --driver BIN --mode pin --max-examples 200 --seed 1
+
+The driver: (cd rust/board && CARGO_TARGET_DIR=../../build/cargo-target cargo build --target
+x86_64-unknown-linux-gnu -p specte-device --example touch_seq).
     touch.py replay  --driver BIN --rows rows.jsonl
 """
 
@@ -51,7 +54,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import orchestrator as orch  # noqa: E402  (Side, wire, ROOT)
 
-TOUCH_DRIVER = Path(os.getenv("CARGO_TARGET_DIR") or orch.ROOT / "build" / "cargo-target") / "debug" / "examples" / "touch_seq"
+# the board workspace builds for the board by default (rust/board/.cargo/config.toml): the example is
+# built for the host with --target x86_64-unknown-linux-gnu and lands under that triple
+TOUCH_DRIVER = Path(os.getenv("CARGO_TARGET_DIR") or orch.ROOT / "build" / "cargo-target") / "x86_64-unknown-linux-gnu" / "debug" / "examples" / "touch_seq"
 # the boot of a mode: the state of the model and the variables its screen is drawn with
 MODES = {
     "input": {"state": "input", "vars": {"title": "Enter passphrase", "note": "", "suggestion": ""}},
@@ -66,6 +71,8 @@ CLOCKS = [50_000_000, 200_000_000, 399_000_000, 400_000_000, 401_000_000, 999_00
 HOSTS = ["fingerprint", "xpub", "bogus", ""]
 PIN_SCREENS = ("PinScreen",)
 DIGIT_SCREENS = ("PinScreen", "NumericScreen", "DerivationScreen")
+# the keys that take a character back: the legacy's glyphs (theme.json) and the word
+DELETE_KEYS = ("\uf053", "\uf00d", "Back", "Delete", "<")
 OUTSIDE = [(-5, -5), (10000, 10000), (0, 10000), (10000, 0)]
 SHRINK_TRIALS = 400
 
@@ -75,7 +82,7 @@ class TouchDriver(orch.Side):
 
     def __init__(self, driver: Path = TOUCH_DRIVER):
         if not Path(driver).is_file():
-            raise SystemExit("no touch driver at %s: (cd rust/board && cargo build -p specte-device --example touch_seq)" % driver)
+            raise SystemExit("no touch driver at %s: (cd rust/board && cargo build --target x86_64-unknown-linux-gnu -p specte-device --example touch_seq)" % driver)
         super().__init__("the port's touch", [str(driver)])
         self.start()
         said = self.ask({"id": 0, "cmd": "hello"})
@@ -211,7 +218,8 @@ def violations(answer: dict) -> list:
         return []
     found = []
     boot_widgets = trace[0].get("widgets")
-    pressed = None  # (step, seq) of the press the device took
+    pressed = None  # (step, seq, key, button) of the press the device took
+    prior = trace[0]
     for step in trace:
         events, widgets, screen = step.get("event") or {}, step.get("widgets") or {}, step.get("screen") or {}
         areas, legacy_class = widgets.get("areas") or [], screen.get("screen")
@@ -220,12 +228,29 @@ def violations(answer: dict) -> list:
             found.append("pin-unmasked")
         pointer = step.get("pointer")
         if isinstance(pointer, dict) and pointer.get("phase") == "down":
-            pressed = (step["step"], screen.get("seq"))
+            pressed = (step["step"], screen.get("seq"), events.get("key"), events.get("button"))
         # a lift is a tap only on the screen its press was read on
         if isinstance(pointer, dict) and pointer.get("tap") is True and (pressed is None or pressed[1] != screen.get("seq") or pressed[0] == step["step"]):
             found.append("tap-without-press")
+        if isinstance(pointer, dict) and pointer.get("tap") is True and pressed is not None:
+            key, button = pressed[2], pressed[3]
+            acks = _acks(step)
+            # a digit goes to the digits of a digit screen: the device says `digits`, never `key`
+            if key and key.isdigit() and legacy_class in DIGIT_SCREENS and any(a.get("cmd") == "key" for a in acks):
+                found.append("digit-routed-as-key")
+            # a delete takes a character back or does nothing: it never adds one
+            if key in DELETE_KEYS or button in DELETE_KEYS:
+                before = sorted(a.get("len", 0) for a in (prior.get("widgets") or {}).get("areas") or [])
+                after = sorted(a.get("len", 0) for a in areas)
+                if len(before) == len(after) and any(b > a for a, b in zip(before, after)):
+                    found.append("delete-grows")
+            # a control held disabled is not clicked
+            if button and any(b.get("text") == button and b.get("enabled") is False for b in (prior.get("widgets") or {}).get("buttons") or []) \
+                    and any(a.get("cmd") == "click" and a.get("ok") for a in acks):
+                found.append("disabled-clicked")
         if isinstance(pointer, dict) and pointer.get("phase") == "up":
             pressed = None
+        prior = step
     # the rest read two steps at a time
     for before, step in zip(trace, trace[1:]):
         events, widgets, screen = step.get("event") or {}, step.get("widgets") or {}, step.get("screen") or {}
@@ -233,11 +258,6 @@ def violations(answer: dict) -> list:
         if events.get("t") == "reset" and widgets != boot_widgets:
             found.append("reset-kept-state")
         if events.get("t") == "down" and events.get("unresolved") is None:
-            # a control held disabled is not clicked
-            if "button" in events:
-                held = [b for b in prior_widgets.get("buttons") or [] if b.get("text") == events["button"]]
-                if held and held[0].get("enabled") is False and any(a.get("cmd") == "click" and a.get("ok") for a in _acks(step)):
-                    found.append("disabled-clicked")
             # a digit moves one text area by one character at most
             if "key" in events and events["key"].isdigit() and prior_screen.get("screen") in DIGIT_SCREENS and screen.get("seq") == prior_screen.get("seq"):
                 before_lengths = sorted(a.get("len", 0) for a in prior_widgets.get("areas") or [])
@@ -263,6 +283,29 @@ def verdict_of(answer: dict) -> tuple:
 LEGACY_ABSENT = {"unreachable": "oracle-gap: the legacy touch oracle (the trace simulator's LVGL event path) is not wired; NOT_RUN, never parity"}
 
 
+def masked_leaks(rows: list) -> None:
+    """One property needs two cases: a masked area (a PIN) shows one mask character per
+    character typed, so its fingerprint may depend on how many were typed and on nothing else.
+    Where two cases of one mode typed different keys and a masked area of the same length
+    ended with different fingerprints, the area shows what was typed: both rows say so."""
+    seen = {}
+    for row in rows:
+        answer = row.get("port") or {}
+        for step in answer.get("trace") or []:
+            for area in (step.get("widgets") or {}).get("areas") or []:
+                if area.get("masked") and area.get("len", 0) > 0:
+                    key = (row.get("mode"), area["len"])
+                    seen.setdefault(key, {}).setdefault(area.get("print"), []).append(row["id"])
+    for (mode, length), prints in seen.items():
+        if len(prints) > 1:
+            for ids in prints.values():
+                for identity in ids:
+                    for row in rows:
+                        if row["id"] == identity and "masked-area-leaks-content" not in row["invariants"]:
+                            row["invariants"].append("masked-area-leaks-content")
+                            row["verdict"] = "invariant:masked-area-leaks-content"
+
+
 def check(driver: TouchDriver, cases: list) -> list:
     """The rows of the cases in the form a run writes them, with the verdict of the port alone."""
     rows = []
@@ -276,6 +319,7 @@ def check(driver: TouchDriver, cases: list) -> list:
         rows.append(row)
         if driver.process is None:
             driver.start()
+    masked_leaks(rows)
     return rows
 
 
