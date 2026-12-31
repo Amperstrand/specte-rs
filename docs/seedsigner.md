@@ -7,7 +7,7 @@ frontend runs on; the SeedSigner frontend (`rust/board/seedsigner`, the crate
 A build chooses its frontend with the feature `seedsigner` of `specte-device` and the
 `--frontend` option of the simulators; a build without the feature has no SeedSigner code.
 
-Numbers in this page were read on 2026-12-31 at `ed0357c` from the recordings of
+Numbers in this page were read on 2026-12-31 at the lane's last commit from the recordings of
 `evidence/comparison/summary.json` and `evidence/inventory/workflows.json`, made by the
 tools named below.
 
@@ -99,7 +99,7 @@ from the seed `20261231`, the same on both sides.
 | steps compared (one per key) | 2,881 |
 | steps equal | 2,863 (99.4%) |
 | steps divergent | 18 |
-| steps not compared | 256 (a story is compared up to its first step that needs a camera) |
+| steps not compared | 798 (a story is compared up to its first step that needs a camera) |
 | journeys equal at every step | 26 of 29 |
 | random walks equal at every step | 25 of 30 |
 | reference run | 36 s for the 29 journeys; the walks take their time limit (15 s each) where they reach a screen that waits for hardware |
@@ -112,8 +112,9 @@ come on the console), so from the first scan on, the two sides are not compared.
 
 Every divergent step is one of these:
 
-1. **The camera.** `p0_camera_error` ends on the upstream's Hardware Error screen where
-   the simulator waits for a frame. Not a divergence of the frontend; the boundary above.
+1. **The camera.** `p0_camera_error` is not compared at all: its first key needs the
+   camera, and the upstream shows its Hardware Error screen where the simulator waits
+   for a frame. Not a divergence of the frontend; the boundary above.
 2. **"QR code density"** (`p0_settings_advanced`): the upstream has the setting; this build
    does not read its value and says so. The Work In Progress screen has no counterpart in
    the upstream, so its steps differ (view and title).
@@ -145,7 +146,7 @@ alphabet or candidates.
   on it; the value that is set, chosen again, goes back; the arrow returns to the menu on
   the entry that was opened. The arrow of the Settings menu goes to Home; the arrow of
   Advanced puts a new Settings menu on top.
-- The denomination by default is sats. "Create a seed" is the way to the Tools.
+- "Create a seed" is the way to the Tools.
 - "Skip passphrase" is the Finalize screen anew.
 
 ## Security
