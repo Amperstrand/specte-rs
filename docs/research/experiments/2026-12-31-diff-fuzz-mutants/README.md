@@ -6,6 +6,25 @@ on x280 — where nothing was built or run — for the HP to verify. The plan it
 2026-12-31T15:20Z: `proptest =1.12.0`, `libfuzzer-sys =0.4.13`; the HP image carries
 `cargo-fuzz 0.13.2`, `cargo-mutants 27.1.0` and `nightly-2026-12-30` (1.103.0-nightly).
 
+## Measured on the HP (2026-12-31, v2 image, rounds pins-1…5; consoles beside this directory)
+
+| what | measured | round |
+|---|---|---|
+| the 23 killing tests, unmutated tree | **23 passed, 0 failed** (0.06 s) | pins-4, pins-5 |
+| proptest in the crate | **1 passed** (256 cases, 5.3 s) | pins-3, 4, 5 |
+| proptest through the public API (the driver) | **1 passed** (128 cases, 2.3 s) | pins-4, pins-5 |
+| `cargo +nightly-2026-12-30 fuzz run screen_entry` (from a copy of the seeds) | **93 runs in 124 s, no crash** | pins-5 |
+| `cargo +nightly-2026-12-30 fuzz run pin_pad` | **68 runs in 131 s, no crash** | pins-5 |
+| cargo-mutants over `screen_entry.rs` | **not measured**: no run reached its totals | pins-1…5 |
+
+Every round: 0 egress decisions. Two of the 23 tests and the fuzz harness's text parser were
+wrong as first written and were fixed with their reason (kill-plan §E; the parser took a mutated
+seed line as a 25-character tap — pins-3). cargo-mutants, as the HP has it (27.1.0): `--offline`
+and `--locked` are not its flags (the config carries them — once, or cargo refuses); `--in-place`
+takes no `--jobs`, and is needed, since the tree it copies cannot build `specte-model` (the
+integration tests include files of `docs/`); `--lib` for the test run is the config key
+`additional_cargo_test_args` only; `--test-package specte-model` is accepted.
+
 ## What was added
 
 | where | what |
@@ -68,44 +87,43 @@ wrong test and is written up as such; no criterion is relaxed to get a pass.
    (the new tests and `proptest` are dev-only). And the workspace root does not see the fuzz
    crate: `cargo metadata --offline --locked --no-deps --format-version 1 | grep -c
    '"specte-fuzz"'` prints `0`.
-4. **The mutation slice with the unit tests in the judge** — the number the lane is after:
+4. **The mutation slice with the unit tests in the judge** — the number the lane is after, and
+   the one **not yet measured**: `tools/differential/jobs/pins.sh` runs it in place, with the
+   unit tests (`--lib`) as the judge through one line the job adds to the config *in the guest's
+   copy*:
    ```
-   # the lane's own tool: every other test of the crate on each mutant of the slice
-   python3 tools/research/mutate_model.py enumerate --files screen_entry.rs --out "$SCRATCH/mutants.json"
-   python3 tools/research/mutate_model.py run     --scratch "$SCRATCH" --mutants "$SCRATCH/mutants.json" --jobs 4
-   python3 tools/research/mutate_model.py others  --scratch "$SCRATCH" --mutants "$SCRATCH/mutants.json" --jobs 4
-   python3 tools/research/mutate_model.py oreport --scratch "$SCRATCH"
-   # and cargo-mutants over the same file (the config of rust/.cargo/mutants.toml scopes it)
    cd rust
-   cargo mutants -V                                  # 27.1.0 (stable, the pin of rust-toolchain.toml)
-   cargo mutants -f screen_entry -o mutants/screen_entry    # --offline --locked come from the config
+   cargo mutants --version                                  # 27.1.0
+   cargo mutants --in-place --test-package specte-model --timeout 180 --file screen_entry \
+       --output ../build/mutants                           # --offline --locked come from the config
+   cargo mutants list --file screen_entry
    ```
-   Must print: with the custom tool, **0 alive** among the 41 mutants of `screen_entry.rs`
-   (`others`: every one `failed` — or, for the one site that is a closure's `||`, `unviable`);
-   with cargo-mutants, a summary whose `missed` and `timeout` are **0** (`caught` for the rest,
-   `unviable` only for a mutant that does not build). A row of `kill-plan.md` that is `alive`
-   there is a wrong hypothesis: recorded as such, the test is fixed, never the expectation.
-   `enumerate` is the list of record: the plan derives 40 sites by hand where the tool lists 41;
-   a site it names that the plan lacks is added to the plan with its test.
+   Must print, per mutant, `caught …` or `missed …`, and a summary whose `missed` and
+   `timeout` are **0** (`unviable` only for a mutant that does not build). A row of `kill-plan.md`
+   that is `missed` there is a wrong hypothesis: recorded as such, the test is fixed, never the
+   expectation. `enumerate` of the lane's own tool is the list of record: the plan derives 40
+   sites by hand where the tool lists 41; a site it names that the plan lacks is added with its
+   test.
 5. **The fuzz targets** (nightly, host only, outside the workspace). Once, for the fuzz crate's
-   own workspace (online, or from the lane's vendor):
+   own workspace (its `Cargo.lock` is committed; its vendor is unpacked by the job beside it):
    ```
    cd rust/fuzz-driver/fuzz
-   cargo +nightly-2026-12-30 fetch                 # resolves its own Cargo.lock: libfuzzer-sys 0.4.13, ur from the patch
+   cargo +nightly-2026-12-30 fetch                 # once, where the index is reachable
    ```
-   Then, each for two minutes (bounded on purpose):
+   Then, each for two minutes (bounded on purpose), **from a copy of the seed corpus** (the run
+   adds units to it), and with `RUSTUP_TOOLCHAIN` unset so that `+nightly-2026-12-30` is what
+   cargo-fuzz's own cargo calls use:
    ```
-   cargo +nightly-2026-12-30 fuzz run --offline -O -- screen_entry fuzz/corpus/screen_entry -max_total_time=120
-   cargo +nightly-2026-12-30 fuzz run --offline -O -- pin_pad     fuzz/corpus/pin_pad     -max_total_time=120
+   cp -a fuzz/corpus/screen_entry ../../../build/corpus-screen_entry
+   env -u RUSTUP_TOOLCHAIN cargo +nightly-2026-12-30 fuzz run screen_entry -- -max_total_time=120 -runs=200000 <abs path of the copy>
+   env -u RUSTUP_TOOLCHAIN cargo +nightly-2026-12-30 fuzz run pin_pad     -- -max_total_time=120 -runs=200000 <abs path of the copy>
    ```
-   Must print, each: `INFO: seed corpus: files: 9 …` (4 for `pin_pad`), the lines `NEW`
-   drying up, then `Done … runs in … second(s)` — and **no** `panicked at` / `ERROR:
-   libFuzzer: deadly signal`. A crash is written under `fuzz/artifacts/<target>/`: keep it, its
-   case is the finding (the panic line names the invariant and the step; a text case can be
-   replayed with `cargo +nightly-2026-12-30 fuzz run --offline -O -- screen_entry <file>`).
-   The run adds units to the corpus directories: `git status` shows them; keep the directed
-   cases, drop or bank the rest as the lane does.
-   Without `-max_total_time` the run is unbounded — do not.
+   (`cargo fuzz` takes no `--offline`: the config beside the fuzz crate says `[net] offline`.
+   Measured, pins-5: 93 and 68 runs, no crash.) Must print `Done … runs in … second(s)` and
+   **no** `panicked at` / `ERROR: libFuzzer: deadly signal`. A crash is written under
+   `fuzz/artifacts/<target>/`: keep it, its case is the finding (the panic line names the
+   invariant and the step; a text case replays with `cargo +nightly-2026-12-30 fuzz run
+   screen_entry <file>`). Without `-max_total_time` the run is unbounded — do not.
 
 ## What is NOT covered
 
