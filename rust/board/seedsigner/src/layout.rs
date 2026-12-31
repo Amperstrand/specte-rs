@@ -18,7 +18,7 @@ use specte_model::{BtnVm, Button, KeyVm, Lbl, ScreenWidgets, Snapshot, TaVm};
 
 use crate::theme as t;
 use crate::ui::{Tap, Ui};
-use crate::view::{Page, Setting, View};
+use crate::view::{Page, Setting, View, XpubStep};
 
 /// A thing drawn on a screen, for the device to say what a tap landed on: a button or a key
 /// of the screen, by its index among those of its kind.
@@ -490,6 +490,20 @@ pub fn snapshot(w: i64, h: i64, view: &View, ui: &Ui) -> Snapshot {
             snap.title = title.clone();
             snap.message = "Align a QR code within the frame".into();
         }
+        View::XpubStep { step, nav, .. } => {
+            snap.template = "ss.list".into();
+            snap.title = match step {
+                XpubStep::SigType | XpubStep::ScriptType => "Export Xpub",
+                XpubStep::QrFormat => "Xpub QR Format",
+                XpubStep::Warning => "Caution",
+            }
+            .into();
+            if *step == XpubStep::Warning {
+                snap.message = "Xpub can be used to view all future transactions.".into();
+            }
+            snap.buttons = step.labels().iter().map(|l| button(l)).collect();
+            snap.note = focus(nav);
+        }
         View::XpubDetails { seed, path, xpub, nav } => {
             snap.template = "ss.xpub".into();
             snap.title = "Xpub Details".into();
@@ -808,6 +822,26 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<(Thi
         View::Scan { title } => {
             s.top_bar(title, true, false);
             s.label(t::EDGE_PADDING, body_top, w - 2 * t::EDGE_PADDING, h - body_top - t::EDGE_PADDING, "Align a QR code within the frame", t::BODY_SIZE, t::BUTTON_FONT, true, true);
+        }
+        View::XpubStep { step, nav, .. } => {
+            s.top_bar(
+                match step {
+                    XpubStep::SigType | XpubStep::ScriptType => "Export Xpub",
+                    XpubStep::QrFormat => "Xpub QR Format",
+                    XpubStep::Warning => "Caution",
+                },
+                true,
+                nav.top_nav,
+            );
+            if *step == XpubStep::Warning {
+                s.label(t::EDGE_PADDING, body_top + t::COMPONENT_PADDING, w - 2 * t::EDGE_PADDING, t::TITLE_SIZE + 4, "Privacy Leak!", t::TITLE_SIZE, t::WARNING, true, false);
+                s.label(t::EDGE_PADDING, body_top + t::COMPONENT_PADDING + t::TITLE_SIZE + t::COMPONENT_PADDING, w - 2 * t::EDGE_PADDING, 60, "Xpub can be used to view all future transactions.", t::BODY_SIZE, t::BUTTON_FONT, true, true);
+                let labels: Vec<(&str, bool, Tap)> = step.labels().iter().enumerate().map(|(i, b)| (*b, true, Tap::Choose(i))).collect();
+                s.bottom_buttons(&labels, nav.selected);
+            } else {
+                let labels: Vec<(String, bool, Tap)> = step.labels().iter().enumerate().map(|(i, l)| (l.to_string(), true, Tap::Choose(i))).collect();
+                list_of(&mut s, &labels, nav, true);
+            }
         }
         View::XpubDetails { seed, path, xpub, nav } => {
             s.top_bar("Xpub Details", true, nav.top_nav);
