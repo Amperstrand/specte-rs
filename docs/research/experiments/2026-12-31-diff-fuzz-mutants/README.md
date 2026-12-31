@@ -6,7 +6,7 @@ on x280 — where nothing was built or run — for the HP to verify. The plan it
 2026-12-31T15:20Z: `proptest =1.12.0`, `libfuzzer-sys =0.4.13`; the HP image carries
 `cargo-fuzz 0.13.2`, `cargo-mutants 27.1.0` and `nightly-2026-12-30` (1.103.0-nightly).
 
-## Measured on the HP (2026-12-31, v2 image, rounds pins-1…5; consoles beside this directory)
+## Measured on the HP (2026-12-31, v2 image, rounds pins-1…9; consoles beside this directory)
 
 | what | measured | round |
 |---|---|---|
@@ -15,7 +15,8 @@ on x280 — where nothing was built or run — for the HP to verify. The plan it
 | proptest through the public API (the driver) | **1 passed** (128 cases, 2.3 s) | pins-4, pins-5 |
 | `cargo +nightly-2026-12-30 fuzz run screen_entry` (from a copy of the seeds) | **93 runs in 124 s, no crash** | pins-5 |
 | `cargo +nightly-2026-12-30 fuzz run pin_pad` | **68 runs in 131 s, no crash** | pins-5 |
-| cargo-mutants over `screen_entry.rs` | **not measured**: no run reached its totals | pins-1…5 |
+| cargo-mutants over a **slice** of `screen_entry.rs` (`--examine-re` on the lines 119/123/148/149/155: 16 listed, 12 of them on the plan's rows #14–#24) | **16 tested in 3 min: 13 caught, 3 missed** (in place, the unit tests as judge); 11 of the 12 on the plan's lines caught | pins-9 |
+| cargo-mutants, the rest of the file (rows #1–#13, #25–#40) | **not measured** (unsliced: 2566 mutants, an hour was not enough — pins-6) | — |
 
 Every round: 0 egress decisions. Two of the 23 tests and the fuzz harness's text parser were
 wrong as first written and were fixed with their reason (kill-plan §E; the parser took a mutated
@@ -87,23 +88,22 @@ wrong test and is written up as such; no criterion is relaxed to get a pass.
    (the new tests and `proptest` are dev-only). And the workspace root does not see the fuzz
    crate: `cargo metadata --offline --locked --no-deps --format-version 1 | grep -c
    '"specte-fuzz"'` prints `0`.
-4. **The mutation slice with the unit tests in the judge** — the number the lane is after, and
-   the one **not yet measured**: `tools/differential/jobs/pins.sh` runs it in place, with the
-   unit tests (`--lib`) as the judge through one line the job adds to the config *in the guest's
-   copy*:
+4. **The mutation slice with the unit tests in the judge** — measured once, on a slice (pins-9),
+   and why it is a slice: unsliced, cargo-mutants finds 2566 mutants for this file under its own
+   grammar (`--file` filters nothing) and an hour in place did not finish them (pins-6). The slice
+   is the plan's rows #14–#24, taken by a regex on the line numbers of the mutant names:
    ```
    cd rust
-   cargo mutants --version                                  # 27.1.0
-   cargo mutants --in-place --test-package specte-model --timeout 180 --file screen_entry \
-       --output ../build/mutants                           # --offline --locked come from the config
-   cargo mutants list --file screen_entry
+   cargo mutants --list --test-package specte-model --examine-re 'screen_entry\.rs:(119|123|148|149|155):'   # the record: 16
+   cargo mutants --in-place --test-package specte-model --timeout 180 \
+       --examine-re 'screen_entry\.rs:(119|123|148|149|155):' --output ../build/mutants-inplace
    ```
-   Must print, per mutant, `caught …` or `missed …`, and a summary whose `missed` and
-   `timeout` are **0** (`unviable` only for a mutant that does not build). A row of `kill-plan.md`
-   that is `missed` there is a wrong hypothesis: recorded as such, the test is fixed, never the
-   expectation. `enumerate` of the lane's own tool is the list of record: the plan derives 40
-   sites by hand where the tool lists 41; a site it names that the plan lacks is added with its
-   test.
+   with `additional_cargo_test_args = ["--lib"]` in the config of the guest's copy (the unit tests
+   as the judge). Printed: `16 mutants tested in 3m: 3 missed, 13 caught`. A copy-based run needs
+   `--lib` among the *cargo* args (`additional_cargo_args`) and not among the test args, and the
+   vendor by an absolute path in `$HOME/.cargo/config.toml` — it failed twice on that in pins-9
+   and has not yet been run to a verdict that way. A row that is `missed` is a wrong hypothesis or
+   an equivalent: kill-plan §F says which, per mutant.
 5. **The fuzz targets** (nightly, host only, outside the workspace). Once, for the fuzz crate's
    own workspace (its `Cargo.lock` is committed; its vendor is unpacked by the job beside it):
    ```

@@ -55,17 +55,17 @@ its mutants in a comment on its first line.
 | 11 | `74:21:and_to_or` | `from == state && do == auto` → `\|\|` | every row of the screen whose `when` holds runs by itself (a click row without a click) | `entering_a_screen_without_an_automatic_row_stays_there` | KILL | **not reached**: no mutation run completed (pins-1…5); its test is green on the unmutated tree (23/23, pins-5) |
 | 12 | `74:31:eq_to_ne` | `t.do_ == Some("auto")` → `!=` | the non-automatic rows run by themselves; the automatic ones never | `entering_a_screen_without_an_automatic_row_stays_there` | KILL | **not reached**: no mutation run completed (pins-1…5); its test is green on the unmutated tree (23/23, pins-5) |
 | 13 | `75:25:and_to_or` | `… && t.when…unwrap_or(true)` → `\|\|` | a row's `when` no longer gates it: the first automatic row of the state runs whatever it says | `a_boot_with_a_pin_set_goes_straight_to_the_pin_screen`, `entering_a_screen_without_an_automatic_row_stays_there` | KILL | **not reached**: no mutation run completed (pins-1…5); its test is green on the unmutated tree (23/23, pins-5) |
-| 14 | `119:30:eq_to_ne` | `t.from == state` → `!=` in `text_row_buffer` | the buffer of the `text` row is read from other states' rows; a state without one gets one | `the_text_row_names_the_buffer_of_its_own_screen` | KILL | **not reached**: no mutation run completed (pins-1…5); its test is green on the unmutated tree (23/23, pins-5) |
-| 15 | `119:39:and_to_or` | `from == state && do == text` → `\|\|` | the first row of the state, text or not, is read | `the_text_row_names_the_buffer_of_its_own_screen` (text rows moved last among their state's rows) | KILL | **not reached**: no mutation run completed (pins-1…5); its test is green on the unmutated tree (23/23, pins-5) |
-| 16 | `119:61:eq_to_ne` | `t.do_.as_deref() == Some("text")` → `!=` | a non-text row of the state is read | `the_text_row_names_the_buffer_of_its_own_screen` | KILL | **not reached**: no mutation run completed (pins-1…5); its test is green on the unmutated tree (23/23, pins-5) |
-| 17 | `123:40:eq_to_ne` | `s["op"] == "set_from"` → `!=` | the `set_from` operation is no longer recognised | `the_text_row_names_the_buffer_of_its_own_screen` | KILL | **not reached**: no mutation run completed (pins-1…5); its test is green on the unmutated tree (23/23, pins-5) |
-| 18 | `123:67:eq_to_ne` | `s["from"] == "text"` → `!=` | idem | `the_text_row_names_the_buffer_of_its_own_screen` | KILL | **not reached**: no mutation run completed (pins-1…5); its test is green on the unmutated tree (23/23, pins-5) |
-| 19 | `148:36:eq_to_ne` | `template == Some("derivation_input")` → `!=` | every screen but the derivation one is treated as one (`h` and `/` add `h/` and `/` on the numeric screen), and the derivation screen takes no key | `h_and_slash_belong_to_the_derivation_screen_alone`, `the_derivation_screen_takes_h_after_a_digit_and_slash_after_a_digit_or_an_h` | KILL | **not reached**: no mutation run completed (pins-1…5); its test is green on the unmutated tree (23/23, pins-5) |
-| 20 | `149:25:and_to_or` | `!derivation && template != numeric` → `\|\|` | the guard is always true: no screen takes a key (a digit is refused) | `a_digit_key_goes_into_the_entry_of_its_screen` | KILL | **not reached**: no mutation run completed (pins-1…5); its test is green on the unmutated tree (23/23, pins-5) |
-| 21 | `149:37:ne_to_eq` | `template != Some("numeric_input")` → `==` | the numeric screen takes no key, and every other screen appends keys to `account_input` | `a_screen_without_a_keypad_takes_no_key`, `a_digit_key_goes_into_the_entry_of_its_screen` | KILL | **not reached**: no mutation run completed (pins-1…5); its test is green on the unmutated tree (23/23, pins-5) |
-| 22 | `150:20:false_to_true` | early `return false` → `true` | a key on a screen without a keypad is swallowed (`Ok`, screen unchanged) instead of refused by the rows | `a_screen_without_a_keypad_takes_no_key` | KILL | **not reached**: no mutation run completed (pins-1…5); its test is green on the unmutated tree (23/23, pins-5) |
-| 23 | `155:22:eq_to_ne` | `key.len() == 1` → `!=` | a one-character key is no digit; a longer key that starts with a digit is | `a_digit_key_goes_into_the_entry_of_its_screen` | KILL | **not reached**: no mutation run completed (pins-1…5); its test is green on the unmutated tree (23/23, pins-5) |
-| 24 | `155:27:and_to_or` | `len == 1 && is_ascii_digit` → `\|\|` | any one-character key (`h`, `/`) is pushed as a digit | `a_digit_key_goes_into_the_entry_of_its_screen`, `the_numeric_screen_takes_neither_h_nor_slash_nor_the_clear_key` | KILL | **not reached**: no mutation run completed (pins-1…5); its test is green on the unmutated tree (23/23, pins-5) |
+| 14 | `119:30:eq_to_ne` | `t.from == state` → `!=` in `text_row_buffer` | the buffer of the `text` row is read from other states' rows; a state without one gets one | `the_text_row_names_the_buffer_of_its_own_screen` | KILL | **caught** — pins-9 (in place, the unit tests as judge); which test caught it is not on the console (outcomes.json stayed in the VM): the plan's `test` column names it |
+| 15 | `119:39:and_to_or` | `from == state && do == text` → `\|\|` | the first row of the state, text or not, is read | `the_text_row_names_the_buffer_of_its_own_screen` (text rows moved last among their state's rows) | KILL | **caught** — pins-9 (in place, the unit tests as judge); which test caught it is not on the console (outcomes.json stayed in the VM): the plan's `test` column names it |
+| 16 | `119:61:eq_to_ne` | `t.do_.as_deref() == Some("text")` → `!=` | a non-text row of the state is read | `the_text_row_names_the_buffer_of_its_own_screen` | KILL | **caught** — pins-9 (in place, the unit tests as judge); which test caught it is not on the console (outcomes.json stayed in the VM): the plan's `test` column names it |
+| 17 | `123:40:eq_to_ne` | `s["op"] == "set_from"` → `!=` | the `set_from` operation is no longer recognised | `the_text_row_names_the_buffer_of_its_own_screen` | KILL | **caught** — pins-9 (in place, the unit tests as judge); which test caught it is not on the console (outcomes.json stayed in the VM): the plan's `test` column names it |
+| 18 | `123:67:eq_to_ne` | `s["from"] == "text"` → `!=` | idem | `the_text_row_names_the_buffer_of_its_own_screen` | KILL | **caught** — pins-9 (in place, the unit tests as judge); which test caught it is not on the console (outcomes.json stayed in the VM): the plan's `test` column names it |
+| 19 | `148:36:eq_to_ne` | `template == Some("derivation_input")` → `!=` | every screen but the derivation one is treated as one (`h` and `/` add `h/` and `/` on the numeric screen), and the derivation screen takes no key | `h_and_slash_belong_to_the_derivation_screen_alone`, `the_derivation_screen_takes_h_after_a_digit_and_slash_after_a_digit_or_an_h` | KILL | **caught** — pins-9 (in place, the unit tests as judge); which test caught it is not on the console (outcomes.json stayed in the VM): the plan's `test` column names it |
+| 20 | `149:25:and_to_or` | `!derivation && template != numeric` → `\|\|` | the guard is always true: no screen takes a key (a digit is refused) | `a_digit_key_goes_into_the_entry_of_its_screen` | KILL | **caught** — pins-9 (in place, the unit tests as judge); which test caught it is not on the console (outcomes.json stayed in the VM): the plan's `test` column names it |
+| 21 | `149:37:ne_to_eq` | `template != Some("numeric_input")` → `==` | the numeric screen takes no key, and every other screen appends keys to `account_input` | `a_screen_without_a_keypad_takes_no_key`, `a_digit_key_goes_into_the_entry_of_its_screen` | KILL | **caught** — pins-9 (in place, the unit tests as judge); which test caught it is not on the console (outcomes.json stayed in the VM): the plan's `test` column names it |
+| 22 | `150:20:false_to_true` | early `return false` → `true` | a key on a screen without a keypad is swallowed (`Ok`, screen unchanged) instead of refused by the rows | `a_screen_without_a_keypad_takes_no_key` | KILL | **unmeasured**: cargo-mutants mutates no literal, so this site has no mutant in its grammar; its test is green (23/23) |
+| 23 | `155:22:eq_to_ne` | `key.len() == 1` → `!=` | a one-character key is no digit; a longer key that starts with a digit is | `a_digit_key_goes_into_the_entry_of_its_screen` | KILL | **caught** — pins-9 (in place, the unit tests as judge); which test caught it is not on the console (outcomes.json stayed in the VM): the plan's `test` column names it |
+| 24 | `155:27:and_to_or` | `len == 1 && is_ascii_digit` → `\|\|` | any one-character key (`h`, `/`) is pushed as a digit | `a_digit_key_goes_into_the_entry_of_its_screen`, `the_numeric_screen_takes_neither_h_nor_slash_nor_the_clear_key` | KILL | **caught** — pins-9 (in place, the unit tests as judge); which test caught it is not on the console (outcomes.json stayed in the VM): the plan's `test` column names it |
 
 ## B. The sites after the slice (not judged by mutate-1; same functions)
 
@@ -136,3 +136,32 @@ directed cases of the touch tier (`touch.py generate`), mode → event sequence 
   (`MI: unbound variable`). The measured column says so for every site: **nothing here is a kill
   yet**. The job that runs it is `tools/differential/jobs/pins.sh` (repaired after pins-5; its
   next run is the first measurement of this table).
+
+## F. Measured at last — pins-9 (2026-12-31 18:40–18:53Z, v2 image, 0 egress; console and receipt beside `2026-12-31-diff-fuzz-pins/`)
+
+`cargo mutants --list --test-package specte-model --examine-re 'screen_entry\.rs:(119|123|148|149|155):'`
+listed **16** mutants: the 12 of cargo-mutants' grammar on the lines of rows #14–#24, and 4 off-file
+(struct-field deletions in `VectorCrypto::review`, `crypto.rs:973–975`, and in
+`RecordedSmartcard::from_transcript`, `smartcard.rs:376`) that the regex also matched — an
+unexplained behaviour of `--examine-re`, recorded as seen. Run in place (`--in-place`, which takes
+no `--jobs`), the unit tests as the judge (`--lib`): **16 tested in 3 min: 13 caught, 3 missed.**
+
+| what | verdict |
+|---|---|
+| the 12 mutants on the plan's lines 119, 123, 148, 149, 155 (rows #14–#21, #23, #24, and the `!` of line 149 that the custom tool does not list) | **11 caught, 0 missed** |
+| `screen_entry.rs:123:53: replace && with \|\|` in `text_row_buffer` — the `&&` behind a string, which the custom tool's scanner skips | **missed**: equivalent on `spec.json` as it stands (each text row's `set` holds the one `set_from` the closure looks for); a kill would inject a text row whose `set` holds another `set_from` first — a test to write |
+| `crypto.rs:974:13` (field `signed` of `Review`), `smartcard.rs:376:13` (field `applet`) | **missed** — outside this plan: struct expressions whose deleted field no unit test observes (a finding for the model's coverage, not for `screen_entry.rs`) |
+| `crypto.rs:973:13`, `crypto.rs:975:13` | caught |
+| rows #1–#13 (`enter`), #22 (a literal: no mutant in this grammar), #25–#40 | **not measured** |
+
+Which test caught which mutant is **not measured by name**: cargo-mutants 27.1.0 prints only
+`MISSED` mutants to the console, and `outcomes.json` stayed in the guest (the job's next version
+must copy it into the receipt). The `test` column of the table names the test written for each
+row; all 23 pass on the unmutated tree (pins-9: `23 passed`).
+
+What the HP taught about the tool (27.1.0), all on the console of pins-7…9: no `list` subcommand
+(`--list`); `--file` filters nothing (2566 mutants for one file); `--offline`/`--locked` are not
+flags (the config carries them); `--in-place` takes no `--jobs` but with 16 mutants takes 3
+minutes where the unsliced 2566 did not fit an hour (pins-6); a copy's baseline builds every test
+target unless `--lib` is among the *cargo* args — and then it must not also be among the test
+args ("cannot be used multiple times").
