@@ -339,6 +339,434 @@ fn the_other_keypads_are_as_they_were() {
     assert!(model.vars.get("warning").is_none());
 }
 
+// ------------------------------------------------------------------ recovery
+//
+// The keyboard of the recovery screen (`mnemonic.recover`) and its row of suggestions, as the
+// legacy's `RecoverMnemonicScreen` acts (src/gui/screens/mnemonic.py:167-386). The phrases are
+// the vectors of BIP-39 the tree holds (vectors/external/bip39.json, trezor/python-mnemonic
+// b57a5ad: `bip39.to_seed/mnemonic-01`, `-06`, `-10`), independent of the `bip39` crate.
+
+use crate::keyboard::{
+    add_char, autocomplete_word, del_char, fix_mnemonic, fix_offered, last_word, mnemonic,
+    mnemonic_is_valid, next_word_active, suggestions, NEXT_WORD, RECOVERING,
+};
+
+const V12: &str =
+    "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+const V18: &str = "legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal will";
+const V24: &str = "legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth title";
+/// What the legacy's fixer makes of a phrase whose last word carries other bits of entropy than
+/// the right one (`fix_mnemonic`, src/helpers.py:27-30 — the words are read without their
+/// checksum and made the words of that entropy again): the bits the wrong word carries stay,
+/// only the checksum is made right. V18 read with "legal" for "will" is not mended to V18.
+const FIX18: &str = "legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal label";
+const FIX24: &str = "legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth useful legal winner thank year wave sausage worth jazz";
+
+/// Type `word` letter by letter on the keyboard of the recovery screen.
+fn type_word(model: &mut Model, word: &str) {
+    for c in word.chars() {
+        press(model, &c.to_string());
+    }
+    assert_eq!(
+        last_word(&model.str_var("recover_text")),
+        word,
+        "{word} is typed"
+    );
+}
+
+/// The model on the recovery screen, every word of `phrase` typed letter by letter and ended
+/// with "Next word", the last one left as the word being typed.
+fn recovering(phrase: &str) -> Model {
+    let (mut model, _) = vm_of(RECOVERING);
+    let words: Vec<&str> = phrase.split_whitespace().collect();
+    for (at, &word) in words.iter().enumerate() {
+        type_word(&mut model, word);
+        if at + 1 < words.len() {
+            press(&mut model, NEXT_WORD);
+        }
+    }
+    model
+}
+
+/// The keys of one map of the screen as the panel draws them: (name, enabled), the blank
+/// cells left out.
+fn keys_with_state(model: &Model, role: &str) -> Vec<(String, bool)> {
+    model
+        .keyboard_rows(&model.state, role)
+        .unwrap_or_default()
+        .into_iter()
+        .flatten()
+        .filter(|k| !k.name.is_empty())
+        .map(|k| (k.name, k.enabled))
+        .collect()
+}
+
+/// Whether the key `key` of the keyboard of the recovery screen can be pressed.
+fn active(model: &Model, key: &str) -> bool {
+    keys_with_state(model, "kb")
+        .into_iter()
+        .find(|k| k.0 == key)
+        .unwrap_or_else(|| panic!("the key {key:?}"))
+        .1
+}
+
+#[test]
+fn the_keyboard_of_the_recovery_screen_is_the_legacy_s() {
+    let (model, _) = vm_of(RECOVERING);
+    // thirty keys in four rows of 10, 9, 8 and 3 over the box of the map, and a row of four
+    // suggestions over the box above it
+    let kb = keys_with_state(&model, "kb");
+    assert_eq!(kb.len(), 30);
+    for (at, key) in [
+        (0, "q"),
+        (9, "p"),
+        (10, "a"),
+        (18, "l"),
+        (19, "z"),
+        (25, "m"),
+        (26, BACKSPACE),
+        (27, crate::keyboard::BACK),
+        (28, NEXT_WORD),
+        (29, DONE),
+    ] {
+        assert_eq!(kb[at].0, key, "key {at}");
+    }
+    assert_eq!(
+        key_named(&model, "q").text,
+        "Q",
+        "the letters draw themselves in upper case"
+    );
+    assert_eq!(key_named(&model, NEXT_WORD).text, "Next word");
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let row_of = |key: &str| {
+        let k = vm.keys.iter().find(|k| k.key == key).expect("drawn");
+        (k.x, k.y, k.w, k.h)
+    };
+    // the keyboard over its box [0, 540, 480, 260]: four rows of 65
+    assert_eq!(row_of("q"), (0, 540, 48, 65));
+    assert_eq!(row_of("l"), (8 * 53, 605, 56, 65));
+    assert_eq!(row_of(BACKSPACE), (7 * 60, 670, 60, 65));
+    assert_eq!(row_of(DONE), (320, 735, 160, 65));
+    // the suggestions over their box [0, 490, 480, 50]: four words share it, as the four
+    // buttons of the legacy's map do — the `""` after them ends the map and is no button
+    assert_eq!(row_of("abandon"), (0, 490, 120, 50));
+    assert_eq!(row_of("about"), (3 * 120, 490, 120, 50));
+    let blanks = vm.keys.iter().filter(|k| k.key.is_empty()).count();
+    assert_eq!(
+        blanks, 0,
+        "no blank cell: an empty string ends a map of lv.btnm"
+    );
+    assert_eq!(vm.keys.len(), 34);
+    // Back, Next word and Done are keys of the keyboard, not buttons stacked over it; the
+    // state's "fix" stays where its template box puts it, off the screen
+    let texts: Vec<&str> = vm.buttons.iter().map(|b| b.text.as_str()).collect();
+    assert_eq!(texts, ["fix"]);
+    assert!(vm.buttons[0].x < 0, "{:?}", vm.buttons[0]);
+    // the snapshot says the keys and the suggestions, as the legacy's trace lists a keyboard
+    let snap = model.snapshot();
+    assert_eq!(snap.keys.len(), 34);
+    assert_eq!(
+        &snap.keys[30..34],
+        ["abandon", "ability", "able", "about"],
+        "the four suggestions follow the thirty keys of the keyboard: the legacy makes its keyboard before its row"
+    );
+    assert_eq!(
+        snap.keys[29], DONE,
+        "the last key of the keyboard; the row of suggestions follows it"
+    );
+    assert_eq!(
+        snap.buttons.len(),
+        4,
+        "the state still names its four buttons"
+    );
+}
+
+#[test]
+fn the_words_of_the_recovery_screen_follow_the_legacy_s_table() {
+    let (mut model, _) = vm_of(RECOVERING);
+    let held = |m: &Model| m.str_var("recover_text");
+    // nothing typed: the first four words of the list are suggested, and neither Next word
+    // nor Done can be pressed
+    assert!(!active(&model, NEXT_WORD));
+    assert!(!active(&model, DONE));
+    for key in ["q", "u"] {
+        press(&mut model, key);
+    }
+    assert_eq!(
+        held(&model),
+        "qu",
+        "a letter goes into the word being typed, in lower case"
+    );
+    let suggested = |m: &Model| -> Vec<String> {
+        keys_with_state(m, "autocomplete")
+            .into_iter()
+            .map(|k| k.0)
+            .collect()
+    };
+    assert_eq!(
+        suggested(&model),
+        ["quality", "quantum", "quarter", "question"],
+        "the suggestions follow the word being typed"
+    );
+    // a beginning no word of the list has: the row holds no key
+    press(&mut model, "w");
+    assert_eq!(
+        suggested(&model),
+        Vec::<String>::new(),
+        "no word begins with \"quw\""
+    );
+    press(&mut model, BACKSPACE);
+    assert_eq!(held(&model), "qu");
+    press(&mut model, BACKSPACE);
+    assert_eq!(held(&model), "q");
+    press(&mut model, BACKSPACE);
+    assert_eq!(held(&model), "");
+    for key in ["a", "b"] {
+        press(&mut model, key);
+    }
+    assert!(
+        !active(&model, NEXT_WORD),
+        "a word not whole: Next word is inactive"
+    );
+    let refused = model
+        .act(&Action::Key(NEXT_WORD.into()))
+        .expect_err("and an action that names it is refused");
+    assert!(refused.contains("no transition"), "{refused}");
+    assert_eq!(held(&model), "ab");
+    // the word is whole: Next word completes it, and an empty word follows
+    for key in ["a", "n", "d", "o", "n"] {
+        press(&mut model, key);
+    }
+    assert_eq!(held(&model), "abandon");
+    assert!(
+        active(&model, NEXT_WORD),
+        "Next word is active for a whole word"
+    );
+    press(&mut model, NEXT_WORD);
+    assert_eq!(held(&model), "abandon ");
+    assert_eq!(last_word(&held(&model)), "");
+    // a suggestion takes the word being typed
+    model
+        .act(&Action::Key("ability".into()))
+        .expect("a suggestion is a key");
+    assert_eq!(held(&model), "abandon ability ");
+    // the left arrow takes the empty word after a completed one, then the letters
+    press(&mut model, BACKSPACE);
+    assert_eq!(held(&model), "abandon ability");
+    press(&mut model, BACKSPACE);
+    assert_eq!(held(&model), "abandon abilit");
+    // a suggestion that is not on the row is no key
+    let refused = model
+        .act(&Action::Key("zoo".into()))
+        .expect_err("zoo is not suggested for abilit");
+    assert!(refused.contains("no transition"), "{refused}");
+    assert_eq!(held(&model), "abandon abilit");
+    // Next word completes the word being typed where it is the only one that begins so
+    assert!(
+        active(&model, NEXT_WORD),
+        "abilit has the single candidate ability"
+    );
+    press(&mut model, NEXT_WORD);
+    assert_eq!(held(&model), "abandon ability ");
+    // the table holds twenty-four words and an empty one after them: no letter goes into a
+    // twenty-fifth, as `add_char` refuses once the table holds more than twenty-four
+    let mut full = recovering(V24);
+    assert_eq!(full.str_var("recover_text"), V24);
+    for key in ["z", "o", "o"] {
+        press(&mut full, key);
+    }
+    assert_eq!(
+        full.str_var("recover_text"),
+        format!("{V24}zoo"),
+        "the legacy's quirk: with twenty-four words a letter goes into the last one"
+    );
+}
+
+#[test]
+fn the_words_helpers_are_the_legacy_s_table() {
+    let mut text = String::new();
+    add_char(&mut text, 'A');
+    assert_eq!(text, "a");
+    autocomplete_word(&mut text, "abandon");
+    assert_eq!(text, "abandon ");
+    add_char(&mut text, 'b');
+    assert_eq!(text, "abandon b");
+    assert_eq!(last_word(&text), "b");
+    autocomplete_word(&mut text, "ability");
+    assert_eq!(text, "abandon ability ");
+    del_char(&mut text);
+    assert_eq!(text, "abandon ability");
+    del_char(&mut text);
+    assert_eq!(text, "abandon abilit");
+    assert!(
+        next_word_active(&text),
+        "the only word that begins so makes Next word active, as the legacy enables it (get_mnemonic, :274-275)"
+    );
+    assert!(!next_word_active("abandon ab"));
+    assert!(next_word_active("abandon ability"));
+    assert!(!next_word_active(""));
+    // the phrase as Done gives it: the only candidate for the word being typed is taken
+    assert_eq!(mnemonic("abandon abando"), "abandon abandon");
+    assert_eq!(mnemonic("abandon ab"), "abandon ab");
+    assert_eq!(mnemonic("abandon ability "), "abandon ability");
+    assert_eq!(mnemonic(""), "");
+    // the suggestions the row offers
+    assert_eq!(suggestions("abando"), ["abandon"]);
+    assert_eq!(suggestions("").len(), 4);
+    assert_eq!(suggestions("zz"), Vec::<&str>::new());
+}
+
+#[test]
+fn done_is_a_key_only_where_the_phrase_is_one_bip39_knows() {
+    // twelve, eighteen and twenty-four words of the vectors: Done is active, and takes them
+    for phrase in [V12, V18, V24] {
+        let mut model = recovering(phrase);
+        assert_eq!(mnemonic(&model.str_var("recover_text")), phrase);
+        assert!(
+            active(&model, DONE),
+            "Done is active for the vector of {} words",
+            phrase.split_whitespace().count()
+        );
+        assert_eq!(model.vars.get("recover_valid"), Some(&Var::Bool(true)));
+        model
+            .act(&Action::Key(DONE.into()))
+            .expect("Done takes the phrase");
+        assert_eq!(
+            model.state, "menu.main",
+            "the phrase is loaded (set_mnemonic -> mainmenu)"
+        );
+    }
+    // twelve words of the list with the checksum broken: Done is inactive, its key and the
+    // click it stands for are refused, and the screen stays
+    let words: Vec<&str> = V12.split_whitespace().collect();
+    let mut broken = recovering(&words[..11].join(" "));
+    // the eleventh word is still the one being typed: "Next word" ends it, as a finger would
+    press(&mut broken, NEXT_WORD);
+    type_word(&mut broken, "abandon");
+    let held = broken.str_var("recover_text");
+    assert_eq!(held.split_whitespace().count(), 12);
+    assert!(!active(&broken, DONE));
+    assert_eq!(broken.vars.get("recover_valid"), Some(&Var::Bool(false)));
+    let refused = broken
+        .act(&Action::Key(DONE.into()))
+        .expect_err("Done is inactive for a wrong checksum");
+    assert!(refused.contains("no transition"), "{refused}");
+    let refused = broken
+        .act(&Action::Click(DONE.into()))
+        .expect_err("and the click the key stands for is refused by its row");
+    assert!(refused.contains("no transition"), "{refused}");
+    assert_eq!(broken.state, RECOVERING);
+    // what BIP-39 refuses: thirteen words, a word not of the list, a wrong checksum
+    assert!(!mnemonic_is_valid(&format!("{V12} extra")));
+    assert!(!mnemonic_is_valid("abandon ability"));
+    assert!(!mnemonic_is_valid(&V12.replace("about", "abandon")));
+    assert!(!mnemonic_is_valid(""));
+    for phrase in [V12, V18, V24] {
+        assert!(mnemonic_is_valid(phrase));
+    }
+}
+
+#[test]
+fn the_fix_button_is_offered_for_twelve_eighteen_or_twenty_four_words_with_a_wrong_checksum() {
+    assert_eq!(
+        fix_mnemonic(&V12.replace("about", "abandon")).as_deref(),
+        Some(V12)
+    );
+    assert_eq!(
+        fix_mnemonic(&V18.replace("will", "legal")).as_deref(),
+        Some(FIX18)
+    );
+    assert_eq!(
+        fix_mnemonic(&V24.replace("title", "legal")).as_deref(),
+        Some(FIX24)
+    );
+    assert_eq!(fix_mnemonic("not a word"), None);
+    assert_eq!(
+        fix_mnemonic("abandon ability"),
+        None,
+        "two words are no entropy of BIP-39"
+    );
+    // the button stands where the legacy aligns it: under the table on the left for twelve
+    // words, beside the eighteenth word for eighteen, under the table on the right for
+    // twenty-four (the table at [20, 61, 440, 312], the button 55 wide)
+    for (phrase, typed, fixed, at) in [
+        (V12, "abandon", V12, (173, 335)),
+        (V18, "legal", FIX18, (173, 184)),
+        (V24, "legal", FIX24, (393, 335)),
+    ] {
+        let words: Vec<&str> = phrase.split_whitespace().collect();
+        let mut model = recovering(&words[..words.len() - 1].join(" "));
+        // the last of them is still the one being typed: "Next word" ends it
+        press(&mut model, NEXT_WORD);
+        type_word(&mut model, typed);
+        assert!(!active(&model, DONE), "{phrase}: the checksum is wrong");
+        assert!(fix_offered(&model.str_var("recover_text")), "{phrase}");
+        let fix = snapshot_widgets(&model.spec, &model, &model.snapshot())
+            .buttons
+            .into_iter()
+            .find(|b| b.text == "fix")
+            .expect("the fix button");
+        assert_eq!((fix.x, fix.y), at, "{phrase}");
+        // the offsets are read from the box of the table the button is asked about, as the
+        // legacy reads the table's own width and height (:302-303): the template's table, and
+        // a table of another size
+        let words_of = phrase.split_whitespace().count();
+        for (table, offset) in [
+            (
+                [20, 61, 440, 312],
+                match words_of {
+                    18 => (-40, -33 - 312 / 2),
+                    24 => (-40 + 440 / 2, -38),
+                    _ => (-40, -38),
+                },
+            ),
+            (
+                [0, 0, 240, 120],
+                match words_of {
+                    18 => (-40, -33 - 60),
+                    24 => (-40 + 120, -38),
+                    _ => (-40, -38),
+                },
+            ),
+        ] {
+            assert_eq!(
+                model.fix_button_offset(RECOVERING, table),
+                Some(offset),
+                "{phrase}: the table at {table:?}"
+            );
+        }
+        let shown = model.act(&Action::Click("fix".into())).expect("fix");
+        assert_eq!(shown.state, RECOVERING, "the screen stays");
+        assert_eq!(
+            model.str_var("recover_text"),
+            fixed,
+            "the phrase with the checksum of the entropy the wrong last word carries: its own bits stay, only the checksum is made right"
+        );
+        assert!(active(&model, DONE), "and Done is active");
+        // offered no more: the phrase is valid now, and the button is off the screen again
+        assert_eq!(
+            model.fix_button_offset(RECOVERING, [20, 61, 440, 312]),
+            None
+        );
+        let gone = snapshot_widgets(&model.spec, &model, &model.snapshot())
+            .buttons
+            .into_iter()
+            .find(|b| b.text == "fix")
+            .expect("the button stays, off the screen");
+        assert!(gone.x < 0, "{gone:?}");
+        let refused = model
+            .act(&Action::Click("fix".into()))
+            .expect_err("nothing to fix");
+        assert!(refused.contains("no transition"), "{refused}");
+    }
+    // a wrong checksum in fifteen words is not fixed: the legacy offers the button for twelve,
+    // eighteen and twenty-four alone
+    let fifteen = "legal winner thank year wave sausage worth useful legal winner thank year wave sausage abandon";
+    assert!(!mnemonic_is_valid(fifteen));
+    assert!(!fix_offered(fifteen));
+    assert!(fix_mnemonic(fifteen).is_some(), "though the fixer could");
+}
+
 /// A deterministic walk over the keyboards of the four text screens — the pages, the case,
 /// letters, digits, symbols, spaces and the backspace, 400 keys a screen — read by the model
 /// and by a transcription of the legacy's screen side by side (`InputScreen.cb` and

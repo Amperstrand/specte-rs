@@ -36,13 +36,9 @@ impl Model {
             // the text of the screen goes (`keyboard`); where the page shown has no digit the
             // rows say it as they say any key
             if self.text_keyboard() {
-                let shown = d.len() == 1
-                    && d.as_bytes()[0].is_ascii_digit()
-                    && self
-                        .keyboard_map(&self.state)
-                        .is_some_and(|map| map.iter().any(|row| row.contains(&d.as_str())));
-                if shown {
-                    self.keyboard_key(d);
+                // ([`Model::keyboard_key`] says whether the page shown has that digit); a
+                // numeric screen has a `text` row too and no keyboard: its rows take the digit
+                if let Some(None) = self.keyboard_key(d) {
                     return Ok(self.emit());
                 }
                 return Err(format!(
@@ -78,7 +74,12 @@ impl Model {
             // a key of the keyboard of a text screen types into the text of the screen, changes
             // its page or its case, or stands for Done or Back, which the rows decide
             // (`keyboard`, as `InputScreen.cb` acts before any flow)
-            if let Some(stood_for) = self.keyboard_key(k) {
+            let stood_for = if self.text_keyboard() {
+                self.keyboard_key(k)
+            } else {
+                self.recover_key(k)
+            };
+            if let Some(stood_for) = stood_for {
                 return match stood_for {
                     Some(click) => self.act(&click),
                     None => Ok(self.emit()),
@@ -86,6 +87,19 @@ impl Model {
             }
             if self.key_taken(k) {
                 return Ok(self.emit());
+            }
+        }
+        // the "fix" button of the recovery screen: the phrase with the checksum of its entropy,
+        // where the screen offers the button (`keyboard`; no row of the tables names it)
+        if let Action::Click(label) = action {
+            if plain(label) == "fix" {
+                return self.recover_fix().ok_or_else(|| {
+                    format!(
+                        "no transition for {:?} in state {:?}",
+                        action.kind(),
+                        self.state
+                    )
+                });
             }
         }
         // The prompt of the card host for a file that is there already: its Cancel leaves

@@ -361,6 +361,10 @@ impl Session {
             None => return,
             Some(Tap::Button(b)) => ("click", Action::Click(b.text.clone()), true),
             Some(Tap::Switch(s)) => ("click", Action::Click(s.action.clone()), false),
+            // a key the screen shows inactive takes the tap and does nothing with it
+            // (lv.btnm CTRL.INACTIVE, `RecoverMnemonicScreen.callback`: "if inactive button is
+            // clicked - return", src/gui/screens/mnemonic.py:322-324); nothing under it is reached
+            Some(Tap::Key(k)) if !k.enabled => return,
             Some(Tap::Key(k)) if is_digit(&k.key) => {
                 ("digits", Action::Digits(k.key.clone()), false)
             }
