@@ -411,6 +411,23 @@ class TestCompare(unittest.TestCase):
         self.assertEqual(to.plain("\uf053 Back"), "Back")
         self.assertEqual(to.plain("Next word"), "Next word")
 
+    def test_the_port_s_re_tell_after_a_tap_is_named_not_compared(self):
+        # measured 2026-12-31 (HP job toracle-8): after a digit the port's `said` holds the
+        # screen event of the screen it changed, the legacy's holds nothing. A world difference
+        # of the wire (PORT_SAYS_NOTE cites the legacy lines): named, not compared - a popup's
+        # event still is
+        p = typed(2, {"t": "up"}, "5", 1)[0]
+        p["said"].append({"event": "screen", "screen": "NumericScreen", "popup": False, "labels": [], "buttons": []})
+        l = typed(2, {"t": "up"}, "5", 1)[1]
+        np_, nl_, notes = to.normalise(p, l)
+        self.assertTrue(any(n["what"] == to.PORT_SAYS_NOTE for n in notes))
+        self.assertEqual(np_["said"], nl_["said"], "the re-tell is dropped on the port, the load's own event on the legacy")
+        p2 = json.loads(json.dumps(p))
+        p2["said"].append({"event": "screen", "screen": "Prompt", "popup": True, "labels": [], "buttons": []})
+        self.assertEqual(to.normalise(p2, l)[0]["said"], [["Prompt", True]], "a popup's event is compared")
+        self.assertIsNone(to.corpus.divergence_of(np_, nl_))
+        self.assertEqual(self.case([port_step(0, {"t": "boot"}), p], [legacy_step(0, {"t": "boot"}), l])[:1], ("parity",))
+
     def test_a_raw_point_that_taps_on_one_side_alone(self):
         port = [port_step(0, {"t": "boot"}), port_step(1, {"t": "down", "x": 0, "y": 220}), port_step(2, {"t": "up"}, pointer={"phase": "up", "x": 0, "y": 220, "tap": True})]
         legacy = [legacy_step(0, {"t": "boot"}), legacy_step(1, {"t": "down", "x": 0, "y": 220}, on={"kind": "none", "name": None}), legacy_step(2, {"t": "up"}, pointer={"phase": "up", "x": 0, "y": 220, "tap": False}, on={"kind": "none", "name": None})]

@@ -55,6 +55,12 @@ TAP_NOTE = ("pointer.tap: on the port it means no move since the press (pointer.
             "it means the lift reached a control - not compared")
 QUERY_NOTE = ("screen_queried: the port re-tells its screen through the console only while no finger is "
               "down; the legacy builds its observation from the live objects at every step - not compared")
+PORT_SAYS_NOTE = ("said: after a tap the port's console answers with the screen it changed (rust/board/device/src/"
+                  "session.rs:54-55 - answered with the same lines whether the harness or a finger acted); the "
+                  "legacy's wire never does: its GUI channel writes a class name at load and popup only "
+                  "(src/gui/tcp_gui.py:36-52) and the trace stand-in emits at load, popup, close and the `screen` "
+                  "command only (tools/legacy_sim/trace_sim.py:668-699) - a re-tell of the screen the step "
+                  "already holds is not compared; a popup's event is")
 RELEASE_NOTE = "the stand-in released here: the port's model moves on to another screen, the legacy has no caller for the value"
 MODAL_NOTE = "the exit modal of the recovery screen opened: the snapshot cannot see it, the oracle cannot tap it"
 log = logging.getLogger(__name__)
@@ -283,11 +289,22 @@ def normalise(port_step: dict, legacy_step: dict):
         # to compare by (said, and the sort of the compared dicts would not take it)
         notes.append({"what": "a control without a name (a button whose caption was not found)", "layout": False})
         both = [n for n in both if isinstance(n, str)]
-    # what was said: the screen events; the port's acks of its own taps are named, not compared
+    # what was said: the screen events; the port's acks of its own taps are named, not compared.
+    # A re-tell of the screen the step already holds is the port's console answering the tap
+    # with the screen it changed - the legacy's wire never does (cited in PORT_SAYS_NOTE) - so
+    # it is named and not compared; a popup's event is compared (measured 2026-12-31, toracle-8:
+    # 55 of 69 divergences were this, and the walk stopped at the first tap of every case)
     def said_screen(s):
         return [s.get("screen"), bool(s.get("popup"))] if isinstance(s, dict) else s
-    p_said = [said_screen(s) for s in p.get("said") or [] if isinstance(s, dict) and s.get("event") == "screen"]
-    l_said = [said_screen(s) for s in l.get("said") or [] if isinstance(s, dict) and s.get("event") == "screen"]
+
+    def re_told(s, own):
+        # a screen event that tells the screen the step already holds (a re-tell, not a popup)
+        return isinstance(s, dict) and s.get("event") == "screen" and not s.get("popup") and bool(own) and s.get("screen") == own.get("screen")
+
+    p_said = [said_screen(s) for s in p.get("said") or [] if isinstance(s, dict) and s.get("event") == "screen" and not re_told(s, ps)]
+    if any(re_told(s, ps) for s in p.get("said") or []) and not any(n.get("what") == PORT_SAYS_NOTE for n in notes):
+        notes.append({"what": PORT_SAYS_NOTE})
+    l_said = [said_screen(s) for s in l.get("said") or [] if isinstance(s, dict) and s.get("event") == "screen" and not re_told(s, ls)]
     acks = [s for s in p.get("said") or [] if isinstance(s, dict) and s.get("event") != "screen"]
     if acks and not any(n.get("what") == ACK_NOTE for n in notes):
         notes.append({"what": ACK_NOTE, "legacy": "nothing: the callbacks of the legacy say nothing on the wire"})
