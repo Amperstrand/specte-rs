@@ -18,13 +18,14 @@ use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec;
 use alloc::vec::Vec;
+use core::cell::RefCell;
 
 use specte_model::input::Key;
 use specte_model::{Clock, Crypto, Snapshot};
 use zeroize::Zeroizing;
 
-use crate::nav::{is_click, Done, Exit, KeyKind, ListNav, WordEntry};
-use crate::view::{Denomination, Nav, PassphraseEntry, PassphrasePolicy, Seed, Setting, Settings, View, Words};
+use crate::nav::{is_click, Done, Exit, GridNav, KeyKind, ListNav, PlainNav, WordEntry};
+use crate::view::{Denomination, Menu, Nav, PassphraseEntry, PassphrasePolicy, Seed, Setting, Settings, View, Words};
 
 /// What a tap on the panel does on a screen: the frontend lays a screen out and says what
 /// each thing it drew is for ([`Ui::widgets`]); the device finds what a tap lands on and
@@ -56,7 +57,8 @@ pub enum Scanned {
 
 pub struct Ui {
     crypto: Box<dyn Crypto>,
-    clock: Box<dyn Clock>,
+    /// the clock, behind a cell: the device asks the time of a screen it only borrows
+    clock: RefCell<Box<dyn Clock>>,
     width: i64,
     height: i64,
     /// the screens on the way back, the one that is up at the end
@@ -65,8 +67,9 @@ pub struct Ui {
     pub settings: Settings,
     /// the version the Version screen says
     pub version: String,
-    /// the layouts of the screen that is up: what a tap on each thing does
-    taps: Vec<(crate::layout::Thing, Tap)>,
+    /// the layout of the screen that is up: what a tap on each thing drawn does, as the
+    /// last layout said ([`Ui::widgets`]); behind a cell for the same reason
+    taps: RefCell<Vec<(crate::layout::Thing, Tap)>>,
 }
 
 impl Ui {
@@ -75,14 +78,14 @@ impl Ui {
     pub fn new(crypto: Box<dyn Crypto>, clock: Box<dyn Clock>, network: &str, width: i64, height: i64) -> Ui {
         Ui {
             crypto,
-            clock,
+            clock: RefCell::new(clock),
             width,
             height,
             stack: vec![View::home()],
             seeds: Vec::new(),
             settings: Settings::new(network),
             version: "0.1.0".to_string(),
-            taps: Vec::new(),
+            taps: RefCell::new(Vec::new()),
         }
     }
 
@@ -94,8 +97,8 @@ impl Ui {
         self.height
     }
 
-    pub fn now_ns(&mut self) -> u64 {
-        self.clock.now_ns()
+    pub fn now_ns(&self) -> u64 {
+        self.clock.borrow_mut().now_ns()
     }
 
     /// The network the device is on.
@@ -152,6 +155,9 @@ impl Ui {
             }
             Nav::Replace(next) => self.stack.push(next),
             Nav::Back => {
+                if let Some(top) = self.stack.last_mut() {
+                    top.fresh();
+                }
                 if self.stack.is_empty() {
                     self.stack.push(View::home());
                 }
@@ -192,6 +198,11 @@ impl Ui {
                 Some(Done::Choose(0)) => Nav::To(View::Scan {
                     title: "Scan a QR code".to_string(),
                 }),
+                // with no seed loaded there is nothing to choose from: the entry of a seed
+                // comes at once, with nothing behind it (seed_views.py:36-38)
+                Some(Done::Choose(1)) if self.seeds.is_empty() => Nav::ClearTo(View::LoadSeed {
+                    nav: ListNav::new(),
+                }),
                 Some(Done::Choose(1)) => Nav::To(View::SeedsMenu {
                     nav: ListNav::new(),
                 }),
@@ -200,11 +211,13 @@ impl Ui {
                 }),
                 Some(Done::Choose(3)) => Nav::To(View::settings()),
                 Some(Done::Power) | Some(Done::Back) => Nav::To(View::PowerOptions {
-                    nav: ListNav::new(),
+                    nav: GridNav::new(),
                 }),
                 None => Nav::Stay,
                 _ => Nav::Stay,
             },
+            // "Reset / Power" is a `LargeButtonScreen` of two buttons on one row
+            // (views.py:227-238): down does nothing, left from the edge reaches the arrow
             View::PowerOptions { nav } => match nav.key(key, 2, true, false) {
                 Some(Done::Back) => Nav::Back,
                 Some(Done::Choose(0)) => Nav::Replace(View::PowerOff),
@@ -234,10 +247,14 @@ impl Ui {
                     _ => Nav::Stay,
                 }
             }
-            View::LoadSeed { nav } => match nav.key(key, 3, true, false) {
+            View::LoadSeed { nav } => match nav.key(key, 4, true, false) {
                 Some(Done::Back) => Nav::Back,
                 Some(Done::Choose(0)) => Nav::To(View::Scan {
                     title: "Scan a SeedQR".to_string(),
+                }),
+                // "Create a seed" is the way to the tools (seed_views.py:206-208)
+                Some(Done::Choose(3)) => Nav::To(View::Tools {
+                    nav: ListNav::new(),
                 }),
                 Some(Done::Choose(i)) => Nav::To(View::MnemonicEntry {
                     num_words: if i == 1 { 12 } else { 24 },
@@ -272,14 +289,15 @@ impl Ui {
                     _ => Nav::Stay,
                 }
             }
-            View::DiscardSeed { seed, nav } => match nav.key(key, 2, true, false) {
+            // a dire warning: no back arrow, "Keep seed" is the way back
+            View::DiscardSeed { seed, nav } => match nav.key(key, 2, false, false) {
                 Some(Done::Back) | Some(Done::Choose(0)) => Nav::Back,
                 Some(Done::Choose(1)) => {
                     self.seeds.remove(*seed);
                     self.unload_if_last();
-                    Nav::ClearTo(View::SeedsMenu {
-                        nav: ListNav::new(),
-                    })
+                    // the seed is gone: the Home screen, with nothing behind it
+                    // (seed_views.py:495-497)
+                    Nav::ClearTo(View::home())
                 }
                 None => Nav::Stay,
                 _ => Nav::Stay,
@@ -318,7 +336,9 @@ impl Ui {
                             num_words: *num_words,
                             words: words.clone(),
                             index: *index + 1,
-                            word: WordEntry::new(),
+                            // the word is shown with the letters it already has, as a new
+                            // instance reads it (`initial_letters=list(cur_word)`)
+                            word: WordEntry::from_word(words.get(*index + 1).map_or("", |w| w.as_str())),
                         })
                     }
                     _ => {
@@ -354,7 +374,9 @@ impl Ui {
                     PassphrasePolicy::Disabled => 1,
                     _ => 2,
                 };
-                match nav.key(key, len, true, false) {
+                // no back arrow on this screen (`SeedFinalizeScreen.__post_init__`,
+                // seed_screens.py:424)
+                match nav.key(key, len, false, false) {
                     Some(Done::Back) => Nav::Back,
                     // "Done" ends the flow and returns to the seed's menu with nothing
                     // behind it (seed_views.py:303-344: clear_history)
@@ -391,7 +413,10 @@ impl Ui {
                     }
                     Key::Up => {
                         if entry.top_nav {
-                            // already on the back arrow: no further up
+                            // on the back arrow, Up comes back onto the keyboard at its
+                            // bottom row, as on the entry of a mnemonic (`ENTER_BOTTOM`)
+                            entry.top_nav = false;
+                            entry.keyboard.enter(crate::nav::Exit::Bottom);
                         } else if entry.keyboard.row == 0 {
                             entry.top_nav = true;
                         } else {
@@ -437,7 +462,8 @@ impl Ui {
                 }),
                 _ => Nav::Stay,
             },
-            View::ReviewPassphrase { seed, nav } => match nav.key(key, 2, true, false) {
+            // no back arrow here either (`SeedReviewPassphraseScreen`)
+            View::ReviewPassphrase { seed, nav } => match nav.key(key, 2, false, false) {
                 Some(Done::Back) | Some(Done::Choose(0)) => Nav::Replace(View::Passphrase {
                     seed: *seed,
                     entry: PassphraseEntry::new(),
@@ -459,7 +485,8 @@ impl Ui {
                 None => Nav::Stay,
                 Some(_) => Nav::Stay,
             },
-            View::SeedWordsWarning { seed, nav } => match nav.key(key, 1, false, false) {
+            View::SeedWordsWarning { seed, nav } => match nav.key(key, 1, true, false) {
+                Some(Done::Back) => Nav::Back,
                 Some(Done::Choose(0)) => Nav::Replace(View::SeedWords {
                     seed: *seed,
                     page: 0,
@@ -485,43 +512,67 @@ impl Ui {
                     _ => Nav::Stay,
                 }
             }
-            View::Settings { advanced, nav } => {
-                let menu: &[Setting] = Setting::at(*advanced);
-                match nav.key(key, menu.len(), true, false) {
-                Some(Done::Back) => Nav::Back,
-                Some(Done::Choose(i)) => match menu[i] {
-                    Setting::Advanced => Nav::To(View::Settings {
-                        advanced: true,
-                        nav: ListNav::new(),
-                    }),
-                    Setting::Version => Nav::To(View::Version {
-                        nav: ListNav::new(),
-                    }),
-                    s if s.enabled() => Nav::To(View::SettingValue {
-                        setting: s,
-                        nav: ListNav::new(),
-                    }),
-                    s => Nav::To(View::not_implemented(s.label())),
-                },
-                None => Nav::Stay,
-                _ => Nav::Stay,
+            View::Settings { menu, nav } => {
+                let entries: &[Setting] = Setting::at(*menu);
+                match nav.key(key, entries.len(), true, false) {
+                    // The arrow of a menu is not the back stack: "Settings" goes to the
+                    // Home screen, "Advanced" puts a new "Settings" menu on top, "Hardware"
+                    // a new "Advanced" one (settings_views.py:84-91).
+                    Some(Done::Back) => match menu {
+                        Menu::General => Nav::ClearTo(View::home()),
+                        Menu::Advanced => Nav::To(View::settings_at(Menu::General)),
+                        Menu::Hardware => Nav::To(View::settings_at(Menu::Advanced)),
+                    },
+                    Some(Done::Choose(i)) => match entries[i] {
+                        Setting::Advanced => Nav::To(View::settings_at(Menu::Advanced)),
+                        Setting::Hardware => Nav::To(View::settings_at(Menu::Hardware)),
+                        Setting::Version => Nav::To(View::Version {
+                            nav: PlainNav::new(),
+                        }),
+                        s if s.enabled() => {
+                            // the screen opens on the value that is set (`SettingsEntryUpdateSelectionView.run`)
+                            let (_, current) = self.setting_values(s);
+                            Nav::To(View::SettingValue {
+                                setting: s,
+                                nav: ListNav { selected: current, top_nav: false },
+                            })
+                        }
+                        s => Nav::To(View::not_implemented(s.label())),
+                    },
+                    None => Nav::Stay,
+                    _ => Nav::Stay,
                 }
             }
             View::SettingValue { setting, nav } => {
-                let (labels, _current) = self.setting_values(*setting);
+                let (labels, current) = self.setting_values(*setting);
+                // the menu the entry is listed in comes back with the entry focused
+                // (`settings_menu_view_destination`, `selected_attr`)
+                let back_to_menu = || {
+                    let selected = Setting::at(setting.menu()).iter().position(|s| s == setting).unwrap_or(0);
+                    Nav::To(View::Settings {
+                        menu: setting.menu(),
+                        nav: ListNav { selected, top_nav: false },
+                    })
+                };
                 match nav.key(key, labels.len(), true, false) {
-                    Some(Done::Back) => Nav::Back,
+                    Some(Done::Back) => back_to_menu(),
+                    // the value that is already set, chosen again: back to the menu; another
+                    // value is set and the screen stays on it, as a new instance would
+                    // (settings_views.py:236-275)
+                    Some(Done::Choose(i)) if i == current => back_to_menu(),
                     Some(Done::Choose(i)) => {
                         self.set_setting(*setting, i);
+                        nav.selected = i;
                         Nav::Stay
                     }
                     None => Nav::Stay,
                     _ => Nav::Stay,
                 }
             }
-            View::Version { nav } => match nav.key(key, 1, true, false) {
-                Some(Done::Back) | Some(Done::Choose(0)) => Nav::Back,
-                None => Nav::Stay,
+            // the Version screen has no button: the bar alone takes input, and a click
+            // that is not on the bar does nothing (`BaseTopNavScreen._run`)
+            View::Version { nav } => match nav.key(key, true, false) {
+                Some(Done::Back) => Nav::Back,
                 _ => Nav::Stay,
             },
             View::Tools { nav } => {
@@ -547,8 +598,11 @@ impl Ui {
                     Some(_) => Nav::Stay,
                 }
             }
+            // the arrow goes back to where the screen was reached from; the button is
+            // "Back to main menu" (view.py:300-308)
             View::NotImplemented { nav, .. } => match nav.key(key, 1, true, false) {
-                Some(Done::Back) | Some(Done::Choose(0)) => Nav::ClearTo(View::home()),
+                Some(Done::Back) => Nav::Back,
+                Some(Done::Choose(0)) => Nav::ClearTo(View::home()),
                 None => Nav::Stay,
                 Some(_) => Nav::Stay,
             },
@@ -800,17 +854,59 @@ impl Ui {
         crate::layout::snapshot(self.width, self.height, self.view(), self)
     }
 
-    /// What the panel draws, and what a tap on each thing on it does.
-    pub fn widgets(&mut self) -> specte_model::ScreenWidgets {
+    /// What the panel draws; what a tap on each thing on it does is kept from the same
+    /// layout ([`Ui::tap_of_button`], [`Ui::tap_of_key`]).
+    pub fn widgets(&self) -> specte_model::ScreenWidgets {
         let (widgets, taps) = crate::layout::widgets(self.width, self.height, self.view(), self);
-        self.taps = taps;
+        *self.taps.borrow_mut() = taps;
         widgets
     }
 
-    /// What a tap at the `at`-th thing drawn on the screen does, as the device found it
-    /// ([`crate::layout::Thing`]).
-    pub fn tap_of(&self, thing: crate::layout::Thing, index: usize) -> Option<Tap> {
-        self.taps.iter().find(|(t, _)| *t == thing && t.index() == index).map(|(_, tap)| *tap)
+    /// What a tap on the `at`-th button of the screen drawn does.
+    pub fn tap_of_button(&self, at: usize) -> Option<Tap> {
+        self.taps
+            .borrow()
+            .iter()
+            .find(|(t, _)| matches!(t, crate::layout::Thing::Button(i) if *i == at))
+            .map(|(_, tap)| *tap)
+    }
+
+    /// What a tap on the `at`-th key of the screen drawn does.
+    pub fn tap_of_key(&self, at: usize) -> Option<Tap> {
+        self.taps
+            .borrow()
+            .iter()
+            .find(|(t, _)| matches!(t, crate::layout::Thing::Key(i) if *i == at))
+            .map(|(_, tap)| *tap)
+    }
+
+    /// The words of a mnemonic, whole: the shortcut of a console (`{"cmd":"mnemonic",..}`),
+    /// where a person types them a word at a time on the screen. The words are read by the
+    /// wallet as the last word of the entry is ([`Ui::mnemonic_done`]): an invalid mnemonic
+    /// is refused, a valid one is loaded and its Finalize screen comes up. The words are
+    /// let go of here whatever came of them.
+    pub fn load_words(&mut self, words: &str) -> Result<(), String> {
+        let count = words.split_whitespace().count();
+        if count != 12 && count != 24 {
+            return Err("a mnemonic has 12 or 24 words".to_string());
+        }
+        let joined = Zeroizing::new(words.trim().to_string());
+        if !self.crypto.mnemonic_is_valid(&joined) {
+            return Err("Checksum failure; not a valid seed phrase.".to_string());
+        }
+        match self.load_seed(&joined, Zeroizing::new(String::new())) {
+            Ok(seed) => {
+                let index = self.seeds.len();
+                self.seeds.push(seed);
+                self.stack.clear();
+                self.stack.push(View::FinalizeSeed {
+                    seed: index,
+                    nav: ListNav::new(),
+                });
+                Ok(())
+            }
+            Err(e) => Err(e),
+        }
     }
 }
 
