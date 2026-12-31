@@ -1,0 +1,251 @@
+{
+ "cases_per_tier": 80,
+ "control_binary_sha256_16": "da26ab997e053ef5",
+ "control_cases": 116,
+ "control_invariants": {},
+ "control_silent": true,
+ "format": "specte-diff-fuzz-plants/v1",
+ "modes": "pin.enter,numeric.account,derivation.input",
+ "note": "a plant caught by its invariant is killed; one the tier does not catch survived and the tier is blind there; unbuildable and unapplied are not kills",
+ "plants": [
+  {
+   "binary_sha256_16": "636612aed6c58422",
+   "cases": 116,
+   "class": "killed",
+   "expected": [
+    "digit-routed-as-key"
+   ],
+   "fired": {
+    "digit-routed-as-key": 2
+   },
+   "first_taps": [],
+   "plant": "digit-routed-as-key",
+   "rebuilt": true,
+   "seconds": 5.3
+  },
+  {
+   "binary_sha256_16": "a9b7129b2f2f4472",
+   "cases": 116,
+   "class": "survived",
+   "expected": [
+    "tap-without-press"
+   ],
+   "fired": {
+    "delete-grows": 2,
+    "digit-routed-as-key": 3
+   },
+   "first_taps": [
+    {
+     "acks": [],
+     "areas": [
+      {
+       "len": 0,
+       "masked": true,
+       "print": "cbf29ce484222325"
+      }
+     ],
+     "event": {
+      "t": "poll"
+     }
+    },
+    {
+     "acks": [],
+     "areas": [
+      {
+       "len": 0,
+       "masked": false,
+       "print": "cbf29ce484222325"
+      }
+     ],
+     "event": {
+      "t": "up"
+     }
+    },
+    {
+     "acks": [
+      {
+       "cmd": "digits",
+       "error": null,
+       "event": "ack",
+       "ok": true,
+       "seq": 5
+      }
+     ],
+     "areas": [
+      {
+       "len": 1,
+       "masked": false,
+       "print": "af63ad4c86019caf"
+      }
+     ],
+     "event": {
+      "t": "poll"
+     }
+    }
+   ],
+   "plant": "stale-release-is-a-tap",
+   "rebuilt": true,
+   "seconds": 5.6
+  },
+  {
+   "binary_sha256_16": "492fe2ca81865719",
+   "cases": 116,
+   "class": "survived",
+   "expected": [
+    "delete-grows"
+   ],
+   "fired": {},
+   "first_taps": [
+    {
+     "acks": [
+      {
+       "cmd": "digits",
+       "error": null,
+       "event": "ack",
+       "ok": true,
+       "seq": 1
+      }
+     ],
+     "areas": [
+      {
+       "len": 1,
+       "masked": true,
+       "print": "566c991b8876541b"
+      }
+     ],
+     "event": {
+      "t": "up"
+     }
+    },
+    {
+     "acks": [
+      {
+       "cmd": "digits",
+       "error": null,
+       "event": "ack",
+       "ok": true,
+       "seq": 1
+      }
+     ],
+     "areas": [
+      {
+       "len": 1,
+       "masked": false,
+       "print": "af63ab4c86019949"
+      }
+     ],
+     "event": {
+      "t": "poll"
+     }
+    },
+    {
+     "acks": [
+      {
+       "cmd": "key",
+       "error": null,
+       "event": "ack",
+       "ok": true,
+       "seq": 1
+      }
+     ],
+     "areas": [
+      {
+       "len": 0,
+       "masked": false,
+       "print": "cbf29ce484222325"
+      }
+     ],
+     "event": {
+      "t": "up"
+     }
+    }
+   ],
+   "plant": "delete-adds",
+   "rebuilt": true,
+   "seconds": 7.2
+  },
+  {
+   "binary_sha256_16": "c59bc5094b10fe49",
+   "cases": 116,
+   "class": "survived",
+   "expected": [
+    "masked-area-leaks-content"
+   ],
+   "fired": {},
+   "first_taps": [
+    {
+     "acks": [
+      {
+       "cmd": "digits",
+       "error": null,
+       "event": "ack",
+       "ok": true,
+       "seq": 1
+      }
+     ],
+     "areas": [
+      {
+       "len": 1,
+       "masked": true,
+       "print": "af63ad4c86019caf"
+      }
+     ],
+     "event": {
+      "t": "up"
+     }
+    },
+    {
+     "acks": [
+      {
+       "cmd": "digits",
+       "error": null,
+       "event": "ack",
+       "ok": true,
+       "seq": 1
+      }
+     ],
+     "areas": [
+      {
+       "len": 1,
+       "masked": false,
+       "print": "af63ab4c86019949"
+      }
+     ],
+     "event": {
+      "t": "poll"
+     }
+    },
+    {
+     "acks": [
+      {
+       "cmd": "key",
+       "error": null,
+       "event": "ack",
+       "ok": true,
+       "seq": 1
+      }
+     ],
+     "areas": [
+      {
+       "len": 0,
+       "masked": false,
+       "print": "cbf29ce484222325"
+      }
+     ],
+     "event": {
+      "t": "up"
+     }
+    }
+   ],
+   "plant": "pin-drawn-unmasked",
+   "rebuilt": true,
+   "seconds": 7.2
+  },
+  {
+   "class": "unbuildable",
+   "error": "error: could not compile `specte-model` (lib) due to 1 previous error",
+   "plant": "reset-keeps-entry",
+   "seconds": 1.9
+  }
+ ]
+}
