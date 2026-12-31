@@ -1,0 +1,299 @@
+ci-jobvm: egress allowlist for this factory run: /scratch/761/allow.run.list — 10 entries (the default: 10); added: 
+ci-jobvm: local mode, the specte-diff-fuzz image (built 2026-12-31T11:25:32Z), 6 vCPU / 6144 MB; 3813 entries of /scratch/761/stage/toracle/src copied in — nothing comes back; layer on disk: /scratch/761/store/run/shell-20261231T164143Z-143025
+ci-jobvm: egress: the job's boundary (/usr/local/lib/ci-jobvm/ci-jobvm-allow.list.run); the VM ends after 3600 s at most
+CI_JOBVM: boot complete at guest uptime 5.83 s, 13.8, Linux 6.12.118+deb13-cloud-amd64 x86_64
+CI_JOBVM: checkout: 3813 entries unpacked in /home/runner/work, runner's
+         Stopping [0;1;39mserial-getty@ttyS0.service[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mserial-getty@ttyS0.service[0m.
+CI_JOBVM: command starts — as runner, in /home/runner/work, through the egress proxy
+DIAG: oracle identity: fa39eb7f9787c59a2a7f47e7970b2f281be606cd 1b6b06e00628a76f binary now: 1b6b06e00628a76f
+DIAG: guest ci-jobvm 2026-12-31T16:41:52Z nproc=6 user=runner head=no-git dirty=0
+DIAG: python Python 3.13.5
+DIAG: unpacked vendor.tar (74 crates)
+DIAG: unpacked rust/board/vendor.tar (252 crates)
+jobs/diag_oracle.sh: line 47:   888 Killed                  SPECTER_LEGACY_ROOT="$ORACLE" SPECTER_NETWORK=regtest SPECTER_LEGACY_CODE=frozen SPECTER_TOUCH_PHRASE="$PHRASE" SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy timeout -s KILL 30 "$ORACLE/bin/micropython_unix" "$OLDPWD/tools/differential/touch_boot.py" > "$OLDPWD/build/diag-boot.log" 2>&1
+DIAG: touch_boot.py alone: rc=137 (124 = killed at 30 s while serving; 1 = it died by itself) listening-on-8787-at-18s=yes
+DIAG-BOOT-STDERR-BEGIN (stdout+stderr of touch_boot.py alone, first 120 lines)
+Running TCP-UART on 127.0.0.1 port 8787 - connect with telnet
+Running TCP-USB_VCP on 127.0.0.1 port 8789 - connect with telnet
+Connect to 127.0.0.1:8789 to do USB communication
+DIAG-BOOT-STDERR-END
+DIAG: micropython: 3.4.0 | type(f()).__name__ = generator 
+DIAG-LVGL-BEGIN /opt/legacy/fa39eb7f9787c59a2a7f47e7970b2f281be606cd/f469-disco/usermods/udisplay_f469/lvgl/src/lv_objx/lv_btnm.c lv_btnm.c:165-250 and the btn_h/act_x/act_unit_w lines
+4:    lv_coord_t max_w            = lv_obj_get_width(btnm) - style_bg->body.padding.left - style_bg->body.padding.right;
+5:    lv_coord_t max_h            = lv_obj_get_height(btnm) - style_bg->body.padding.top - style_bg->body.padding.bottom;
+6:    lv_coord_t act_y            = style_bg->body.padding.top;
+15:    lv_coord_t btn_h = max_h - ((line_cnt - 1) * style_bg->body.padding.inner);
+16:    btn_h            = btn_h / line_cnt;
+17:    btn_h--; /*-1 because e.g. height = 100 means 101 pixels (0..100)*/
+21:    uint16_t unit_cnt;           /*Number of units in a row*/
+30:        unit_cnt = 0;
+34:            unit_cnt += get_button_width(ext->ctrl_bits[btn_i + btn_cnt]);
+40:            btn_h = lv_obj_get_height(btnm)- act_y - style_bg->body.padding.bottom - 1;
+46:            lv_coord_t all_unit_w = max_w - ((btn_cnt - 1) * style_bg->body.padding.inner);
+50:            lv_coord_t act_x = style_bg->body.padding.left;
+51:            lv_coord_t act_unit_w;
+54:                /* one_unit_w = all_unit_w / unit_cnt
+55:                 * act_unit_w = one_unit_w * button_width
+57:                act_unit_w = (all_unit_w * get_button_width(ext->ctrl_bits[btn_i])) / unit_cnt;
+58:                act_unit_w--; /*-1 because e.g. width = 100 means 101 pixels (0..100)*/
+60:                /*Always recalculate act_x because of rounding errors */
+61:                act_x = (unit_act_cnt * all_unit_w) / unit_cnt + i * style_bg->body.padding.inner +
+62:                        style_bg->body.padding.left;
+65:                 * If inner padding is zero then use the prev. button x2 as x1 to avoid rounding
+67:                if(style_bg->body.padding.inner == 0 && act_x != style_bg->body.padding.left) {
+68:                    lv_area_set(&ext->button_areas[btn_i], ext->button_areas[btn_i - 1].x2, act_y, act_x + act_unit_w,
+69:                                act_y + btn_h);
+71:                    lv_area_set(&ext->button_areas[btn_i], act_x, act_y, act_x + act_unit_w, act_y + btn_h);
+80:        act_y += btn_h + style_bg->body.padding.inner + 1;
+DIAG-LVGL-END
+DIAG-LVGL-BEGIN /opt/legacy/fa39eb7f9787c59a2a7f47e7970b2f281be606cd/f469-disco/usermods/udisplay_f469/lvgl/src/lv_themes/lv_theme_night.c (btnm bg style)
+69:    sb.body.padding.inner  = LV_DPI / 20;
+271:    lmeter_bg.body.padding.inner = LV_DPI / 10; /*Text padding*/
+449:    static lv_style_t btnm_bg, rel, pr, tgl_rel, tgl_pr, ina;
+451:    lv_style_copy(&btnm_bg, theme.style.btn.rel);
+452:    btnm_bg.body.padding.left   = 2;
+453:    btnm_bg.body.padding.right  = 2;
+454:    btnm_bg.body.padding.top    = 2;
+455:    btnm_bg.body.padding.bottom = 2;
+456:    btnm_bg.body.padding.inner  = 0;
+457:    btnm_bg.body.border.width   = 1;
+484:    theme.style.btnm.bg          = &btnm_bg;
+571:    list_bg.body.padding.inner  = 0;
+DIAG-LVGL-END
+DIAG: oracle start gap=None
+DIAG: CMD {"cmd": "hello"}
+DIAG:   ACK {"seq": 0, "event": "ack", "error": null, "cmd": "hello", "ok": true}
+DIAG:   EV {"v": 1, "legacy_root": "/opt/legacy/fa39eb7f9787c59a2a7f47e7970b2f281be606cd", "cmd": "hello", "phrase": "set", "pin_pad": "replayed from the nine bytes rng gave the pad's shuffle (input.py:229-236)", "code": "frozen", "seam": "trace_sim TraceGUI + LVGL PRESSED/RELEASED at a finger's point", "clock": "not injectable in the legacy simulator: a clock event is observed and moves nothing", "touch_seq": true, "event": "obs", "network": "regtest"}
+DIAG: CMD {"cmd": "show", "mode": "input.passphrase", "template": "input", "state": "input.passphrase", "wallet": "vector"}
+DIAG:   ACK {"seq": 1, "event": "ack", "error": null, "cmd": "show", "ok": true}
+DIAG:   EV {"event": "legacy_name", "screen": "InputScreen", "legacy_name_only": true}
+DIAG:   EV {"step": {"event": {"t": "boot", "state": "input.passphrase", "wallet": "vector"}, "screen": {"buttons": [{"text": "1", "key": true}, {"text": "2", "key": true}, {"text": "3", "key": true}, {"text": "4", "key": true}, {"text": "5", "key": true}, {"text": "6", "key": true}, {"text": "7", "key": true}, {"text": "8", "key": true}, {"text": "9", "key": true}, {"text": "0", "key": true}, {"text": "q", "key": true}, {"text": "w", "key": true}, {"text": "e", "key": true}, {"text": "r", "key": true}, {"text": "t", "key": true}, {"text": "y", "key": true}, {"text": "u", "key": true}, {"text": "i", "key": true}, {"text": "o", "key": true}, {"text": "p", "key": true}, {"text": "#@", "key": true}, {"text": "a", "key": true}, {"text": "s", "key": true}, {"text": "d", "key": true}, {"text": "f", "key": true}, {"text": "g", "key": true}, {"text": "h", "key": true}, {"text": "j", "key": true}, {"text": "k", "key": true}, {"text": "l", "key": true}, {"text": "\uf077", "key": true}, {"text": "z", "key": true}, {"text": "x", "key": true}, {"text": "c", "key": true}, {"text": "v", "key": true}, {"text": "b", "key": true}, {"text": "n", "key": true}, {"text": "m", "key": true}, {"text": "\uf053", "key": true}, {"text": "\uf053 Back", "key": true}, {"text": "[    space    ]", "key": true}, {"text": "\uf00c Done", "key": true}], "screen": "InputScreen", "anti_phishing_words": null, "event": "screen", "labels": [""], "seq": 1, "popup": false}, "widgets": {"buttons": [{"text": "1", "enabled": true, "
+DIAG: CMD {"cmd": "observe", "event": {"t": "poll"}, "step": 1}
+DIAG:   ACK {"seq": 1, "event": "ack", "error": null, "cmd": "observe", "ok": true}
+DIAG:   EV {"cmd": "observe", "event": "obs", "step": 1, "screen": {"buttons": [{"text": "1", "key": true}, {"text": "2", "key": true}, {"text": "3", "key": true}, {"text": "4", "key": true}, {"text": "5", "key": true}, {"text": "6", "key": true}, {"text": "7", "key": true}, {"text": "8", "key": true}, {"text": "9", "key": true}, {"text": "0", "key": true}, {"text": "q", "key": true}, {"text": "w", "key": true}, {"text": "e", "key": true}, {"text": "r", "key": true}, {"text": "t", "key": true}, {"text": "y", "key": true}, {"text": "u", "key": true}, {"text": "i", "key": true}, {"text": "o", "key": true}, {"text": "p", "key": true}, {"text": "#@", "key": true}, {"text": "a", "key": true}, {"text": "s", "key": true}, {"text": "d", "key": true}, {"text": "f", "key": true}, {"text": "g", "key": true}, {"text": "h", "key": true}, {"text": "j", "key": true}, {"text": "k", "key": true}, {"text": "l", "key": true}, {"text": "\uf077", "key": true}, {"text": "z", "key": true}, {"text": "x", "key": true}, {"text": "c", "key": true}, {"text": "v", "key": true}, {"text": "b", "key": true}, {"text": "n", "key": true}, {"text": "m", "key": true}, {"text": "\uf053", "key": true}, {"text": "\uf053 Back", "key": true}, {"text": "[    space    ]", "key": true}, {"text": "\uf00c Done", "key": true}], "screen": "InputScreen", "anti_phishing_words": null, "event": "screen", "labels": [""], "seq": 1, "popup": false}, "hit": null, "screen_queried": true, "said": [], "on": null, "widgets": {"buttons": [{"text":
+DIAG: CMD {"cmd": "touch", "phase": "down", "x": 240, "y": 760, "event": {"t": "down", "x": 240, "y": 760}, "step": 2}
+DIAG:   ACK {"seq": 1, "event": "ack", "error": null, "cmd": "touch", "ok": true}
+DIAG:   EV {"cmd": "touch", "event": "obs", "step": 2, "screen": {"buttons": [{"text": "1", "key": true}, {"text": "2", "key": true}, {"text": "3", "key": true}, {"text": "4", "key": true}, {"text": "5", "key": true}, {"text": "6", "key": true}, {"text": "7", "key": true}, {"text": "8", "key": true}, {"text": "9", "key": true}, {"text": "0", "key": true}, {"text": "q", "key": true}, {"text": "w", "key": true}, {"text": "e", "key": true}, {"text": "r", "key": true}, {"text": "t", "key": true}, {"text": "y", "key": true}, {"text": "u", "key": true}, {"text": "i", "key": true}, {"text": "o", "key": true}, {"text": "p", "key": true}, {"text": "#@", "key": true}, {"text": "a", "key": true}, {"text": "s", "key": true}, {"text": "d", "key": true}, {"text": "f", "key": true}, {"text": "g", "key": true}, {"text": "h", "key": true}, {"text": "j", "key": true}, {"text": "k", "key": true}, {"text": "l", "key": true}, {"text": "\uf077", "key": true}, {"text": "z", "key": true}, {"text": "x", "key": true}, {"text": "c", "key": true}, {"text": "v", "key": true}, {"text": "b", "key": true}, {"text": "n", "key": true}, {"text": "m", "key": true}, {"text": "\uf053", "key": true}, {"text": "\uf053 Back", "key": true}, {"text": "[    space    ]", "key": true}, {"text": "\uf00c Done", "key": true}], "screen": "InputScreen", "anti_phishing_words": null, "event": "screen", "labels": [""], "seq": 1, "popup": false}, "hit": {"name": "[    space    ]", "kind": "key"}, "screen_queried": false, "said": [], "on": {
+DIAG: CMD {"cmd": "touch", "phase": "up", "event": {"t": "up"}, "step": 3}
+DIAG:   ACK {"seq": 1, "event": "ack", "error": null, "cmd": "touch", "ok": true}
+DIAG:   EV {"cmd": "touch", "event": "obs", "step": 3, "screen": {"buttons": [{"text": "1", "key": true}, {"text": "2", "key": true}, {"text": "3", "key": true}, {"text": "4", "key": true}, {"text": "5", "key": true}, {"text": "6", "key": true}, {"text": "7", "key": true}, {"text": "8", "key": true}, {"text": "9", "key": true}, {"text": "0", "key": true}, {"text": "q", "key": true}, {"text": "w", "key": true}, {"text": "e", "key": true}, {"text": "r", "key": true}, {"text": "t", "key": true}, {"text": "y", "key": true}, {"text": "u", "key": true}, {"text": "i", "key": true}, {"text": "o", "key": true}, {"text": "p", "key": true}, {"text": "#@", "key": true}, {"text": "a", "key": true}, {"text": "s", "key": true}, {"text": "d", "key": true}, {"text": "f", "key": true}, {"text": "g", "key": true}, {"text": "h", "key": true}, {"text": "j", "key": true}, {"text": "k", "key": true}, {"text": "l", "key": true}, {"text": "\uf077", "key": true}, {"text": "z", "key": true}, {"text": "x", "key": true}, {"text": "c", "key": true}, {"text": "v", "key": true}, {"text": "b", "key": true}, {"text": "n", "key": true}, {"text": "m", "key": true}, {"text": "\uf053", "key": true}, {"text": "\uf053 Back", "key": true}, {"text": "[    space    ]", "key": true}, {"text": "\uf00c Done", "key": true}], "screen": "InputScreen", "anti_phishing_words": null, "event": "screen", "labels": [""], "seq": 1, "popup": false}, "hit": {"name": "[    space    ]", "kind": "key"}, "screen_queried": true, "said": [], "on": {"
+DIAG: proc after the commands: None
+DIAG: run numeric.account [{"t": "poll"}, {"t": "down", "key": "5", "at": "center"}, {"t": "up"}] -> {"released_at": [], "clock": null, "steps": [0, 1, 2, 3], "classes": ["NumericScreen", "NumericScreen", "NumericScreen", "NumericScreen"], "geometry_counts": {"keys": 12, "buttons": 0, "untappable": 0, "pads": 1, "areas": 1}, "pin_pad": null} (0.4 s)
+DIAG:   last step areas=[{"len": 1, "print": "af63a84c86019430", "masked": false}] pointer={"y": 550, "x": 238, "phase": "up", "tap": true} on={"name": "5", "kind": "key"}
+DIAG: run derivation.input [{"t": "down", "key": "\uf00c", "at": "center"}, {"t": "up"}, {"t": "poll"}] -> {"released_at": [], "clock": null, "steps": [0, 1, 2, 3], "classes": ["DerivationScreen", "DerivationScreen", null, null], "geometry_counts": {"keys": 16, "buttons": 0, "untappable": 0, "pads": 1, "areas": 1}, "pin_pad": null} (0.4 s)
+DIAG: run pin.enter [{"t": "poll"}] -> {"released_at": [], "clock": null, "steps": [0, 1], "classes": ["PinScreen", "PinScreen"], "geometry_counts": {"keys": 11, "buttons": 1, "untappable": 0, "pads": 1, "areas": 1}, "pin_pad": "replayed from the nine bytes rng gave the shuffle (input.py:229-236), laid out by lv_btnm_set_map over the theme's paddings"} (0.3 s)
+DIAG:   last step areas=[{"len": 0, "print": "cbf29ce484222325", "masked": true}] pointer=null on=null
+DIAG: run mnemonic.recover [{"t": "poll"}] -> {"released_at": [], "clock": null, "steps": [0, 1], "classes": ["RecoverMnemonicScreen", "RecoverMnemonicScreen"], "geometry_counts": {"keys": 34, "buttons": 1, "untappable": 1, "pads": 2, "areas": 0}, "pin_pad": null} (0.2 s)
+DIAG:   last step areas=[] pointer=null on=null
+DIAG: simulator log tail after stop: Running TCP-UART on 127.0.0.1 port 8787 - connect with telnet | Running TCP-USB_VCP on 127.0.0.1 port 8789 - connect with telnet | Connect to 127.0.0.1:8789 to do USB communication | QUIT!
+DIAG: show answered a step: ok
+DIAG: test_touch_oracle rc=1 Ran 37 tests in 9.058s; FAILED (failures=2)
+DIAG-DETAIL: FAIL: test_what_one_side_alone_models_is_named (__main__.TestCompare.test_what_one_side_alone_models_is_named)
+DIAG-DETAIL:     self.assertEqual(whats["keys named by one side alone"]["legacy"], ["q", LEFT + " Back", OK + " Done"])
+DIAG-DETAIL: AssertionError: Lists differ: ['q', '\uf00c Done', '\uf053 Back'] != ['q', '\uf053 Back', '\uf00c Done']
+DIAG-DETAIL: FAIL: test_a_lift_after_a_release_stops_the_walk (__main__.WithSimulator.test_a_lift_after_a_release_stops_the_walk)
+DIAG-DETAIL:     self.assertEqual(answer["released_at"], [2])
+DIAG-DETAIL: AssertionError: Lists differ: [] != [2]
+DIAG: touch_seq built in 21 s
+DIAG: check --legacy-touch (3 cases) rc=0 in 5 s: { "by_invariant": {}, "by_verdict": {  "value-mismatch": 3 }, "cases": 3, "legacy_touch": "wired", "out": "build/diag-rows.jsonl", "world": {  "a button on one side is a key on the other": 2,  "controls named by one side alone (buttons)": 3,  "keys named by one side alone": 2,  "labels shown by one side alone": 2,  "screen.buttons named by one side alone": 2,  "screen_queried: the port re-tells its screen through the console only while no finger is down; the legacy builds its observation from th
+DIAG-CHECK-STDERR-BEGIN (first 60 lines)
+DIAG-CHECK-STDERR-END
+DIAG-ROW: diag-numeric numeric.account verdict=value-mismatch compared=0 invariants=[]
+DIAG-ROW:   divergence {"step": 0, "path": "trace.0.said.0", "port": {"absent": true}, "legacy": ["NumericScreen", false]}
+DIAG-ROW:   world [{"step": 0, "what": "labels shown by one side alone", "port": [], "legacy": [""]}, {"step": 0, "what": "controls named by one side alone (buttons)", "port": [], "legacy": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "\uf00c", "\uf053"], "state": {"port": {}, "legacy": {"1": true, "2": true, "3": true, "4": true, "5": true, "6": true, "7": true, "8": true, "9": true, "\uf053": true, "0": true, "\uf00c": true}}}, {"step": 0, "what": "screen_queried: the port re-tells its screen through the console only while no finger is down; the legacy builds its observation from the live objects at every step - not compared"}]
+DIAG-ROW:   step0 port event={"state": "numeric.account", "t": "boot", "wallet": "vector"} screen.buttons=[{"key": true, "text": "1", "value": null}, {"key": true, "text": "2", "value": null}, {"key": true, "text": "3", "value": null}, {"key": true, "text": "4", "value": null}, {"key": true, "text": "5", "value": null}, {"key": true, "text": "6", "value": null}, {"key": true, "text": "7", "value": null} widgets.buttons=[] keys=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "\uf00c", "\uf053"]
+DIAG-ROW:   step0 legacy event={"t": "boot", "state": "numeric.account", "wallet": "vector"} screen.buttons=[{"text": "1", "key": true}, {"text": "2", "key": true}, {"text": "3", "key": true}, {"text": "4", "key": true}, {"text": "5", "key": true}, {"text": "6", "key": true}, {"text": "7", "key": true}, {"text": "8", "key": true}, {"text": "9", "key": true}, {"text": "\uf053", "key": true}, {"text": "0",  widgets.buttons=[{"text": "1", "enabled": true, "key": true}, {"text": "2", "enabled": true, "key": true}, {"text": "3", "enabled": true, "key": true}, {"text": "4", "enabled": true, "key": true}, {"text": "5", "enabled": true, "key": true}, {"text": "6", "enabled": true, "key": true}, {"text": "7", "enabled": true keys=["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "\uf00c", "\uf053"]
+DIAG-ROW:   step0 port said=[] | legacy said=[{"event": "screen", "screen": "NumericScreen", "popup": false, "labels": ["Enter account number", "Current account number: 0", ""], "buttons": [{"text": "1", "key": true, "value": null, "has_value": false}, {"text": "2", "key": true, "value": null, "has_value": false}, {"text": "3", "key": true, "v
+DIAG-ROW:   geometry port keys=[[0, 400, 160, 100, "1"], [160, 400, 160, 100, "2"], [320, 400, 160, 100, "3"], [0, 500, 160, 100, "4"], [160, 500, 160, 100, "5"], [320, 500, 160, 100, "6"], [0, 600, 160, 100, "7"], [160, 600, 160, 100, "8"], [320, 600, 160, 100, "9"], [0, 700, 160, 100, "\uf053"], [160, 700, 160, 100, "0"], [320, buttons=[] areas=[[60, 170, 400, 31, false]]
+DIAG-ROW:   geometry legacy keys=[[2, 402, 158, 99, "1"], [159, 402, 159, 99, "2"], [317, 402, 160, 99, "3"], [2, 501, 158, 99, "4"], [159, 501, 159, 99, "5"], [317, 501, 160, 99, "6"], [2, 600, 158, 99, "7"], [159, 600, 159, 99, "8"], [317, 600, 160, 99, "9"], [2, 699, 158, 99, "\uf053"], [159, 699, 159, 99, "0"], [317, 699, 160,  buttons=[] areas=[[60, 170, 400, 31, "ta"]]
+DIAG-ROW: diag-input input.passphrase verdict=value-mismatch compared=0 invariants=[]
+DIAG-ROW:   divergence {"step": 0, "path": "trace.0.said.0", "port": {"absent": true}, "legacy": ["InputScreen", false]}
+DIAG-ROW:   world [{"step": 0, "what": "screen.buttons named by one side alone", "port": [], "legacy": ["#@", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "[    space    ]", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "\uf053", "\uf077"]}, {"step": 0, "what": "a button on one side is a key on the other", "port": ["\uf00c Done", "\uf053 Back"], "legacy": []}, {"step": 0, "what": "labels shown by one side alone", "port": [], "legacy": [""]}, {"step": 0, "what": "controls named by one side alone (buttons)", "port": ["Back", "Done"], "legacy": ["#@", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "[    space    ]", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", "\uf00c Done", "\uf053", "\uf053 Back", "\uf077"], "state": {"port": {"Back
+DIAG-ROW:   step0 port event={"state": "input.passphrase", "t": "boot", "wallet": "vector"} screen.buttons=[{"text": "\uf053 Back", "value": null}, {"text": "\uf00c Done", "value": null}] widgets.buttons=[{"enabled": true, "text": "Back"}, {"enabled": true, "text": "Done"}] keys=[]
+DIAG-ROW:   step0 legacy event={"t": "boot", "state": "input.passphrase", "wallet": "vector"} screen.buttons=[{"text": "1", "key": true}, {"text": "2", "key": true}, {"text": "3", "key": true}, {"text": "4", "key": true}, {"text": "5", "key": true}, {"text": "6", "key": true}, {"text": "7", "key": true}, {"text": "8", "key": true}, {"text": "9", "key": true}, {"text": "0", "key": true}, {"text": "q", "key" widgets.buttons=[{"text": "1", "enabled": true, "key": true}, {"text": "2", "enabled": true, "key": true}, {"text": "3", "enabled": true, "key": true}, {"text": "4", "enabled": true, "key": true}, {"text": "5", "enabled": true, "key": true}, {"text": "6", "enabled": true, "key": true}, {"text": "7", "enabled": true keys=["#@", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "[    space    ]", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y",
+DIAG-ROW:   step0 port said=[] | legacy said=[{"event": "screen", "screen": "InputScreen", "popup": false, "labels": ["Enter your passphrase:", "This passphrase creates a completely different set of keys\nand it is never stored on the device. Don't forget it!", ""], "buttons": [{"text": "1", "key": true, "value": null, "has_value": false}, {"t
+DIAG-ROW:   geometry port keys=[] buttons=[[20, 700, 440, 70, "Back"], [20, 615, 440, 70, "Done"]] areas=[[20, 170, 440, 31, false]]
+DIAG-ROW:   geometry legacy keys=[[2, 482, 47, 63, "1"], [48, 482, 48, 63, "2"], [95, 482, 49, 63, "3"], [143, 482, 48, 63, "4"], [190, 482, 49, 63, "5"], [238, 482, 49, 63, "6"], [286, 482, 48, 63, "7"], [333, 482, 49, 63, "8"], [381, 482, 48, 63, "9"], [428, 482, 49, 63, "0"], [2, 545, 47, 63, "q"], [48, 545, 48, 63, "w"], [95, 5 buttons=[] areas=[[20, 170, 440, 31, "ta"]]
+DIAG-ROW: diag-recover mnemonic.recover verdict=value-mismatch compared=0 invariants=[]
+DIAG-ROW:   divergence {"step": 0, "path": "trace.0.said.0", "port": {"absent": true}, "legacy": ["RecoverMnemonicScreen", false]}
+DIAG-ROW:   world [{"step": 0, "what": "screen.buttons named by one side alone", "port": [], "legacy": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "\uf053"]}, {"step": 0, "what": "a button on one side is a key on the other", "port": ["Next word", "\uf00c Done", "\uf053 Back"], "legacy": []}, {"step": 0, "what": "controls named by one side alone (buttons)", "port": ["Back", "Done"], "legacy": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "\uf00c Done", "\uf053", "\uf053 Back"], "state": {"port": {"Back": true, "Done": true}, "legacy": {"Q": true, "W": true, "E": true, "R": true, "T": true, "Y": true, "U": true, "I": true, "O": true, "P": true, "A": true, "S": true, "D": true, "F": true, "G": true, "H": true, "J": true, "K": true, "L": tr
+DIAG-ROW:   step0 port event={"state": "mnemonic.recover", "t": "boot", "wallet": "vector"} screen.buttons=[{"text": "fix", "value": null}, {"text": "\uf053 Back", "value": null}, {"text": "Next word", "value": null}, {"text": "\uf00c Done", "value": null}] widgets.buttons=[{"enabled": true, "text": "fix"}, {"enabled": true, "text": "Back"}, {"enabled": true, "text": "Next word"}, {"enabled": true, "text": "Done"}] keys=[]
+DIAG-ROW:   step0 legacy event={"t": "boot", "state": "mnemonic.recover", "wallet": "vector"} screen.buttons=[{"text": "fix", "key": false}, {"text": "Q", "key": true}, {"text": "W", "key": true}, {"text": "E", "key": true}, {"text": "R", "key": true}, {"text": "T", "key": true}, {"text": "Y", "key": true}, {"text": "U", "key": true}, {"text": "I", "key": true}, {"text": "O", "key": true}, {"text": "P", "k widgets.buttons=[{"text": "fix", "enabled": true, "key": false}, {"text": "Q", "enabled": true, "key": true}, {"text": "W", "enabled": true, "key": true}, {"text": "E", "enabled": true, "key": true}, {"text": "R", "enabled": true, "key": true}, {"text": "T", "enabled": true, "key": true}, {"text": "Y", "enabled": t keys=["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "Next word", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z", "\uf00c Done", "\uf053", "\uf053 Back"]
+DIAG-ROW:   step0 port said=[] | legacy said=[{"event": "screen", "screen": "RecoverMnemonicScreen", "popup": false, "labels": ["Enter your recovery phrase"], "buttons": [{"text": "fix", "g": [-187, 442, 55, 30], "value": null, "has_value": false}, {"text": "Q", "key": true, "value": null, "has_value": false}, {"text": "W", "key": true, "value
+DIAG-ROW:   geometry port keys=[] buttons=[[-380, 0, 55, 70, "fix"], [20, 700, 440, 70, "Back"], [20, 615, 440, 70, "Next word"], [20, 530, 440, 70, "Done"]] areas=[]
+DIAG-ROW:   geometry legacy keys=[[2, 542, 47, 64, "Q"], [48, 542, 48, 64, "W"], [95, 542, 49, 64, "E"], [143, 542, 48, 64, "R"], [190, 542, 49, 64, "T"], [238, 542, 49, 64, "Y"], [286, 542, 48, 64, "U"], [333, 542, 49, 64, "I"], [381, 542, 48, 64, "O"], [428, 542, 49, 64, "P"], [2, 606, 52, 64, "A"], [53, 606, 53, 64, "S"], [105,  buttons=[[-187, 442, 55, 30, "fix"]] areas=[]
+DIAG-CHECK-SIM-TAIL-BEGIN
+Running TCP-UART on 127.0.0.1 port 8787 - connect with telnet
+Running TCP-USB_VCP on 127.0.0.1 port 8789 - connect with telnet
+Connect to 127.0.0.1:8789 to do USB communication
+QUIT!
+DIAG-CHECK-SIM-TAIL-END
+DIAG: elapsed 84 s
+DIAG-RECEIPT-BEGIN
+{
+ "diagnosis": {
+  "boot_stderr_tail": [
+   "Running TCP-UART on 127.0.0.1 port 8787 - connect with telnet",
+   "Running TCP-USB_VCP on 127.0.0.1 port 8789 - connect with telnet",
+   "Connect to 127.0.0.1:8789 to do USB communication"
+  ],
+  "show_answered": "ok",
+  "simulator_log_tail": [
+   "Running TCP-UART on 127.0.0.1 port 8787 - connect with telnet",
+   "Running TCP-USB_VCP on 127.0.0.1 port 8789 - connect with telnet",
+   "Connect to 127.0.0.1:8789 to do USB communication",
+   "QUIT!"
+  ],
+  "touch_boot_alone_rc": "137"
+ },
+ "egress": "denied for the whole run (allow.run.list)",
+ "elapsed_s": 84,
+ "format": "specte-diff-fuzz-receipt/v1",
+ "guest": {
+  "host": "ci-jobvm",
+  "nproc": 6,
+  "user": "runner"
+ },
+ "job": "toracle-diag",
+ "lane": "SPECTER-DIFF-FUZZ",
+ "not_run": [],
+ "ops_issue": 761,
+ "oracle": {
+  "identity": {
+   "binary_says": "micropython 1 12 3.4.0",
+   "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz, hook hooks/specte-diff-fuzz.sh",
+   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+   "gcc": "14.2.0",
+   "git_info_sha256": "e7eeea2c4092dabcce48db2846555dc148abf979de770db9a4a20e856d6129b5",
+   "machine": "x86_64",
+   "micropython_unix_sha256": "1b6b06e00628a76f433854adba481eafc4d4809b10bdaa352f8e5ac12409721e",
+   "mpy_cross_sha256": "21849c0e26f4fed3ffa600737f19806bb565e8d516965c28af151d4dc120992e",
+   "reached_by": "fetch by SHA: the pin is on no branch head of the repository (a pull request keeps it)",
+   "repo": "cryptoadvance/specter-diy",
+   "submodules": {
+    "bootloader": {
+     "as_recorded": false,
+     "sha": "97192322c32f3fc54a93c2049b800e9c21f27c0"
+    },
+    "bootloader/lib/fatfs": {
+     "as_recorded": true,
+     "sha": "8ea398023265f9fdec98b3a3f7c670681b1484cf"
+    },
+    "bootloader/lib/secp256k1": {
+     "as_recorded": true,
+     "sha": "5e1c885efb0f400d024efc259eddd6a5ee9cba7b"
+    },
+    "f469-disco": {
+     "as_recorded": true,
+     "sha": "ada1de273a08701a7c504d6b348677246c48f957"
+    },
+    "f469-disco/libs/common/embit": {
+     "as_recorded": true,
+     "sha": "eb6104fd85d3becabba628756cd5e1b75619f3a1"
+    },
+    "f469-disco/libs/common/embit/secp256k1/secp256k1-zkp": {
+     "as_recorded": true,
+     "sha": "d9560e0af78d9059bba0c4845a310387abfa4e5e"
+    },
+    "f469-disco/micropython": {
+     "as_recorded": true,
+     "sha": "728f633529477617f8d51a4755e11b18b34b8159"
+    },
+    "f469-disco/usermods/secp256k1": {
+     "as_recorded": true,
+     "sha": "1e74fc3c617222396d9a49dd53f6c4bb28a9c117"
+    },
+    "f469-disco/usermods/secp256k1/secp256k1": {
+     "as_recorded": true,
+     "sha": "d9560e0af78d9059bba0c4845a310387abfa4e5e"
+    },
+    "f469-disco/usermods/udisplay_f469/lvgl": {
+     "as_recorded": true,
+     "sha": "dd100e5e07c8ae18c6e885d97d9c5938049fff44"
+    }
+   }
+  }
+ },
+ "port": {
+  "driver_sha256": "da26ab997e053ef5c3edb835f539a97cb7172fb94092d33a7220082928056bd0",
+  "head": ""
+ },
+ "specte_rs_issue": 442,
+ "tests": {
+  "ran": "Ran 37 tests in 9.058s",
+  "test_touch_oracle": "1"
+ },
+ "tool": {
+  "test_touch_oracle.py": "e8d3d3411ba82ee41b4d4461f39739009328a42864cd54100b1d4ff4778f4254",
+  "touch.py": "f5a6bbfc74176fbb26011f37146065fae8704a5cde0a9f1a724d97772c3fc517",
+  "touch_boot.py": "a58cd2a21cefaa4236d79307f4c92831d7842775510be46aa92b1bbbd7212552",
+  "touch_oracle.py": "51afbab1c4bc839ccd48c55a3610df49daaf8c3984490918410772e9a74447d4"
+ },
+ "touch": {
+  "by_verdict": {
+   "value-mismatch": 3
+  },
+  "check_rc": "0",
+  "rows": [
+   {
+    "compared_steps": 0,
+    "divergence": {
+     "legacy": [
+      "NumericScreen",
+      false
+     ],
+     "path": "trace.0.said.0",
+     "port": {
+      "absent": true
+     },
+     "step": 0
+    },
+    "id": "diag-numeric",
+    "legacy_unreachable": null,
+    "verdict": "value-mismatch"
+   },
+   {
+    "compared_steps": 0,
+    "divergence": {
+     "legacy": [
+      "InputScreen",
+      false
+     ],
+     "path": "trace.0.said.0",
+     "port": {
+      "absent": true
+     },
+     "step": 0
+    },
+    "id": "diag-input",
+    "legacy_unreachable": null,
+    "verdict": "value-mismatch"
+   },
+   {
+    "compared_steps": 0,
+    "divergence": {
+     "legacy": [
+      "RecoverMnemonicScreen",
+      false
+     ],
+     "path": "trace.0.said.0",
+     "port": {
+      "absent": true
+     },
+     "step": 0
+    },
+    "id": "diag-recover",
+    "legacy_unreachable": null,
+    "verdict": "value-mismatch"
+   }
+  ]
+ }
+}
+DIAG-RECEIPT-END
+
+CI_JOBVM_SHELL: exit 0
+ci-jobvm: VM gone; layer deleted (wall 95 s)
+JOB-END: toracle-2 pipestatus=0 2026-12-31T16:43:20Z
+EGRESS-LOG /scratch/761/logs/toracle-2.egress.log: 0 decisions
+ci-jobvm-egress: listening on 127.0.0.1:59541 with 10 allowlist entries

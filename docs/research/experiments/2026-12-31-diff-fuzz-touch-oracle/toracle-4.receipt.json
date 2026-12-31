@@ -1,0 +1,211 @@
+{
+ "artifacts": {
+  "test_touch_oracle.log": {
+   "bytes": 4963,
+   "sha256": "dc2ffb79ff734960e6b21ad1c0e06c4be34397cb9849a88846b87d019c4aa896"
+  },
+  "touch-oracle-cases-pin.jsonl": {
+   "bytes": 0,
+   "sha256": null
+  },
+  "touch-oracle-cases.jsonl": {
+   "bytes": 34244,
+   "sha256": "35bc77b083c87a3a82f094f47352c49e5511a623a2eda5adb1f5fca25b1f6963"
+  },
+  "touch-oracle-rows.jsonl": {
+   "bytes": 904211,
+   "sha256": "46af7914fd4e9b95f85b3c1ab3fffb63f0a7d5e0f01b31d19b3f5c681a0189a7"
+  },
+  "touch-oracle-sim.log": {
+   "bytes": 183,
+   "sha256": "93a724623925e0fd94621f190c296681e522981a5f2552917cc1411ec3734f07"
+  }
+ },
+ "console_bytes": 11428,
+ "console_sha256": "197cd291ba414256b822786ddd69bf000f77b611abe02f4639cce6a779126c20",
+ "egress": {
+  "logs": [
+   [
+    "/scratch/761/logs/toracle-4.egress.log",
+    "0"
+   ]
+  ],
+  "note": "the tool's default allowlist; the decisions of the run are the evidence of what was used"
+ },
+ "elapsed_s": 35,
+ "format": "specte-diff-fuzz-receipt/v1",
+ "guest": {
+  "host": "ci-jobvm",
+  "nproc": 6,
+  "user": "runner"
+ },
+ "job": "touch-oracle",
+ "job_end": [
+  "toracle-4",
+  "0",
+  "2026-12-31T16:57:00Z"
+ ],
+ "lane": "SPECTER-DIFF-FUZZ",
+ "not_run": [],
+ "ops_issue": 761,
+ "oracle": {
+  "binary_vs_identity": "MATCH",
+  "identity": {
+   "binary_says": "micropython 1 12 3.4.0",
+   "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz, hook hooks/specte-diff-fuzz.sh",
+   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+   "gcc": "14.2.0",
+   "git_info_sha256": "e7eeea2c4092dabcce48db2846555dc148abf979de770db9a4a20e856d6129b5",
+   "machine": "x86_64",
+   "micropython_unix_sha256": "1b6b06e00628a76f433854adba481eafc4d4809b10bdaa352f8e5ac12409721e",
+   "mpy_cross_sha256": "21849c0e26f4fed3ffa600737f19806bb565e8d516965c28af151d4dc120992e",
+   "reached_by": "fetch by SHA: the pin is on no branch head of the repository (a pull request keeps it)",
+   "repo": "cryptoadvance/specter-diy",
+   "submodules": {
+    "bootloader": {
+     "as_recorded": false,
+     "sha": "97192322c32f3fc54a93c2049b800e9c21f27c0"
+    },
+    "bootloader/lib/fatfs": {
+     "as_recorded": true,
+     "sha": "8ea398023265f9fdec98b3a3f7c670681b1484cf"
+    },
+    "bootloader/lib/secp256k1": {
+     "as_recorded": true,
+     "sha": "5e1c885efb0f400d024efc259eddd6a5ee9cba7b"
+    },
+    "f469-disco": {
+     "as_recorded": true,
+     "sha": "ada1de273a08701a7c504d6b348677246c48f957"
+    },
+    "f469-disco/libs/common/embit": {
+     "as_recorded": true,
+     "sha": "eb6104fd85d3becabba628756cd5e1b75619f3a1"
+    },
+    "f469-disco/libs/common/embit/secp256k1/secp256k1-zkp": {
+     "as_recorded": true,
+     "sha": "d9560e0af78d9059bba0c4845a310387abfa4e5e"
+    },
+    "f469-disco/micropython": {
+     "as_recorded": true,
+     "sha": "728f633529477617f8d51a4755e11b18b34b8159"
+    },
+    "f469-disco/usermods/secp256k1": {
+     "as_recorded": true,
+     "sha": "1e74fc3c617222396d9a49dd53f6c4bb28a9c117"
+    },
+    "f469-disco/usermods/secp256k1/secp256k1": {
+     "as_recorded": true,
+     "sha": "d9560e0af78d9059bba0c4845a310387abfa4e5e"
+    },
+    "f469-disco/usermods/udisplay_f469/lvgl": {
+     "as_recorded": true,
+     "sha": "dd100e5e07c8ae18c6e885d97d9c5938049fff44"
+    }
+   }
+  }
+ },
+ "port": {
+  "driver": "built",
+  "driver_sha256": "da26ab997e053ef5c3edb835f539a97cb7172fb94092d33a7220082928056bd0",
+  "head": ""
+ },
+ "specte_rs_issue": 442,
+ "tests": {
+  "errors": 0,
+  "failed": 1,
+  "last_line": "FAILED (failures=1, skipped=1)",
+  "ran": 34,
+  "skipped": 1,
+  "test_touch_oracle": "1"
+ },
+ "tool": {
+  "test_touch_oracle.py": "c1789fae80d63b37419286a0fc6e232ac0c95c48fa1b2b9e05848144c382440e",
+  "touch.py": "f5a6bbfc74176fbb26011f37146065fae8704a5cde0a9f1a724d97772c3fc517",
+  "touch_boot.py": "65c9958fa169151949acffa5663ddd888a480612c596e5d77b0aeee78b2baea3",
+  "touch_oracle.py": "d66459484fd3d6003bf11181524f29d5e10455b8a5e22ffb5f96fb2e741d7e09"
+ },
+ "touch": {
+  "by_mode": {
+   "derivation.input": {
+    "by_verdict": {
+     "oracle-gap": 23
+    },
+    "cases": 23,
+    "compared_steps": 0,
+    "gap_reasons": {
+     "oracle-gap: the legacy touch oracle did not start: RuntimeError: the simulator did not answer `hello` with touch_seq: {}; the simulator says: Running TCP-UART on 127.0.0.1 port 8787 - connect with telnet | Running TCP-USB_VCP on 127.0.0.1 port 8789 - connect with telnet | Connect to 127.0.0.1:8789 t": 23
+    }
+   },
+   "input.passphrase": {
+    "by_verdict": {
+     "oracle-gap": 12
+    },
+    "cases": 12,
+    "compared_steps": 0,
+    "gap_reasons": {
+     "oracle-gap: the legacy touch oracle did not start: RuntimeError: the simulator did not answer `hello` with touch_seq: {}; the simulator says: Running TCP-UART on 127.0.0.1 port 8787 - connect with telnet | Running TCP-USB_VCP on 127.0.0.1 port 8789 - connect with telnet | Connect to 127.0.0.1:8789 t": 12
+    }
+   },
+   "mnemonic.recover": {
+    "by_verdict": {
+     "oracle-gap": 14
+    },
+    "cases": 14,
+    "compared_steps": 0,
+    "gap_reasons": {
+     "oracle-gap: the legacy touch oracle did not start: RuntimeError: the simulator did not answer `hello` with touch_seq: {}; the simulator says: Running TCP-UART on 127.0.0.1 port 8787 - connect with telnet | Running TCP-USB_VCP on 127.0.0.1 port 8789 - connect with telnet | Connect to 127.0.0.1:8789 t": 14
+    }
+   },
+   "numeric.account": {
+    "by_verdict": {
+     "oracle-gap": 21
+    },
+    "cases": 21,
+    "compared_steps": 0,
+    "gap_reasons": {
+     "oracle-gap: the legacy touch oracle did not start: RuntimeError: the simulator did not answer `hello` with touch_seq: {}; the simulator says: Running TCP-UART on 127.0.0.1 port 8787 - connect with telnet | Running TCP-USB_VCP on 127.0.0.1 port 8789 - connect with telnet | Connect to 127.0.0.1:8789 t": 21
+    }
+   }
+  },
+  "check_rc": "0",
+  "clock": "not injectable in the legacy simulator: a clock event is observed and moves nothing",
+  "divergences": [],
+  "generate_pin_rc": "NOT_RUN",
+  "generate_rc": "0",
+  "invariants": {},
+  "oracle_gaps": [
+   "oracle-gap: the legacy touch oracle did not start: RuntimeError: the simulator did not answer `hello` with touch_seq: {}; the simulator says: Running TCP-UART o"
+  ],
+  "pin_pad": {
+   "hello": null,
+   "keys": 0,
+   "verified": false,
+   "why": {
+    "unreachable": "oracle-gap: the legacy touch oracle did not start: RuntimeError: the simulator did not answer `hello` with touch_seq: {}; the simulator says: Running TCP-UART on 127.0.0.1 port 8787 - connect with telnet | Running TCP-USB_VCP on 127.0.0.1 port 8789 - connect with telnet | Connect to 127.0.0.1:8789 to do USB communication | QUIT!"
+   }
+  },
+  "tally": {
+   "by_invariant": {},
+   "by_verdict": {
+    "oracle-gap": 70
+   },
+   "cases": 70,
+   "legacy_touch": "oracle-gap: the legacy touch oracle did not start: RuntimeError: the simulator did not answer `hello` with touch_seq: {}; the simulator says: Running TCP-UART on 127.0.0.1 port 8787 - connect with telnet | Running TCP-USB_VCP on 127.0.0.1 port 8789 - connect with telnet | Connect to 127.0.0.1:8789 to do USB communication | QUIT!",
+   "out": "build/touch-oracle-rows.jsonl",
+   "world": {
+    "not asked of the legacy": 70
+   }
+  },
+  "world_differences_named": {
+   "not asked of the legacy": {
+    "first_step": null,
+    "legacy": null,
+    "legacy_on": null,
+    "port": null,
+    "rows": 70,
+    "why": "oracle-gap: the legacy touch oracle did not start: RuntimeError: the simulator did not answer `hello` with touch_seq: {}; the simulator says: Running TCP-UART on 127.0.0.1 port 8787 - connect with telnet | Running TCP-USB_VCP on 127.0.0.1 port 8789 - connect with telnet | Connect to 127.0.0.1:8789 to do USB communication | QUIT!"
+   }
+  }
+ }
+}

@@ -244,6 +244,10 @@ fn observe(device: &mut Device, step: usize, event: J, pointer_event: Option<spe
         if let Some(found) = said.iter().filter_map(|line| serde_json::from_str::<J>(line).ok()).find(|e| e["event"] == "screen") {
             *last_screen = found;
         }
+        // One empty reading after the query: the board's own next loop iteration (no finger is
+        // down — `queried` — so it is no lift). Measured without it, 2026-12-31, HP job
+        // toracle-7: 3 taps in 261 lifts where the legacy oracle made 134 in 193, and 58 of 74
+        // "divergences" were digits the port never typed.
         let _ = device.session.touch(&mut device.pointer, &mut device.slide, None, &mut device.out);
     }
     let entry = json!({
@@ -285,9 +289,11 @@ fn run_case(case: &J) -> J {
                     Err(why) => return json!({ "unreachable": why, "at_step": step }),
                 };
                 last_screen = J::Null;
-                // the new device's pointer is up: a finger left down before the reset is not
-                // carried over, or the reset's own step would not be queried and the screen
-                // would not be read empty after it (that was the one path a tap landed by)
+                // the device booted again: its pointer is new and holds no finger, whatever the
+                // one before held. Kept down, it left the reset's own step unqueried and
+                // `screen: null` (toracle-7) — and that was also the one path by which a tap
+                // ever landed before the reading above existed (plants-1b: every landed tap had
+                // `seq: 1`, no query before it)
                 finger_down = false;
                 None
             }
