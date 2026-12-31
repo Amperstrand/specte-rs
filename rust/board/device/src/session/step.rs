@@ -14,7 +14,7 @@ use super::WAY_KEPT;
 
 impl Session {
     pub(super) fn act(&mut self, action: &Action) -> Result<Snapshot, String> {
-        let result = self.model.act(action);
+        let result = self.app.act(action);
         self.forget();
         result
     }
@@ -22,9 +22,9 @@ impl Session {
     /// The model notes every screen it emits and forgets none, which a simulator on a host
     /// can afford; a device that stays on for days cannot.
     pub(super) fn forget(&mut self) {
-        if self.model.trace.len() > WAY_KEPT {
-            let forget = self.model.trace.len() - WAY_KEPT;
-            self.model.trace.drain(..forget);
+        if self.app.trace_len() > WAY_KEPT {
+            let forget = self.app.trace_len() - WAY_KEPT;
+            self.app.trace_forget(forget);
         }
     }
 
@@ -49,7 +49,7 @@ impl Session {
     /// the host is sent if this finished it. The acknowledgement is the caller's to say.
     pub(super) fn came_to(&mut self, snap: &Snapshot, out: &mut Vec<String>) {
         let under = if self.signing_alert_open() {
-            Some(self.model.close_host_popup())
+            Some(self.app.close_host_popup())
         } else {
             None
         };

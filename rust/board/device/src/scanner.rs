@@ -176,7 +176,7 @@ impl Scanner {
             self.told.unreadable = self.told.unreadable.wrapping_add(1);
             return false;
         };
-        if session.model().scan_progress().is_none() {
+        if !session.scan_open() {
             self.told.no_scan = self.told.no_scan.wrapping_add(1);
             return false;
         }

@@ -85,6 +85,8 @@ enum Shape {
     Right,
     Up,
     Down,
+    /// the power button (U+23FB): a ring open at the top, with a bar in the opening
+    Power,
     Missing,
 }
 
@@ -97,6 +99,7 @@ fn shape_of(c: char) -> Shape {
         '\u{2192}' | '\u{203A}' => Shape::Right,
         '\u{2191}' => Shape::Up,
         '\u{2193}' => Shape::Down,
+        '\u{23FB}' => Shape::Power,
         _ => Shape::Missing,
     }
 }
@@ -220,6 +223,41 @@ fn paint_line<D: DrawTarget>(
     }
 }
 
+/// The twenty-five vertices of the ring of the Power stand-in ([`Shape::Power`]), in hundredths
+/// of the line box's font size and the stand-in's width: the polygon of twenty-four sides of
+/// centre (50, 54) and radius 36, open from 60 to 120 degrees (the top), as the host's `f32`
+/// gave them once (`(cx + r * angle.cos()) as i32`, from 120 degrees by 300/24). A table, not
+/// the arithmetic at draw time: `f32::cos` and `f32::sin` are inherent on the host and come
+/// from `micromath` on the board, so the firmware did not build with the arithmetic here; and
+/// a table draws on the board the pixels the host draws.
+const POWER_RING: [(i32, i32); 25] = [
+    (31, 22),
+    (25, 27),
+    (20, 33),
+    (16, 40),
+    (14, 47),
+    (14, 55),
+    (15, 63),
+    (18, 70),
+    (22, 77),
+    (28, 82),
+    (34, 86),
+    (42, 89),
+    (50, 90),
+    (57, 89),
+    (65, 86),
+    (71, 82),
+    (77, 77),
+    (81, 70),
+    (84, 63),
+    (85, 55),
+    (85, 47),
+    (83, 40),
+    (79, 33),
+    (74, 27),
+    (67, 22),
+];
+
 /// Draw the stand-in for `c` in the line box of the theme's font size that starts at `line_top`
 /// at `x`; how far the line moves on.
 fn paint_shape<D: DrawTarget>(
@@ -278,6 +316,13 @@ where
             line(at_(50, 8), at_(50, 90));
             line(at_(14, 54), at_(50, 90));
             line(at_(86, 54), at_(50, 90));
+        }
+        Shape::Power => {
+            // the ring ([`POWER_RING`]), side by side, and the bar standing in its opening
+            for pair in POWER_RING.windows(2) {
+                line(at_(pair[0].0, pair[0].1), at_(pair[1].0, pair[1].1));
+            }
+            line(at_(50, 6), at_(50, 46));
         }
         Shape::Missing => {
             let _ = Rectangle::new(
