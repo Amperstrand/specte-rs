@@ -1,0 +1,50 @@
+ci-jobvm: egress allowlist for this factory run: /scratch/761/allow.run.list — 10 entries (the default: 10); added: 
+ci-jobvm: local mode, the specte-diff-fuzz image (built 2026-12-31T11:25:32Z), 6 vCPU / 6144 MB; 3807 entries of /scratch/761/stage/wallet/src copied in — nothing comes back; layer on disk: /scratch/761/store/run/shell-20261231T164757Z-156921
+ci-jobvm: egress: the job's boundary (/usr/local/lib/ci-jobvm/ci-jobvm-allow.list.run); the VM ends after 3600 s at most
+CI_JOBVM: boot complete at guest uptime 6.51 s, 13.8, Linux 6.12.118+deb13-cloud-amd64 x86_64
+CI_JOBVM: checkout: 3807 entries unpacked in /home/runner/work, runner's
+         Stopping [0;1;39mserial-getty@ttyS0.service[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mserial-getty@ttyS0.service[0m.
+CI_JOBVM: command starts — as runner, in /home/runner/work, through the egress proxy
+WALLET: unpacked vendor.tar (74 crates)
+WALLET: unpacked rust/board/vendor.tar (252 crates)
+WALLET: guest ci-jobvm 2026-12-31T16:48:08Z nproc=6 user=runner
+WALLET: touch_seq build FAILED (offline) after 23 s
+WALLET-DETAIL: error lines: 7
+WALLET-DETAIL: error[E0432]: unresolved import `bitcoin::hashes::HmacSha256`
+WALLET-DETAIL:   --> device/examples/touch_seq.rs:68:49
+WALLET-DETAIL: error[E0277]: the trait bound `bitcoin::bitcoin_hashes::sha256::HashEngine: bitcoin::bitcoin_hashes::Hash` is not satisfied
+WALLET-DETAIL:    --> device/examples/touch_seq.rs:108:22
+WALLET-DETAIL:    --> /home/runner/work/rust/board/vendor/bitcoin_hashes-0.14.101/src/lib.rs:152:1
+WALLET-DETAIL:    --> /home/runner/work/rust/board/vendor/bitcoin_hashes-0.14.101/src/hmac.rs:51:26
+WALLET-DETAIL: error[E0599]: the associated function or constant `new` exists for struct `HmacEngine<bitcoin::bitcoin_hashes::sha256::HashEngine>`, but its trait bounds were not satisfied
+WALLET-DETAIL:    --> device/examples/touch_seq.rs:108:56
+WALLET-DETAIL: error[E0618]: expected function, found `Arc<std::sync::Mutex<Seen>>`
+WALLET-DETAIL:    --> device/examples/touch_seq.rs:458:32
+WALLET-DETAIL: error[E0502]: cannot borrow `*self.inner` as mutable because it is also borrowed as immutable
+WALLET-DETAIL:    --> device/examples/touch_seq.rs:271:19
+WALLET-DETAIL: error[E0502]: cannot borrow `*self.inner` as mutable because it is also borrowed as immutable
+WALLET-DETAIL:    --> device/examples/touch_seq.rs:331:19
+WALLET-DETAIL: error: could not compile `specte-device` (example "touch_seq") due to 6 previous errors
+WALLET-RECEIPT-BEGIN
+{
+ "elapsed_s": 27,
+ "format": "specte-diff-fuzz-receipt/v1",
+ "job": "wallet",
+ "lane": "SPECTER-DIFF-FUZZ",
+ "ops_issue": 761,
+ "probe": "build/wallet-probe.json",
+ "redaction": "",
+ "tests": {
+  "crate": [],
+  "example": []
+ },
+ "touch_seq_built": false
+}
+WALLET-RECEIPT-END
+
+CI_JOBVM_SHELL: exit 0
+ci-jobvm: VM gone; layer deleted (wall 38 s)
+JOB-END: wallet-1 pipestatus=0 2026-12-31T16:48:38Z
+EGRESS-LOG /scratch/761/logs/wallet-1.egress.log: 0 decisions
+ci-jobvm-egress: listening on 127.0.0.1:55099 with 10 allowlist entries
