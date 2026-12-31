@@ -1,0 +1,90 @@
+ci-jobvm: egress allowlist for this factory run: /scratch/761/allow.run.list — 10 entries (the default: 10); added: 
+ci-jobvm: local mode, the specte-diff-fuzz image (built 2026-12-31T11:25:32Z), 6 vCPU / 6144 MB; 3814 entries of /scratch/761/stage/wallet/src copied in — nothing comes back; layer on disk: /scratch/761/store/run/shell-20261231T185432Z-611724
+ci-jobvm: egress: the job's boundary (/usr/local/lib/ci-jobvm/ci-jobvm-allow.list.run); the VM ends after 3600 s at most
+CI_JOBVM: boot complete at guest uptime 6.45 s, 13.8, Linux 6.12.118+deb13-cloud-amd64 x86_64
+CI_JOBVM: checkout: 3814 entries unpacked in /home/runner/work, runner's
+         Stopping [0;1;39mserial-getty@ttyS0.service[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mserial-getty@ttyS0.service[0m.
+CI_JOBVM: command starts — as runner, in /home/runner/work, through the egress proxy
+WALLET: unpacked vendor.tar (74 crates)
+WALLET: unpacked rust/board/vendor.tar (252 crates)
+WALLET: guest ci-jobvm 2026-12-31T18:54:46Z nproc=6 user=runner
+WALLET: touch_seq built in 38 s sha256=5b7ad7d4abbbd104632cca25be3d6b5589850951d4fca7fe4dbb09ee58e7e26e
+WALLET: cargo test --example touch_seq rc=101 test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.14s;
+WALLET-DETAIL: tests::with_the_real_wallet_no_word_of_the_key_and_no_key_material_reaches_the_trace --- FAILED
+WALLET-DETAIL: thread 'tests::with_the_real_wallet_no_word_of_the_key_and_no_key_material_reaches_the_trace' (4393) panicked at /home/runner/work/rust/model/src/lib.rs:428:35:
+WALLET-DETAIL: test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.14s
+WALLET-DETAIL: error: test failed, to rerun pass `-p specte-device --example touch_seq`
+WALLET: cargo test -p specte-device --test kept (not this package's file; the FAT tools of the image) rc=101 test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s;
+WALLET-DETAIL: thread 'a_card_that_holds_nothing_of_the_port_costs_no_question_to_the_wallet' (4535) panicked at device/tests/kept.rs:462:5:
+WALLET-DETAIL: FileNotFoundError: [Errno 2] No such file or directory: 'mdir'
+WALLET-DETAIL: thread 'the_wallet_and_the_name_are_back_after_the_device_is_started_again_on_the_same_card' (4536) panicked at device/tests/kept.rs:359:5:
+WALLET-DETAIL: FileNotFoundError: [Errno 2] No such file or directory: 'mdir'
+WALLET-DETAIL: fat tool: /usr/sbin/mkfs.vfat
+WALLET: touch_seq hello: {"answer":{"commands":["touch_seq"],"seam":"Session::touch","v":1,"wallet":["vector","real"]},"id":0}
+WALLET: test_real_wallet.py rc=1 Ran 8 tests in 0.286s;FAILED (failures=2);
+WALLET-DETAIL: FAIL: test_bip32_vector_1_master (__main__.TestBip32Bip39.test_bip32_vector_1_master)
+WALLET-DETAIL: AssertionError: 3 != 2 : a compressed public key
+WALLET-DETAIL: FAIL: test_the_driver_boots_this_wallet_and_says_nothing_of_it (__main__.TestDriver.test_the_driver_boots_this_wallet_and_says_nothing_of_it)
+WALLET-DETAIL:     raise AssertionError("the driver's fingerprint of the master key is not this module's: %s vs %s" % (json.dumps(said), json.dumps(fingerprint_text(master_fingerprint(case_id)))))
+WALLET-DETAIL: AssertionError: the driver's fingerprint of the master key is not this module's: {"len": 8, "redacted": true, "sha256": "11b5a252164fa3eaec68f7ae10b5ceb4752c39b97ad49ba47bef4d59f93d6f65"} vs {"redacted": true, "len": 8, "sha256": "488062624a3b7daaec985b57ba24a8be3ad703c2a18d95cd072754dbca0a96f7"}
+WALLET: hello: {"answer": {"commands": ["touch_seq"], "seam": "Session::touch", "v": 1, "wallet": ["vector", "real"]}, "id": 0} rc 0
+WALLET: case 1 input.passphrase vector template input keys 0 buttons 2 areas [(False, 0, 'p')] steps 6 said 2 redacted 0 host-results [] up -
+WALLET: case 2 input.passphrase real template input keys 0 buttons 2 areas [(False, 0, 'R')] steps 6 said 2 redacted 0 host-results [] up {"fingerprint": {"len": 8, "redacted": true, "sha256": "0c64760b92011152e77af26754ada81b774fd549ffcd7227728a33a7699b154e"}, "how": "hmac-sha256(specter-diff-fuz
+WALLET: case 3 numeric.account vector template numeric_input keys 12 buttons 0 areas [(False, 0, 'p')] steps 6 said 2 redacted 0 host-results [] up -
+WALLET: case 4 numeric.account real template numeric_input keys 12 buttons 0 areas [(False, 0, 'R')] steps 6 said 2 redacted 0 host-results [] up {"fingerprint": {"len": 8, "redacted": true, "sha256": "27a9565ef4d00d963af925a4f0a2462d2c51a01c09489e55d63896998cde9047"}, "how": "hmac-sha256(specter-diff-fuz
+WALLET: case 5 pin.enter vector template pin keys 12 buttons 1 areas [(True, 0, 'p')] steps 6 said 2 redacted 0 host-results [] up -
+WALLET: case 6 pin.enter real template pin keys 12 buttons 1 areas [(True, 0, 'R')] steps 6 said 2 redacted 0 host-results [] up {"fingerprint": {"len": 8, "redacted": true, "sha256": "e2cb3894de49fc75174125ae357fe2cfdb25f865178bc883f7c4181f7811474e"}, "how": "hmac-sha256(specter-diff-fuz
+WALLET: case 7 pin.setup.choose vector template pin keys 12 buttons 1 areas [(True, 0, 'p')] steps 6 said 2 redacted 0 host-results [] up -
+WALLET: case 8 pin.setup.choose real template pin keys 12 buttons 1 areas [(True, 0, 'R')] steps 6 said 2 redacted 0 host-results [] up {"fingerprint": {"len": 8, "redacted": true, "sha256": "a5c22619b80be88b7633af5daa401522b4726958c0a3ec32b41577e84e8583c0"}, "how": "hmac-sha256(specter-diff-fuz
+WALLET: case 9 wallet.rename vector template input keys 0 buttons 2 areas [(False, 0, 'p')] steps 6 said 2 redacted 0 host-results [] up -
+WALLET: case 10 wallet.rename real template input keys 0 buttons 2 areas [(False, 0, 'R')] steps 6 said 2 redacted 0 host-results [] up {"fingerprint": {"len": 8, "redacted": true, "sha256": "ad32c65eae4b3e82425d4f26a300e1164b5096a4e184ec18ad7011b0d05d0338"}, "how": "hmac-sha256(specter-diff-fuz
+WALLET: case 11 mnemonic.new vector template mnemonic_new keys 0 buttons 2 areas [] steps 6 said 2 redacted 0 host-results [] up -
+WALLET: case 12 mnemonic.new real template mnemonic_new keys 0 buttons 2 areas [] steps 6 said 2 redacted 0 host-results [] up {"fingerprint": {"len": 8, "redacted": true, "sha256": "7258bf80629c58402e09bf2745f42dabec688218e2f5a38a693fd64d156c6940"}, "how": "hmac-sha256(specter-diff-fuz
+WALLET: case 13 mnemonic.recover vector template mnemonic_recover keys 0 buttons 4 areas [] steps 6 said 2 redacted 0 host-results [] up -
+WALLET: case 14 mnemonic.recover real template mnemonic_recover keys 0 buttons 4 areas [] steps 6 said 2 redacted 0 host-results [] up {"fingerprint": {"len": 8, "redacted": true, "sha256": "595341fc7f8795ea2da2f57b50397167c3470d1dfa0893a22d923298890fab57"}, "how": "hmac-sha256(specter-diff-fuz
+WALLET: case 15 xpub vector PANIC no entry found for key (/home/runner/work/rust/model/src/lib.rs:428)
+WALLET: case 16 xpub real PANIC no entry found for key (/home/runner/work/rust/model/src/lib.rs:428)
+WALLET: case 17 wallet.address vector template wallet_address keys 0 buttons 0 areas [] steps 6 said 2 redacted 0 host-results [] up -
+WALLET: case 18 wallet.address real template wallet_address keys 0 buttons 0 areas [] steps 6 said 2 redacted 0 host-results [] up {"fingerprint": {"len": 8, "redacted": true, "sha256": "bf16c084e966fcf9ff23237a982548b8d6bcfd8a9f651127234a0d5b7b1d66a8"}, "how": "hmac-sha256(specter-diff-fuz
+WALLET: case 19 wallet.export.qr vector template qr_alert keys 0 buttons 0 areas [] steps 6 said 2 redacted 0 host-results [] up -
+WALLET: case 20 wallet.export.qr real template qr_alert keys 0 buttons 0 areas [] steps 6 said 2 redacted 0 host-results [] up {"fingerprint": {"len": 8, "redacted": true, "sha256": "536e4733cb976eb22314941d6c9d6a5409b9742e7fff17bf87954e564b9c8a1c"}, "how": "hmac-sha256(specter-diff-fuz
+WALLET: case 21 bip85.mnemonic vector template bip85_mnemonic keys 0 buttons 4 areas [] steps 6 said 2 redacted 0 host-results [] up -
+WALLET: case 22 bip85.mnemonic real template bip85_mnemonic keys 0 buttons 4 areas [] steps 6 said 2 redacted 0 host-results [] up {"fingerprint": {"len": 8, "redacted": true, "sha256": "d04cfb912cfe22cc47d827fcd5dfcc796aaeac17b3e4003102111d92f626f845"}, "how": "hmac-sha256(specter-diff-fuz
+WALLET: case 23 xpubs.account vector PANIC no entry found for key (/home/runner/work/rust/model/src/lib.rs:428)
+WALLET: case 24 xpubs.account real PANIC no entry found for key (/home/runner/work/rust/model/src/lib.rs:428)
+WALLET: case 25 pin.enter no-such-wallet unreachable driver-gap: wallet "no-such-wallet" is not wired to the loopback here
+WALLET: case touch-2026-12-31-0007 ? ? unreachable driver-gap: wallet network "magic": the real wallet knows main, test, signet and regtest
+WALLET: case touch-2026-12-31-0007 ? ? template pin keys 12 buttons 1 areas [(True, 0, 'R')] steps 4 said 0 redacted 0 host-results [] up {"fingerprint": {"len": 8, "redacted": true, "sha256": "7300836d28a2061a34ec0468417cc210ebcc4f960750a3a999f53869b8e91f8e"}, "how": "hmac-sha256(specter-diff-fuz
+WALLET: redaction: bip39 words in the real answers that the vector control of the same case does not say: 0 {}
+WALLET: redaction: hex runs >=32 in the real answers: 11 of which sha256 values (the redaction): 11 others: {}
+WALLET: redaction: areas redacted in real answers: 30 of 30
+WALLET: probe rc=0 stderr: 0 ''
+WALLET-RECEIPT-BEGIN
+{
+ "elapsed_s": 77,
+ "format": "specte-diff-fuzz-receipt/v1",
+ "job": "wallet-probe",
+ "lane": "SPECTER-DIFF-FUZZ",
+ "ops_issue": 761,
+ "tests": {
+  "example": [
+   "test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 30.14s"
+  ],
+  "kept": [
+   "test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s"
+  ],
+  "python": [
+   "Ran 8 tests in 0.286s",
+   "FAILED (failures=2)"
+  ]
+ },
+ "touch_seq_built": true
+}
+WALLET-RECEIPT-END
+
+CI_JOBVM_SHELL: exit 0
+ci-jobvm: VM gone; layer deleted (wall 89 s)
+JOB-END: wallet-5 pipestatus=0 2026-12-31T18:56:05Z
+EGRESS-LOG /scratch/761/logs/wallet-5.egress.log: 0 decisions
+ci-jobvm-egress: listening on 127.0.0.1:35427 with 10 allowlist entries
