@@ -344,13 +344,21 @@ class TheTree(unittest.TestCase):
         for what in ("function fitDevice(): void", "Math.min(availW / frame.w, availH / frame.h)", "settings.device = on;",
                      "if (settings.device === true) setDeviceMode(true, false);", # a load enters the mode and asks no fullscreen: that needs a gesture
                      "if (!document.fullscreenElement && deviceModeOn()) setDeviceMode(false, false);", # the browser's way out is the mode's
-                     "else if (e.key === 'Escape' && deviceModeOn()) {", "if (!document.documentElement.requestFullscreen || document.fullscreenElement) return Promise.resolve();",
+                     "else if (e.key === 'Escape' && deviceModeOn()) {", "if (!document.documentElement.requestFullscreen || document.fullscreenElement) return;",
                      "screen.orientation.lock('portrait')", "navigator.wakeLock.request('screen')", "navigator.vibrate(8)",
-                     "document.documentElement\n    .requestFullscreen({ navigationUI: 'hide' })",
+                      "await document.documentElement.requestFullscreen({ navigationUI: 'hide' });",
+                      # what the read of the first head found (ops #786): the sheet is a sheet from the first script;
+                      # a hold of the wake lock owns the asks it made; a press's click is known by its time; the
+                      # board's light goes out when the device stops; the parts of the frame follow its scale
+                      "syncSheet(); // the drawer is a sheet on a narrow page from the first script",
+                      "if (holdNo !== wakeHold) {", "performance.now() - pressed < 700",
+                      "lightOut(); // the device is gone; Reset brings it back", "box.style.fontSize = (14 * s).toFixed(2) + 'px';",
                      "window.addEventListener('beforeinstallprompt'", "window.addEventListener('appinstalled'"):
             self.assertIn(what, app, what)
         for what in ("@media (max-width: 720px)", "grid-template-rows: minmax(0, 1fr) auto;", "body.sheet #drawer", "overflow: auto; /* a small phone's screen",
-                     "env(safe-area-inset-bottom, 0px)", "touch-action: none;", "body.device-mode #page-header { display: none; }"):
+                     "env(safe-area-inset-bottom, 0px)", "touch-action: none;", "body.device-mode #page-header { display: none; }",
+                     'id="btn-device" aria-pressed="false"', "overflow: hidden; /* a frame as short as a phone held sideways",
+                     "matchMedia('(max-width: 1000px)').matches) document.body.classList.add('sheet');"):
             self.assertIn(what, page, what)
         # the two counts of the console: the page's keys are the page's own, the device mode among them
         self.assertIn("device: typeof o['device'] === 'boolean' ? o['device'] : undefined,", app)
@@ -412,15 +420,18 @@ class ThePacker(unittest.TestCase):
     def test_it_writes_the_manifest_and_the_icons_beside_the_page(self) -> None:
         """The page links `manifest.webmanifest`: the packer writes it beside the page — an app
         that stands alone, upright, and says what it is (a research build, never for real
-        funds) — with the icons it names (192 and 512 pixels, the latter maskable too) and the
-        touch icon of an iPhone, each a PNG of its size drawn by the packer from the geometry
-        of the page's favicon; `--check` says whether what is beside a page is the packer's."""
+        funds) — with the icons it names (192 and 512 pixels, and a 512 that bleeds to its
+        edges for a launcher that masks its icons) and the touch icon of an iPhone, each a PNG
+        of its size drawn by the packer from the geometry of the page's favicon; `--check` says
+        whether what is beside a page is the packer's."""
         with tempfile.TemporaryDirectory() as tmp:
             glue = self.stand_ins(Path(tmp))
             out = Path(tmp) / "site" / "out.html"
             done = self.pack(glue, out)
             self.assertEqual(done.returncode, 0, done.stderr)
             self.assertIn("manifest.webmanifest", done.stdout)
+            self.assertIn("from __future__ import annotations", (TOOLS / "pack_emulator.py").read_text(),
+                          "the packer's annotations are not evaluated: `X | None` needs Python 3.10 at runtime, 3.9 with the future import")
             manifest = json.loads((out.parent / "manifest.webmanifest").read_text(encoding="utf-8"))
             self.assertEqual((manifest["display"], manifest["orientation"], manifest["start_url"], manifest["scope"]),
                              ("standalone", "portrait", "./", "./"))
@@ -429,11 +440,12 @@ class ThePacker(unittest.TestCase):
             for member in ("name", "description"):
                 self.assertIn("never for real funds", manifest[member])
             self.assertEqual({(i["src"], i["sizes"], i["purpose"]) for i in manifest["icons"]},
-                             {("icon-192.png", "192x192", "any"), ("icon-512.png", "512x512", "any"), ("icon-512.png", "512x512", "maskable")})
+                             {("icon-192.png", "192x192", "any"), ("icon-512.png", "512x512", "any"),
+                              ("icon-512-maskable.png", "512x512", "maskable")})
             html = out.read_text()
             self.assertIn('rel="manifest" href="manifest.webmanifest"', html)
             self.assertIn('rel="apple-touch-icon" href="apple-touch-icon.png"', html)
-            for name, size in (("icon-192.png", 192), ("icon-512.png", 512), ("apple-touch-icon.png", 180)):
+            for name, size in (("icon-192.png", 192), ("icon-512.png", 512), ("icon-512-maskable.png", 512), ("apple-touch-icon.png", 180)):
                 data = (out.parent / name).read_bytes()
                 self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n", name)
                 self.assertEqual(struct.unpack(">II", data[16:24]), (size, size), name)

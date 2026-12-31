@@ -101,7 +101,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    /* the page goes under the bars and the home indicator of a phone (viewport-fit=cover):
+       the stage keeps to the safe areas, so the joystick's last row and the HUD stand clear */
     padding: clamp(6px, 1.6vw, 22px);
+    padding-bottom: calc(clamp(6px, 1.6vw, 22px) + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(clamp(6px, 1.6vw, 22px) + env(safe-area-inset-left, 0px));
+    padding-right: calc(clamp(6px, 1.6vw, 22px) + env(safe-area-inset-right, 0px));
     min-width: 0;
     position: relative;
   }
@@ -193,13 +198,7 @@
      there (app.ts asks); where it is not (an iPhone's Safari) the mode fills the page. */
   body.device-mode { grid-template-rows: auto minmax(0, 1fr); }
   body.device-mode #page-header { display: none; }
-  body.device-mode #stage {
-    padding: clamp(6px, 1.6vw, 22px);
-    padding-bottom: calc(clamp(6px, 1.6vw, 22px) + env(safe-area-inset-bottom, 0px));
-    padding-left: calc(clamp(6px, 1.6vw, 22px) + env(safe-area-inset-left, 0px));
-    padding-right: calc(clamp(6px, 1.6vw, 22px) + env(safe-area-inset-right, 0px));
-    touch-action: none;
-  }
+  body.device-mode #stage { touch-action: none; }
   body.device-mode #device { display: block; position: relative; }
   body.device-mode #bezel {
     display: block;
@@ -229,7 +228,7 @@
     bottom: 0;
     height: calc(100% * 26 / 852);
     text-align: center;
-    font: 500 10px/1 system-ui, sans-serif;
+    font: 500 1em/1 system-ui, sans-serif;
     letter-spacing: .18em;
     text-transform: uppercase;
     color: #5d6877;
@@ -264,26 +263,25 @@
     border-radius: 0 0 16px 16px;
     border: 1px solid #4b0e17;
     border-top: none;
+    overflow: hidden; /* a frame as short as a phone held sideways keeps the strip's parts inside it */
     user-select: none;
     -webkit-user-select: none;
   }
-  .board-part { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .board-part small { font: 600 9px/1 system-ui, sans-serif; letter-spacing: .14em; color: #f1d9dd; }
+  .board-part { display: flex; flex-direction: column; align-items: center; gap: .35em; }
+  .board-part small { font: 600 .8em/1 system-ui, sans-serif; letter-spacing: .14em; color: #f1d9dd; }
   #led {
-    width: 10px; height: 10px; border-radius: 50%;
+    width: 1em; height: 1em; border-radius: 50%;
     background: #1c3a24;
     box-shadow: inset 0 0 2px #000;
   }
   #led.on { background: #48e06f; box-shadow: 0 0 6px 2px rgba(72,224,111,.55), inset 0 0 2px rgba(0,0,0,.5); }
   #btn-board-reset {
-    width: 44px; height: 44px;
+    width: 4em; height: 4em;
     border-radius: 50%;
     padding: 0;
     background: radial-gradient(circle at 35% 30%, #3a3a40 0%, #101014 60%, #000 100%);
     border: 2px solid #c9ced6;
     box-shadow: 0 2px 4px rgba(0,0,0,.6), inset 0 -2px 3px rgba(0,0,0,.8);
-    color: transparent;
-    font-size: 0;
   }
   #btn-board-reset:hover { border-color: #fff; }
   #btn-board-reset:active { transform: translateY(1px); box-shadow: 0 0 2px rgba(0,0,0,.6), inset 0 2px 4px rgba(0,0,0,.9); }
@@ -592,6 +590,7 @@
 </style>
 </head>
 <body>
+<script>/* the drawer is a sheet on a narrow page from the first paint (app.ts keeps the class true after this) */ if (window.matchMedia && matchMedia('(max-width: 1000px)').matches) document.body.classList.add('sheet');</script>
 <noscript><div style="background:#3b1113;color:#ffd9d9;padding:10px 16px;text-align:center">
   This page runs the firmware of the research device in your browser: it needs JavaScript to boot the module.
 </div></noscript>
@@ -632,7 +631,7 @@
     <option value="seedsigner">SeedSigner</option>
   </select>
   <button id="btn-install" hidden title="install this page as an app of this device: it opens with no bar of the browser around it">⤓ Install</button>
-  <button id="btn-device" title="the device alone on the whole screen: its glass, its frame, its buttons — the way the board is held in a hand (Esc or the strip's button leaves it)">⤢ Device</button>
+  <button id="btn-device" aria-pressed="false" title="the device alone on the whole screen: its glass, its frame, its buttons — the way the board is held in a hand (Esc or the strip's button leaves it)">⤢ Device</button>
   <button id="btn-reset" title="reboot the device (its storage stays)">⏻ Reset</button>
   <button id="btn-drawer-toggle" title="show or hide the side panel">◧ panel</button>
   <button id="btn-console">Console</button>
@@ -660,7 +659,7 @@
       </div>
       <div id="board" aria-label="the strip of the STM32F469I-DISCO board under the panel">
         <span class="board-part"><span id="led" title="the power light of the board: on while the device answers"></span><small>PWR</small></span>
-        <span class="board-part"><button id="btn-board-reset" title="the RESET button of the board: the device starts over, its storage stays">RESET</button><small>RESET</small></span>
+        <span class="board-part"><button id="btn-board-reset" title="the RESET button of the board: the device starts over, its storage stays" aria-label="RESET"></button><small>RESET</small></span>
       </div>
     </div>
     <div id="turn-hint" aria-hidden="true">the device stands upright — turn the phone round</div>

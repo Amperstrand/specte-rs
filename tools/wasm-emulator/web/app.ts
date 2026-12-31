@@ -251,13 +251,20 @@ window.specte = {
   store: Store,
 };
 
-/** A call into the module from a listener: a trap is said by the device, and the listener ends. */
+/** A call into the module from a listener: a trap is said by the device, and the listener ends;
+ *  the board's light goes out with it. */
 function guard(fn: () => void): void {
   try {
     fn();
   } catch {
     // said already: the device stopped answering
+    lightOut();
   }
+}
+
+/** The board's light goes out when the device stops answering: Reset brings it back. */
+function lightOut(): void {
+  document.getElementById('led')?.classList.remove('on');
 }
 
 function theDevice(): Device {
@@ -483,6 +490,10 @@ function fitDevice(): void {
   const box = $('#device');
   box.style.width = Math.floor(frame.w * s) + 'px';
   box.style.height = Math.floor(frame.h * s) + 'px';
+  // the few things of the frame sized in em (the board's RESET button, its label and its light,
+  // the label on the glass) follow the scale of the device: a frame as short as a phone held
+  // sideways keeps them inside its strip
+  box.style.fontSize = (14 * s).toFixed(2) + 'px';
 }
 
 /** The page is a sheet's — the drawer comes from the bottom — on a narrow screen and at any
@@ -495,15 +506,16 @@ function syncSheet(): void {
 
 /** The Fullscreen API of the browser, where it has one: the whole document, so that the sheet
  *  of the drawer still comes over the device. An iPhone's Safari has none for a page, and a
- *  browser may refuse the request: the device mode fills the page's viewport there. */
-function goFullscreen(): Promise<void> {
-  if (!document.documentElement.requestFullscreen || document.fullscreenElement) return Promise.resolve();
-  return document.documentElement
-    .requestFullscreen({ navigationUI: 'hide' })
-    .then(() => lockPortrait())
-    .catch(() => {
-      // not this browser's, or refused: the device mode stands in the page's viewport
-    });
+ *  browser may refuse the request — with a rejected promise, or with a throw of the call
+ *  itself: the device mode fills the page's viewport there. */
+async function goFullscreen(): Promise<void> {
+  if (!document.documentElement.requestFullscreen || document.fullscreenElement) return;
+  try {
+    await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+  } catch {
+    return; // not this browser's, or refused: the device mode stands in the page's viewport
+  }
+  await lockPortrait();
 }
 
 /** The device stands upright where the browser can lock the orientation — only in a fullscreen
@@ -524,20 +536,36 @@ function leaveFullscreen(): void {
 /** The Screen Wake Lock: while the device mode is up the screen is held awake, as a device's
  *  panel stays lit while it is used. A browser releases the lock when the page is hidden;
  *  it is asked for again when the page is seen. Where there is no API (an old browser) or the
- *  browser refuses, nothing is held. */
+ *  browser refuses, nothing is held. A request takes a moment to answer, and the mode may be
+ *  left in it: every request carries the number of the hold it was asked for, and a sentinel
+ *  that arrives for a hold that is over is released at once — nothing is held outside the mode,
+ *  and two asks never hold two sentinels. */
 let wakeLock: WakeLockSentinel | null = null;
+let wakeHold = 0; // the number of the hold in course: a leave, or a new ask, moves it on
 async function holdScreenAwake(hold: boolean): Promise<void> {
-  try {
-    if (hold) {
-      if (!('wakeLock' in navigator) || wakeLock) return;
-      wakeLock = await navigator.wakeLock.request('screen');
-      wakeLock.addEventListener('release', () => {
-        wakeLock = null;
-      });
-    } else if (wakeLock) {
-      await wakeLock.release();
-      wakeLock = null;
+  const holdNo = ++wakeHold;
+  const held = wakeLock;
+  wakeLock = null;
+  if (held) {
+    try {
+      await held.release();
+    } catch {
+      // released already (the page was hidden)
     }
+    if (holdNo !== wakeHold) return; // asked again while this one was releasing: the newer ask owns the lock
+  }
+  if (!hold || !('wakeLock' in navigator)) return;
+  try {
+    const sentinel = await navigator.wakeLock.request('screen');
+    if (holdNo !== wakeHold) {
+      // the mode was left, or asked again, while the browser made up its mind
+      await sentinel.release().catch(() => {});
+      return;
+    }
+    wakeLock = sentinel;
+    sentinel.addEventListener('release', () => {
+      if (wakeLock === sentinel) wakeLock = null;
+    });
   } catch {
     // refused or unsupported: the screen dims as the device's would
   }
@@ -567,6 +595,7 @@ function setDeviceMode(on: boolean, byGesture: boolean): void {
     const box = $('#device');
     box.style.width = '';
     box.style.height = '';
+    box.style.fontSize = '';
   }
   device?.render(); // the panel's backing store follows its new size
 }
@@ -1240,6 +1269,7 @@ function scanFromPage(text: string, dev?: Device): void {
     }
     $('#cam-status').textContent = (taken ? 'a frame went to the device' : 'the device took no frame') + said;
   } catch {
+    lightOut();
     $('#cam-status').textContent = 'the device stopped answering — press Reset';
   }
 }
@@ -1358,24 +1388,22 @@ function wireUI(): void {
     startOver(makeMainDevice());
   });
   // the joystick and the three buttons of the SeedSigner device, beside its panel in the page
-  // and under it in the device mode. A finger presses on the touch-down — a tactile switch acts
-  // the moment it is pressed, and a tap should not wait for the finger to lift — and the click
-  // that follows that press is not a second one; a mouse and a keyboard press on the click.
+  // and under it in the device mode. A finger or a pen presses on the touch-down — a tactile
+  // switch acts the moment it is pressed, and a tap should not wait for the finger to lift —
+  // and the click that follows that press is not a second one; a mouse and a keyboard press
+  // on the click. The click is known as the press's by its time alone (within 700 ms of it): a
+  // press that ends off the button makes no click, and the next click is nobody's to swallow.
   for (const b of document.querySelectorAll<HTMLButtonElement>('#joystick button[data-key]')) {
     b.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'mouse') return;
-      b.dataset['pressed'] = '1';
+      b.dataset['pressed'] = String(performance.now());
       pressButton(b.dataset['key'] ?? '');
     });
     b.addEventListener('click', () => {
-      if (b.dataset['pressed'] === '1') {
-        delete b.dataset['pressed'];
-        return;
-      }
-      pressButton(b.dataset['key'] ?? '');
-    });
-    b.addEventListener('pointercancel', () => {
+      const pressed = Number(b.dataset['pressed']);
       delete b.dataset['pressed'];
+      if (pressed && performance.now() - pressed < 700) return;
+      pressButton(b.dataset['key'] ?? '');
     });
   }
 
@@ -1660,6 +1688,7 @@ function wireWarning(): Promise<void> {
 }
 
 async function main(): Promise<void> {
+  syncSheet(); // the drawer is a sheet on a narrow page from the first script: before the warning, before the boot
   const accepted = wireWarning();
   if (!window.crypto || typeof window.crypto.getRandomValues !== 'function') {
     throw new Error('this browser has no crypto.getRandomValues: the device cannot draw entropy, and does not boot');
@@ -1684,7 +1713,6 @@ async function main(): Promise<void> {
   buildStoryList();
   $('#story-filter').addEventListener('input', buildStoryList);
   // the drawer where the visitor left it (the sheet of a narrow page starts closed)
-  syncSheet();
   if (!sheetMode() && settings.drawer === false) $('#drawer').classList.add('closed');
   // the panel re-draws its backing store whenever the page moves it — a rotation, a drawer
   // that opens, a window that grows — not only when the window as a whole is resized; and the
@@ -1713,7 +1741,7 @@ async function main(): Promise<void> {
       try {
         device.poll();
       } catch {
-        // the device is gone; Reset brings it back
+        lightOut(); // the device is gone; Reset brings it back
       }
     }
   }, 300);

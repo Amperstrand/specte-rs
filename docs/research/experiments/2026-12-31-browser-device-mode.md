@@ -49,9 +49,10 @@ page's one runtime dependency stays jsQR. Nothing was added to `package.json` or
   out of its fullscreen, Esc, and the strip's button leave the mode; the Screen Wake Lock is
   held while it is up.
 - **The page as an app**: `pack_emulator.py` writes `manifest.webmanifest` and its icons beside
-  the page (192 and 512 pixels, the latter maskable too, and an iPhone's 180), each a PNG the
-  packer draws from the geometry of the favicon in pure Python (zlib and struct; 1.2 s for the
-  whole pack). `pages.yml` checks the manifest before the deploy (`--check` re-draws and
+  the page (192 and 512 pixels, a 512 that bleeds to its edges for a launcher that masks its
+  icons, and an iPhone's 180), each a PNG the packer draws from the geometry of the favicon in
+  pure Python (zlib and struct; about 1.5 s for the whole pack on the lane's workstation, most
+  of it the base64 of the module and the stories — 3 s measured once under a gate's load). `pages.yml` checks the manifest before the deploy (`--check` re-draws and
   compares). A browser's `beforeinstallprompt` shows an **Install** button; the Help says how
   the others install a page.
 - **The page on a phone**: the SeedSigner joystick stands under its panel (it stood beside it,
@@ -83,7 +84,7 @@ two pages; chromium's headless shell, `is_mobile`, touch.
 | context | the frame | the panel in it | what was driven |
 |---|---|---|---|
 | 390 by 844, Specter-DIY | 377 by 678 at (6.5, 99.9) | 340.1 by 567.4 | the strip (33.8 tall, one line), the tools as a sheet and closed, a touch on the keypad (`ack digits ok`), RESET (the PIN screen again), a reload in the mode, back to the page with the panel where it stood |
-| 390 by 844, SeedSigner | 377 by 574 | 337.6 square | the joystick under the screen, its buttons 56 by 53.5 (the keys in a column at x 296.4, y 553.2, 613.7, 674.2), a touch on DOWN (`focus=2`), a touch on Settings (`SettingsMenuView`) |
+| 390 by 844, SeedSigner | 377 by 574 | 337.6 square | the joystick under the screen, its buttons 56 by 53.5 (the keys in a column at x 296.4, y 540.2, 600.6, 661.1), a touch on DOWN (`focus=2`), a touch on Settings (`SettingsMenuView`) |
 | 320 by 568, SeedSigner | 308 by 468 | 275.8 square | the same two touches |
 | 360 by 740, Specter-DIY | 348 by 625 | 314 by 523 | the strip at 57.9: two lines at this width |
 | 1280 by 800 | Specter-DIY 403 by 725; SeedSigner 476 by 725 | 363.6 by 606.7; 426.3 square | the panel where it stood before the mode, under either frontend |
@@ -98,6 +99,24 @@ SeedSigner leg and the device mode legs, 0 page error. `verify_live.py` on the p
 http: 66 ok, 0 failed (56 before this lane; the ten new: eight of the device mode on a phone,
 two of the manifest and its icons served). `rust/board/tools/test_wasm_emulator.py`: 27 tests OK
 (one skipped, as before, where no module built without the feature is named).
+
+**Found by the independent read of the first head, and put right in the second.** The reader
+that wrote none of the code found no MAJOR and three MINOR: on a narrow page the sheet was a
+sheet only after the warning and the boot (the class is set by the first script of the page
+now, and measured present at the click of the warning's button); the stage of the ordinary page
+kept no safe area while the two new metas handed it the whole screen (the base rule of the
+stage carries the insets now); a request of the wake lock in flight was not owned by the hold
+that asked for it (every ask carries the number of its hold, and a sentinel that arrives for a
+hold that is over is released). Nits put right with them: a press that ends off a button no
+longer swallows the next click (a click is the press's by its time, 700 ms); a throw of
+`requestFullscreen` is caught as its rejection is; the board's light goes out when the device
+stops answering (`guard`, the poll, the scan); the header's button carries `aria-pressed` from
+the page; the RESET button, its label and the light follow the scale of the frame (in `em`, the
+frame's font set by `fitDevice`: 39.7 at 390 by 844, 19.3 inside the 35.8 strip of a phone held
+sideways, where a fixed 44 outgrew it); the maskable icon is its own file, bleeding to its
+edges; the packer needs Python 3.9 as it says (the future import); `verify_live.py` drops only
+the browser's two lines for a manifest on `file://`, not every line with the word; and the two
+numbers above are measured again at the second head.
 
 **Found on the way, and put right in the lane.** (1) The wide SeedSigner page sized its panel
 by the backing store of the canvas — a canvas with no size of its own takes the size of its
@@ -123,6 +142,10 @@ hold the device there (275.8 of the 320 against 127.9).
 - **The size of the panel is the screen's**, not the device's: a 4-inch panel is 480 by 800
   pixels at 233 ppi, and the page scales it to the phone. A scale that drew the panel at its
   physical size (a CSS inch being what it is) would be a visitor's option, not a default.
+- **The launcher's label is `specte-rs`**: a launcher cuts `short_name` to about twelve
+  characters, so the label under the icon cannot carry the warning; the manifest's `name` and
+  description do, and so does the first thing the app shows — the modal of every load — and the
+  strip of its device mode.
 - **The manifest's `start_url` is `./`**: an installed app boots the Specter-DIY page; the
   SeedSigner frontend is chosen in the header, and the device mode comes up as the page was
   left. A manifest per frontend would be two pages or a query the manifest cannot know.

@@ -58,8 +58,8 @@ async def open_page(browser, **ctx):
     page = await context.new_page()
     errs = []
     page.on('pageerror', lambda e: errs.append(f'pageerror: {e}'))
-    page.on('console', lambda m: errs.append(f'console.{m.type}: {m.text}') if m.type == 'error' and 'favicon' not in (m.location or {}).get('url', '') and not (LOCAL and 'manifest' in m.text) else None)
-    # (a packed page opened from file:// cannot have its manifest read — the browser's own rule for file — so that one line is not a page's error)
+    # (a packed page opened from file:// cannot have its manifest read — the browser's own rule for the file scheme; its two lines, the CORS refusal and the failed fetch of that file, are not the page's error: any other line about a manifest is)
+    page.on('console', lambda m: errs.append(f'console.{m.type}: {m.text}') if m.type == 'error' and 'favicon' not in (m.location or {}).get('url', '') and not (LOCAL and ('manifest.webmanifest' in (m.location or {}).get('url', '') or "Access to manifest at '" in m.text)) else None)
     t0 = time.monotonic()
     await page.goto(URL, wait_until='load', timeout=90000)
     await page.wait_for_selector('#warn-modal:not(.hidden)', timeout=30000)

@@ -14,14 +14,17 @@ network. What it packs is what the build made.
 
 Beside the page it writes what lets the page be installed as an app (`<link rel="manifest">`
 in the template): `manifest.webmanifest` — standalone, upright, named for what it is, a
-research build never for real funds — and the icons the manifest names (192 and 512 pixels,
-the latter maskable too) and the `apple-touch-icon.png` an iPhone's home screen takes. The
+research build never for real funds — and the icons the manifest names (192 and 512 pixels, and a 512
+that bleeds to its edges for a launcher that masks its icons) and the `apple-touch-icon.png`
+an iPhone's home screen takes. The
 icons are drawn here, from the geometry of the page's favicon, in pure Python (zlib and
 struct: no imaging dependency), at the sizes named; `--check` re-draws them and says whether
 the files beside the page are these.
 
 The file is a deliverable, not a source: it is rebuilt from the tree, and is not committed.
 """
+from __future__ import annotations
+
 import argparse
 import base64
 import io
@@ -37,7 +40,9 @@ BUILD = ROOT / 'build' / 'wasm-emulator'
 
 MANIFEST = 'manifest.webmanifest'
 APPLE_ICON = 'apple-touch-icon.png'
-ICONS = {'icon-192.png': 192, 'icon-512.png': 512}
+# the launcher icons: their file, their size in pixels, and whether the drawing bleeds to the
+# edges (a maskable icon: the launcher cuts it to its own shape, so nothing may be transparent)
+ICONS = {'icon-192.png': (192, False), 'icon-512.png': (512, False), 'icon-512-maskable.png': (512, True)}
 WARNING = 'never for real funds'
 
 manifest = {
@@ -55,7 +60,7 @@ manifest = {
     'icons': [
         {'src': 'icon-192.png', 'sizes': '192x192', 'type': 'image/png', 'purpose': 'any'},
         {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'any'},
-        {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'},
+        {'src': 'icon-512-maskable.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'},
     ],
 }
 
@@ -75,7 +80,7 @@ PANEL = (8, 5, 24, 27, 3)          # x0, y0, x1, y1, r: the panel's outer edge
 DOT = (16, 24, 1.6)                # cx, cy, r
 
 
-def _spans(y: float) -> list[tuple[float, float, int]]:
+def _spans(y: float, bleed: bool = False) -> list[tuple[float, float, int]]:
     """The runs of one line of the drawing, left to right, as (x0, x1, colour index) in the
     units of the view box: a line cuts each rounded rectangle in one interval, and the dot
     in one where it reaches it. The page's icon is read from the top down: the face of the
@@ -92,7 +97,9 @@ def _spans(y: float) -> list[tuple[float, float, int]]:
 
     px0, py0, px1, py1, pr = PANEL
     runs: list[tuple[float, float, int]] = []
-    if (bg := inside(0, 0, 32, 32, 6)):
+    if bleed:
+        runs.append((0.0, 32.0, BG))
+    elif (bg := inside(0, 0, 32, 32, 6)):
         runs.append((*bg, BG))
     if (outer := inside(px0, py0, px1, py1, pr)):
         runs.append((*outer, EDGE))
@@ -103,25 +110,26 @@ def _spans(y: float) -> list[tuple[float, float, int]]:
     return runs
 
 
-def _line(size: int, y: float) -> list[int]:
+def _line(size: int, y: float, bleed: bool = False) -> list[int]:
     """One sample line of the icon at SIZE: a colour index a pixel."""
     line = [TRANSPARENT] * size
-    for x0, x1, colour in _spans(y):
+    for x0, x1, colour in _spans(y, bleed):
         a = max(0, min(size, round(x0 * size / 32)))
         b = max(a, min(size, round(x1 * size / 32)))
         line[a:b] = [colour] * (b - a)
     return line
 
 
-def png_icon(size: int) -> bytes:
+def png_icon(size: int, bleed: bool = False) -> bytes:
     """A PNG of the icon at SIZE by SIZE: each pixel read on two lines of the drawing (the
     mean of the two where they differ, so an edge is smooth), filter 0 per scanline, zlib,
-    the four chunks a PNG needs. The corners outside the rounded square are transparent."""
+    the four chunks a PNG needs. The corners outside the rounded square are transparent —
+    unless the drawing bleeds (BLEED: the square fills the file, for a maskable icon)."""
     rows = []
     blend: dict[tuple[int, int], bytes] = {}
     for py in range(size):
-        top = _line(size, (py + 0.25) * 32 / size)
-        bottom = _line(size, (py + 0.75) * 32 / size)
+        top = _line(size, (py + 0.25) * 32 / size, bleed)
+        bottom = _line(size, (py + 0.75) * 32 / size, bleed)
         row = bytearray(b'\0')
         for a, b in zip(top, bottom):
             if a == b:
@@ -151,7 +159,7 @@ def png_icon(size: int) -> bytes:
 
 def the_icons() -> dict[str, bytes]:
     """The files the page's manifest and its Apple meta tag name."""
-    return {name: png_icon(size) for name, size in ICONS.items()} | {APPLE_ICON: png_icon(180)}
+    return {name: png_icon(size, bleed) for name, (size, bleed) in ICONS.items()} | {APPLE_ICON: png_icon(180)}
 
 
 def write_beside(out: pathlib.Path) -> list[str]:
