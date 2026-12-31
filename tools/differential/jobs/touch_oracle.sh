@@ -108,6 +108,27 @@ PY
     $NETNS $PY tools/differential/touch.py check --driver "$TOUCH" --cases-file build/touch-oracle-cases.jsonl --legacy-touch \
         --sim-log build/touch-oracle-sim.log --out build/touch-oracle-rows.jsonl > build/touch-oracle-check.log 2>&1; rc_check=$?
     say "check --legacy-touch rc=$rc_check in $(( $(date +%s) - tc0 )) s: $(tr -d '\n' < build/touch-oracle-check.log | cut -c1-600)"
+    # what the simulator itself said on its own console (exceptions inside callbacks, trace_sim's
+    # and touch_boot's own notes): nothing of the guest comes back, so it is said here
+    [ -s build/touch-oracle-sim.log ] && grep -nE "Traceback|Error|error|\[trace\]|\[touch\]|Exception|Segmentation" build/touch-oracle-sim.log | head -30 | cut -c1-300 | sed 's/^/TOUCH-ORACLE-DETAIL: sim: /'
+    # the first gaps the rows name, whole: a gap says why
+    $PY - <<'PY2' 2>&1 | head -20 | sed 's/^/TOUCH-ORACLE-DETAIL: gap: /'
+import json
+seen = set()
+for line in open("build/touch-oracle-rows.jsonl"):
+    try:
+        row = json.loads(line)
+    except ValueError:
+        continue
+    legacy = row.get("legacy") if isinstance(row.get("legacy"), dict) else {}
+    why = str(legacy.get("unreachable") or "")[:400]
+    for step in legacy.get("trace") or []:
+        if isinstance(step, dict) and step.get("unreachable"):
+            why = why or str(step["unreachable"])[:400]
+    if why and why not in seen:
+        seen.add(why)
+        print("%s: %s" % (row.get("mode"), why))
+PY2
   fi
 else
   say "check --legacy-touch NOT_RUN (no driver)"
@@ -139,7 +160,7 @@ def tally(mode):
     out = {"cases": len(mine)}
     for name in ("parity", "value-mismatch", "oracle-gap"):
         out[name] = sum(1 for r in mine if r.get("verdict") == name)
-    out["other"] = {v: sum(1 for r in mine if r.get("verdict") == v) for v in sorted({r.get("verdict") for r in mine}) - {"parity", "value-mismatch", "oracle-gap"}}
+    out["other"] = {v: sum(1 for r in mine if r.get("verdict") == v) for v in sorted({r.get("verdict") for r in mine} - {"parity", "value-mismatch", "oracle-gap"})}
     out["compared_steps"] = sum(r.get("compared_steps", 0) for r in mine)
     return out
 divergences = [{"id": r["id"], "mode": r.get("mode"), **r["divergence"]} for r in rows if r.get("divergence")][:3]
@@ -155,7 +176,7 @@ try:
 except Exception:
     pin = {"verified": False, "why": pin}
 receipt = {
-    "format": "specte-diff-fuzz-receipt/v1", "job": "touch-oracle-1", "lane": "SPECTER-DIFF-FUZZ", "ops_issue": 761, "specte_rs_issue": 442,
+    "format": "specte-diff-fuzz-receipt/v1", "job": os.getenv("TOUCH_JOB") or "touch-oracle", "lane": "SPECTER-DIFF-FUZZ", "ops_issue": 761, "specte_rs_issue": 442,
     "guest": {"host": subprocess.getoutput("hostname"), "user": subprocess.getoutput("id -un"), "nproc": os.cpu_count()},
     "oracle": {"identity": load_json("/opt/legacy/ORACLE-IDENTITY.json"), "binary_vs_identity": oracle_match},
     "port": {"head": subprocess.getoutput("git rev-parse HEAD 2>/dev/null"), "driver": driver,

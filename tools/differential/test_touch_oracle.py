@@ -111,7 +111,10 @@ class TestFingerprint(unittest.TestCase):
         self.assertNotEqual(entry["print"], to.fingerprint(PIN))
         self.assertEqual(entry["print"], to.area_entry("9876", True)["print"], "two entries of one length show the same")
         self.assertNotEqual(entry["print"], to.area_entry("123", True)["print"])
-        self.assertNotIn("1", json.dumps(entry))
+        # the print is hex and may hold any digit ("****" prints 450141c77b398305): what must
+        # not appear is the PIN itself, as text (touch-oracle-1 failed this on the "1" of the hash)
+        self.assertNotIn(PIN, json.dumps(entry))
+        self.assertNotIn("text", entry)
 
     def test_the_port_s_glyph_and_lvgl_s_differ(self):
         # the world difference the note names: the port masks with the theme's glyph, LVGL with '*'
@@ -171,10 +174,13 @@ class TestLayout(unittest.TestCase):
         self.assertEqual(layout_fn()(0, 0, 480, 480, self.pin_map, self.pads), self.pin_rects)
 
     def test_the_pad_where_its_source_puts_it(self):
-        # IN_BOTTOM_MID of a 480x480 pad on 480x800, 100 up (input.py:238-240): y = 800 - 480 - 100
+        # IN_BOTTOM_MID of a 480x480 pad on 480x800, 100 up (input.py:238-240): y = 800 - 480 - 100.
+        # The boxes are half-open [y, y+h): the last row spans 579..697 and its box ends at 698,
+        # two pixels above the pad's bottom (padding.bottom 2) - touch-oracle-1 read 698 and the
+        # test said 697, the last pixel, mixing the two conventions
         laid = layout_fn()(0, 220, 480, 480, self.pin_map, self.pads)
         self.assertEqual([r[1] for r in laid[:3]], [222, 222, 222])
-        self.assertEqual(laid[-1][1] + laid[-1][3], 697)
+        self.assertEqual((laid[-1][1], laid[-1][1] + laid[-1][3]), (579, 698))
 
     def test_ten_in_a_row_and_a_last_row_of_three(self):
         # the input keyboard (input.py:15-63): 480x320, five rows; a row of ten equal units of
@@ -200,8 +206,13 @@ class TestLayout(unittest.TestCase):
         self.assertFalse(space[0] <= 72 < space[0] + space[2])
 
     def test_inner_padding_makes_gaps(self):
+        # lv_btnm.c:165-250 by hand: 100x40, inner 4, two rows of two. max_h 40, btn_h
+        # (40-4)//2-1 = 17 (18 pixels), all_unit_w 100-4 = 96, act_unit_w 96//2-1 = 47 (48
+        # pixels); inclusive x2 = act_x+47 becomes a half-open [x, x+48) box, like every other
+        # test here (the pin pad's 118 is 119 pixels). touch-oracle-1 failed on 47 and 17 - the
+        # inclusive far edges of the first key and the heights, against 48 on the second key
         laid = layout_fn()(0, 0, 100, 40, ["a", "b", "\n", "c", "d", ""], (0, 0, 0, 0, 4))
-        self.assertEqual([r[:4] for r in laid], [[0, 0, 47, 17], [52, 0, 48, 17], [0, 22, 47, 17], [52, 22, 48, 17]])
+        self.assertEqual([r[:4] for r in laid], [[0, 0, 48, 18], [52, 0, 48, 18], [0, 22, 48, 18], [52, 22, 48, 18]])
         # with inner padding the rounding is not recovered: each key is placed by its own act_x
         self.assertTrue(laid[0][0] + laid[0][2] < laid[1][0])
 
@@ -294,7 +305,10 @@ class TestCompare(unittest.TestCase):
         self.assertEqual((verdict, divergence["path"]), ("value-mismatch", "trace.0.widgets.buttons.Next word"))
 
     def test_what_one_side_alone_models_is_named(self):
-        # the port lists no letter keys for the input keyboard; the legacy lists them all
+        # the port lists no letter keys for the input keyboard; the legacy lists them all, and
+        # holds Back and Done as keys where the port holds them as buttons: the letters are
+        # "named by one side alone", Back and Done are the kind note's (touch-oracle-1 read all
+        # three under the first note: nothing named by both sides is one side alone)
         p = port_step(0, {"t": "boot"}, screen={"screen": "InputScreen", "popup": False, "labels": [], "buttons": [{"text": LEFT + " Back", "value": None}, {"text": OK + " Done", "value": None}]},
                        widgets={"buttons": [{"text": LEFT + " Back", "enabled": True}, {"text": OK + " Done", "enabled": True}], "keys": [], "areas": [{"masked": False, "len": 0, "print": FNV_EMPTY}]})
         l = legacy_step(0, {"t": "boot"}, screen={"screen": "InputScreen", "popup": False, "labels": [], "buttons": [{"text": "q", "key": True}, {"text": LEFT + " Back", "key": True}, {"text": OK + " Done", "key": True}]},
@@ -315,9 +329,11 @@ class TestCompare(unittest.TestCase):
 
     def test_the_stand_in_releases(self):
         # a Done on the input screen: the legacy stand-in releases at the lift - the steps before
-        # it are compared, the release and what follows are not, and the row says why
+        # it are compared, the release and what follows are not, and the row says why. The
+        # legacy's event is the case's as taken, plus the point (touch_oracle._reading): the port
+        # says `button`, so does the legacy's event - what the legacy holds is said by `on`
         port = [port_step(0, {"t": "boot"}), port_step(1, {"t": "down", "button": OK + " Done"}), port_step(2, {"t": "up"}), port_step(3, {"t": "poll"})]
-        legacy = [legacy_step(0, {"t": "boot"}), legacy_step(1, {"t": "down", "key": OK + " Done", "x": 1, "y": 1}),
+        legacy = [legacy_step(0, {"t": "boot"}), legacy_step(1, {"t": "down", "button": OK + " Done", "x": 1, "y": 1}, on={"kind": "key", "name": OK + " Done"}),
                   legacy_step(2, {"t": "up"}, released=True), {"step": 3, "event": {"t": "poll"}, "unreachable": "the screen released at step 2: the stand-in has no caller for its value"}]
         verdict, divergence, world, compared = self.case(port, legacy)
         self.assertEqual((verdict, divergence, compared), ("oracle-gap", None, 2))
@@ -328,7 +344,9 @@ class TestCompare(unittest.TestCase):
         port = [port_step(0, {"t": "boot"}), port_step(1, {"t": "down", "key": "[    space    ]"}), typed(2, {"t": "up"}, " ", 1)[0]]
         legacy = [legacy_step(0, {"t": "boot"}), legacy_step(1, {"t": "down", "key": "[    space    ]", "x": 72, "y": 768}, on={"kind": "key", "name": LEFT + " Back"}), legacy_step(2, {"t": "up"}, released=True)]
         verdict, divergence, world, compared = self.case(port, legacy)
-        self.assertEqual((verdict, compared), ("oracle-gap", 1))
+        # two steps compared (the boot and the press, whose observation is equal though the two
+        # sides pressed different controls - that is the layout note), the release skipped
+        self.assertEqual((verdict, compared), ("oracle-gap", 2))
         layout = [w for w in world if w.get("layout")]
         self.assertEqual((layout[0]["step"], layout[0]["port"], layout[0]["legacy"]), (1, "[    space    ]", LEFT + " Back"))
 
@@ -418,7 +436,7 @@ class WithSimulator(unittest.TestCase):
         self.assertTrue(self.side.identity and self.side.identity.get("application", {}).get("commit", "").startswith("fa39eb7"), self.side.identity)
 
     def test_every_mode_shows_and_observes(self):
-        gaps = {}
+        gaps, shown = {}, []
         for mode in touch.MODES:
             answer = self.side.run(mode, [{"t": "poll"}, {"t": "clock", "ns": 400_000_000}, {"t": "poll"}])
             if "unreachable" in answer and not answer.get("trace"):
@@ -430,11 +448,16 @@ class WithSimulator(unittest.TestCase):
             self.assertEqual(answer["clock"], to.CLOCK_NOTE)
             for step in trace:
                 self.assertNotIn("text", step["widgets"]["areas"][0] if step["widgets"]["areas"] else {}, "no area carries text")
+                self.assertTrue(all("widgets" not in s for s in step["said"]), "what was said carries no widgets: no text leaves the simulator")
+            shown.append(mode)
         for mode in touch.MODES:
-            if mode.startswith("pin."):
-                self.assertIn(mode, gaps, "pin.* is unreachable only when the pad could not be verified: %s" % gaps)
-            else:
-                self.assertNotIn(mode, gaps, gaps)
+            if mode in shown:
+                continue
+            # a gap is allowed only for pin.*, and only when it names the pad (the design: the
+            # shuffled order is replayed and verified at boot, else unreachable - never a guess).
+            # touch-oracle-1's assertion demanded the gap for pin.*; a verified pad is the goal
+            self.assertTrue(mode.startswith("pin.") and "pad" in gaps[mode],
+                            "%s is a gap and may not be one: %s" % (mode, gaps.get(mode)))
 
     def test_a_digit_reaches_the_real_callback(self):
         answer = self.side.run("numeric.account", [{"t": "down", "key": "5", "at": "center"}, {"t": "up"}])
@@ -442,7 +465,9 @@ class WithSimulator(unittest.TestCase):
         area = answer["trace"][-1]["widgets"]["areas"][0]
         self.assertEqual((area["masked"], area["len"], area["print"]), (False, 1, to.fingerprint("5")))
         self.assertEqual(answer["trace"][-1]["pointer"]["tap"], True)
-        self.assertNotIn("5", json.dumps(area))
+        # the entry is the fingerprint and nothing of the text: the hash is hex and may hold
+        # the digit itself (a text field is what must be absent)
+        self.assertEqual(set(area), {"masked", "len", "print"})
 
     def test_a_lift_after_a_release_stops_the_walk(self):
         answer = self.side.run("derivation.input", [{"t": "down", "key": "\uf00c", "at": "center"}, {"t": "up"}, {"t": "poll"}, {"t": "reset"}, {"t": "poll"}])

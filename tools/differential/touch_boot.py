@@ -11,8 +11,9 @@ secret and the spec's test mnemonic, the xpubs app on it, and a USB host - the w
 tools/differential/mp_oracle.py's stand-ins do (:148-162, :261-278).
 
 The protocol is newline-delimited JSON on the GUI channel (8787), trace_sim's carrier: every
-command is answered with its payload as one line {"event":"obs","cmd":<name>,...} and then the
-ack trace_sim's _handle writes. Commands:
+command is answered with its payload as one line {"obs_of":<name>,...} and then the ack
+trace_sim's _handle writes (the envelope is one key: a step record carries the case's own
+"event"). Commands:
     {"cmd":"hello"}                      {"touch_seq": true, "seam": ...}
     {"cmd":"show", "mode", "template"}   the boot: the real screen class with the real arguments
                                          of its call site; the step 0 record and the geometry
@@ -50,6 +51,7 @@ import sys
 import os
 import gc
 import json
+import time
 
 
 def _env(name, default):
@@ -123,13 +125,47 @@ def _boot(network):
         def __init__(self, *args, **kwargs):
             self.said = []
             self.device = None
+            self.waits = 0  # how many times the GUI channel was full and was waited for
             super().__init__(*args, **kwargs)
 
         def _write(self, obj):
+            """trace_sim's _write hands 256-byte chunks to a NON-BLOCKING socket and drops what the
+            kernel would not take: the unix port's TCPHost.write answers 0 on an error and its
+            socket.write answers None on EAGAIN (f469-disco libs/unix/tcphost.py:78-82,
+            micropython ports/unix/modusocket.c, py/stream.c mp_stream_write). A snapshot fits the
+            send buffer; a step record (the snapshot in `said`, the screen, the widgets and the
+            geometry) does not - in touch-oracle-1 every `show` left the simulator truncated and
+            the host read "no payload for show" while the ack after it arrived. Here every byte is
+            written or waited for: nothing in this simulator moves the socket (the reader is on the
+            host), so a sleeping wait is enough, and a channel that takes nothing for 2 s is said
+            on the host's log, not left to time out."""
             if isinstance(obj, dict) and obj.get("event") == "screen":
-                self.said.append(obj)
+                # kept without its widgets: they carry the real text of a password area and the
+                # generated words of a mnemonic table - those never leave the simulator (the
+                # host's scrub drops them again; here they are not even sent)
+                self.said.append({k: v for k, v in obj.items() if k != "widgets"})
                 return
-            super()._write(obj)
+            try:
+                data = json.dumps(obj) + "\r\n"
+            except Exception as e:
+                data = json.dumps({"event": "write_error", "error": "%s: %s" % (type(e).__name__, str(e))}) + "\r\n"
+            raw = data.encode()
+            sent, stalls = 0, 0
+            while sent < len(raw):
+                try:
+                    n = self.tcp.write(raw[sent:sent + 256])
+                except Exception:
+                    n = None
+                if n:
+                    sent += n
+                    stalls = 0
+                    continue
+                stalls += 1
+                self.waits += 1
+                if stalls > 1000:
+                    print("[touch] the GUI channel took %d of %d bytes and no more" % (sent, len(raw)))
+                    return
+                time.sleep_ms(2)
 
         async def _dispatch(self, name, cmd):
             if name == "identity":
@@ -147,9 +183,10 @@ def _boot(network):
                     payload = await payload
             except Exception as e:
                 payload = {"unreachable": "oracle-gap: %s: %s" % (type(e).__name__, str(e))}
-            payload["event"] = "obs"
-            payload["cmd"] = name
-            super()._write(payload)
+            # the envelope is one key, `obs_of`: a step record carries its own "event" (the
+            # case's), and touch-oracle-1's {"event": "obs"} wrote over it on every step
+            payload["obs_of"] = name
+            self._write(payload)  # TouchGUI's: every byte written or waited for (see _write)
             return None
 
     # what main.main does before the Specter (src/main.py:21-54)
@@ -610,6 +647,9 @@ async def _show(gui, cmd):
     if scr is None:
         return {"unreachable": "oracle-gap: no legacy screen is named for mode %r" % mode}
     await gui.load_screen(scr)
+    # the show's own screen event is the show, not something the step made the device say: the
+    # port's boot says nothing either (its first screen is read by the observe, not said)
+    gui.said = []
     STATE["mode"] = mode
     STATE["template"] = cmd.get("template")
     STATE["down"] = False
@@ -617,13 +657,13 @@ async def _show(gui, cmd):
     STATE["unreachable"] = STATE["released"] = None
     for name in ("modal", "snapshot_error", "keys_error", "host"):
         STATE[name] = None
-    _take_event({"event": {"t": "boot", "state": cmd.get("state")}, "step": 0})
+    _take_event({"event": {"t": "boot", "state": cmd.get("state"), "wallet": cmd.get("wallet")}, "step": 0})
     if type(scr).__name__ == "PinScreen" and STATE["pin"] is None:
         why = STATE["pin_how"]
         return {"unreachable": "oracle-gap: the PIN pad's shuffled order could not be verified at boot: %s" % why,
                 "at_step": 0}
     return {"step": _observe(gui, cmd), "geometry": _geometry(scr), "class": type(scr).__name__,
-            "pin_pad": STATE["pin_how"]}
+            "pin_pad": STATE["pin_how"], "channel_waits": gui.waits}
 
 
 @_command("reset")
@@ -635,6 +675,7 @@ async def _reset(gui, cmd):
     if scr is None:
         return {"unreachable": "oracle-gap: no legacy screen is named for mode %r" % STATE["mode"]}
     await gui.load_screen(scr)
+    gui.said = []  # as in `show`: the load's screen event is the show, not something said
     STATE["down"] = False
     STATE["under"] = ("none", None, None, None)
     STATE["unreachable"] = STATE["released"] = None

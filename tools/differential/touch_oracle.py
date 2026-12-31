@@ -175,7 +175,13 @@ def screen_of_snapshot(snap: dict, words=None) -> dict:
 
 # ------------------------------------------------------------------ the comparison
 def _event_of(step):
-    return {k: v for k, v in (step.get("event") or {}).items() if k not in ("x", "y")}
+    """The event as taken, without the coordinates a name resolved to, and with a name that did
+    not resolve as the fact (`unresolved: true`), not the words: the port says `key "h"`
+    (touch_seq.rs reading_of), the legacy says `key 'h'`."""
+    event = {k: v for k, v in (step.get("event") or {}).items() if k not in ("x", "y")}
+    if "unresolved" in event:
+        event["unresolved"] = True
+    return event
 
 
 def _areas_of(step, side, notes, step_no):
@@ -211,9 +217,11 @@ def normalise(port_step: dict, legacy_step: dict):
     """What is compared of one step on each side, and what was left out, as notes. Compared: the
     event as taken (without the coordinates each side resolved a name to), the screen's class and
     popup, the names of the buttons both sides hold, the enabled state of the controls both name
-    (a button on one side may be a key on the other: said), the keys both name, each area's masking
-    and length and - unmasked only - its fingerprint, and the screen events said. Not compared and
-    named: everything one side alone models, and the fields the note lists (said once per run)."""
+    (a button on one side may be a key on the other: said, per side the ones it holds as keys),
+    the keys both name (a key the other side holds as a button is the kind note's, not "one side
+    alone"), each area's masking and length and - unmasked only - its fingerprint, and the screen
+    events said. Not compared and named: everything one side alone models, and the fields the
+    note lists (said once per run)."""
     notes = []
     p, l = port_step or {}, legacy_step or {}
     step_no = l.get("step", p.get("step"))
@@ -226,8 +234,9 @@ def normalise(port_step: dict, legacy_step: dict):
     l_key = {b.get("text"): bool(b.get("key")) for b in ls.get("buttons") or [] if isinstance(b, dict)}
     kinds = sorted(n for n in common if p_key.get(n) != l_key.get(n))
     if kinds:
-        notes.append({"what": "a button on one side is a key on the other", "port": [n for n in kinds if not p_key.get(n)],
-                      "legacy": [n for n in kinds if not l_key.get(n)]})
+        # per side, the controls IT holds as a key while the other holds them as a button
+        notes.append({"what": "a button on one side is a key on the other", "port": [n for n in kinds if p_key.get(n)],
+                      "legacy": [n for n in kinds if l_key.get(n)]})
     _common(ps.get("labels"), ls.get("labels"), "labels shown by one side alone", notes, step_no)
     if ls.get("anti_phishing_words") is not None and not any(n.get("what") == WORDS_NOTE for n in notes):
         notes.append({"what": WORDS_NOTE, "legacy": ls.get("anti_phishing_words")})
@@ -239,7 +248,9 @@ def normalise(port_step: dict, legacy_step: dict):
                    with_state={"port": {n: pb[n] for n in pb if n not in lb}, "legacy": {n: lb[n] for n in lb if n not in pb}})
     pk = {k for k in pw.get("keys") or [] if k}
     lk = {k for k in lw.get("keys") or [] if k}
-    _common(pk, lk, "keys named by one side alone", notes, step_no)
+    # a key one side lists and the other holds as a BUTTON is not named by one side alone: the
+    # kind note above says it (the input keyboard's Back and Done: keys of the legacy, buttons of the port)
+    _common(pk - set(lb), lk - set(pb), "keys named by one side alone", notes, step_no)
     # what was said: the screen events; the port's acks of its own taps are named, not compared
     def said_screen(s):
         return [s.get("screen"), bool(s.get("popup"))] if isinstance(s, dict) else s
@@ -423,7 +434,10 @@ class LegacyTouch(orch.Side):
     def _cmd(self, name: str, payload: dict = None, timeout: float = None, step: bool = False) -> dict:
         """One command and its payload: the line the simulator writes before its ack. With
         `step` the payload is a step's record and only the keys a step is shaped with survive
-        (`scrub`); `show` and `reset` answer the step under "step" and the geometry beside it."""
+        (`scrub`); `show` and `reset` answer the step under "step" and the geometry beside it.
+        A line that is not JSON (a payload the simulator could not write whole) and a silence
+        are named with what the channel carried last - a gap says why, and touch-oracle-1's
+        "no payload for show" said nothing of the truncated bytes."""
         import specter_harness.legacy_sim as legacy_sim
         gui = self.sim.gui
         gui.command({"cmd": name, **(payload or {})}, timeout=timeout or legacy_sim.ACK_SECONDS)
@@ -432,16 +446,31 @@ class LegacyTouch(orch.Side):
             remaining = deadline - time.monotonic()
             ev = gui.next_event(timeout=max(0.05, remaining))
             if ev is None:
-                raise TimeoutError("the legacy simulator sent no payload for %s" % name)
-            if ev.get("event") == "obs" and ev.get("cmd") == name:
-                if step and "step" not in ev:
-                    return scrub(ev)
-                if "step" in ev:
+                raise TimeoutError("the legacy simulator sent no payload for %s; the channel carried last: %s" % (name, _tail_of(gui)))
+            if ev.get("event") == "protocol_error":
+                raw = str(ev.get("raw") or "")
+                raise RuntimeError("the legacy simulator sent a line that is not JSON (%d chars): %s ... %s" % (
+                    len(raw), raw[:160], raw[-160:]))
+            if ev.get("event") == "write_error":
+                raise RuntimeError("the legacy simulator could not write the payload of %s: %s" % (name, ev.get("error")))
+            if ev.get("obs_of") == name:  # the simulator's envelope: one key, the command's name
+                # `show` and `reset` answer the step under "step", beside the geometry; every
+                # other payload IS the step record (touch-oracle-1's shape check mistook the
+                # record's own step number for that wrapper and scrubbed nothing)
+                if name in ("show", "reset") and isinstance(ev.get("step"), dict):
                     ev["step"] = scrub(ev["step"])
-                return ev
+                    return ev
+                return scrub(ev)
             if ev.get("event") == "ack" and ev.get("cmd") == name and not ev.get("ok"):
                 # the dispatch raised before a payload: the ack carries why
                 return {"unreachable": "oracle-gap: %s: %s" % (name, ev.get("error"))}
+
+
+def _tail_of(gui, lines: int = 3, width: int = 160) -> str:
+    """The last raw lines the GUI channel delivered, each cut to `width` - what the simulator
+    said, for a gap's message; nothing when the channel carries no log."""
+    raw = getattr(gui, "raw_log", None) or []
+    return " | ".join(str(line)[:width] for line in list(raw)[-lines:]) or "nothing"
 
     # -- the case
     def ask(self, case: dict):
@@ -467,7 +496,8 @@ class LegacyTouch(orch.Side):
                 self.sim.proc.returncode if self.sim is not None and self.sim.proc is not None else None)}
         trace, geometry, clock, injected = [], None, None, False
         try:
-            shown = self._cmd("show", {"mode": mode, "template": template_of(mode), "state": boot.get("state")})
+            shown = self._cmd("show", {"mode": mode, "template": template_of(mode), "state": boot.get("state"),
+                                       "wallet": boot.get("wallet")})
             if "unreachable" in shown:
                 return {"unreachable": "oracle-gap: %s" % shown["unreachable"].replace("oracle-gap: ", ""), "at_step": 0,
                         "hello": self.hello}
