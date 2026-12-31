@@ -219,15 +219,28 @@ fn said_of(out: &[String]) -> Vec<J> {
     out.iter().map(|line| serde_json::from_str(line).unwrap_or_else(|_| J::String(line.clone()))).collect()
 }
 
-fn observe(device: &mut Device, step: usize, event: J, pointer_event: Option<specte_device::pointer::PointerEvent>) -> J {
+/// What the device says after one event. The screen event is asked of the console (`{"cmd":
+/// "screen"}`) only while no finger is down: that query re-tells the screen, and a screen told
+/// again is a new screen to the device (`shown` moves `screen_no`), so a lift after it is no
+/// tap — a press polled between its down and its up never lands (measured 2026-12-31: a tier
+/// that polled after every event never tapped once). While the finger is down the step carries
+/// the screen event of the last query, and `screen_queried` says which it is. What the screen
+/// holds is read directly (`Session::screen`), after every event, with nothing re-told.
+fn observe(device: &mut Device, step: usize, event: J, pointer_event: Option<specte_device::pointer::PointerEvent>, finger_down: bool, last_screen: &mut J) -> J {
     let mut said = Vec::new();
-    let _ = device.session.command(br#"{"cmd":"screen"}"#, &mut said, &mut device.board);
-    let screen = said.iter().filter_map(|line| serde_json::from_str::<J>(line).ok()).find(|e| e["event"] == "screen");
+    let queried = !finger_down;
+    if queried {
+        let _ = device.session.command(br#"{"cmd":"screen"}"#, &mut said, &mut device.board);
+        if let Some(found) = said.iter().filter_map(|line| serde_json::from_str::<J>(line).ok()).find(|e| e["event"] == "screen") {
+            *last_screen = found;
+        }
+    }
     let entry = json!({
         "step": step,
         "event": event,
         "pointer": pointer_event_of(pointer_event),
-        "screen": screen,
+        "screen_queried": queried,
+        "screen": last_screen.clone(),
         "widgets": widgets_of(device.session.screen()),
         "said": said_of(&device.out),
     });
@@ -244,10 +257,12 @@ fn run_case(case: &J) -> J {
     };
     let mut trace = Vec::new();
     let geometry = geometry_of(device.session.screen());
-    trace.push(observe(&mut device, 0, json!({ "t": "boot", "state": boot_json["state"], "wallet": boot_json["wallet"] }), None));
+    let mut last_screen = J::Null;
+    trace.push(observe(&mut device, 0, json!({ "t": "boot", "state": boot_json["state"], "wallet": boot_json["wallet"] }), None, false, &mut last_screen));
     let Some(events) = case["events"].as_array() else {
         return json!({ "unreachable": "events: a list" });
     };
+    let mut finger_down = false;
     for (index, event) in events.iter().enumerate() {
         let step = index + 1;
         let mut taken = event.clone();
@@ -258,6 +273,7 @@ fn run_case(case: &J) -> J {
                     Ok(device) => device,
                     Err(why) => return json!({ "unreachable": why, "at_step": step }),
                 };
+                last_screen = J::Null;
                 None
             }
             "clock" => {
@@ -284,7 +300,10 @@ fn run_case(case: &J) -> J {
             "up" | "poll" => device.session.touch(&mut device.pointer, &mut device.slide, None, &mut device.out),
             other => return json!({ "unreachable": format!("unknown event {other:?}"), "at_step": step }),
         };
-        trace.push(observe(&mut device, step, taken, pointer_event));
+        if let Some(event) = pointer_event {
+            finger_down = event.phase == Phase::Down || (event.phase == Phase::Move && finger_down);
+        }
+        trace.push(observe(&mut device, step, taken, pointer_event, finger_down, &mut last_screen));
     }
     let injected = events.iter().any(|e| e["t"] == "console");
     json!({ "v": 1, "events": events.len(), "console_injected": injected, "geometry": geometry, "trace": trace })
