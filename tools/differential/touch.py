@@ -221,9 +221,15 @@ def generate(seed: str, cases: int, modes: list) -> list:
         directed = []
         for key in digits:
             directed.append([{"t": "poll"}, {"t": "clock", "ns": 450_000_000}, {"t": "down", "key": key, "at": "center"}, {"t": "up"}])
+        # a delete key is tapped after a digit, with the panel read empty between the two taps:
+        # every screen the device shows makes the next press no press until a reading finds no
+        # finger (`Session::shown` marks the panel unread; the device's rule, #535), so the press
+        # right after a tap's lift never landed and the delete key was never reached — read from
+        # the code on 2026-12-31, after `delete-adds` survived plants-1; the proof in a VM
+        # (diag_plants.sh, then plants) is still owed
         for key in deletes:
             directed.append([{"t": "poll"}, {"t": "clock", "ns": 450_000_000}, {"t": "down", "key": digits[0], "at": "center"}, {"t": "up"},
-                             {"t": "down", "key": key, "at": "center"}, {"t": "up"}] if digits else
+                             {"t": "poll"}, {"t": "down", "key": key, "at": "center"}, {"t": "up"}] if digits else
                             [{"t": "poll"}, {"t": "clock", "ns": 450_000_000}, {"t": "down", "key": key, "at": "center"}, {"t": "up"}])
         for button in buttons:
             directed.append([{"t": "poll"}, {"t": "clock", "ns": 450_000_000}, {"t": "down", "button": button, "at": "center"}, {"t": "up"}])
