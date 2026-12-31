@@ -255,7 +255,13 @@ python3 tools/seedsigner_recorded.py ../build/seedsigner-stories
 packer on stand-ins without a build; the smoke test, the proof of the reader, the whole
 suite and the SeedSigner harness against the module when a build put the glue under
 `build/wasm-emulator/nodejs/`, and
-the strict type check when `npm ci` ran (skipped with the reason otherwise). The packed page is a deliverable, rebuilt from the tree and not committed;
+the strict type check when `npm ci` ran (skipped with the reason otherwise). One test of it
+runs only where a module built WITHOUT the feature is named,
+`SPECTE_WASM_GLUE_NOFEATURE=<the nodejs/specte_wasm.js of SPECTE_WASM_FEATURES=
+SPECTE_WASM_OUT=DIR tools/wasm-emulator/build.sh --nodejs>`: that such a module refuses
+`with_frontend('seedsigner')` with the device's own words (`SEEDSIGNER_NOT_BUILT`) and boots the
+Specter frontend; elsewhere it is skipped, as a skip (neither the Pages workflow nor the gate
+builds the module twice). The packed page is a deliverable, rebuilt from the tree and not committed;
 `verify_browser.py` and `verify_stories_browser.py` drive it headlessly (a Python with
 playwright); `verify_browser.py` ends with the SeedSigner leg — the page boots its Home screen
 by `?frontend=seedsigner`, the keyboard and the page's buttons move the joystick, a tap on
