@@ -76,3 +76,32 @@ head `fde32da` has 43 tests, and all 43 ran here.
 
 `recon-a-{smoke,plants,oracle}.console.log` (the consoles, whole), `*.receipt.json` (the JSON
 between each job's RECEIPT markers, `receipt.py`), `*.egress.log`, `queue-recon-a.log`.
+
+## Measured — `recon-b`, on the full reconciliation tree `16ad65e` (all five packages merged)
+
+Same image, oracle MATCH, 6 vCPU / 6144 MB, **0 egress decisions** in each of the five jobs
+(`*.egress.log`). Queued 19:49:58Z, ended 20:08:49Z.
+
+| job | what | result |
+|---|---|---|
+| `recon-b-smoke` | `smoke.sh` | driver `fbe61833…` (unchanged); 25 + 40 + 5 tests OK; differential run rc 0; `touch_seq` `a74dfe09…` (the wallet's file, the fix in it); touch check 172 cases, `by_invariant: {}`; machine broke nothing |
+| `recon-b-plants` | `plants.sh` | **control silent**; the same four kills (×77, ×2, ×5, ×29); `reset-keeps-entry` unbuildable; `sources_restored: true` |
+| `recon-b-oracle` | `touch_oracle.sh` | `test_touch_oracle` 43 OK; **106 cases: parity 60, value-mismatch 19, oracle-gap 27** — one case that was parity in `recon-a` is a gap here: the stand-in's "released" is not deterministic from run to run (not chased) |
+| `recon-b-findings` | `findings_oracle.sh` | the 106 compared again (61 / 19 / 26), **13 classes shrunk** (12 trials each), the shrunk outputs and the rows brought back as one tarball (`recon-b-findings.tgz`, sha256 `3d5a7500…`) |
+
+### The 19 `value-mismatch` rows, classified (`findings/recon-b-rows.jsonl.gz`, `findings/*.jsonl`)
+
+| rows | class | minimized | what it is |
+|---|---|---|---|
+| **14** | `mnemonic.recover`, `trace.0.widgets.buttons.Done` | **the empty sequence** (`findings/mnemonic_recover_trace_0_widgets_buttons_Done.jsonl`) | the port's `Done`/`Next word` enabled on an empty phrase; the legacy keeps both inactive (`src/gui/screens/mnemonic.py:226-231`). A port-defect candidate, for the owner's ledger — unchanged from toracle-7 |
+| **3** | `numeric.account` `trace.<n>.widgets.areas.0.len` (port 0 or one less, legacy 1 or one more): rows `…-0005`, `…-0017`, `…-0033` | `[poll, clock, move(<a raw point on key A>), down B@center, up]` — 5 events (`findings/numeric_account_trace_5_widgets_areas_0_len.jsonl`); also `…_trace_6_…` and `…_trace_8_…` | **a press moved to another key before the lift.** On both sides a raw `move` is a finger placed there; the next `down` moves it to another key, and at the lift LVGL types the key under the finger (legacy `len` +1) while the port cancels the tap (`MOVE_PX`, `pointer.rs`) and types nothing. The deviation toracle-8 named with two rows; a ledger entry is the owner's call (accept the deviation, or the port changes) |
+| **2** | `numeric.account` and `derivation.input` `trace.4.said.0`: port `["Prompt", true]`, legacy absent — the plants' directed stale-press cases (`touch-2026-12-31-directed-…`) | `[poll, clock 450 ms, down 0@center, host {"cmd":"host","request":"setlabel lane"}, up]` (`findings/numeric_account_trace_4_said_0.jsonl`) | the port's console tells the prompt the host request opened under the pressed finger; **the legacy stand-in's host tells nothing** — every such row carries the world note "a host request on the legacy stand-in". A stand-in gap, not a finding of the port: the comparison counts it today because a popup's event is compared (31c00e9); making that step a gap by rule is a change to the oracle's comparison, proposed, not made |
+
+Of the 13 classes, 7 did not shrink to a kept divergence (their first case lost it under shrinking:
+`derivation_input_…_trace_7_…len`, `…_trace_16_…len`, `…_trace_4_…print`, `numeric_account_…_trace_11_…len`,
+`…_trace_7_…len`, `pin_enter_trace_10_…len`, `pin_setup_choose_trace_14_…len`) — corner placements and
+raw points where the two sides press different controls (the layout notes). Their rows are in the
+count above; none is a class of its own.
+
+**No port-defect candidate beyond the two on record.** Files: `recon-b-*.console.log` (whole),
+`recon-b-*.receipt.json`, `queue-recon-b.log`, `recon-b-findings.tgz` (as it came back), `findings/`.

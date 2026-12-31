@@ -1,0 +1,685 @@
+{
+ "console_bytes": 221167,
+ "console_sha256": "62281174f4891cebf0fa5ecfc8309a238e44b053f6e0720df1fe8e0197cbb846",
+ "egress": {
+  "logs": [
+   [
+    "/scratch/761/logs/recon-b-findings.egress.log",
+    "0"
+   ]
+  ],
+  "note": "the tool's default allowlist; the decisions of the run are the evidence of what was used"
+ },
+ "elapsed_s": 485,
+ "findings_tgz_sha256": "3d5a750067b71edcb38d1e0054c342df979e1e49d6b83e0114e65ae621d37c15",
+ "format": "specte-diff-fuzz-receipt/v1",
+ "guest": {
+  "host": "ci-jobvm",
+  "nproc": 6,
+  "user": "runner"
+ },
+ "job": "toracle (the console's name)",
+ "job_end": [
+  "recon-b-findings",
+  "0",
+  "2026-12-31T20:08:49Z"
+ ],
+ "lane": "SPECTER-DIFF-FUZZ",
+ "ops_issue": 761,
+ "oracle": {
+  "binary_vs_identity": "MATCH",
+  "identity": {
+   "binary_says": "micropython 1 12 3.4.0",
+   "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz, hook hooks/specte-diff-fuzz.sh",
+   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+   "gcc": "14.2.0",
+   "git_info_sha256": "e7eeea2c4092dabcce48db2846555dc148abf979de770db9a4a20e856d6129b5",
+   "machine": "x86_64",
+   "micropython_unix_sha256": "1b6b06e00628a76f433854adba481eafc4d4809b10bdaa352f8e5ac12409721e",
+   "mpy_cross_sha256": "21849c0e26f4fed3ffa600737f19806bb565e8d516965c28af151d4dc120992e",
+   "reached_by": "fetch by SHA: the pin is on no branch head of the repository (a pull request keeps it)",
+   "repo": "cryptoadvance/specter-diy",
+   "submodules": {
+    "bootloader": {
+     "as_recorded": false,
+     "sha": "97192322c32f3fc54a93c2049b800e9c21f27c0"
+    },
+    "bootloader/lib/fatfs": {
+     "as_recorded": true,
+     "sha": "8ea398023265f9fdec98b3a3f7c670681b1484cf"
+    },
+    "bootloader/lib/secp256k1": {
+     "as_recorded": true,
+     "sha": "5e1c885efb0f400d024efc259eddd6a5ee9cba7b"
+    },
+    "f469-disco": {
+     "as_recorded": true,
+     "sha": "ada1de273a08701a7c504d6b348677246c48f957"
+    },
+    "f469-disco/libs/common/embit": {
+     "as_recorded": true,
+     "sha": "eb6104fd85d3becabba628756cd5e1b75619f3a1"
+    },
+    "f469-disco/libs/common/embit/secp256k1/secp256k1-zkp": {
+     "as_recorded": true,
+     "sha": "d9560e0af78d9059bba0c4845a310387abfa4e5e"
+    },
+    "f469-disco/micropython": {
+     "as_recorded": true,
+     "sha": "728f633529477617f8d51a4755e11b18b34b8159"
+    },
+    "f469-disco/usermods/secp256k1": {
+     "as_recorded": true,
+     "sha": "1e74fc3c617222396d9a49dd53f6c4bb28a9c117"
+    },
+    "f469-disco/usermods/secp256k1/secp256k1": {
+     "as_recorded": true,
+     "sha": "d9560e0af78d9059bba0c4845a310387abfa4e5e"
+    },
+    "f469-disco/usermods/udisplay_f469/lvgl": {
+     "as_recorded": true,
+     "sha": "dd100e5e07c8ae18c6e885d97d9c5938049fff44"
+    }
+   }
+  }
+ },
+ "port": {
+  "driver_sha256": "a74dfe0933b451f29d27067a6e5e743e7ac855f3161f1e505ddd71d8202e20a7",
+  "head": ""
+ },
+ "specte_rs_issue": 442,
+ "tool": {
+  "known_divergences.json": "01243031a9fec7d660e119f2fbee176a5b089092d485b06ac8755ed512709eca",
+  "test_touch_oracle.py": "7c7d75bb49657d8f0b0f9ce859c59e1342aae5eb13aaf38c103f6f41d3727433",
+  "touch.py": "a2a727034e0a8539a765d8ab5b2ecaa887660af2086201fbb5afa67a26dab609",
+  "touch_boot.py": "65c9958fa169151949acffa5663ddd888a480612c596e5d77b0aeee78b2baea3",
+  "touch_oracle.py": "da5353343a8aaae3a2a35366d80a31ac9c94d2fe0d7342cd257573fc628e1260"
+ },
+ "touch": {
+  "by_verdict": {
+   "oracle-gap": 26,
+   "parity": 61,
+   "value-mismatch": 19
+  },
+  "cases": 106,
+  "check_rc": "0",
+  "classes": [
+   {
+    "events": 16,
+    "first": "touch-2026-12-31-0003",
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "rows": 14,
+    "slug": "mnemonic_recover_trace_0_widgets_buttons_Done"
+   },
+   {
+    "events": 11,
+    "first": "touch-2026-12-31-0022",
+    "mode": "derivation.input",
+    "path": "trace.7.widgets.areas.0.len",
+    "rows": 2,
+    "slug": "derivation_input_trace_7_widgets_areas_0_len"
+   },
+   {
+    "events": 36,
+    "first": "touch-2026-12-31-0014",
+    "mode": "derivation.input",
+    "path": "trace.16.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "derivation_input_trace_16_widgets_areas_0_len"
+   },
+   {
+    "events": 5,
+    "first": "touch-2026-12-31-directed-derivation.input-13",
+    "mode": "derivation.input",
+    "path": "trace.4.said.0",
+    "rows": 1,
+    "slug": "derivation_input_trace_4_said_0"
+   },
+   {
+    "events": 14,
+    "first": "touch-2026-12-31-0010",
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.print",
+    "rows": 1,
+    "slug": "derivation_input_trace_4_widgets_areas_0_print"
+   },
+   {
+    "events": 14,
+    "first": "touch-2026-12-31-0037",
+    "mode": "numeric.account",
+    "path": "trace.11.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "numeric_account_trace_11_widgets_areas_0_len"
+   },
+   {
+    "events": 5,
+    "first": "touch-2026-12-31-directed-numeric.account-11",
+    "mode": "numeric.account",
+    "path": "trace.4.said.0",
+    "rows": 1,
+    "slug": "numeric_account_trace_4_said_0"
+   },
+   {
+    "events": 7,
+    "first": "touch-2026-12-31-0017",
+    "mode": "numeric.account",
+    "path": "trace.5.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "numeric_account_trace_5_widgets_areas_0_len"
+   },
+   {
+    "events": 12,
+    "first": "touch-2026-12-31-0033",
+    "mode": "numeric.account",
+    "path": "trace.6.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "numeric_account_trace_6_widgets_areas_0_len"
+   },
+   {
+    "events": 8,
+    "first": "touch-2026-12-31-0001",
+    "mode": "numeric.account",
+    "path": "trace.7.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "numeric_account_trace_7_widgets_areas_0_len"
+   },
+   {
+    "events": 10,
+    "first": "touch-2026-12-31-0005",
+    "mode": "numeric.account",
+    "path": "trace.8.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "numeric_account_trace_8_widgets_areas_0_len"
+   },
+   {
+    "events": 50,
+    "first": "touch-2026-12-31-0000",
+    "mode": "pin.enter",
+    "path": "trace.10.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "pin_enter_trace_10_widgets_areas_0_len"
+   },
+   {
+    "events": 25,
+    "first": "touch-2026-12-31-0003",
+    "mode": "pin.setup.choose",
+    "path": "trace.14.widgets.areas.0.len",
+    "rows": 1,
+    "slug": "pin_setup_choose_trace_14_widgets_areas_0_len"
+   }
+  ],
+  "divergences": [
+   {
+    "id": "touch-2026-12-31-0001",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.7.widgets.areas.0.len",
+    "port": 0,
+    "step": 7
+   },
+   {
+    "id": "touch-2026-12-31-0003",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0005",
+    "legacy": 2,
+    "mode": "numeric.account",
+    "path": "trace.8.widgets.areas.0.len",
+    "port": 1,
+    "step": 8
+   },
+   {
+    "id": "touch-2026-12-31-0007",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0010",
+    "legacy": "af63a94c860195e3",
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.print",
+    "port": "af63a84c86019430",
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-0011",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0014",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.16.widgets.areas.0.len",
+    "port": 0,
+    "step": 16
+   },
+   {
+    "id": "touch-2026-12-31-0015",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0017",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.5.widgets.areas.0.len",
+    "port": 0,
+    "step": 5
+   },
+   {
+    "id": "touch-2026-12-31-0019",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0022",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.7.widgets.areas.0.len",
+    "port": 0,
+    "step": 7
+   },
+   {
+    "id": "touch-2026-12-31-0023",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0027",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0030",
+    "legacy": 2,
+    "mode": "derivation.input",
+    "path": "trace.7.widgets.areas.0.len",
+    "port": 1,
+    "step": 7
+   },
+   {
+    "id": "touch-2026-12-31-0031",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0033",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.6.widgets.areas.0.len",
+    "port": 0,
+    "step": 6
+   },
+   {
+    "id": "touch-2026-12-31-0035",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0037",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.11.widgets.areas.0.len",
+    "port": 0,
+    "step": 11
+   },
+   {
+    "id": "touch-2026-12-31-0039",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-directed-numeric.account-11",
+    "legacy": {
+     "absent": true
+    },
+    "mode": "numeric.account",
+    "path": "trace.4.said.0",
+    "port": [
+     "Prompt",
+     true
+    ],
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-derivation.input-13",
+    "legacy": {
+     "absent": true
+    },
+    "mode": "derivation.input",
+    "path": "trace.4.said.0",
+    "port": [
+     "Prompt",
+     true
+    ],
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-mnemonic.recover-00",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-directed-mnemonic.recover-01",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-directed-mnemonic.recover-02",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-directed-mnemonic.recover-03",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0000",
+    "legacy": 1,
+    "mode": "pin.enter",
+    "path": "trace.10.widgets.areas.0.len",
+    "port": 0,
+    "step": 10
+   },
+   {
+    "id": "touch-2026-12-31-0003",
+    "legacy": 1,
+    "mode": "pin.setup.choose",
+    "path": "trace.14.widgets.areas.0.len",
+    "port": 0,
+    "step": 14
+   }
+  ],
+  "generate_rc": "0",
+  "pin_pad": "{\"verified\": true, \"why\": null}",
+  "shrink_rc": "0",
+  "shrunk": {
+   "derivation_input_trace_4_said_0.jsonl": {
+    "compared_steps": 4,
+    "divergence": {
+     "legacy": {
+      "absent": true
+     },
+     "path": "trace.4.said.0",
+     "port": [
+      "Prompt",
+      true
+     ],
+     "step": 4
+    },
+    "events": [
+     {
+      "t": "poll"
+     },
+     {
+      "ns": 450000000,
+      "t": "clock"
+     },
+     {
+      "at": "center",
+      "key": "0",
+      "t": "down"
+     },
+     {
+      "line": "{\"cmd\":\"host\",\"request\":\"setlabel lane\"}",
+      "t": "host"
+     }
+    ],
+    "known": null,
+    "shrunk": true,
+    "tried": 7,
+    "verdict": "value-mismatch",
+    "why": null
+   },
+   "findings-cases.jsonl": {
+    "compared_steps": null,
+    "divergence": null,
+    "events": [
+     {
+      "t": "poll"
+     },
+     {
+      "ns": 450000000,
+      "t": "clock"
+     },
+     {
+      "at": "center",
+      "button": "Next",
+      "t": "down"
+     },
+     {
+      "t": "up"
+     }
+    ],
+    "known": null,
+    "shrunk": null,
+    "tried": null,
+    "verdict": null,
+    "why": null
+   },
+   "mnemonic_recover_trace_0_widgets_buttons_Done.jsonl": {
+    "compared_steps": 0,
+    "divergence": {
+     "legacy": false,
+     "path": "trace.0.widgets.buttons.Done",
+     "port": true,
+     "step": 0
+    },
+    "events": [],
+    "known": null,
+    "shrunk": true,
+    "tried": 2,
+    "verdict": "value-mismatch",
+    "why": null
+   },
+   "numeric_account_trace_4_said_0.jsonl": {
+    "compared_steps": 4,
+    "divergence": {
+     "legacy": {
+      "absent": true
+     },
+     "path": "trace.4.said.0",
+     "port": [
+      "Prompt",
+      true
+     ],
+     "step": 4
+    },
+    "events": [
+     {
+      "t": "poll"
+     },
+     {
+      "ns": 450000000,
+      "t": "clock"
+     },
+     {
+      "at": "center",
+      "key": "0",
+      "t": "down"
+     },
+     {
+      "line": "{\"cmd\":\"host\",\"request\":\"setlabel lane\"}",
+      "t": "host"
+     }
+    ],
+    "known": null,
+    "shrunk": true,
+    "tried": 7,
+    "verdict": "value-mismatch",
+    "why": null
+   },
+   "numeric_account_trace_5_widgets_areas_0_len.jsonl": {
+    "compared_steps": 5,
+    "divergence": {
+     "legacy": 1,
+     "path": "trace.5.widgets.areas.0.len",
+     "port": 0,
+     "step": 5
+    },
+    "events": [
+     {
+      "t": "poll"
+     },
+     {
+      "ns": 1500000000,
+      "t": "clock"
+     },
+     {
+      "t": "move",
+      "x": 72,
+      "y": 537
+     },
+     {
+      "at": "center",
+      "key": "7",
+      "t": "down"
+     },
+     {
+      "t": "up"
+     }
+    ],
+    "known": null,
+    "shrunk": true,
+    "tried": 9,
+    "verdict": "value-mismatch",
+    "why": null
+   },
+   "numeric_account_trace_6_widgets_areas_0_len.jsonl": {
+    "compared_steps": 6,
+    "divergence": {
+     "legacy": 1,
+     "path": "trace.6.widgets.areas.0.len",
+     "port": 0,
+     "step": 6
+    },
+    "events": [
+     {
+      "t": "poll"
+     },
+     {
+      "ns": 400000000,
+      "t": "clock"
+     },
+     {
+      "line": "fingerprint",
+      "t": "host"
+     },
+     {
+      "at": "in-br",
+      "key": "9",
+      "t": "down"
+     },
+     {
+      "t": "move",
+      "x": 18,
+      "y": 572
+     },
+     {
+      "t": "up"
+     }
+    ],
+    "known": null,
+    "shrunk": true,
+    "tried": 10,
+    "verdict": "value-mismatch",
+    "why": null
+   },
+   "numeric_account_trace_8_widgets_areas_0_len.jsonl": {
+    "compared_steps": 8,
+    "divergence": {
+     "legacy": 2,
+     "path": "trace.8.widgets.areas.0.len",
+     "port": 1,
+     "step": 8
+    },
+    "events": [
+     {
+      "t": "poll"
+     },
+     {
+      "ns": 400000000,
+      "t": "clock"
+     },
+     {
+      "ns": 401000000,
+      "t": "clock"
+     },
+     {
+      "t": "move",
+      "x": 298,
+      "y": 741
+     },
+     {
+      "t": "poll"
+     },
+     {
+      "at": "center",
+      "key": "6",
+      "t": "down"
+     },
+     {
+      "at": "in-bl",
+      "key": "7",
+      "t": "down"
+     },
+     {
+      "t": "up"
+     }
+    ],
+    "known": null,
+    "shrunk": true,
+    "tried": 12,
+    "verdict": "value-mismatch",
+    "why": null
+   }
+  }
+ }
+}

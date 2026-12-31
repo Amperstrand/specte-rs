@@ -1,0 +1,12 @@
+QUEUE-BEGIN 2026-12-31T19:49:58Z stage=/scratch/761/stage/merged/src smp=6 tiers=6144,5120,4096 wait-max=7200s
+QUEUE: recon-b-parity launched 2026-12-31T19:50:01Z with 6 vCPU / 6144 MB (asked a tier of 6144,5120,4096)
+QUEUE: recon-b-parity ended: JOB-END: recon-b-parity pipestatus=0 2026-12-31T19:51:48Z | EGRESS-LOG /scratch/761/logs/recon-b-parity.egress.log: 0 decisions
+QUEUE: recon-b-smoke launched 2026-12-31T19:52:04Z with 6 vCPU / 6144 MB (asked a tier of 6144,5120,4096)
+QUEUE: recon-b-smoke ended: JOB-END: recon-b-smoke pipestatus=0 2026-12-31T19:54:30Z | EGRESS-LOG /scratch/761/logs/recon-b-smoke.egress.log: 0 decisions
+QUEUE: recon-b-plants launched 2026-12-31T19:54:37Z with 6 vCPU / 6144 MB (asked a tier of 6144,5120,4096)
+QUEUE: recon-b-plants ended: JOB-END: recon-b-plants pipestatus=0 2026-12-31T19:55:48Z | EGRESS-LOG /scratch/761/logs/recon-b-plants.egress.log: 0 decisions
+QUEUE: recon-b-oracle launched 2026-12-31T19:55:55Z with 6 vCPU / 6144 MB (asked a tier of 6144,5120,4096)
+QUEUE: recon-b-oracle ended: JOB-END: recon-b-oracle pipestatus=0 2026-12-31T20:00:22Z | EGRESS-LOG /scratch/761/logs/recon-b-oracle.egress.log: 0 decisions
+QUEUE: recon-b-findings launched 2026-12-31T20:00:28Z with 6 vCPU / 6144 MB (asked a tier of 6144,5120,4096)
+QUEUE: recon-b-findings ended: JOB-END: recon-b-findings pipestatus=0 2026-12-31T20:08:49Z | EGRESS-LOG /scratch/761/logs/recon-b-findings.egress.log: 0 decisions
+QUEUE-END 2026-12-31T20:08:58Z

@@ -1,0 +1,785 @@
+{
+ "artifacts": {
+  "test_touch_oracle.log": {
+   "bytes": 4733,
+   "sha256": "b178bfa80c31315221dd4fe7a4bc7fc7fa47ae8f6f0b23b9d2f0b092db53109f"
+  },
+  "touch-oracle-cases-pin.jsonl": {
+   "bytes": 13537,
+   "sha256": "7f36fae4e973d2bd9d1adf0585fc5b48b6c434cc7cf9e9142dd8476e809f5742"
+  },
+  "touch-oracle-cases.jsonl": {
+   "bytes": 48652,
+   "sha256": "f3daa01b7a9e4a1b0a11c86ac694836f47998ffa94f19e636dddf7847a9449e3"
+  },
+  "touch-oracle-rows.jsonl": {
+   "bytes": 3541340,
+   "sha256": "e78130652a0ae933cce42717e84bf872da5bb7ff2977f164410c3e3a9f1e7cba"
+  },
+  "touch-oracle-sim.log": {
+   "bytes": 2585,
+   "sha256": "a28cfbc6af909ee8736c6e626a8a60ae38fa01404d5a81d2f848248f67b7c4af"
+  }
+ },
+ "console_bytes": 30747,
+ "console_sha256": "1badce84dda754bd5123a60566f2cb21bdc804f318aba5046e126e7a185350dd",
+ "egress": {
+  "logs": [
+   [
+    "/scratch/761/logs/recon-b-oracle.egress.log",
+    "0"
+   ]
+  ],
+  "note": "the tool's default allowlist; the decisions of the run are the evidence of what was used"
+ },
+ "elapsed_s": 252,
+ "format": "specte-diff-fuzz-receipt/v1",
+ "guest": {
+  "host": "ci-jobvm",
+  "nproc": 6,
+  "user": "runner"
+ },
+ "job": "touch-oracle",
+ "job_end": [
+  "recon-b-oracle",
+  "0",
+  "2026-12-31T20:00:22Z"
+ ],
+ "lane": "SPECTER-DIFF-FUZZ",
+ "not_run": [],
+ "ops_issue": 761,
+ "oracle": {
+  "binary_vs_identity": "MATCH",
+  "identity": {
+   "binary_says": "micropython 1 12 3.4.0",
+   "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz, hook hooks/specte-diff-fuzz.sh",
+   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+   "gcc": "14.2.0",
+   "git_info_sha256": "e7eeea2c4092dabcce48db2846555dc148abf979de770db9a4a20e856d6129b5",
+   "machine": "x86_64",
+   "micropython_unix_sha256": "1b6b06e00628a76f433854adba481eafc4d4809b10bdaa352f8e5ac12409721e",
+   "mpy_cross_sha256": "21849c0e26f4fed3ffa600737f19806bb565e8d516965c28af151d4dc120992e",
+   "reached_by": "fetch by SHA: the pin is on no branch head of the repository (a pull request keeps it)",
+   "repo": "cryptoadvance/specter-diy",
+   "submodules": {
+    "bootloader": {
+     "as_recorded": false,
+     "sha": "97192322c32f3fc54a93c2049b800e9c21f27c0"
+    },
+    "bootloader/lib/fatfs": {
+     "as_recorded": true,
+     "sha": "8ea398023265f9fdec98b3a3f7c670681b1484cf"
+    },
+    "bootloader/lib/secp256k1": {
+     "as_recorded": true,
+     "sha": "5e1c885efb0f400d024efc259eddd6a5ee9cba7b"
+    },
+    "f469-disco": {
+     "as_recorded": true,
+     "sha": "ada1de273a08701a7c504d6b348677246c48f957"
+    },
+    "f469-disco/libs/common/embit": {
+     "as_recorded": true,
+     "sha": "eb6104fd85d3becabba628756cd5e1b75619f3a1"
+    },
+    "f469-disco/libs/common/embit/secp256k1/secp256k1-zkp": {
+     "as_recorded": true,
+     "sha": "d9560e0af78d9059bba0c4845a310387abfa4e5e"
+    },
+    "f469-disco/micropython": {
+     "as_recorded": true,
+     "sha": "728f633529477617f8d51a4755e11b18b34b8159"
+    },
+    "f469-disco/usermods/secp256k1": {
+     "as_recorded": true,
+     "sha": "1e74fc3c617222396d9a49dd53f6c4bb28a9c117"
+    },
+    "f469-disco/usermods/secp256k1/secp256k1": {
+     "as_recorded": true,
+     "sha": "d9560e0af78d9059bba0c4845a310387abfa4e5e"
+    },
+    "f469-disco/usermods/udisplay_f469/lvgl": {
+     "as_recorded": true,
+     "sha": "dd100e5e07c8ae18c6e885d97d9c5938049fff44"
+    }
+   }
+  }
+ },
+ "port": {
+  "driver": "built",
+  "driver_sha256": "a74dfe0933b451f29d27067a6e5e743e7ac855f3161f1e505ddd71d8202e20a7",
+  "head": ""
+ },
+ "specte_rs_issue": 442,
+ "tests": {
+  "errors": 0,
+  "failed": 0,
+  "last_line": "OK",
+  "ran": 43,
+  "skipped": 0,
+  "test_touch_oracle": "0"
+ },
+ "tool": {
+  "test_touch_oracle.py": "7c7d75bb49657d8f0b0f9ce859c59e1342aae5eb13aaf38c103f6f41d3727433",
+  "touch.py": "a2a727034e0a8539a765d8ab5b2ecaa887660af2086201fbb5afa67a26dab609",
+  "touch_boot.py": "65c9958fa169151949acffa5663ddd888a480612c596e5d77b0aeee78b2baea3",
+  "touch_oracle.py": "da5353343a8aaae3a2a35366d80a31ac9c94d2fe0d7342cd257573fc628e1260"
+ },
+ "touch": {
+  "by_mode": {
+   "derivation.input": {
+    "by_verdict": {
+     "oracle-gap": 5,
+     "parity": 18,
+     "value-mismatch": 1
+    },
+    "cases": 24,
+    "compared_steps": 194,
+    "gap_reasons": {
+     "(not a gap)": 19,
+     "a difference after a layout note: the two sides did not press the same control, not a finding; a host request on the legacy stand-in; controls named by one side alone (buttons); keys named by one side alone; layout: a raw point taps on one side alone; pointer.tap: on the port it means no move since ": 2,
+     "a difference after a layout note: the two sides did not press the same control, not a finding; controls named by one side alone (buttons); keys named by one side alone; layout: a raw point taps on one side alone; pointer.tap: on the port it means no move since the press (pointer.rs:24-26); on the le": 1,
+     "a difference after a layout note: the two sides did not press the same control, not a finding; controls named by one side alone (buttons); keys named by one side alone; layout: the point of the port's control lies on another control of the legacy; pointer.tap: on the port it means no move since the ": 1,
+     "controls named by one side alone (buttons); keys named by one side alone; pointer.tap: on the port it means no move since the press (pointer.rs:24-26); on the legacy it means the lift reached a control - not compared; said: after a tap the port's console answers with the screen it changed (rust/boar": 1
+    }
+   },
+   "input.passphrase": {
+    "by_verdict": {
+     "oracle-gap": 11,
+     "parity": 1
+    },
+    "cases": 12,
+    "compared_steps": 76,
+    "gap_reasons": {
+     "(not a gap)": 1,
+     "a button on one side is a key on the other; controls named by one side alone (buttons); keys named by one side alone; layout: a raw point taps on one side alone; layout: the point of the port's control lies on no control of the legacy; not asked of the legacy; pointer.tap: on the port it means no mo": 1,
+     "a button on one side is a key on the other; controls named by one side alone (buttons); keys named by one side alone; not asked of the legacy; pointer.tap: on the port it means no move since the press (pointer.rs:24-26); on the legacy it means the lift reached a control - not compared; screen.button": 6,
+     "a button on one side is a key on the other; controls named by one side alone (buttons); keys named by one side alone; pointer.tap: on the port it means no move since the press (pointer.rs:24-26); on the legacy it means the lift reached a control - not compared; screen.buttons named by one side alone": 4
+    }
+   },
+   "mnemonic.recover": {
+    "by_verdict": {
+     "value-mismatch": 14
+    },
+    "cases": 14,
+    "compared_steps": 0,
+    "gap_reasons": {
+     "(not a gap)": 14
+    }
+   },
+   "numeric.account": {
+    "by_verdict": {
+     "oracle-gap": 3,
+     "parity": 15,
+     "value-mismatch": 4
+    },
+    "cases": 22,
+    "compared_steps": 139,
+    "gap_reasons": {
+     "(not a gap)": 19,
+     "a difference after a layout note: the two sides did not press the same control, not a finding; a host request on the legacy stand-in; controls named by one side alone (buttons); keys named by one side alone; layout: a raw point taps on one side alone; pointer.tap: on the port it means no move since ": 1,
+     "a difference after a layout note: the two sides did not press the same control, not a finding; controls named by one side alone (buttons); keys named by one side alone; layout: a raw point taps on one side alone; pointer.tap: on the port it means no move since the press (pointer.rs:24-26); on the le": 1,
+     "controls named by one side alone (buttons); keys named by one side alone; not asked of the legacy; pointer.tap: on the port it means no move since the press (pointer.rs:24-26); on the legacy it means the lift reached a control - not compared; screen_queried: the port re-tells its screen through the ": 1
+    }
+   },
+   "pin.enter": {
+    "by_verdict": {
+     "oracle-gap": 4,
+     "parity": 13
+    },
+    "cases": 17,
+    "compared_steps": 99,
+    "gap_reasons": {
+     "(not a gap)": 13,
+     "a difference after a layout note: the two sides did not press the same control, not a finding; anti-phishing words: the legacy stand-in keystore has a secret and the PIN screen shows them (input.py:223-225, 296-301); the port's touch_seq boots with no keystore secret, so it shows none; controls name": 2,
+     "anti-phishing words: the legacy stand-in keystore has a secret and the PIN screen shows them (input.py:223-225, 296-301); the port's touch_seq boots with no keystore secret, so it shows none; controls named by one side alone (buttons); keys named by one side alone; labels shown by one side alone; ma": 2
+    }
+   },
+   "pin.setup.choose": {
+    "by_verdict": {
+     "oracle-gap": 4,
+     "parity": 13
+    },
+    "cases": 17,
+    "compared_steps": 90,
+    "gap_reasons": {
+     "(not a gap)": 13,
+     "a difference after a layout note: the two sides did not press the same control, not a finding; anti-phishing words: the legacy stand-in keystore has a secret and the PIN screen shows them (input.py:223-225, 296-301); the port's touch_seq boots with no keystore secret, so it shows none; controls name": 1,
+     "anti-phishing words: the legacy stand-in keystore has a secret and the PIN screen shows them (input.py:223-225, 296-301); the port's touch_seq boots with no keystore secret, so it shows none; controls named by one side alone (buttons); keys named by one side alone; labels shown by one side alone; la": 1,
+     "anti-phishing words: the legacy stand-in keystore has a secret and the PIN screen shows them (input.py:223-225, 296-301); the port's touch_seq boots with no keystore secret, so it shows none; controls named by one side alone (buttons); keys named by one side alone; labels shown by one side alone; ma": 2
+    }
+   }
+  },
+  "check_rc": "0",
+  "clock": "not injectable in the legacy simulator: a clock event is observed and moves nothing",
+  "divergences": [
+   {
+    "id": "touch-2026-12-31-0001",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.7.widgets.areas.0.len",
+    "port": 0,
+    "step": 7
+   },
+   {
+    "id": "touch-2026-12-31-0003",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0005",
+    "legacy": 2,
+    "mode": "numeric.account",
+    "path": "trace.8.widgets.areas.0.len",
+    "port": 1,
+    "step": 8
+   },
+   {
+    "id": "touch-2026-12-31-0007",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0010",
+    "legacy": "af63a94c860195e3",
+    "mode": "derivation.input",
+    "path": "trace.4.widgets.areas.0.print",
+    "port": "af63a84c86019430",
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-0011",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0014",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.16.widgets.areas.0.len",
+    "port": 0,
+    "step": 16
+   },
+   {
+    "id": "touch-2026-12-31-0015",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0017",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.5.widgets.areas.0.len",
+    "port": 0,
+    "step": 5
+   },
+   {
+    "id": "touch-2026-12-31-0019",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0022",
+    "legacy": 1,
+    "mode": "derivation.input",
+    "path": "trace.7.widgets.areas.0.len",
+    "port": 0,
+    "step": 7
+   },
+   {
+    "id": "touch-2026-12-31-0023",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0027",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0030",
+    "legacy": 2,
+    "mode": "derivation.input",
+    "path": "trace.7.widgets.areas.0.len",
+    "port": 1,
+    "step": 7
+   },
+   {
+    "id": "touch-2026-12-31-0031",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0033",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.6.widgets.areas.0.len",
+    "port": 0,
+    "step": 6
+   },
+   {
+    "id": "touch-2026-12-31-0035",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0037",
+    "legacy": 1,
+    "mode": "numeric.account",
+    "path": "trace.11.widgets.areas.0.len",
+    "port": 0,
+    "step": 11
+   },
+   {
+    "id": "touch-2026-12-31-0039",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-directed-numeric.account-11",
+    "legacy": {
+     "absent": true
+    },
+    "mode": "numeric.account",
+    "path": "trace.4.said.0",
+    "port": [
+     "Prompt",
+     true
+    ],
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-derivation.input-13",
+    "legacy": {
+     "absent": true
+    },
+    "mode": "derivation.input",
+    "path": "trace.4.said.0",
+    "port": [
+     "Prompt",
+     true
+    ],
+    "step": 4
+   },
+   {
+    "id": "touch-2026-12-31-directed-mnemonic.recover-00",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-directed-mnemonic.recover-01",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-directed-mnemonic.recover-02",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-directed-mnemonic.recover-03",
+    "legacy": false,
+    "mode": "mnemonic.recover",
+    "path": "trace.0.widgets.buttons.Done",
+    "port": true,
+    "step": 0
+   },
+   {
+    "id": "touch-2026-12-31-0000",
+    "legacy": 1,
+    "mode": "pin.enter",
+    "path": "trace.6.widgets.areas.0.len",
+    "port": 0,
+    "step": 6
+   },
+   {
+    "id": "touch-2026-12-31-0002",
+    "legacy": 1,
+    "mode": "pin.enter",
+    "path": "trace.6.widgets.areas.0.len",
+    "port": 0,
+    "step": 6
+   },
+   {
+    "id": "touch-2026-12-31-0003",
+    "legacy": 1,
+    "mode": "pin.setup.choose",
+    "path": "trace.10.widgets.areas.0.len",
+    "port": 0,
+    "step": 10
+   }
+  ],
+  "generate_pin_rc": "0",
+  "generate_rc": "0",
+  "invariants": {},
+  "oracle_gaps": [
+   "None"
+  ],
+  "pin_pad": {
+   "hello": "replayed from the nine bytes rng gave the pad's shuffle (input.py:229-236)",
+   "keys": 11,
+   "verified": true,
+   "why": null
+  },
+  "tally": {
+   "by_invariant": {},
+   "by_verdict": {
+    "oracle-gap": 27,
+    "parity": 60,
+    "value-mismatch": 19
+   },
+   "cases": 106,
+   "legacy_touch": "wired",
+   "out": "build/touch-oracle-rows.jsonl",
+   "world": {
+    "a button on one side is a key on the other": 26,
+    "a difference after a layout note: the two sides did not press the same control, not a finding": 9,
+    "a host request on the legacy stand-in": 9,
+    "anti-phishing words: the legacy stand-in keystore has a secret and the PIN screen shows them (input.py:223-225, 296-301); the port's touch_seq boots with no keystore secret, so it shows none": 34,
+    "controls named by one side alone (buttons)": 106,
+    "keys named by one side alone": 106,
+    "labels shown by one side alone": 34,
+    "layout: a raw point taps on one side alone": 15,
+    "layout: the point of the port's control lies on another control of the legacy": 6,
+    "layout: the point of the port's control lies on no control of the legacy": 5,
+    "mask glyph: the port draws one theme glyph per character (spec theme text_areas pin mask), LVGL 6.0.2 draws '*': the fingerprint of a masked area is not compared, its masking and length are": 34,
+    "not asked of the legacy": 11,
+    "pointer.tap: on the port it means no move since the press (pointer.rs:24-26); on the legacy it means the lift reached a control - not compared": 90,
+    "said: after a tap the port's console answers with the screen it changed (rust/board/device/src/session.rs:54-55 - answered with the same lines whether the harness or a finger acted); the legacy's wire never does: its GUI channel writes a class name at load and popup only (src/gui/tcp_gui.py:36-52) and the trace stand-in emits at load, popup, close and the `screen` command only (tools/legacy_sim/trace_sim.py:668-699) - a re-tell of the screen the step already holds is not compared; a popup's event is": 60,
+    "said: the port's console acknowledges its own taps (digits/key/click acks); the legacy's callbacks say nothing on the wire - the screen events alone are compared": 66,
+    "screen.buttons named by one side alone": 26,
+    "screen_queried: the port re-tells its screen through the console only while no finger is down; the legacy builds its observation from the live objects at every step - not compared": 106,
+    "the stand-in released here: the port's model moves on to another screen, the legacy has no caller for the value": 18
+   }
+  },
+  "world_differences_named": {
+   "a button on one side is a key on the other": {
+    "first_step": 0,
+    "legacy": [
+     "\uf00c Done",
+     "\uf053 Back"
+    ],
+    "legacy_on": null,
+    "port": [],
+    "rows": 26,
+    "why": null
+   },
+   "a difference after a layout note: the two sides did not press the same control, not a finding": {
+    "first_step": 7,
+    "legacy": null,
+    "legacy_on": null,
+    "port": null,
+    "rows": 9,
+    "why": null
+   },
+   "a host request on the legacy stand-in": {
+    "first_step": 3,
+    "legacy": {
+     "confirmed": null,
+     "host_errors": [],
+     "line": "73c5da0a",
+     "popup": null
+    },
+    "legacy_on": null,
+    "port": null,
+    "rows": 10,
+    "why": null
+   },
+   "anti-phishing words: the legacy stand-in keystore has a secret and the PIN screen shows them (input.py:223-225, 296-301); the port's touch_seq boots with no keystore secret, so it shows none": {
+    "first_step": 0,
+    "legacy": "finger",
+    "legacy_on": null,
+    "port": null,
+    "rows": 64,
+    "why": null
+   },
+   "controls named by one side alone (buttons)": {
+    "first_step": 0,
+    "legacy": [
+     "#@",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "[    space    ]",
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "l",
+     "m",
+     "n",
+     "o",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "y",
+     "z",
+     "\uf053",
+     "\uf077"
+    ],
+    "legacy_on": null,
+    "port": [],
+    "rows": 108,
+    "why": null
+   },
+   "keys named by one side alone": {
+    "first_step": 0,
+    "legacy": [
+     "#@",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "[    space    ]",
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "l",
+     "m",
+     "n",
+     "o",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "y",
+     "z",
+     "\uf00c Done",
+     "\uf053",
+     "\uf053 Back",
+     "\uf077"
+    ],
+    "legacy_on": null,
+    "port": [],
+    "rows": 106,
+    "why": null
+   },
+   "labels shown by one side alone": {
+    "first_step": 0,
+    "legacy": [
+     "Do you recognize these words?",
+     "using #FF9A00 generic keystore #"
+    ],
+    "legacy_on": null,
+    "port": [],
+    "rows": 61,
+    "why": null
+   },
+   "layout: a raw point taps on one side alone": {
+    "first_step": 18,
+    "legacy": false,
+    "legacy_on": {
+     "kind": "none",
+     "name": null
+    },
+    "port": true,
+    "rows": 16,
+    "why": null
+   },
+   "layout: the point of the port's control lies on another control of the legacy": {
+    "first_step": 4,
+    "legacy": "0",
+    "legacy_on": null,
+    "port": "9",
+    "rows": 6,
+    "why": null
+   },
+   "layout: the point of the port's control lies on no control of the legacy": {
+    "first_step": 4,
+    "legacy": {
+     "kind": "none",
+     "name": null
+    },
+    "legacy_on": null,
+    "port": "Done",
+    "rows": 6,
+    "why": null
+   },
+   "mask glyph: the port draws one theme glyph per character (spec theme text_areas pin mask), LVGL 6.0.2 draws '*': the fingerprint of a masked area is not compared, its masking and length are": {
+    "first_step": 0,
+    "legacy": null,
+    "legacy_on": null,
+    "port": null,
+    "rows": 34,
+    "why": null
+   },
+   "not asked of the legacy": {
+    "first_step": 29,
+    "legacy": null,
+    "legacy_on": null,
+    "port": null,
+    "rows": 11,
+    "why": "the screen released at step 28: the stand-in has no caller for its value"
+   },
+   "pointer.tap: on the port it means no move since the press (pointer.rs:24-26); on the legacy it means the lift reached a control - not compared": {
+    "first_step": 4,
+    "legacy": null,
+    "legacy_on": null,
+    "port": null,
+    "rows": 90,
+    "why": null
+   },
+   "said: after a tap the port's console answers with the screen it changed (rust/board/device/src/session.rs:54-55 - answered with the same lines whether the harness or a finger acted); the legacy's wire never does: its GUI channel writes a class name at load and popup only (src/gui/tcp_gui.py:36-52) and the trace stand-in emits at load, popup, close and the `screen` command only (tools/legacy_sim/trace_sim.py:668-699) - a re-tell of the screen the step already holds is not compared; a popup's event is": {
+    "first_step": 6,
+    "legacy": null,
+    "legacy_on": null,
+    "port": null,
+    "rows": 60,
+    "why": null
+   },
+   "said: the port's console acknowledges its own taps (digits/key/click acks); the legacy's callbacks say nothing on the wire - the screen events alone are compared": {
+    "first_step": 6,
+    "legacy": "nothing: the callbacks of the legacy say nothing on the wire",
+    "legacy_on": null,
+    "port": null,
+    "rows": 66,
+    "why": null
+   },
+   "screen.buttons named by one side alone": {
+    "first_step": 0,
+    "legacy": [
+     "#@",
+     "0",
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8",
+     "9",
+     "[    space    ]",
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "l",
+     "m",
+     "n",
+     "o",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "y",
+     "z",
+     "\uf053",
+     "\uf077"
+    ],
+    "legacy_on": null,
+    "port": [],
+    "rows": 26,
+    "why": null
+   },
+   "screen_queried: the port re-tells its screen through the console only while no finger is down; the legacy builds its observation from the live objects at every step - not compared": {
+    "first_step": 0,
+    "legacy": null,
+    "legacy_on": null,
+    "port": null,
+    "rows": 106,
+    "why": null
+   },
+   "the stand-in released here: the port's model moves on to another screen, the legacy has no caller for the value": {
+    "first_step": 28,
+    "legacy": {
+     "t": "poll"
+    },
+    "legacy_on": null,
+    "port": null,
+    "rows": 18,
+    "why": null
+   }
+  }
+ }
+}
