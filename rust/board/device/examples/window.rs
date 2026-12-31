@@ -18,11 +18,11 @@ use std::thread;
 use std::time::Duration;
 
 use common::{
-    bind_usb, build_device, say, spawn_console, DeviceArgs, Incoming, Panel, HEIGHT, WIDTH,
+    bind_usb, build_device, say, spawn_console, DeviceArgs, Incoming, Panel,
 };
 use minifb::{MouseButton, MouseMode, Window, WindowOptions};
 use specte_device::pointer::{Phase, Pointer, Sample, Slide, MOVE_PX};
-use specte_device::{Flow, Scanner};
+use specte_device::{display_of, Flow, Frontend, Scanner};
 
 struct WindowArgs {
     device: DeviceArgs,
@@ -77,12 +77,39 @@ fn parse_args(raw: &[String]) -> WindowArgs {
     }
 }
 
-fn window_size(scale: usize) -> (usize, usize) {
-    (WIDTH / scale, HEIGHT / scale)
+/// The button of the device a key of the computer keyboard presses, as the web simulator
+/// maps them (`specte_model::input::Key::from_code`): the arrows, Enter or a space for the
+/// click, 1, 2 and 3 for the buttons beside the joystick.
+fn from_window_key(key: minifb::Key) -> Option<specte_model::input::Key> {
+    use minifb::Key as W;
+    use specte_model::input::Key;
+    match key {
+        W::Up => Some(Key::Up),
+        W::Down => Some(Key::Down),
+        W::Left => Some(Key::Left),
+        W::Right => Some(Key::Right),
+        W::Enter | W::Space => Some(Key::Press),
+        W::Key1 | W::NumPad1 => Some(Key::Key1),
+        W::Key2 | W::NumPad2 => Some(Key::Key2),
+        W::Key3 | W::NumPad3 => Some(Key::Key3),
+        _ => None,
+    }
 }
 
-fn window_to_panel(x: f32, y: f32, scale: usize) -> Option<Sample> {
-    let (win_w, win_h) = window_size(scale);
+/// The panel the window shows: the size of the frontend the device boots into (the Specter
+/// frontend's 480 by 800, the SeedSigner frontend's 240 by 240).
+fn panel_size(frontend: Frontend) -> (usize, usize) {
+    let (w, h) = display_of(frontend);
+    (w as usize, h as usize)
+}
+
+fn window_size(scale: usize, panel: (usize, usize)) -> (usize, usize) {
+    (panel.0 / scale, panel.1 / scale)
+}
+
+fn window_to_panel(x: f32, y: f32, scale: usize, panel: (usize, usize)) -> Option<Sample> {
+    let (pw, ph) = panel;
+    let (win_w, win_h) = window_size(scale, panel);
     if !x.is_finite()
         || !y.is_finite()
         || x < 0.0
@@ -92,16 +119,17 @@ fn window_to_panel(x: f32, y: f32, scale: usize) -> Option<Sample> {
     {
         return None;
     }
-    let px = ((x as usize) * scale).min(WIDTH - 1) as i32;
-    let py = ((y as usize) * scale).min(HEIGHT - 1) as i32;
+    let px = ((x as usize) * scale).min(pw - 1) as i32;
+    let py = ((y as usize) * scale).min(ph - 1) as i32;
     Some(Sample { x: px, y: py })
 }
 
-fn copy_panel_to_window(panel_argb: &[u8], scale: usize, dst: &mut [u32]) {
-    let (win_w, win_h) = window_size(scale);
+fn copy_panel_to_window(panel_argb: &[u8], scale: usize, dst: &mut [u32], panel: (usize, usize)) {
+    let pitch = panel.0;
+    let (win_w, win_h) = window_size(scale, panel);
     for wy in 0..win_h {
         let py = wy * scale;
-        let row_off = py * WIDTH;
+        let row_off = py * pitch;
         let dst_row = wy * win_w;
         for wx in 0..win_w {
             let px = wx * scale;
@@ -144,8 +172,14 @@ fn main() {
         }
     }
 
-    let (win_w, win_h) = window_size(args.scale);
-    let mut window = Window::new("specte-rs", win_w, win_h, WindowOptions::default())
+    let panel_size = panel_size(args.device.frontend);
+    let (win_w, win_h) = window_size(args.scale, panel_size);
+    let mut window = Window::new(
+        &format!("specte-rs — {}", args.device.frontend.name()),
+        win_w,
+        win_h,
+        WindowOptions::default(),
+    )
         .unwrap_or_else(|e| {
             eprintln!("cannot open window: {e}");
             std::process::exit(2);
@@ -159,7 +193,7 @@ fn main() {
 
     panel.show(&session);
     session.take_screen();
-    copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf);
+    copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf, panel_size);
     let _ = window.update_with_buffer(&frame_buf, win_w, win_h);
     if let Some(dir) = args.dump.as_deref() {
         dump_frame(&panel, dir, frame_index);
@@ -194,14 +228,38 @@ fn main() {
     }
 
     let mut waiting: Option<mpsc::Sender<String>> = None;
+    // the buttons a key of the keyboard is holding: one press of a key is one press of a button
+    let mut held: Vec<specte_model::input::Key> = Vec::new();
     let mut pointer = Pointer::new(MOVE_PX);
     let mut slide = Slide::new();
     let mut events = 0u64;
 
     'main: while window.is_open() {
+        // the keyboard of the computer is the joystick (the SeedSigner frontend moves its
+        // focus with it; the Specter frontend takes no buttons, and the press is refused in
+        // the console)
+        let down: Vec<specte_model::input::Key> = window
+            .get_keys()
+            .iter()
+            .filter_map(|k| from_window_key(*k))
+            .collect();
+        let fresh: Vec<_> = down.iter().copied().filter(|b| !held.contains(b)).collect();
+        for button in fresh {
+            held.push(button);
+            session.button(button, &mut out);
+        }
+        held.retain(|b| down.contains(b));
+        for line in out.drain(..) {
+            say(&mut stdout, &line);
+        }
+        if session.take_screen().is_some() {
+            panel.show(&session);
+            copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf, panel_size);
+            let _ = window.update_with_buffer(&frame_buf, win_w, win_h);
+        }
         if session.refresh() && session.take_screen().is_some() {
             panel.show(&session);
-            copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf);
+            copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf, panel_size);
             if let Some(dir) = args.dump.as_deref() {
                 dump_frame(&panel, dir, frame_index);
                 frame_index += 1;
@@ -218,7 +276,7 @@ fn main() {
                     out.clear();
                     if session.take_screen().is_some() {
                         panel.show(&session);
-                        copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf);
+                        copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf, panel_size);
                         if let Some(dir) = args.dump.as_deref() {
                             dump_frame(&panel, dir, frame_index);
                             frame_index += 1;
@@ -242,7 +300,7 @@ fn main() {
                     out.clear();
                     if session.take_screen().is_some() {
                         panel.show(&session);
-                        copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf);
+                        copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf, panel_size);
                         if let Some(dir) = args.dump.as_deref() {
                             dump_frame(&panel, dir, frame_index);
                             frame_index += 1;
@@ -267,7 +325,7 @@ fn main() {
                     out.clear();
                     if session.take_screen().is_some() {
                         panel.show(&session);
-                        copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf);
+                        copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf, panel_size);
                         if let Some(dir) = args.dump.as_deref() {
                             dump_frame(&panel, dir, frame_index);
                             frame_index += 1;
@@ -282,7 +340,7 @@ fn main() {
         let reading = if window.get_mouse_down(MouseButton::Left) {
             window
                 .get_mouse_pos(MouseMode::Discard)
-                .and_then(|(x, y)| window_to_panel(x, y, args.scale))
+                .and_then(|(x, y)| window_to_panel(x, y, args.scale, panel_size))
         } else {
             None
         };
@@ -311,7 +369,7 @@ fn main() {
         // the window draws whole screens: a bar of a hold that moved on is one to draw again
         if session.take_bar().is_some() || session.take_screen().is_some() {
             panel.show(&session);
-            copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf);
+            copy_panel_to_window(panel.pixels(), args.scale, &mut frame_buf, panel_size);
             if let Some(dir) = args.dump.as_deref() {
                 dump_frame(&panel, dir, frame_index);
                 frame_index += 1;
@@ -332,16 +390,16 @@ mod tests {
     #[test]
     fn window_to_panel_maps_all_scales() {
         for scale in [1usize, 2, 4] {
-            let (w, h) = window_size(scale);
-            assert_eq!(w * scale, WIDTH);
-            assert_eq!(h * scale, HEIGHT);
+            let (w, h) = window_size(scale, panel_size(Frontend::Specter));
+            assert_eq!(w * scale, 480);
+            assert_eq!(h * scale, 800);
 
             assert_eq!(
-                window_to_panel(0.0, 0.0, scale),
+                window_to_panel(0.0, 0.0, scale, panel_size(Frontend::Specter)),
                 Some(Sample { x: 0, y: 0 })
             );
             assert_eq!(
-                window_to_panel(10.0, 20.0, scale),
+                window_to_panel(10.0, 20.0, scale, panel_size(Frontend::Specter)),
                 Some(Sample {
                     x: (10 * scale) as i32,
                     y: (20 * scale) as i32,
@@ -376,7 +434,7 @@ mod tests {
         set(&mut argb, 4, 8, 0xab, 0xcd, 0xef);
 
         for scale in [1usize, 2, 4] {
-            let (w, h) = window_size(scale);
+            let (w, h) = window_size(scale, panel_size(Frontend::Specter));
             let mut dst = vec![0u32; w * h];
             copy_panel_to_window(&argb, scale, &mut dst);
             assert_eq!(dst[0], 0x0012_3456);

@@ -29,10 +29,10 @@ impl Session {
     /// the screen again, and it is another screen for a finger that is down: what is under
     /// the finger is not what it went down on.
     pub fn scroll(&mut self, rows: i64) -> bool {
-        if !self.model.scroll(rows) {
+        if !self.app.scroll(rows) {
             return false;
         }
-        let snap = self.model.snapshot();
+        let snap = self.app.snapshot();
         self.screen_no += 1;
         self.render_screen(&snap);
         true
@@ -96,7 +96,7 @@ impl Session {
         if self.read_at.is_none() {
             // the first reading of the panel since a screen came up: on the board, right
             // after it was drawn
-            self.read_at = Some(self.model.now_ns());
+            self.read_at = Some(self.app.now_ns());
         }
         if self.finger_unread && reading.is_none() {
             self.finger_unread = false;
@@ -159,7 +159,7 @@ impl Session {
     fn held_button(&self, x: i64, y: i64) -> Option<usize> {
         let text = HELD_ON
             .iter()
-            .find(|(state, _)| *state == self.model.state)?
+            .find(|(state, _)| *state == self.app.state())?
             .1;
         let at = button_at(&self.screen, x, y)?;
         (self.screen.buttons.get(at)?.text == text).then_some(at)
@@ -174,7 +174,7 @@ impl Session {
         self.hold = Some(Hold {
             screen: self.screen_no,
             button,
-            began: self.model.now_ns(),
+            began: self.app.now_ns(),
         });
         // the bar is empty; the words of a short tap before stay while the finger holds
         self.screen.hold = Some(HoldVm {
@@ -207,7 +207,7 @@ impl Session {
             return;
         }
         // the blocks of the hold follow the clock, a step at a time
-        let elapsed = self.model.now_ns().saturating_sub(h.began);
+        let elapsed = self.app.now_ns().saturating_sub(h.began);
         let done = hold_done(elapsed);
         if self.screen.hold.map(|shown| shown.done) != Some(done) {
             self.screen.hold = Some(HoldVm {
@@ -237,7 +237,7 @@ impl Session {
         let Some(at) = reading else {
             return;
         };
-        let elapsed = self.model.now_ns().saturating_sub(h.began);
+        let elapsed = self.app.now_ns().saturating_sub(h.began);
         if elapsed >= HOLD_NS {
             self.hold = None;
             // the screen the press brings has no bar: none is left to hand for the button
@@ -263,10 +263,10 @@ impl Session {
     /// goes: outside a request always; under one, once the screen has been up for
     /// [`SETTLE_NS`] since the panel was first read after it came up ([`Session::read_at`]).
     fn settled(&self) -> bool {
-        !self.model.in_host_request()
+        !self.app.in_host_request()
             || self
                 .read_at
-                .is_some_and(|at| self.model.now_ns().saturating_sub(at) >= super::SETTLE_NS)
+                .is_some_and(|at| self.app.now_ns().saturating_sub(at) >= super::SETTLE_NS)
     }
 
     /// A slide on the page that is up, as a finger makes it on the panel, for the tools whose
@@ -332,7 +332,7 @@ impl Session {
             ));
             return;
         }
-        self.told(&self.model.snapshot(), out);
+        self.told(&self.app.snapshot(), out);
         out.push(
             json!({ "event": "ack", "cmd": "slide", "ok": true, "error": null, "seq": self.seq, "moved": moved })
                 .to_string(),
@@ -351,6 +351,10 @@ impl Session {
     /// nothing, and the button says why. The console's `click` is a tap as the legacy's is,
     /// and does not come through here.
     pub fn tap(&mut self, x: i64, y: i64, out: &mut Vec<String>) {
+        if self.app.frontend() == super::Frontend::SeedSigner {
+            self.tap_frontend(x, y, out);
+            return;
+        }
         // what the tap sends is copied first: nothing may be borrowed from the screen while
         // the model acts
         let (kind, action, button) = match hit(&self.screen, x, y) {
@@ -370,6 +374,32 @@ impl Session {
         }
     }
 
+    /// A tap on the screen of the SeedSigner frontend: the frontend said what each button
+    /// and each key it drew is for ([`App::tap_button`], [`App::tap_key`]), and the tap is
+    /// made on what it landed on, by its place on the screen. A tap that lands on nothing is
+    /// silent.
+    fn tap_frontend(&mut self, x: i64, y: i64, out: &mut Vec<String>) {
+        let landed = match hit(&self.screen, x, y) {
+            None => return,
+            Some(Tap::Button(b)) => self
+                .screen
+                .buttons
+                .iter()
+                .position(|o| core::ptr::eq(o, b))
+                .and_then(|at| self.app.tap_button(at)),
+            Some(Tap::Key(k)) => self
+                .screen
+                .keys
+                .iter()
+                .position(|o| core::ptr::eq(o, k))
+                .and_then(|at| self.app.tap_key(at)),
+            Some(Tap::Switch(_)) => None,
+        };
+        if let Some(snap) = landed {
+            self.answered("click", Ok(snap), out);
+        }
+    }
+
     /// A button was pressed.
     ///
     /// On a masked screen the one button the model refuses is the one that submits the entry:
@@ -381,7 +411,7 @@ impl Session {
             Ok(snap) => self.answered("click", Ok(snap), out),
             Err(refused) if !self.masked() => self.answered("click", Err(refused), out),
             Err(_) => {
-                let typed = self.model.typed();
+                let typed = self.app.typed();
                 let result = self.act(&Action::Pin(typed));
                 self.answered("pin", result, out)
             }

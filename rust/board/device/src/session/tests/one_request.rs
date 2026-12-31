@@ -94,7 +94,7 @@ fn a_request_that_reaches_the_model_around_the_session_is_refused_as_well() {
     let (mut s, _) = scanned();
     let waiting = s.model().snapshot();
 
-    let model = &mut s.model;
+    let model = s.model_mut();
     assert!(
         model
             .host_begin("import_mnemonic abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about")
