@@ -13,12 +13,22 @@
 # No step starts unless its estimate ends before PINS_DEADLINE: the launcher ends the job, and
 # the receipt is written last. What leaves the VM is the console — the mutants step tees its
 # verdicts and prints its progress to it, so a job that is killed still says what it judged.
+#
+# The environment names what a run measures (leg 3, so that a second slice is a 4-minute job):
+#   PINS_SLICE   the `--examine-re` of the mutants step (default: the plan's rows #14–#24)
+#   PINS_FILE    a path under rust/ the slice is bound to with `--file` — the regex alone also
+#                matched four off-file mutants in pins-9 (recorded there as seen)
+#   PINS_ONLY    `mutants`: (a), (b), (b') and (c) are skipped, the mutants step alone runs
+#   PINS_JOB     the receipt's job name
 set -uo pipefail
 # RUSTUP_TOOLCHAIN names the toolchain the image has (1.100.1, the pin of the repository):
 # without it rustup reads rust-toolchain.toml and asks static.rust-lang.org. The fuzz step
 # drops it and names the nightly itself (`+nightly-2026-12-30`), as cargo-fuzz needs nightly.
 export RUSTUP_TOOLCHAIN=1.100.1 PYTHONDONTWRITEBYTECODE=1 CARGO_TARGET_DIR="$PWD/build/cargo-target"
 NIGHTLY=nightly-2026-12-30
+SLICE=${PINS_SLICE:-'screen_entry\.rs:(119|123|148|149|155):'}
+FILE=${PINS_FILE:-}
+ONLY=${PINS_ONLY:-}
 DEADLINE=${PINS_DEADLINE:-1260}
 ROOT=$PWD
 t0=$(date +%s)
@@ -59,9 +69,13 @@ step() {
   return 0
 }
 
+if [ "$ONLY" = mutants ]; then
+  say "PINS_ONLY=mutants: the tests, the proptests and the fuzz targets are not run in this job (slice: $SLICE${FILE:+, file: $FILE})"
+else
 # ---- (a) the tests that kill the mutants; (b) the proptest of the crate
 step mutants_tests 420 bash -c 'cd rust && cargo test -p specte-model --offline --locked --lib tests::screen_entry_mutants'
 step props_model 180 bash -c 'cd rust && cargo test -p specte-model --offline --locked --lib tests::screen_entry_props'
+fi
 
 # ---- (d) cargo-mutants over a SLICE of screen_entry.rs, bounded by the job itself (25 min).
 # Two ways, the second only if the first fails fast: in copies, five at a time, with `--lib`
@@ -82,12 +96,17 @@ if [ -f "$HOMECFG" ]; then cp -a "$HOMECFG" "$HOMECFG.pins-orig"; KEPT=1; fi
 sed "s|^directory = \"vendor\"$|directory = \"$ROOT/vendor\"|" .cargo/config.toml > "$HOMECFG"
 printf '\n# pins job (the copy in the guest only): the unit tests alone judge this run\nadditional_cargo_test_args = ["--lib"]\n' >> rust/.cargo/mutants.toml
 cp rust/.cargo/mutants.toml "$ROOT/build/mutants.toml.committed-plus-judge"
-SLICE='screen_entry\.rs:(119|123|148|149|155):'
 LOG="$ROOT/build/pins-mutants_run.log"
 VERDICT='^[[:space:]]*(caught|missed|timeout|unviable)\b'
 judged() { grep -cE "$VERDICT" "$LOG" 2>/dev/null || echo 0; }
+# a run that ended prints "N mutants tested": that is the record of a complete run, whatever
+# its exit code (cargo-mutants does not exit 0 when a mutant was missed: pins-9's in-place
+# run finished in 240 s with rc 2 and its receipt called it incomplete)
+finished() { grep -qE '^[0-9]+ mutants tested' "$LOG" 2>/dev/null; }
+BOUND=(); [ -n "$FILE" ] && BOUND=(--file "$FILE")
+WAY=none
 if can 1100; then
-  (cd rust && cargo mutants --list --test-package specte-model --examine-re "$SLICE" 2>&1 | tee "$ROOT/build/mutants-list.txt" | cut -c1-230 | head -40 | sed 's/^/PINS-LIST: /')
+  (cd rust && cargo mutants --list --test-package specte-model "${BOUND[@]}" --examine-re "$SLICE" 2>&1 | tee "$ROOT/build/mutants-list.txt" | cut -c1-230 | head -60 | sed 's/^/PINS-LIST: /')
   say "mutants list rc=${PIPESTATUS[0]} lines=$(wc -l < "$ROOT/build/mutants-list.txt")"
   # one run at a time under the job's own timeout: the job, not the launcher, ends it
   for attempt in copy inplace; do
@@ -95,10 +114,10 @@ if can 1100; then
     if [ "$attempt" = copy ]; then
       # the baseline of a copy builds the unit tests alone: --lib is a cargo arg here, not a test arg
       sed -i 's/^additional_cargo_args = .*/additional_cargo_args = ["--offline", "--locked", "--lib"]/' rust/.cargo/mutants.toml
-      run_mutants() { (cd rust && timeout 1500 cargo mutants --jobs 5 --test-package specte-model --timeout 180 --examine-re "$SLICE" --output "$ROOT/build/mutants" 2>&1 | tee "$LOG"); }
+      run_mutants() { (cd rust && timeout 1500 cargo mutants --jobs 5 --test-package specte-model "${BOUND[@]}" --timeout 180 --examine-re "$SLICE" --output "$ROOT/build/mutants" 2>&1 | tee "$LOG"); }
     else
       cp "$ROOT/build/mutants.toml.committed-plus-judge" rust/.cargo/mutants.toml
-      run_mutants() { (cd rust && timeout 1500 cargo mutants --in-place --test-package specte-model --timeout 180 --examine-re "$SLICE" --output "$ROOT/build/mutants-inplace" 2>&1 | tee "$LOG"); }
+      run_mutants() { (cd rust && timeout 1500 cargo mutants --in-place --test-package specte-model "${BOUND[@]}" --timeout 180 --examine-re "$SLICE" --output "$ROOT/build/mutants-inplace" 2>&1 | tee "$LOG"); }
     fi
     say "mutants_$attempt: $(tail -1 rust/.cargo/mutants.toml) | cargo args: $(grep '^additional_cargo_args' rust/.cargo/mutants.toml)"
     s=$(date +%s)
@@ -112,19 +131,28 @@ if can 1100; then
     say "mutants_$attempt rc=${RC[mutants_$attempt]} in ${ELAPSED[mutants_$attempt]} s; $(judged) verdict lines"
     grep -E "Found [0-9]+ mutants|mutants tested|Unmutated baseline|^error|error:|^FAILED" "$LOG" | head -12 | cut -c1-400 | sed 's/^/PINS-MUTANTS: /'
     grep -E "$VERDICT" "$LOG" | cut -c1-260 | sed 's/^/PINS-VERDICT: /' | head -60
-    if [ "${RC[mutants_$attempt]}" != 0 ] && [ "${ELAPSED[mutants_$attempt]}" -lt 90 ]; then
+    if ! finished && [ "${RC[mutants_$attempt]}" != 0 ] && [ "${ELAPSED[mutants_$attempt]}" -lt 90 ]; then
       say "mutants_$attempt failed fast: the next way"; continue
     fi
-    say "the way that worked: $attempt"
+    WAY=$attempt
+    say "the way that ran: $attempt (finished: $(finished && echo yes || echo NO))"
     break
   done
   cp -a "$LOG" "$ROOT/build/pins-mutants_run-last.log" 2>/dev/null
-  for f in missed caught unviable timeout; do
-    [ -f "build/mutants/$f.txt" ] && say "mutants $f ($(wc -l < "build/mutants/$f.txt")): $(tr '\n' ';' < "build/mutants/$f.txt" | cut -c1-1500)"
+  # the per-mutant lists, from the directory the way that ran wrote (in place writes
+  # mutants-inplace/, which pins-9 did not read: its 13 caught mutants left no name)
+  for d in mutants mutants-inplace; do
+    for f in missed caught unviable timeout; do
+      [ -f "build/$d/$f.txt" ] && say "mutants $d/$f ($(wc -l < "build/$d/$f.txt")): $(tr '\n' ';' < "build/$d/$f.txt" | cut -c1-2400)"
+    done
   done
+  echo "$WAY" > build/pins-way.txt
 else RC[mutants_copy]=SKIPPED_TIME; ELAPSED[mutants_copy]=0; say "mutants skipped: time (elapsed $(el) s)"; fi
 rm -f "$HOMECFG"; [ "$KEPT" = 1 ] && mv "$HOMECFG.pins-orig" "$HOMECFG"; say "the config written for the copies is gone ($HOMECFG kept: $KEPT)"
 
+if [ "$ONLY" = mutants ]; then
+  say "PINS_ONLY=mutants: the proptest through the driver and the fuzz targets are not run in this job"
+else
 # ---- (b') the proptest through the public API (the driver: builds the wallet's tree too)
 step props_driver 600 bash -c 'cd rust && cargo test -p specte-fuzz-driver --offline --locked --test screen_entry_props'
 
@@ -137,6 +165,7 @@ if [ -n "$CXX" ]; then
   done
 else
   say "fuzz skipped: no c++"; RC[fuzz]=SKIPPED_NO_CXX; ELAPSED[fuzz]=0
+fi
 fi
 
 say "elapsed $(( $(date +%s) - t0 )) s; disk used by build/ $(du -sh build 2>/dev/null | cut -f1)"
@@ -238,20 +267,28 @@ for d in ("mutants", "mutants-inplace"):
         if os.path.exists(f"build/{d}/{n}.txt"):
             lists[n] = open(f"build/{d}/{n}.txt", errors="replace").read().splitlines()
 run_keys = [k for k in rc if k.startswith("mutants_")]
-complete = bool(rc) and any(rc[k]["rc"] == "0" for k in run_keys) and len(mutants) >= len(listed)
+# the way that ran is the job's own record (build/pins-way.txt), not a zero exit code:
+# cargo-mutants exits non-zero when a mutant is missed, which is a result, not a failure
+try:
+    way = open("build/pins-way.txt").read().strip() or None
+except Exception:
+    way = None
+complete = (way in ("copy", "inplace")) and len(mutants) >= len(listed)
 receipt = {
     "format": "specte-diff-fuzz-receipt/v1", "job": os.environ.get("PINS_JOB", "pins"), "lane": "SPECTER-DIFF-FUZZ", "ops_issue": 761,
     "guest": {"host": subprocess.getoutput("hostname"), "user": subprocess.getoutput("id -un"), "nproc": os.cpu_count()},
     "port": {"head": subprocess.getoutput("git rev-parse HEAD 2>/dev/null"), "dirty": subprocess.getoutput("git status --porcelain 2>/dev/null | wc -l")},
     "image": load("/opt/pins/PINS.json"),
     "steps": rc,
-    "tests": {n: {"results": results(n), "failed": failed_tests(n)} for n in ("mutants_tests", "props_model", "props_driver")},
-    "mutants": {"scope": "a slice of screen_entry.rs by a regex on the mutants' line numbers (119, 123, 148, 149, 155): kill-plan rows #14-#24",
-                "judge": "cargo test -p specte-model --lib (the unit tests of the crate), in copies, five at a time",
-                "complete": complete, "judged": len(mutants), "listed": len(listed), "listed_names": listed[:60],
-                "totals": totals, "missed": lists.get("missed"), "unviable": lists.get("unviable"), "timeout": lists.get("timeout"),
-                "outcomes": mutants, "way": next((k for k in ("mutants_copy", "mutants_inplace") if rc.get(k, {}).get("rc") == "0"), None)},
-    "fuzz": {n: fuzz(n) for n in ("fuzz_screen_entry", "fuzz_pin_pad")},
+    "tests": {n: {"results": results(n), "failed": failed_tests(n)} for n in ("mutants_tests", "props_model", "props_driver") if os.path.exists(f"build/pins-{n}.log")},
+    "mutants": {"scope": os.environ.get("PINS_SCOPE", "a slice of screen_entry.rs by a regex on the mutants' line numbers (119, 123, 148, 149, 155): kill-plan rows #14-#24"),
+                "examine_re": os.environ.get("PINS_SLICE", "screen_entry\\.rs:(119|123|148|149|155):"), "file": os.environ.get("PINS_FILE") or None,
+                "only": os.environ.get("PINS_ONLY") or None,
+                "judge": "cargo test -p specte-model --lib (the unit tests of the crate), in copies five at a time or in place",
+                "complete": complete, "way": way, "judged": len(mutants), "listed": len(listed), "listed_names": listed[:60],
+                "totals": totals, "missed": lists.get("missed"), "caught": lists.get("caught"), "unviable": lists.get("unviable"), "timeout": lists.get("timeout"),
+                "outcomes": mutants},
+    "fuzz": {n: fuzz(n) for n in ("fuzz_screen_entry", "fuzz_pin_pad") if os.path.exists(f"build/pins-{n}.log")},
     "elapsed_s": int(subprocess.getoutput("date +%s")) - int(os.environ.get("PINS_T0", "0")) if os.environ.get("PINS_T0") else None,
 }
 print(json.dumps(receipt, indent=1, sort_keys=True))
