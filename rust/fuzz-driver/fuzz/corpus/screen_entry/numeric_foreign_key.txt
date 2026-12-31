@@ -1,0 +1,6 @@
+# a key of no pad is refused and the entry does not change; a digit key is taken here
+mode numeric.account
+tap 3
+foreign
+key 7
+key LEFT

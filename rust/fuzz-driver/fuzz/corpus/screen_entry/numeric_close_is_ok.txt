@@ -1,0 +1,5 @@
+# the close key of the numeric screen is its OK: the number is taken and the screen is left
+mode numeric.account
+tap 1
+tap 2
+key CLOSE

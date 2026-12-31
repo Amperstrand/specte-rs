@@ -1,0 +1,5 @@
+# two digits, the clear key: the masked entry starts over and the screen stays
+mode pin.enter
+tap 5
+tap 7
+key CLOSE
