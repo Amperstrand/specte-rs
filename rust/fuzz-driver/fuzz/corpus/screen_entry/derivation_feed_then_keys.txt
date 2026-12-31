@@ -1,0 +1,6 @@
+mode derivation.input
+feed 47
+key h
+key LEFT
+key LEFT
+key LEFT

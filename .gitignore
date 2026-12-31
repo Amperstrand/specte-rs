@@ -4,6 +4,10 @@ build/
 __pycache__/
 *.pyc
 rust/target/
+# What the crate of the cargo-fuzz targets builds and finds (its own workspace, nightly)
+rust/fuzz-driver/fuzz/target/
+rust/fuzz-driver/fuzz/artifacts/
+rust/fuzz-driver/fuzz/coverage/
 tests/robot-*/**/*.png
 artifacts/
 

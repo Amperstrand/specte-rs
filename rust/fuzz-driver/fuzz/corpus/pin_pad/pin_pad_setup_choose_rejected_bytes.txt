@@ -1,0 +1,8 @@
+# the other PIN screen; every byte 0xff is over the limit of ten and redrawn, till the source
+# is stuck and the order falls back to the clock
+mode pin.setup.choose
+pad ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+tap 1
+tap 2
+reset
+tap 3

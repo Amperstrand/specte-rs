@@ -1,6 +1,19 @@
 [workspace]
 resolver = "2"
 members = ["model", "wallet", "wallet-vectors", "crypto", "qr-encode", "smartcard", "satochip", "fuzz-driver"]
+# The targets of cargo-fuzz (`rust/fuzz-driver/fuzz`) build with a nightly toolchain and
+# `libfuzzer-sys`, outside this workspace: the crate carries its own `[workspace]` table, and
+# is named here too, so `cargo metadata --locked` and `cargo vendor` at this root never see it
+# (docs/research/experiments/2026-12-31-diff-fuzz-mutants/README.md).
+exclude = ["fuzz-driver/fuzz"]
+
+# The dependencies every crate of the workspace may take by name (`workspace = true`), each
+# pinned to one version.
+[workspace.dependencies]
+# The property tests of the entry of a screen (`model/src/tests/screen_entry_props.rs`, the
+# driver's `tests/screen_entry_props.rs`): the newest stable of the 1.x series when this was
+# written (MSRV 1.88; the workspace pins 1.100.1).
+proptest = "=1.12.0"
 
 [workspace.package]
 version = "0.1.0"

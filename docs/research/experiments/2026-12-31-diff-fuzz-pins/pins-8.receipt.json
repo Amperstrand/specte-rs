@@ -1,0 +1,148 @@
+{
+ "elapsed_s": 555,
+ "format": "specte-diff-fuzz-receipt/v1",
+ "fuzz": {
+  "fuzz_pin_pad": {
+   "broke": null,
+   "corpus_files": 40,
+   "crash": false,
+   "runs": 51,
+   "seconds": 124
+  },
+  "fuzz_screen_entry": {
+   "broke": null,
+   "corpus_files": 49,
+   "crash": false,
+   "runs": 78,
+   "seconds": 121
+  }
+ },
+ "guest": {
+  "host": "ci-jobvm",
+  "nproc": 6,
+  "user": "runner"
+ },
+ "image": {
+  "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz-v2 (cargo-tools feature), hook hooks/specte-diff-fuzz-v2.sh",
+  "cargo_fuzz": {
+   "path": "/home/runner/.cargo/bin/cargo-fuzz",
+   "sha256": "1991f76ccd2389116a2e3f3a2dd1765a4c5083840359fe02bcb3794e92dab314",
+   "version": {
+    "err": "",
+    "out": "cargo-fuzz 0.13.2",
+    "rc": 0
+   }
+  },
+  "cargo_mutants": {
+   "path": "/home/runner/.cargo/bin/cargo-mutants",
+   "sha256": "c1dbdc3db097e3b9580c15687d5d31b65940cbf0f125591a3e8992b2f7468da9",
+   "version": {
+    "err": "",
+    "out": "cargo-mutants 27.1.0",
+    "rc": 0
+   }
+  },
+  "format": "specte-diff-fuzz-pins/v1",
+  "nightly": {
+   "name": "nightly-2026-12-30",
+   "rustc": {
+    "err": "",
+    "out": "rustc 1.103.0-nightly (86e1353db 2026-12-29)",
+    "rc": 0
+   }
+  },
+  "proptest": "a crate of the workspace: pinned in rust/Cargo.toml and vendored \u2014 not an image package",
+  "repo_toolchain": {
+   "cargo": "/home/runner/.cargo/bin/cargo",
+   "cargo_sha256": "dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13",
+   "rustc": {
+    "err": "",
+    "out": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "rc": 0
+   }
+  }
+ },
+ "job": "pins",
+ "lane": "SPECTER-DIFF-FUZZ",
+ "mutants": {
+  "complete": true,
+  "judge": "cargo test -p specte-model --lib (the unit tests of the crate), in copies, five at a time",
+  "judged": 0,
+  "listed": 0,
+  "listed_names": [],
+  "missed": null,
+  "outcomes": [],
+  "scope": "a slice of screen_entry.rs by a regex on the mutants' line numbers (119, 123, 148, 149, 155): kill-plan rows #14-#24",
+  "timeout": null,
+  "totals": {},
+  "unviable": null
+ },
+ "ops_issue": 761,
+ "port": {
+  "dirty": "0",
+  "head": ""
+ },
+ "steps": {
+  "fuzz_pin_pad": {
+   "rc": "0",
+   "seconds": 126
+  },
+  "fuzz_screen_entry": {
+   "rc": "0",
+   "seconds": 157
+  },
+  "mutants_a": {
+   "rc": "4",
+   "seconds": 60
+  },
+  "mutants_b": {
+   "rc": "4",
+   "seconds": 60
+  },
+  "mutants_c": {
+   "rc": "4",
+   "seconds": 60
+  },
+  "mutants_tests": {
+   "rc": "0",
+   "seconds": 56
+  },
+  "props_driver": {
+   "rc": "0",
+   "seconds": 29
+  },
+  "props_model": {
+   "rc": "0",
+   "seconds": 6
+  }
+ },
+ "tests": {
+  "mutants_tests": {
+   "failed": [],
+   "results": [
+    {
+     "failed": 0,
+     "passed": 23
+    }
+   ]
+  },
+  "props_driver": {
+   "failed": [],
+   "results": [
+    {
+     "failed": 0,
+     "passed": 1
+    }
+   ]
+  },
+  "props_model": {
+   "failed": [],
+   "results": [
+    {
+     "failed": 0,
+     "passed": 1
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,7 @@
+# with pin_pad_zero_bytes_ones.txt: the same pad, the same length, other digits
+mode pin.enter
+pad 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+tap 9
+tap 9
+tap 9
+tap 9

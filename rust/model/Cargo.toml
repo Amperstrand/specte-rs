@@ -39,5 +39,10 @@ bip39 = { version = "=3.0.0", default-features = false, features = ["alloc", "ze
 [build-dependencies]
 serde_json = { version = "1", default-features = false, features = ["alloc"] }
 
+# The property tests of the entry of a screen (`src/tests/screen_entry_props.rs`): the host
+# alone, never the firmware.
+[dev-dependencies]
+proptest = { workspace = true }
+
 [lints]
 workspace = true

@@ -1,0 +1,309 @@
+ci-jobvm: egress allowlist for this factory run: /scratch/761/allow.run.list — 10 entries (the default: 10); added: 
+ci-jobvm: local mode, the specte-diff-fuzz-v2 image (built 2026-12-31T16:03:45Z), 6 vCPU / 6144 MB; 3833 entries of /scratch/761/stage/pins/src copied in — nothing comes back; layer on disk: /scratch/761/store/run/shell-20261231T163554Z-130172
+ci-jobvm: egress: the job's boundary (/usr/local/lib/ci-jobvm/ci-jobvm-allow.list.run); the VM ends after 3600 s at most
+CI_JOBVM: boot complete at guest uptime 5.88 s, 13.8, Linux 6.12.118+deb13-cloud-amd64 x86_64
+CI_JOBVM: checkout: 3833 entries unpacked in /home/runner/work, runner's
+         Stopping [0;1;39mserial-getty@ttyS0.service[0m...
+[[0;32m  OK  [0m] Stopped [0;1;39mserial-getty@ttyS0.service[0m.
+CI_JOBVM: command starts — as runner, in /home/runner/work, through the egress proxy
+PINS: unpacked vendor.tar (112 crates)
+PINS: unpacked rust/fuzz-driver/fuzz/vendor.tar (54 crates)
+PINS: guest ci-jobvm 2026-12-31T16:36:04Z nproc=6 mem_kib=6073688 user=runner
+PINS: checkout /home/runner/work head=no-git dirty=0
+PINS: image pins: {  "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz-v2 (cargo-tools feature), hook hooks/specte-diff-fuzz-v2.sh",  "cargo_fuzz": {   "path": "/home/runner/.cargo/bin/cargo-fuzz",   "sha256": "1991f76ccd2389116a2e3f3a2dd1765a4c5083840359fe02bcb3794e92dab314",   "version": {    "err": "",    "out": "cargo-fuzz 0.13.2",    "rc": 0   }  },  "cargo_mutants": {   "path": "/home/runner/.cargo/bin/cargo-mutants",   "sha256": "c1dbdc3db097e3b9580c15687d5d31b65940cbf0f125591a3e8992b2f7468da9",   "version": {    "err": "",    "out": "cargo-mutants 27.1.0",    "rc": 0   }  },  "format": "
+PINS: rustc 1.103.0-nightly (86e1353db 2026-12-29) | cargo-mutants 27.1.0 | cargo-fuzz 0.13.2
+PINS: c++ compiler: /usr/bin/c++ (c++ (Debian 14.2.0-19) 14.2.0
+PINS: mutants_tests rc=101 in 30 s: test result: FAILED. 21 passed; 2 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.07s 
+PINS-DETAIL: 81:test tests::screen_entry_mutants::a_screen_without_a_keypad_takes_no_key ... FAILED
+PINS-DETAIL: 82-test tests::screen_entry_mutants::an_error_entry_sets_its_title_and_message_and_no_other_entry_touches_them ... ok
+PINS-DETAIL: 83-test tests::screen_entry_mutants::an_unknown_error_is_the_alert_of_the_unexpected ... ok
+PINS-DETAIL: 84-test tests::screen_entry_mutants::an_automatic_row_runs_from_its_own_state_only ... ok
+PINS-DETAIL: 85-test tests::screen_entry_mutants::a_taken_key_returns_ok_and_leaves_the_screen ... ok
+PINS-DETAIL: 86-test tests::screen_entry_mutants::the_boot_shows_the_tries_of_the_card ... ok
+PINS-DETAIL: 87-test tests::screen_entry_mutants::the_clear_key_empties_the_derivation_entry_and_no_other_key_does ... ok
+PINS-DETAIL: 88-test tests::screen_entry_mutants::the_left_arrow_takes_the_last_character_and_only_the_left_arrow_does ... ok
+PINS-DETAIL: 89-test tests::screen_entry_mutants::entering_a_screen_without_an_automatic_row_stays_there ... ok
+PINS-DETAIL: 90:test tests::screen_entry_mutants::the_numeric_screen_takes_neither_h_nor_slash_nor_the_clear_key ... FAILED
+PINS-DETAIL: 91-test tests::screen_entry_mutants::the_mask_shows_one_character_per_digit_and_nothing_of_the_digits ... ok
+PINS-DETAIL: 92-test tests::screen_entry_mutants::a_slash_goes_after_an_h_and_after_nothing_else ... ok
+PINS-DETAIL: 93-test tests::screen_entry_mutants::the_text_row_names_the_buffer_of_its_own_screen ... ok
+PINS-DETAIL: 94-test tests::screen_entry_mutants::the_derivation_screen_takes_h_after_a_digit_and_slash_after_a_digit_or_an_h ... ok
+PINS-DETAIL: 95-test tests::screen_entry_mutants::the_keys_of_an_unshuffled_keypad_are_the_theme_keys_whatever_the_clock ... ok
+PINS-DETAIL: 96-
+PINS-DETAIL: 97-failures:
+PINS-DETAIL: 98-
+PINS-DETAIL: --
+PINS-DETAIL: 101:thread 'tests::screen_entry_mutants::a_screen_without_a_keypad_takes_no_key' (2564) panicked at model/src/tests/screen_entry_mutants.rs:510:5:
+PINS-DETAIL: 102-no entry was written on a screen without a keypad
+PINS-DETAIL: 103-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+PINS-DETAIL: 104-
+PINS-DETAIL: 105----- tests::screen_entry_mutants::the_numeric_screen_takes_neither_h_nor_slash_nor_the_clear_key stdout ----
+PINS-DETAIL: 106-
+PINS-DETAIL: 107:thread 'tests::screen_entry_mutants::the_numeric_screen_takes_neither_h_nor_slash_nor_the_clear_key' (2579) panicked at model/src/tests/screen_entry_mutants.rs:464:39:
+PINS-DETAIL: 108-the close key of the numeric screen is its OK: "no transition for \"key\" in state \"numeric.account\""
+PINS-DETAIL: 109-
+PINS-DETAIL: 110-
+PINS-DETAIL: 111-failures:
+PINS-DETAIL: 112-    tests::screen_entry_mutants::a_screen_without_a_keypad_takes_no_key
+PINS-DETAIL: 113-    tests::screen_entry_mutants::the_numeric_screen_takes_neither_h_nor_slash_nor_the_clear_key
+PINS-DETAIL: 114-
+PINS-DETAIL: 115:test result: FAILED. 21 passed; 2 failed; 0 ignored; 0 measured; 151 filtered out; finished in 0.07s
+PINS-DETAIL: 116-
+PINS-DETAIL: 117:error: test failed, to rerun pass `-p specte-model --lib`
+PINS: props_model rc=0 in 5 s: test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 173 filtered out; finished in 4.98s 
+PINS: wrote /home/runner/.cargo/config.toml for the mutants step: directory = "/home/runner/work/vendor"
+PINS: mutants_a rc=4 in 14 s: 
+PINS-DETAIL: 2:FAILED   Unmutated baseline in 11s build
+PINS-DETAIL: 3-
+PINS-DETAIL: 4-*** baseline
+PINS-DETAIL: 5-
+PINS-DETAIL: 6-*** /home/runner/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo test --no-run --verbose --package=specte-model@0.1.0 --offline --locked
+PINS-DETAIL: 7-       Fresh unicode-ident v1.0.27
+PINS-DETAIL: 8-       Fresh proc-macro2 v1.0.107
+PINS-DETAIL: 9-       Fresh rand_core v0.10.1
+PINS-DETAIL: 10-       Fresh typenum v1.20.1
+PINS-DETAIL: --
+PINS-DETAIL: 86:error: couldn't read `model/tests/../../../docs/research/experiments/2026-12-11-ledger-and-error-alert/errors/recorded_ways.json`: No such file or directory (os error 2)
+PINS-DETAIL: 87-  --> model/tests/errors.rs:21:20
+PINS-DETAIL: 88-   |
+PINS-DETAIL: 89-21 |   const WAYS: &str = include_str!(
+PINS-DETAIL: 90-   |  ____________________^
+PINS-DETAIL: 91-22 | |     "../../../docs/research/experiments/2026-12-11-ledger-and-error-alert/errors/recorded_ways.json"
+PINS-DETAIL: 92-23 | | );
+PINS-DETAIL: 93-   | |_^
+PINS-DETAIL: 94-
+PINS-DETAIL: --
+PINS-DETAIL: 192:error: could not compile `specte-model` (test "errors") due to 1 previous error
+PINS-DETAIL: 193-
+PINS-DETAIL: 194-Caused by:
+PINS-DETAIL: 195-  process didn't exit successfully: `/home/runner/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name errors --edition=2021 model/tests/errors.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C opt-level=1 -C embed-bitcode=no -C debuginfo=2 '--warn=clippy::all' --warn=rust_2018_idioms -C debug-assertions=on --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=26c48668aba295b2 -C extra-filename=-d2432efd87963299 --out-dir /home/runner/work/build/cargo-target/debug/build/specte-model/d2432efd87963299/out -C incremental=/home/runner/work/build/cargo-target/debug/incremental -L dependency=/home/runner/work/build/cargo-target/debug/build/aes/a7475f9ca5089e50/out -L dependency=/home/runner/work/build/cargo-target/debug/build/arrayvec/6bcbfc631eb4f9d3/out -L dependency=/home/runner/work/build/cargo-target/debug/build/base64/d80898b0504c73a2/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bip39/372f3de66dcb6849/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bit-set/c417278789bfeec2/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bit-vec/326ac4f7fda36f27/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bitcoin-consensus-encoding/496586db92b20e22/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bitcoin-internals/0cb0f3f6b101cf28/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bitcoin-internals/b2c24dc66bbcba46/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bitcoin-io/0eddc0e2e9789f04/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bitcoin_hashes/b498ff80f0ef04d0/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bitcoin_hashes/e65e60f1b91a3593/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bitflags/035b7b7d3b629edc/out -L dependency=/home/runner/work/build/cargo-target/debug/build/cbc/5b5cff5ef6bc0761/out -L dependency=/home/runner/work/build/cargo-target/debug/build/cfg-if/b926350c8d679eba/out -L dependency=/home/runner/work/build/cargo-target/debug/build/chacha20/1df3b16d1def7641/out -L dependency=/home/runner/work/build/cargo-target/debug/build/cipher/cd9229ab49353984/out -L dependency=/home/runner/work/build/cargo-target/debug/build/core_detect/921ac633ea906d45/out -L dependency=/home/runner/work/build/cargo-target/debug/build/cpubits/3aafdc09e515c156/out -L dependency=/home/runner/work/build/cargo-target/debug/build/cpufeatures/ea9207c71b145725/out -L dependency=/home/runner/work/build/cargo-target/debug/build/crc-catalog/c75d568651d35036/out -L dependency=/home/runner/work/build/cargo-target/debug/build/crc/82d76511801016a2/out -L dependency=/home/runner/work/build/cargo-target/debug/build/crypto-common/b41725168a4e8f32/out -L dependency=/home/runner/work/build/cargo-target/debug/build/fastrand/acf461f87f17c06a/out -L dependency=/home/runner/work/build/cargo-target/debug/build/fnv/9449a2f49e2be7cc/out -L dependency=/home/runner/work/build/cargo-target/debug/build/getrandom/698ffbd752a21bf6/out -L dependency=/home/runner/work/build/cargo-target/debug/build/hex-conservative/654b7939057c54a5/out -L dependency=/home/runner/work/build/cargo-target/debug/build/hybrid-array/623a7fdcec0d4566/out -L dependency=/home/runner/work/build/cargo-target/debug/build/inout/4485a699d7161ca6/out -L dependency=/home/runner/work/build/cargo-target/debug/build/itoa/fc934231c3ae13de/out -L dependency=/home/runner/work/build/cargo-target/debug/build/libc/27841c24759674bc/out -L dependency=/home/runner/work/build/cargo-target/debug/build/linux-raw-sys/5cfae76b44b398e4/out -L dependency=/home/runner/work/build/cargo-target/debug/build/memchr/27e96dae39d1d379/out -L dependency=/home/runner/work/build/cargo-target/debug/build/minicbor/1f376efc26c83686/out -L dependency=/home/runner/work/build/cargo-target/debug/build/num-traits/fa529263cae8937a/out -L dependency=/home/runner/work/build/cargo-target/debug/build/once_cell/2f69e59aad3cd57b/out -L dependency=/home/runner/work/build/cargo-target/debug/build/qrcodegen-no-heap/c78f69d8995b6562/out -L dependency=/home/runner/work/build/cargo-target/debug/build/quick-error/e26fa0a3fb9cb4b9/out -L dependency=/home/runner/work/build/cargo-target/debug/build/rand/0c532298ae4ccd6e/out -L dependency=/home/runner/work/build/cargo-target/debug/build/rand_core/2e665120a81cb22d/out -L dependency=/home/runner/work/build/cargo-target/debug/build/rand_xorshift/707f5885061f4c64/out -L dependency=/home/runner/work/build/cargo-target/debug/build/rand_xoshiro/daa552c8653b9880/out -L dependency=/home/runner/work/build/cargo-target/debug/build/regex-syntax/b0d5adb6afdb2069/out -L dependency=/home/runner/work/build/cargo-target/debug/build/rustix/04ec971dc94fef54/out -L dependency=/home/runner/work/build/cargo-target/debug/build/rusty-fork/08848e74a2137500/out -L dependency=/home/runner/work/build/cargo-target/debug/build/serde/100d4761ee09e916/out -L dependency=/home/runner/work/build/cargo-target/debug/build/serde_core/0922b4ae27054995/out -L dependency=/home/runner/work/build/cargo-target/debug/build/serde_derive/2d66d746d5ef2fcc/out -L dependency=/home/runner/work/build/cargo-target/debug/build/serde_json/0f6ad0e547679ab5/out -L dependency=/home/runner/work/build/cargo-target/debug/build/specte-qr-encode/29f9d9222c0b8d71/out -L dependency=/home/runner/work/build/cargo-target/debug/build/tempfile/b51046fe4db09b16/out -L dependency=/home/runner/work/build/cargo-target/debug/build/tinyvec/e783bc765d381e4d/out -L dependency=/home/runner/work/build/cargo-target/debug/build/typenum/929e5b66b3f7d5a7/out -L dependency=/home/runner/work/build/cargo-target/debug/build/unarray/a79efd8ac3830523/out -L dependency=/home/runner/work/build/cargo-target/debug/build/unicode-normalization/ecda2e323138438c/out -L dependency=/home/runner/work/build/cargo-target/debug/build/ur/1db58182d2f19fd7/out -L dependency=/home/runner/work/build/cargo-target/debug/build/wait-timeout/b85004daf7b988db/out -L dependency=/home/runner/work/build/cargo-target/debug/build/zeroize/bba24eb079145790/out -L dependency=/home/runner/work/build/cargo-target/debug/build/zeroize_derive/c47cd8b32bb9ed78/out -L dependency=/home/runner/work/build/cargo-target/debug/build/zmij/fb00db607148c591/out --extern aes=/home/runner/work/build/cargo-target/debug/build/aes/a7475f9ca5089e50/out/libaes-a7475f9ca5089e50.rlib --extern base64=/home/runner/work/build/cargo-target/debug/build/base64/d80898b0504c73a2/out/libbase64-d80898b0504c73a2.rlib --extern bip39=/home/runner/work/build/cargo-target/debug/build/bip39/372f3de66dcb6849/out/libbip39-372f3de66dcb6849.rlib --extern bitcoin_hashes=/home/runner/work/build/cargo-target/debug/build/bitcoin_hashes/b498ff80f0ef04d0/out/libbitcoin_hashes-b498ff80f0ef04d0.rlib --extern cbc=/home/runner/work/build/cargo-target/debug/build/cbc/5b5cff5ef6bc0761/out/libcbc-5b5cff5ef6bc0761.rlib --extern proptest=/home/runner/work/build/cargo-target/debug/build/proptest/b9472738ac82d7f8/out/libproptest-b9472738ac82d7f8.rlib --extern qrcodegen_no_heap=/home/runner/work/build/cargo-target/debug/build/qrcodegen-no-heap/c78f69d8995b6562/out/libqrcodegen_no_heap-c78f69d8995b6562.rlib --extern serde=/home/runner/work/build/cargo-target/debug/build/serde/100d4761ee09e916/out/libserde-100d4761ee09e916.rlib --extern serde_json=/home/runner/work/build/cargo-target/debug/build/serde_json/0f6ad0e547679ab5/out/libserde_json-0f6ad0e547679ab5.rlib --extern specte_model=/home/runner/work/build/cargo-target/debug/build/specte-model/130cf28d898fa85e/out/libspecte_model-130cf28d898fa85e.rlib --extern specte_qr_encode=/home/runner/work/build/cargo-target/debug/build/specte-qr-encode/29f9d9222c0b8d71/out/libspecte_qr_encode-29f9d9222c0b8d71.rlib --extern zeroize=/home/runner/work/build/cargo-target/debug/build/zeroize/bba24eb079145790/out/libzeroize-bba24eb079145790.rlib --force-warn=unused_crate_dependencies` (exit status: 1)
+PINS-DETAIL: 196-warning: build failed, waiting for other jobs to finish...
+PINS-DETAIL: 197-warning: `specte-model` (test "smartcard") generated 12 warnings
+PINS-DETAIL: 198-
+PINS-DETAIL: 199-*** result: Failure(101)
+PINS-DETAIL: 200-
+PINS: mutants_a failed fast: again without --test-package (the tests of the whole workspace)
+PINS: mutants_b rc=4 in 15 s: 
+PINS-DETAIL: 2:FAILED   Unmutated baseline in 14s build
+PINS-DETAIL: 3-
+PINS-DETAIL: 4-*** baseline
+PINS-DETAIL: 5-
+PINS-DETAIL: 6-*** /home/runner/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo test --no-run --verbose --package=specte-model@0.1.0 --offline --locked
+PINS-DETAIL: 7-       Fresh unicode-ident v1.0.27
+PINS-DETAIL: 8-       Fresh rand_core v0.10.1
+PINS-DETAIL: 9-       Fresh proc-macro2 v1.0.107
+PINS-DETAIL: 10-       Fresh typenum v1.20.1
+PINS-DETAIL: --
+PINS-DETAIL: 189:error: couldn't read `model/tests/../../../docs/research/experiments/2026-12-11-ledger-and-error-alert/errors/recorded_ways.json`: No such file or directory (os error 2)
+PINS-DETAIL: 190-  --> model/tests/errors.rs:21:20
+PINS-DETAIL: 191-   |
+PINS-DETAIL: 192-21 |   const WAYS: &str = include_str!(
+PINS-DETAIL: 193-   |  ____________________^
+PINS-DETAIL: 194-22 | |     "../../../docs/research/experiments/2026-12-11-ledger-and-error-alert/errors/recorded_ways.json"
+PINS-DETAIL: 195-23 | | );
+PINS-DETAIL: 196-   | |_^
+PINS-DETAIL: 197-
+PINS-DETAIL: --
+PINS-DETAIL: 199:error: could not compile `specte-model` (test "errors") due to 1 previous error
+PINS-DETAIL: 200-
+PINS-DETAIL: 201-Caused by:
+PINS-DETAIL: 202-  process didn't exit successfully: `/home/runner/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/rustc --crate-name errors --edition=2021 model/tests/errors.rs --error-format=json --json=diagnostic-rendered-ansi,artifacts,future-incompat,unused-externs-silent --emit=dep-info,link -C opt-level=1 -C embed-bitcode=no -C debuginfo=2 '--warn=clippy::all' --warn=rust_2018_idioms -C debug-assertions=on --test --cfg 'feature="default"' --cfg 'feature="std"' --check-cfg 'cfg(docsrs,test)' --check-cfg 'cfg(feature, values("default", "std"))' -C metadata=26c48668aba295b2 -C extra-filename=-d2432efd87963299 --out-dir /home/runner/work/build/cargo-target/debug/build/specte-model/d2432efd87963299/out -C incremental=/home/runner/work/build/cargo-target/debug/incremental -L dependency=/home/runner/work/build/cargo-target/debug/build/aes/a7475f9ca5089e50/out -L dependency=/home/runner/work/build/cargo-target/debug/build/arrayvec/6bcbfc631eb4f9d3/out -L dependency=/home/runner/work/build/cargo-target/debug/build/base64/d80898b0504c73a2/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bip39/372f3de66dcb6849/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bit-set/c417278789bfeec2/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bit-vec/326ac4f7fda36f27/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bitcoin-consensus-encoding/496586db92b20e22/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bitcoin-internals/0cb0f3f6b101cf28/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bitcoin-internals/b2c24dc66bbcba46/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bitcoin-io/0eddc0e2e9789f04/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bitcoin_hashes/b498ff80f0ef04d0/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bitcoin_hashes/e65e60f1b91a3593/out -L dependency=/home/runner/work/build/cargo-target/debug/build/bitflags/035b7b7d3b629edc/out -L dependency=/home/runner/work/build/cargo-target/debug/build/cbc/5b5cff5ef6bc0761/out -L dependency=/home/runner/work/build/cargo-target/debug/build/cfg-if/b926350c8d679eba/out -L dependency=/home/runner/work/build/cargo-target/debug/build/chacha20/1df3b16d1def7641/out -L dependency=/home/runner/work/build/cargo-target/debug/build/cipher/cd9229ab49353984/out -L dependency=/home/runner/work/build/cargo-target/debug/build/core_detect/921ac633ea906d45/out -L dependency=/home/runner/work/build/cargo-target/debug/build/cpubits/3aafdc09e515c156/out -L dependency=/home/runner/work/build/cargo-target/debug/build/cpufeatures/ea9207c71b145725/out -L dependency=/home/runner/work/build/cargo-target/debug/build/crc-catalog/c75d568651d35036/out -L dependency=/home/runner/work/build/cargo-target/debug/build/crc/82d76511801016a2/out -L dependency=/home/runner/work/build/cargo-target/debug/build/crypto-common/b41725168a4e8f32/out -L dependency=/home/runner/work/build/cargo-target/debug/build/fastrand/acf461f87f17c06a/out -L dependency=/home/runner/work/build/cargo-target/debug/build/fnv/9449a2f49e2be7cc/out -L dependency=/home/runner/work/build/cargo-target/debug/build/getrandom/698ffbd752a21bf6/out -L dependency=/home/runner/work/build/cargo-target/debug/build/hex-conservative/654b7939057c54a5/out -L dependency=/home/runner/work/build/cargo-target/debug/build/hybrid-array/623a7fdcec0d4566/out -L dependency=/home/runner/work/build/cargo-target/debug/build/inout/4485a699d7161ca6/out -L dependency=/home/runner/work/build/cargo-target/debug/build/itoa/fc934231c3ae13de/out -L dependency=/home/runner/work/build/cargo-target/debug/build/libc/27841c24759674bc/out -L dependency=/home/runner/work/build/cargo-target/debug/build/linux-raw-sys/5cfae76b44b398e4/out -L dependency=/home/runner/work/build/cargo-target/debug/build/memchr/27e96dae39d1d379/out -L dependency=/home/runner/work/build/cargo-target/debug/build/minicbor/1f376efc26c83686/out -L dependency=/home/runner/work/build/cargo-target/debug/build/num-traits/fa529263cae8937a/out -L dependency=/home/runner/work/build/cargo-target/debug/build/once_cell/2f69e59aad3cd57b/out -L dependency=/home/runner/work/build/cargo-target/debug/build/qrcodegen-no-heap/c78f69d8995b6562/out -L dependency=/home/runner/work/build/cargo-target/debug/build/quick-error/e26fa0a3fb9cb4b9/out -L dependency=/home/runner/work/build/cargo-target/debug/build/rand/0c532298ae4ccd6e/out -L dependency=/home/runner/work/build/cargo-target/debug/build/rand_core/2e665120a81cb22d/out -L dependency=/home/runner/work/build/cargo-target/debug/build/rand_xorshift/707f5885061f4c64/out -L dependency=/home/runner/work/build/cargo-target/debug/build/rand_xoshiro/daa552c8653b9880/out -L dependency=/home/runner/work/build/cargo-target/debug/build/regex-syntax/b0d5adb6afdb2069/out -L dependency=/home/runner/work/build/cargo-target/debug/build/rustix/04ec971dc94fef54/out -L dependency=/home/runner/work/build/cargo-target/debug/build/rusty-fork/08848e74a2137500/out -L dependency=/home/runner/work/build/cargo-target/debug/build/serde/100d4761ee09e916/out -L dependency=/home/runner/work/build/cargo-target/debug/build/serde_core/0922b4ae27054995/out -L dependency=/home/runner/work/build/cargo-target/debug/build/serde_derive/2d66d746d5ef2fcc/out -L dependency=/home/runner/work/build/cargo-target/debug/build/serde_json/0f6ad0e547679ab5/out -L dependency=/home/runner/work/build/cargo-target/debug/build/specte-qr-encode/29f9d9222c0b8d71/out -L dependency=/home/runner/work/build/cargo-target/debug/build/tempfile/b51046fe4db09b16/out -L dependency=/home/runner/work/build/cargo-target/debug/build/tinyvec/e783bc765d381e4d/out -L dependency=/home/runner/work/build/cargo-target/debug/build/typenum/929e5b66b3f7d5a7/out -L dependency=/home/runner/work/build/cargo-target/debug/build/unarray/a79efd8ac3830523/out -L dependency=/home/runner/work/build/cargo-target/debug/build/unicode-normalization/ecda2e323138438c/out -L dependency=/home/runner/work/build/cargo-target/debug/build/ur/1db58182d2f19fd7/out -L dependency=/home/runner/work/build/cargo-target/debug/build/wait-timeout/b85004daf7b988db/out -L dependency=/home/runner/work/build/cargo-target/debug/build/zeroize/bba24eb079145790/out -L dependency=/home/runner/work/build/cargo-target/debug/build/zeroize_derive/c47cd8b32bb9ed78/out -L dependency=/home/runner/work/build/cargo-target/debug/build/zmij/fb00db607148c591/out --extern aes=/home/runner/work/build/cargo-target/debug/build/aes/a7475f9ca5089e50/out/libaes-a7475f9ca5089e50.rlib --extern base64=/home/runner/work/build/cargo-target/debug/build/base64/d80898b0504c73a2/out/libbase64-d80898b0504c73a2.rlib --extern bip39=/home/runner/work/build/cargo-target/debug/build/bip39/372f3de66dcb6849/out/libbip39-372f3de66dcb6849.rlib --extern bitcoin_hashes=/home/runner/work/build/cargo-target/debug/build/bitcoin_hashes/b498ff80f0ef04d0/out/libbitcoin_hashes-b498ff80f0ef04d0.rlib --extern cbc=/home/runner/work/build/cargo-target/debug/build/cbc/5b5cff5ef6bc0761/out/libcbc-5b5cff5ef6bc0761.rlib --extern proptest=/home/runner/work/build/cargo-target/debug/build/proptest/b9472738ac82d7f8/out/libproptest-b9472738ac82d7f8.rlib --extern qrcodegen_no_heap=/home/runner/work/build/cargo-target/debug/build/qrcodegen-no-heap/c78f69d8995b6562/out/libqrcodegen_no_heap-c78f69d8995b6562.rlib --extern serde=/home/runner/work/build/cargo-target/debug/build/serde/100d4761ee09e916/out/libserde-100d4761ee09e916.rlib --extern serde_json=/home/runner/work/build/cargo-target/debug/build/serde_json/0f6ad0e547679ab5/out/libserde_json-0f6ad0e547679ab5.rlib --extern specte_model=/home/runner/work/build/cargo-target/debug/build/specte-model/130cf28d898fa85e/out/libspecte_model-130cf28d898fa85e.rlib --extern specte_qr_encode=/home/runner/work/build/cargo-target/debug/build/specte-qr-encode/29f9d9222c0b8d71/out/libspecte_qr_encode-29f9d9222c0b8d71.rlib --extern zeroize=/home/runner/work/build/cargo-target/debug/build/zeroize/bba24eb079145790/out/libzeroize-bba24eb079145790.rlib --force-warn=unused_crate_dependencies` (exit status: 1)
+PINS-DETAIL: 203-warning: build failed, waiting for other jobs to finish...
+PINS-DETAIL: 204-warning: `specte-model` (test "smartcard") generated 12 warnings
+PINS-DETAIL: 205-
+PINS-DETAIL: 206-*** result: Failure(101)
+PINS-DETAIL: 207-
+PINS: mutants in a copy failed fast: --in-place (the checkout itself)
+PINS: mutants_c rc=4 in 18 s: 
+PINS-DETAIL: 2:FAILED   Unmutated baseline in 16s build + 0s test
+PINS-DETAIL: 3-
+PINS-DETAIL: 4-*** baseline
+PINS-DETAIL: 5-
+PINS-DETAIL: 6-*** /home/runner/.rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu/bin/cargo test --no-run --verbose --package=specte-model@0.1.0 --offline --locked
+PINS-DETAIL: 7-       Fresh unicode-ident v1.0.27
+PINS-DETAIL: 8-       Fresh proc-macro2 v1.0.107
+PINS-DETAIL: 9-       Fresh rand_core v0.10.1
+PINS-DETAIL: 10-       Fresh typenum v1.20.1
+PINS-DETAIL: --
+PINS-DETAIL: 282:error: the argument '--offline' cannot be used multiple times
+PINS-DETAIL: 283-
+PINS-DETAIL: 284-Usage: cargo test [OPTIONS] [TESTNAME] [-- [ARGS]...]
+PINS-DETAIL: 285-
+PINS-DETAIL: 286-For more information, try '--help'.
+PINS-DETAIL: 287-
+PINS-DETAIL: 288-*** result: Failure(1)
+PINS-DETAIL: 289-
+PINS-DETAIL: 290-ERROR cargo test failed in an unmutated tree, so no mutants were tested
+PINS: mutants list rc=1 lines=5
+PINS: removed /home/runner/.cargo/config.toml
+PINS: props_driver rc=101 in 26 s: 
+PINS-DETAIL: 24:error[E0716]: temporary value dropped while borrowed
+PINS-DETAIL: 25-   --> fuzz-driver/tests/screen_entry_props.rs:195:37
+PINS-DETAIL: 26-    |
+PINS-DETAIL: 27-195 |                     prop_assert_ne!(twin.typed().as_str(), typed.as_str(), "the twin typed other digits");
+PINS-DETAIL: 28-    |                     ----------------^^^^^^^^^^^^---------------------------------------------------------
+PINS-DETAIL: 29-    |                     |               |
+PINS-DETAIL: 30-    |                     |               creates a temporary value which is freed while still in use
+PINS-DETAIL: 31-    |                     temporary value is freed at the end of this statement
+PINS-DETAIL: 32-    |                     borrow later used here
+PINS-DETAIL: --
+PINS-DETAIL: 37:error: could not compile `specte-fuzz-driver` (test "screen_entry_props") due to 1 previous error
+PINS-DETAIL: 38-warning: build failed, waiting for other jobs to finish...
+PINS: fuzz_screen_entry rc=1 in 89 s: 
+PINS-DETAIL: 95:thread '<unnamed>' (8794) panicked at fuzz_targets/screen_entry.rs:16:9:
+PINS-DETAIL: 96-the port broke Unbounded("entry 25 characters, trace 2") at step 0 of Case { mode: "derivation.input", clock: 1, pad: [], events: [TapDigit("2 a digit adds /, aftey h"), TapKey("/"), TapKey("\u{f053}"), TapKey("\u{f053}"), TapKey("\u{f00d}")] }
+PINS-DETAIL: 97-note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+PINS-DETAIL: 98-==8794== ERROR: libFuzzer: deadly signal
+PINS-DETAIL: 99-    #0 0x55cfa23d4d41  (/home/runner/work/build/cargo-target/x86_64-unknown-linux-gnu/release/screen_entry+0x438d41) (BuildId: 49011d6b2137f6e32e5fe8de30645da80c54b410)
+PINS-DETAIL: 100-    #1 0x55cfa274653a  (/home/runner/work/build/cargo-target/x86_64-unknown-linux-gnu/release/screen_entry+0x7aa53a) (BuildId: 49011d6b2137f6e32e5fe8de30645da80c54b410)
+PINS-DETAIL: 101-    #2 0x55cfa27207b1  (/home/runner/work/build/cargo-target/x86_64-unknown-linux-gnu/release/screen_entry+0x7847b1) (BuildId: 49011d6b2137f6e32e5fe8de30645da80c54b410)
+PINS-DETAIL: 102-    #3 0x7fa0a975bd6f  (/lib/x86_64-linux-gnu/libc.so.6+0x3fd6f) (BuildId: e907bd205d03af51e2d0b55c81ba97353bd2e3f5)
+PINS-DETAIL: 103-    #4 0x7fa0a97b051b  (/lib/x86_64-linux-gnu/libc.so.6+0x9451b) (BuildId: e907bd205d03af51e2d0b55c81ba97353bd2e3f5)
+PINS: fuzz_screen_entry:      Running `/home/runner/work/build/cargo-target/x86_64-unknown-linux-gnu/release/screen_entry -artifact_prefix=/home/runner/work/rust/fuzz-driver/fuzz/artifacts/screen_entry/ -max_total_time=120 -runs=200000 /home/runner/work/build/corpus-screen_entry /home/runner/work/rust/fuzz-driver/fuzz/corpus/screen_entry` thread '<unnamed>' (8794) panicked at fuzz_targets/screen_entry.rs:16:9: ==8794== ER
+PINS: fuzz_pin_pad rc=0 in 126 s: 
+PINS: fuzz_pin_pad:      Running `/home/runner/work/build/cargo-target/x86_64-unknown-linux-gnu/release/pin_pad -artifact_prefix=/home/runner/work/rust/fuzz-driver/fuzz/artifacts/pin_pad/ -max_total_time=120 -runs=200000 /home/runner/work/build/corpus-pin_pad /home/runner/work/rust/fuzz-driver/fuzz/corpus/pin_pad` Done 58 runs in 124 second(s) 
+PINS: elapsed 324 s; disk used by build/ 2.3G
+PINS-RECEIPT-BEGIN
+{
+ "elapsed_s": 324,
+ "format": "specte-diff-fuzz-receipt/v1",
+ "fuzz": {
+  "fuzz_pin_pad": {
+   "corpus_files": 42,
+   "crash": false,
+   "first_lines": [
+    "INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes",
+    "INFO: seed corpus: files: 8 min: 105b max: 241b total: 1502b rss: 73Mb"
+   ],
+   "runs": 58,
+   "seconds": 124
+  },
+  "fuzz_screen_entry": {
+   "corpus_files": 32,
+   "crash": true,
+   "first_lines": [
+    "INFO: -max_len is not provided; libFuzzer will not generate inputs larger than 4096 bytes",
+    "INFO: seed corpus: files: 18 min: 63b max: 244b total: 2546b rss: 73Mb"
+   ],
+   "runs": null,
+   "seconds": null
+  }
+ },
+ "guest": {
+  "host": "ci-jobvm",
+  "nproc": 6,
+  "user": "runner"
+ },
+ "image": {
+  "built_by": "kali-live-headless ci-jobvm profile specte-diff-fuzz-v2 (cargo-tools feature), hook hooks/specte-diff-fuzz-v2.sh",
+  "cargo_fuzz": {
+   "path": "/home/runner/.cargo/bin/cargo-fuzz",
+   "sha256": "1991f76ccd2389116a2e3f3a2dd1765a4c5083840359fe02bcb3794e92dab314",
+   "version": {
+    "err": "",
+    "out": "cargo-fuzz 0.13.2",
+    "rc": 0
+   }
+  },
+  "cargo_mutants": {
+   "path": "/home/runner/.cargo/bin/cargo-mutants",
+   "sha256": "c1dbdc3db097e3b9580c15687d5d31b65940cbf0f125591a3e8992b2f7468da9",
+   "version": {
+    "err": "",
+    "out": "cargo-mutants 27.1.0",
+    "rc": 0
+   }
+  },
+  "format": "specte-diff-fuzz-pins/v1",
+  "nightly": {
+   "name": "nightly-2026-12-30",
+   "rustc": {
+    "err": "",
+    "out": "rustc 1.103.0-nightly (86e1353db 2026-12-29)",
+    "rc": 0
+   }
+  },
+  "proptest": "a crate of the workspace: pinned in rust/Cargo.toml and vendored \u2014 not an image package",
+  "repo_toolchain": {
+   "cargo": "/home/runner/.cargo/bin/cargo",
+   "cargo_sha256": "dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13",
+   "rustc": {
+    "err": "",
+    "out": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "rc": 0
+   }
+  }
+ },
+ "job": "pins",
+ "lane": "SPECTER-DIFF-FUZZ",
+ "mutants": {
+  "count": 0,
+  "list_lines": 5,
+  "missed": null,
+  "outcomes": [],
+  "timeout": null,
+  "totals": {},
+  "unviable": null
+ },
+ "ops_issue": 761,
+ "port": {
+  "dirty": "0",
+  "head": ""
+ },
+ "steps": {
+  "fuzz_pin_pad": {
+   "rc": "0",
+   "seconds": 126
+  },
+  "fuzz_screen_entry": {
+   "rc": "1",
+   "seconds": 89
+  },
+  "mutants_a": {
+   "rc": "4",
+   "seconds": 14
+  },
+  "mutants_b": {
+   "rc": "4",
+   "seconds": 15
+  },
+  "mutants_c": {
+   "rc": "4",
+   "seconds": 18
+  },
+  "mutants_tests": {
+   "rc": "101",
+   "seconds": 30
+  },
+  "props_driver": {
+   "rc": "101",
+   "seconds": 26
+  },
+  "props_model": {
+   "rc": "0",
+   "seconds": 5
+  }
+ },
+ "tests": {
+  "mutants_tests": [
+   {
+    "failed": 2,
+    "passed": 21
+   }
+  ],
+  "props_driver": [],
+  "props_model": [
+   {
+    "failed": 0,
+    "passed": 1
+   }
+  ]
+ }
+}
+PINS-RECEIPT-END
+
+CI_JOBVM_SHELL: exit 0
+ci-jobvm: VM gone; layer deleted (wall 334 s)
+JOB-END: pins-3 pipestatus=0 2026-12-31T16:41:31Z
+EGRESS-LOG /scratch/761/logs/pins-3.egress.log: 0 decisions
+ci-jobvm-egress: listening on 127.0.0.1:38987 with 10 allowlist entries

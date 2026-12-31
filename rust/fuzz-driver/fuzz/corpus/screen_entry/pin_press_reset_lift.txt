@@ -1,0 +1,7 @@
+# a press, a boot again, the lift: no tap (a tap is a lift of a press since the last lift or
+# reset); the digit tapped after it is fed
+mode pin.enter
+press 5
+reset
+lift
+tap 2

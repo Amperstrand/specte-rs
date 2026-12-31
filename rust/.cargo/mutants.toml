@@ -1,0 +1,29 @@
+# cargo-mutants 27.1.0 of this workspace (SPECTER-DIFF-FUZZ, specte-rs#442; the commands and
+# what they must print: docs/research/experiments/2026-12-31-diff-fuzz-mutants/README.md).
+# Only keys the tool documents (https://mutants.rs/config.html, `cargo mutants --help`). The
+# package is named on the command line (`--test-package specte-model`, `--in-place`): the scope
+# of a package is not a key of this file.
+
+# Every cargo invocation of the tool builds offline from the vendored sources and the lockfile
+# of the tree, the test run among them. One key, on purpose: the tool hands the arguments of
+# `additional_cargo_test_args` to `cargo test` in addition to these, and cargo refuses
+# `--offline` twice (measured on the HP, pins-3, 2026-12-31).
+additional_cargo_args = ["--offline", "--locked"]
+
+# A hang is never a kill: a run longer than this multiple of the baseline is a timeout, counted
+# apart. The tests of the model take 10 to 18 s warm (rust/Cargo.toml); twice that leaves room
+# for a loaded host, and a mutant that never ends still ends.
+timeout_multiplier = 2.0
+
+# Only the library of the model is mutated: its tests (a module per subject under `src/tests/`
+# and the story replay under `tests/`), anything named like a test, the benches and the examples
+# are read, never mutated.
+examine_globs = ["model/src/**/*.rs"]
+exclude_globs = [
+    "model/src/tests/**",
+    "**/tests/**",
+    "**/*_test*.rs",
+    "**/test_*.rs",
+    "**/benches/**",
+    "**/examples/**",
+]
