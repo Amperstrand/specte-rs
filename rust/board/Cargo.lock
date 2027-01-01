@@ -1828,6 +1828,7 @@ name = "specte-krux"
 version = "0.1.0"
 dependencies = [
  "embedded-graphics",
+ "serde",
  "specte-crypto",
  "specte-model",
  "specte-render",

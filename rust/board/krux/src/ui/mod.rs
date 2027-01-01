@@ -334,6 +334,17 @@ impl Ui {
         by_state(kind.0).map_or_else(Vec::new, |m| m.items(self.wallet.is_some()))
     }
 
+    /// Where the rows of a menu start and whether the status bar is drawn over them
+    /// (`Menu.__init__`): the bar of the wallet loaded, or the padding of the panel where
+    /// the menu disables it (no wallet, no battery) or has a box of its own above.
+    pub fn menu_offset(&self, _kind: MenuKind) -> MenuOffset {
+        if self.wallet.is_some() {
+            MenuOffset { rows: t::STATUS_BAR_HEIGHT, bar: Some(t::STATUS_BAR_HEIGHT) }
+        } else {
+            MenuOffset { rows: t::DEFAULT_PADDING, bar: None }
+        }
+    }
+
     /// The rows of a page of the address list (`Addresses.list_address_type`): the addresses
     /// as the screen fits them, then the range of the next page, then "< Back".
     pub fn address_rows(&self, list: &Addresses) -> Vec<String> {
@@ -374,10 +385,14 @@ impl Ui {
             return false;
         };
         if !self.buttons_active {
-            // the first press of a button after the touch only wakes the buttons
-            // (`_handle_button_press`, input.py:279-281); a long press is read all the same
+            // The first press of a button after the touch only wakes the buttons
+            // (`_handle_button_press`, input.py:279-281): the upstream answers the screen
+            // with `ACTIVATING_BUTTONS`, a button no screen knows, which the screens that
+            // take any button take all the same (`Disclaimer.show`, `wait_for_button`), and
+            // the others do not. It is `Up` here: a button of no Krux screen.
             self.buttons_active = true;
             if !key.is_long() {
+                self.input(Ok(Key::Up));
                 return true;
             }
         }
@@ -447,8 +462,10 @@ impl Ui {
     fn settle(&mut self, nav: Nav, top: View) -> bool {
         match nav {
             Nav::Stay => {
+                // a flow on top pushes its screen at once; a screen stays
+                let screen = top.is_screen();
                 self.stack.push(top);
-                false
+                !screen
             }
             Nav::To(next) => {
                 let screen = next.is_screen();
@@ -510,17 +527,23 @@ impl Ui {
                     Nav::ClearTo(Ui::menu(Menu::Login))
                 }
                 Some(_) => Nav::To(View::Prompt {
-                    prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::Shutdown },
+                    prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::Shutdown, toggled: false },
                 }),
                 None => Nav::Stay,
             },
             View::Prompt { prompt } => match key {
                 ENTER => Nav::Return(Outcome::Prompt(prompt.purpose.clone(), prompt.answer)),
                 PAGE | PAGE_PREV | crate::view::LONG_PAGE | crate::view::LONG_PAGE_PREV => {
+                    // the answer turns, and the loop erases the area before it draws again
                     prompt.answer = !prompt.answer;
+                    prompt.toggled = true;
                     Nav::Stay
                 }
-                _ => Nav::Stay,
+                _ => {
+                    // any other button only makes the loop draw Yes and No again
+                    prompt.toggled = false;
+                    Nav::Stay
+                }
             },
             View::Notice { notice } => match notice.kind {
                 crate::view::NoticeKind::CheckingSd => Nav::Replace(View::Notice {
@@ -576,7 +599,7 @@ impl Ui {
                     }),
                     Some(crate::nav::Done::Choose(2)) if !info.new => Nav::To(View::not_built("Customize", "WalletSettings")),
                     Some(crate::nav::Done::Choose(_)) => Nav::To(View::Prompt {
-                        prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::WalletInfoBack },
+                        prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::WalletInfoBack, toggled: false },
                     }),
                     None => Nav::Stay,
                 }
@@ -665,7 +688,7 @@ impl Ui {
             "ns" => Nav::To(View::not_built(label, "the settings of this namespace")),
             "ns_default_wallet" => Nav::To(Ui::menu(Menu::DefaultWallet)),
             "factory_settings" => Nav::To(View::Prompt {
-                prompt: Prompt { text: text::RESTORE.to_string(), header: None, answer: true, purpose: PromptPurpose::FactorySettings },
+                prompt: Prompt { text: text::RESTORE.to_string(), header: None, answer: true, purpose: PromptPurpose::FactorySettings, toggled: false },
             }),
             "settings_back" => Nav::To(View::Notice {
                 notice: crate::view::Notice { text: text::CHECKING_SD.to_string(), kind: crate::view::NoticeKind::CheckingSd },
@@ -713,7 +736,7 @@ impl Ui {
             "addresses_change" => self.address_list(1),
             "sign" => Nav::To(Ui::menu(Menu::Sign)),
             "reboot" => Nav::To(View::Prompt {
-                prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::Reboot },
+                prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::Reboot, toggled: false },
             }),
             "type_passphrase" => Nav::To(View::capture_passphrase()),
             "acknowledge" => {
@@ -721,7 +744,7 @@ impl Ui {
                 Nav::ClearTo(Ui::menu(Menu::Login))
             }
             "shutdown" => Nav::To(View::Prompt {
-                prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::Shutdown },
+                prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::Shutdown, toggled: false },
             }),
             other => Nav::To(View::not_built(other, "no such way")),
         }
@@ -876,14 +899,14 @@ impl Ui {
         match frame {
             View::WordsEntry { entry } => match entry.stage {
                 WordsStage::Proceed => Some(View::Prompt {
-                    prompt: Prompt { text: text::PROCEED.to_string(), header: Some(text::ENTER_WORDS.to_string()), answer: true, purpose: PromptPurpose::WordsProceed },
+                    prompt: Prompt { text: text::PROCEED.to_string(), header: Some(text::ENTER_WORDS.to_string()), answer: true, purpose: PromptPurpose::WordsProceed, toggled: false },
                 }),
                 WordsStage::Entering => {
                     let n = entry.words.len();
                     // after the twelfth word, "Done?" asks whether the mnemonic is whole
                     if n == 12 && !entry.asked_done {
                         return Some(View::Prompt {
-                            prompt: Prompt { text: text::DONE.to_string(), header: None, answer: true, purpose: PromptPurpose::DoneWords },
+                            prompt: Prompt { text: text::DONE.to_string(), header: None, answer: true, purpose: PromptPurpose::DoneWords, toggled: false },
                         });
                     }
                     if n >= 24 {
@@ -930,8 +953,8 @@ impl Ui {
             // a word typed on the editor's keypad is kept when the prompt says Yes
             (View::Editor { editor }, Outcome::Buffer(word)) => {
                 let at = editor.button_index;
-                let text = format!("{}\n\n{}\n\n", at + 1, word.as_str());
-                Nav::To(View::Prompt { prompt: Prompt { text, header: None, answer: true, purpose: PromptPurpose::ConfirmWord(at, word.to_string()) } })
+                let text = format!("{}.\n\n{}\n\n", at + 1, word.as_str());
+                Nav::To(View::Prompt { prompt: Prompt { text, header: None, answer: true, purpose: PromptPurpose::ConfirmWord(at, word.to_string()), toggled: false } })
             }
             (View::Editor { editor }, Outcome::Prompt(PromptPurpose::ConfirmWord(at, word), true)) => {
                 if let Some(slot) = editor.words.get_mut(at) {
@@ -958,8 +981,8 @@ impl Ui {
                 // a word that is no BIP-39 word is typed again (`_load_key_from_keypad`)
                 if is_word(&word) {
                     let n = entry.words.len();
-                    let text = format!("{}\n\n{}\n\n", n + 1, word.as_str());
-                    Nav::To(View::Prompt { prompt: Prompt { text, header: None, answer: true, purpose: PromptPurpose::ConfirmWord(n, word.to_string()) } })
+                    let text = format!("{}.\n\n{}\n\n", n + 1, word.as_str());
+                    Nav::To(View::Prompt { prompt: Prompt { text, header: None, answer: true, purpose: PromptPurpose::ConfirmWord(n, word.to_string()), toggled: false } })
                 } else {
                     Nav::Stay
                 }
@@ -1073,7 +1096,10 @@ impl Ui {
     fn capture(&mut self, capture: &mut Capture, key: Key) -> Nav {
         let enter = key == ENTER;
         if !enter {
+            // `pad.navigate(btn)`, then the loop draws the keys and `get_valid_index`
+            // moves the cursor off a letter the buffer does not take
             capture.pad.navigate(key);
+            capture.pad.get_valid_index();
             return Nav::Stay;
         }
         capture.pad.moving_forward = true;
@@ -1088,7 +1114,7 @@ impl Ui {
         if at == capture.pad.esc_index() {
             if capture.esc_prompt {
                 return Nav::To(View::Prompt {
-                    prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::EscCapture },
+                    prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::EscCapture, toggled: false },
                 });
             }
             return Nav::Return(Outcome::Esc);
@@ -1166,7 +1192,7 @@ impl Ui {
                     }
                 } else if editor.button_index == 24 {
                     Nav::To(View::Prompt {
-                        prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::EscEditor },
+                        prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::EscEditor, toggled: false },
                     })
                 } else {
                     // the word under the cursor is typed anew on the keypad (`edit_word`)
@@ -1294,10 +1320,16 @@ impl Ui {
         crate::layout::snapshot(self.width, self.height, self.view(), self)
     }
 
+    /// The log of what the screen draws, for the comparison with the upstream
+    /// ([`crate::layout::draws`]).
+    pub fn draws(&self) -> Vec<crate::layout::Draw> {
+        crate::layout::draws(self.width, self.height, self.view(), self)
+    }
+
     /// What the panel draws; what a tap on each thing on it does is kept from the same
     /// layout ([`Ui::tap_of_button`], [`Ui::tap_of_key`]).
     pub fn widgets(&self) -> specte_model::ScreenWidgets {
-        let (widgets, taps) = crate::layout::widgets(self.width, self.height, self.view(), self);
+        let (widgets, _, taps) = crate::layout::widgets(self.width, self.height, self.view(), self);
         *self.taps.borrow_mut() = taps;
         widgets
     }
@@ -1386,6 +1418,13 @@ impl Ui {
             derivation: format!("m/{}'/{}/0'", settings.script.purpose(), coin),
         })
     }
+}
+
+/// Where the rows of a menu start, and the height of its status bar where it has one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MenuOffset {
+    pub rows: i64,
+    pub bar: Option<i64>,
 }
 
 /// A snapshot with nothing in it, for the tests of the device.

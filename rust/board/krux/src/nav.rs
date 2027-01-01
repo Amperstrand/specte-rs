@@ -545,9 +545,16 @@ mod tests {
         let mut pad = Keypad::new(&[LETTERS], Some(possible_letters("ab")));
         pad.get_valid_index();
         assert_eq!(pad.cur_key_index, 0);
-        pad.compute_possible(Some(possible_letters("z")));
+        // forward from "ab": b is spent, the next possible letter is i
+        pad.cur_key_index = 1;
+        pad.moving_forward = true;
         pad.get_valid_index();
-        assert_eq!(pad.cur_key_index, 25);
+        assert_eq!(pad.cur_key_index, 8);
+        // backward from i: down to a
+        pad.cur_key_index = 7;
+        pad.moving_forward = false;
+        pad.get_valid_index();
+        assert_eq!(pad.cur_key_index, 0);
     }
 
     #[test]
@@ -555,7 +562,7 @@ mod tests {
         assert_eq!(autocomplete("aba"), Some("abandon"));
         assert_eq!(autocomplete("ab"), None);
         assert_eq!(autocomplete(""), None);
-        assert_eq!(possible_letters("ab"), vec!['a', 'o', 's']);
+        assert_eq!(possible_letters("ab"), vec!['a', 'i', 'l', 'o', 's', 'u']);
         assert_eq!(possible_letters("").len(), 16);
         assert!(possible_letters("").starts_with(&['a', 'b', 'c']));
     }

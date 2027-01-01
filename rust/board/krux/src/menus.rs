@@ -222,15 +222,17 @@ impl Menu {
                 item("Remove Mnemonic", not),
                 item("< Back", built("back")),
             ],
-            // the namespaces by the name of their class, then Factory Settings
+            // the namespaces by the name of their class (`SettingsNamespace.namespace_list`:
+            // DefaultWallet, EncryptionSettings, HardwareSettings, I18nSettings,
+            // PersistSettings, SecuritySettings, ThemeSettings), then Factory Settings
             Menu::Settings => vec![
-                item("Appearance", built("ns")),
                 item("Default Wallet", built("ns_default_wallet")),
                 item("Encryption", built("ns")),
                 item("Hardware", built("ns")),
                 item("Language", built("ns")),
                 item("Persist", built("ns")),
                 item("Security", built("ns")),
+                item("Appearance", built("ns")),
                 item("Factory Settings", built("factory_settings")),
                 item("< Back", built("settings_back")),
             ],

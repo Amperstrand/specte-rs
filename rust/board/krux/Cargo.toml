@@ -16,6 +16,9 @@ workspace = true
 # (`Crypto`), and keeps nothing of its own where the model has it: the BIP-39 word list and
 # the QR encoder. All `no_std`, as the firmware would link it.
 specte-model = { workspace = true }
+# The draw log of a screen is written as the reference executor writes the upstream's display
+# calls, for the comparison (`serde` with `derive`, `no_std`).
+serde = { version = "1", default-features = false, features = ["derive"] }
 zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
 
 [dev-dependencies]

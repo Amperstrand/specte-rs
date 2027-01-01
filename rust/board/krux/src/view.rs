@@ -87,6 +87,9 @@ pub struct Prompt {
     pub header: Option<String>,
     /// the answer selected: Yes unless turned
     pub answer: bool,
+    /// the answer was turned at the input before the screen was drawn: the loop of the
+    /// prompt erased the area of Yes and No first (`Page.prompt`)
+    pub toggled: bool,
     pub purpose: PromptPurpose,
 }
 
@@ -136,6 +139,9 @@ pub struct Editor {
     /// the fingerprint the header shows where the checksum verifies
     /// (`Key.extract_fingerprint(mnemonic)`), empty where it does not
     pub fingerprint: String,
+    /// the words as the editor was opened on them (`initial_mnemonic`): one changed
+    /// since is drawn in the highlight colour
+    pub initial: Vec<String>,
 }
 
 /// The information of the key and the menu under it (`Login._wallet_info_menu`): the lines
@@ -228,6 +234,7 @@ impl View {
                 valid: !fingerprint.is_empty(),
                 new: false,
                 fingerprint: fingerprint.to_string(),
+                initial: words.to_vec(),
             },
         }
     }

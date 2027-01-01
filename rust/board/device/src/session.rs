@@ -208,6 +208,17 @@ impl Session {
         Session::on(App::Krux(core::cell::RefCell::new(ui)))
     }
 
+    /// The calls the Krux frontend's display makes on the screen that is up
+    /// (`specte_krux::layout::draws`), for the comparison with the upstream;
+    /// `None` where another frontend is up.
+    #[cfg(feature = "krux")]
+    pub fn krux_draws(&self) -> Option<Vec<specte_krux::layout::Draw>> {
+        match &self.app {
+            App::Krux(ui) => Some(ui.borrow().draws()),
+            _ => None,
+        }
+    }
+
     fn on(app: App) -> Session {
         let shown_frame = animated_part(&app);
         let screen = app.widgets(&app.snapshot());
