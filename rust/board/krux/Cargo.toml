@@ -24,6 +24,8 @@ zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
 [dev-dependencies]
 specte-render = { path = "../render", features = ["png"] }
 embedded-graphics = { workspace = true }
+# the inventory example prints the menus as JSON (`tools/krux/inventory.py` reads it)
+serde_json = { workspace = true }
 # The journeys run on the real wallet, as the loopback does: without default features, as
 # the firmware links it.
 specte-crypto = { path = "../../crypto", default-features = false }

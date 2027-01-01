@@ -54,6 +54,10 @@ pub enum Outcome {
     Nothing,
     /// The passphrase flow said Yes to its passphrase.
     Passphrase(Secret),
+    /// The menu of a QR code said "Return to QR Viewer": the code stays.
+    QrShown,
+    /// The menu of a QR code said "Toggle Brightness": the code turns it.
+    QrToggled,
 }
 
 /// Why a prompt is up: what its answer does on the frame under it.
@@ -77,6 +81,9 @@ pub enum PromptPurpose {
     Shutdown,
     /// "Restore factory settings and reboot?" (`SettingsPage.restore_settings`).
     FactorySettings,
+    /// "Add or change wallet passphrase?" under the Wallet menu (`Home.passphrase`,
+    /// home.py:89-94).
+    WalletPassphrase,
 }
 
 /// A prompt for Yes or No (`Page.prompt`), with the text of the screen above it where one
@@ -189,7 +196,20 @@ pub struct PassphraseReview {
     pub answer: bool,
 }
 
-/// A QR code shown (`SeedQRView.display_qr`): its title, its payload and its brightness.
+/// How a QR code screen goes on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum QrStyle {
+    /// `Page.display_qr_codes` (the About page's code, the mnemonic as plaintext): the title
+    /// under the code at the QR offset of the display, the hint of the brightness between
+    /// the text and the bottom line, and PROCEED ends the screen with the buttons asleep.
+    Page,
+    /// `SeedQRView.display_qr`: the title a padding lower, every turn drawing the code and
+    /// the title anew; PAGE turns the brightness; PROCEED opens the menu of the QR
+    /// (`Menu::QrExport`), which ends the screen.
+    Seed,
+}
+
+/// A QR code shown: its title, its payload and its brightness.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct QrCode {
     /// the text under the code (`display_qr_codes`' title), broken in lines there
@@ -202,6 +222,35 @@ pub struct QrCode {
     pub data: Vec<u8>,
     /// the foreground of the code: the dark theme's `None`, white or dark grey
     pub white: Option<bool>,
+    pub style: QrStyle,
+    /// the words of the title are drawn again, one in two, in the highlight colour
+    /// (`_qr_highlight_addr`: the QR of an address)
+    pub address: bool,
+    /// `transcript_tools`: the title says a swipe changes the mode, and PAGE and its
+    /// long press would go to a mode of transcription, which is not built here
+    pub tools: bool,
+}
+
+impl QrCode {
+    /// The code the About page and a mnemonic as plaintext show (`Page.display_qr_codes`).
+    pub fn page(title: String, data: Vec<u8>, highlight: bool) -> QrCode {
+        QrCode { title, highlight, redrawn: false, data, white: None, style: QrStyle::Page, address: false, tools: false }
+    }
+
+    /// The code a key, an address or a SeedQR shows (`SeedQRView(ctx, data, title)` then
+    /// `display_qr`).
+    pub fn seed(title: String, data: Vec<u8>) -> QrCode {
+        QrCode { title, highlight: false, redrawn: false, data, white: None, style: QrStyle::Seed, address: false, tools: false }
+    }
+
+    /// The brightness one turn further (`toggle_brightness`: none, white, dark grey).
+    pub fn toggle(&mut self) {
+        self.white = match self.white {
+            Some(true) => Some(false),
+            Some(false) => None,
+            None => Some(true),
+        };
+    }
 }
 
 /// A screen that says a way is not built in this frontend, and waits for a button: the way
@@ -292,6 +341,9 @@ pub struct PubKeyText {
     pub info: Vec<String>,
     pub fingerprint: String,
     pub nav: MenuNav,
+    /// the box of the information stands on the panel: once it is drawn, a press in the
+    /// menu redraws the menu's area alone (`Menu.run_loop` under the box), never the box
+    pub redrawn: bool,
 }
 
 /// The addresses of a page of the list (`Addresses.list_address_type`).
@@ -446,6 +498,7 @@ impl View {
                 PromptPurpose::Reboot => "home.reboot",
                 PromptPurpose::Shutdown => "shutdown",
                 PromptPurpose::FactorySettings => "settings.factory",
+                PromptPurpose::WalletPassphrase => "wallet.passphrase.ask",
             },
             View::Notice { notice } => match notice.kind {
                 NoticeKind::Loading => "loading",

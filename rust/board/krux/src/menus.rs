@@ -78,9 +78,12 @@ pub enum Menu {
     Passphrase,
     /// `Disclaimer._acknowledge` (src/krux/pages/disclaimer.py:106-118).
     DisclaimerAck,
+    /// The menu `SeedQRView.display_qr` opens over a code (src/krux/pages/qr_view.py:563-578):
+    /// with no card and no printer, its two exports are disabled.
+    QrExport,
 }
 
-pub const ALL: [Menu; 20] = [
+pub const ALL: [Menu; 21] = [
     Menu::Login,
     Menu::LoadMnemonic,
     Menu::OtherFormats,
@@ -101,6 +104,7 @@ pub const ALL: [Menu; 20] = [
     Menu::Sign,
     Menu::Passphrase,
     Menu::DisclaimerAck,
+    Menu::QrExport,
 ];
 
 /// The menu of a name the console gives ([`Menu::state`]).
@@ -138,6 +142,7 @@ impl Menu {
             Menu::Sign => "menu.sign",
             Menu::Passphrase => "menu.passphrase",
             Menu::DisclaimerAck => "menu.disclaimer_ack",
+            Menu::QrExport => "menu.qr_export",
         }
     }
 
@@ -164,6 +169,7 @@ impl Menu {
             Menu::Sign => "src/krux/pages/home_pages/home.py:313-325",
             Menu::Passphrase => "src/krux/pages/wallet_settings.py:68-80",
             Menu::DisclaimerAck => "src/krux/pages/disclaimer.py:106-118",
+            Menu::QrExport => "src/krux/pages/qr_view.py:563-578",
         }
     }
 
@@ -258,8 +264,10 @@ impl Menu {
             ],
             Menu::BackupQr => vec![
                 item("Plaintext QR", built("backup_plaintext_qr")),
+                // the words as their numbers in the list (`SeedQRView._seed_qr`); the
+                // transcription modes of its view are not built
                 item("Compact SeedQR", not),
-                item("SeedQR", not),
+                item("SeedQR", built("backup_seed_qr")),
                 item("Encrypted QR Code", not),
                 item("< Back", built("back")),
             ],
@@ -297,6 +305,14 @@ impl Menu {
                 item("< Back", built("back")),
             ],
             Menu::DisclaimerAck => vec![item("I understand", built("acknowledge")), item("Shutdown", built("shutdown"))],
+            // the Amigo of this build has no card and no printer: both exports are disabled
+            Menu::QrExport => vec![
+                item("Return to QR Viewer", built("qr_shown")),
+                item("Toggle Brightness", built("qr_toggle")),
+                item("Save QR Image to SD Card", off),
+                item("Print as QR", off),
+                item("< Back to Menu", built("back")),
+            ],
         }
     }
 }

@@ -34,7 +34,7 @@ use crate::menus::{by_state, Act, Item, Menu};
 use crate::nav::{autocomplete, autocomplete_in, is_word, MenuNav};
 use crate::theme as t;
 use crate::view::{
-    button, Addresses, Capture, Editor, MenuKind, Nav, Outcome, PassphraseFlow, PassphraseReview, Prompt, PromptPurpose, QrCode,
+    button, Addresses, Capture, Editor, MenuKind, Nav, Outcome, PassphraseFlow, PassphraseReview, Prompt, PromptPurpose, QrCode, QrStyle,
     Secret, SettingKind, SettingValue, View, WalletInfo, WordsEntry, WordsStage, ENTER, PAGE, PAGE_PREV,
 };
 
@@ -59,7 +59,7 @@ pub enum Scanned {
     NoScan,
 }
 
-/// The policy of a wallet as the settings name it (`POLICY_TYPE_NAMES`, src/krux/key.py:66-70).
+/// The policy of a wallet as the settings name it (`POLICY_TYPE_NAMES`, src/krux/key.py:78-82).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Policy {
     SingleSig,
@@ -69,6 +69,20 @@ pub enum Policy {
 
 impl Policy {
     pub const NAMES: [&'static str; 3] = ["Single-sig", "Multisig", "Miniscript"];
+
+    /// The script types the policy has, and the place among them of the one it takes where
+    /// the value kept is not one of them: `policy_type` is a `LinkedCategorySetting` and
+    /// sets the categories and the default of `script_type` each time it is read
+    /// (`SINGLESIG_SCRIPT_NAMES` taking `Native Segwit - 84`; `MULTISIG_SCRIPT_NAMES` and
+    /// `MINISCRIPT_SCRIPT_NAMES` taking `Native Segwit - 48`; src/krux/krux_settings.py:148-171,
+    /// src/krux/key.py:83-92).
+    pub fn scripts(self) -> (&'static [&'static str], usize) {
+        match self {
+            Policy::SingleSig => (&["Legacy - 44", "Nested Segwit - 49", "Native Segwit - 84", "Taproot - 86"], 2),
+            Policy::MultiSig => (&["Legacy - 45", "Nested Segwit - 48", "Native Segwit - 48"], 2),
+            Policy::Miniscript => (&["Native Segwit - 48", "Taproot - 48"], 0),
+        }
+    }
 
     pub fn at(index: usize) -> Policy {
         match index {
@@ -92,7 +106,7 @@ impl Policy {
 }
 
 /// The script type of a single-sig wallet as the settings name it (`SINGLESIG_SCRIPT_NAMES`,
-/// src/krux/key.py:71-76), and the purpose of its derivation.
+/// src/krux/key.py:83-88), and the purpose of its derivation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Script {
     Legacy,
@@ -103,6 +117,11 @@ pub enum Script {
 
 impl Script {
     pub const NAMES: [&'static str; 4] = ["Legacy - 44", "Nested Segwit - 49", "Native Segwit - 84", "Taproot - 86"];
+
+    /// The one a name of the settings says, where it says one of the single-sig.
+    pub fn named(name: &str) -> Option<Script> {
+        Self::NAMES.iter().position(|n| *n == name).map(Self::at)
+    }
 
     pub fn at(index: usize) -> Script {
         match index {
@@ -161,12 +180,50 @@ pub struct Settings {
     /// "main" or "test" (`MAIN_TXT`, `TEST_TXT`): the network the wallet is made for.
     pub network: &'static str,
     pub policy: Policy,
-    pub script: Script,
+    /// The value kept for the script type, a name as the settings keep one (`CategorySetting`
+    /// keeps the string): it counts where it is among the policy's script types.
+    pub script: &'static str,
 }
 
 impl Default for Settings {
     fn default() -> Settings {
-        Settings { network: "main", policy: Policy::SingleSig, script: Script::NativeSegwit }
+        Settings { network: "main", policy: Policy::SingleSig, script: "Native Segwit - 84" }
+    }
+}
+
+/// The name of the key's wallet on the device's list, and of the default the loader makes
+/// that it takes the place of ([`Ui::register_wallet`]).
+const WALLET_NAME: &str = "Krux";
+const DEFAULT_WALLET: &str = "Default";
+
+impl Settings {
+    /// The script type in effect (`CategorySetting.__get__`, after the link above set the
+    /// policy's categories): the value kept where it is among them, else the policy's own.
+    pub fn script_type(&self) -> &'static str {
+        let (names, own) = self.policy.scripts();
+        if names.contains(&self.script) { self.script } else { names[own] }
+    }
+
+    /// The derivation a wallet is made at by default, for the network and as the login makes
+    /// it (`Key.get_default_derivation` with no account, src/krux/key.py:277-317), written as
+    /// `Key.format_derivation` writes it for the screen (the hardened steps as "h").
+    pub fn derivation(&self) -> String {
+        let coin = usize::from(self.network == "test");
+        let script = self.script_type();
+        match self.policy {
+            Policy::SingleSig => {
+                let purpose = Script::named(script).map(|s| s.purpose()).unwrap_or(84);
+                format!("m/{purpose}h/{coin}h/0h")
+            }
+            // BIP 45 names a cosigner index where the others name an account, and the
+            // wallets in use leave it out (`_derivation_path_str`): "m/45h" alone
+            Policy::MultiSig if script == "Legacy - 45" => "m/45h".to_string(),
+            Policy::MultiSig => {
+                let step = if script == "Nested Segwit - 48" { 1 } else { 2 };
+                format!("m/48h/{coin}h/0h/{step}h")
+            }
+            Policy::Miniscript => format!("m/48h/{coin}h/0h/2h"),
+        }
     }
 }
 
@@ -237,8 +294,10 @@ impl Ui {
     /// The frontend on a panel of `width` by `height`, with the wallet behind `crypto`, the
     /// clock `clock`, starting at its disclaimer, as the device does with no acknowledgment
     /// stored (the frontend has no storage). `network` is the device's own setting: the
-    /// Krux frontend reads its own (the default wallet's), as the upstream does.
-    pub fn new(crypto: Box<dyn Crypto>, clock: Box<dyn Clock>, _network: &str, width: i64, height: i64) -> Ui {
+    /// Krux frontend reads its own (the default wallet's), as the upstream does: the device's
+    /// network is its value at the start, the testnets of the device being the testnet.
+    pub fn new(crypto: Box<dyn Crypto>, clock: Box<dyn Clock>, network: &str, width: i64, height: i64) -> Ui {
+        let settings = Settings { network: if matches!(network, "test" | "testnet" | "signet" | "regtest") { "test" } else { "main" }, ..Settings::default() };
         Ui {
             crypto,
             clock: RefCell::new(clock),
@@ -247,7 +306,7 @@ impl Ui {
             height,
             stack: vec![View::Disclaimer { page: 0 }],
             wallet: None,
-            settings: Settings::default(),
+            settings,
             buttons_active: false,
             acknowledged: false,
             taps: RefCell::new(Vec::new()),
@@ -344,8 +403,11 @@ impl Ui {
     /// Where the rows of a menu start and whether the status bar is drawn over them
     /// (`Menu.__init__`): the bar of the wallet loaded, or the padding of the panel where
     /// the menu disables it (no wallet, no battery) or has a box of its own above.
-    pub fn menu_offset(&self, _kind: MenuKind) -> MenuOffset {
-        if self.wallet.is_some() {
+    pub fn menu_offset(&self, kind: MenuKind) -> MenuOffset {
+        // the menu of the passphrase is built with `disable_statusbar=True`
+        // (`PassphraseEditor.load_passphrase_menu`), a wallet loaded or not
+        let disabled = kind.0 == Menu::Passphrase.state();
+        if self.wallet.is_some() && !disabled {
             MenuOffset { rows: t::STATUS_BAR_HEIGHT, bar: Some(t::STATUS_BAR_HEIGHT) }
         } else {
             MenuOffset { rows: t::DEFAULT_PADDING, bar: None }
@@ -360,7 +422,8 @@ impl Ui {
             .addresses
             .iter()
             .enumerate()
-            .map(|(i, a)| crate::format::fit_to_line(a, &format!("{}\u{2009}", list.first as usize + i), 3))
+            // `list_address_type`: "0." and a thin space before the address
+            .map(|(i, a)| crate::format::fit_to_line(a, &format!("{}.\u{2009}", list.first as usize + i), 3))
             .collect();
         rows.push(format!(
             "{}…{}",
@@ -610,28 +673,46 @@ impl Ui {
                 crate::view::NoticeKind::AboutText => Nav::Replace(self.about_qr()),
             },
             View::NotBuilt { .. } => Nav::Return(Outcome::Esc),
-            View::QrCode { qr } => {
-                // the loop of the code draws the code alone from its first turn on
-                qr.redrawn = true;
-                match key {
-                ENTER => {
-                    // PROCEED: the touch is active again on a device with a touch
-                    self.buttons_active = false;
-                    Nav::Return(Outcome::Esc)
+            View::QrCode { qr } => match qr.style {
+                QrStyle::Page => {
+                    // the loop of the page draws the code alone from its first turn on
+                    qr.redrawn = true;
+                    match key {
+                        ENTER => {
+                            // PROCEED: the touch is active again on a device with a touch
+                            self.buttons_active = false;
+                            Nav::Return(Outcome::Esc)
+                        }
+                        // `TOGGLE_BRIGHTNESS`: PAGE, and a swipe, turn the code
+                        PAGE | PAGE_PREV | crate::view::LONG_PAGE | crate::view::LONG_PAGE_PREV => {
+                            qr.toggle();
+                            Nav::Stay
+                        }
+                        // a fast navigation turns nothing here: the loop draws the code again
+                        _ => Nav::Stay,
+                    }
                 }
-                // `toggle_brightness` (qr_view.py:518-524)
-                PAGE => {
-                    qr.white = match qr.white {
-                        Some(true) => Some(false),
-                        Some(false) => None,
-                        None => Some(true),
-                    };
-                    Nav::Stay
+                QrStyle::Seed => {
+                    // `draw_grided_qr` draws the code and its title anew at every turn
+                    qr.redrawn = false;
+                    match key {
+                        // the loop ends, and the menu of the QR is up
+                        ENTER => Nav::To(Ui::menu(Menu::QrExport)),
+                        // `toggle_brightness`, where the view has no tools of transcription
+                        PAGE if !qr.tools => {
+                            qr.toggle();
+                            Nav::Stay
+                        }
+                        // with the tools (`transcript_tools`), PAGE and a swipe change the
+                        // mode: a grid the code is transcribed from, which is not built here;
+                        // the screen says so rather than drawing a label that promises it
+                        PAGE | PAGE_PREV | crate::view::LONG_PAGE | crate::view::LONG_PAGE_PREV if qr.tools => {
+                            Nav::To(View::not_built("SeedQR", "the modes of transcription of the QR view are not built in this frontend"))
+                        }
+                        _ => Nav::Stay,
+                    }
                 }
-                // a fast navigation turns nothing here: the loop draws the code again
-                _ => Nav::Stay,
-                }
-            }
+            },
             View::PowerOff { .. } => Nav::Stay,
             View::QrCapture { .. } => Nav::Return(Outcome::Esc),
             View::Editor { editor } => self.editor(editor, key),
@@ -697,10 +778,15 @@ impl Ui {
                 }
                 _ => Nav::Stay,
             },
-            View::PubKeyText { info, .. } => match info.nav.key(key, 2) {
-                // "Save to SD card" is disabled: no card in this build
-                Some(crate::nav::Done::Choose(1)) => Nav::Return(Outcome::Esc),
-                _ => Nav::Stay,
+            View::PubKeyText { info, .. } => {
+                // from the first press in its menu on, the loop redraws the menu's area
+                // alone; the box above it stands as it was drawn (`_pub_key_text`)
+                info.redrawn = true;
+                match info.nav.key(key, 2) {
+                    // "Save to SD card" is disabled: no card in this build
+                    Some(crate::nav::Done::Choose(1)) => Nav::Return(Outcome::Esc),
+                    _ => Nav::Stay,
+                }
             },
             View::WordsEntry { .. } | View::PassphraseFlow { .. } => Nav::Stay,
         }
@@ -748,6 +834,9 @@ impl Ui {
     fn flow(&mut self, _at: usize, flow: &'static str, label: &str) -> Nav {
         match flow {
             "back" => Nav::Return(Outcome::Esc),
+            // the menu over a QR code (`SeedQRView.display_qr`): back to the code, or its brightness turned
+            "qr_shown" => Nav::Return(Outcome::QrShown),
+            "qr_toggle" => Nav::Return(Outcome::QrToggled),
             "load_mnemonic" => Nav::To(Ui::menu(Menu::LoadMnemonic)),
             "new_mnemonic" => Nav::To(Ui::menu(Menu::NewMnemonic)),
             "other_formats" => Nav::To(Ui::menu(Menu::OtherFormats)),
@@ -775,9 +864,12 @@ impl Ui {
             "setting_policy_type" => Nav::To(View::SettingValue {
                 setting: SettingValue { title: "Policy Type".to_string(), values: Policy::NAMES.to_vec(), index: self.settings.policy.index(), kind: SettingKind::PolicyType },
             }),
-            "setting_script_type" => Nav::To(View::SettingValue {
-                setting: SettingValue { title: "Script Type".to_string(), values: Script::NAMES.to_vec(), index: self.settings.script.index(), kind: SettingKind::ScriptType },
-            }),
+            // the values are the policy's, and the one set is among them (`Settings::script_type`)
+            "setting_script_type" => {
+                let (values, _) = self.settings.policy.scripts();
+                let index = values.iter().position(|v| *v == self.settings.script_type()).unwrap_or(0);
+                Nav::To(View::SettingValue { setting: SettingValue { title: "Script Type".to_string(), values: values.to_vec(), index, kind: SettingKind::ScriptType } })
+            }
             "words" => Nav::To(View::WordsEntry {
                 entry: WordsEntry { words: Vec::new(), stage: WordsStage::Proceed, asked_done: false, passphrase: None, mnemonic: None },
             }),
@@ -787,10 +879,23 @@ impl Ui {
             }),
             "backup" => Nav::To(Ui::menu(Menu::Backup)),
             "backup_qr" => Nav::To(Ui::menu(Menu::BackupQr)),
+            // `display_standard_qr`: the words, a plain QR with its title
             "backup_plaintext_qr" => {
                 let words = self.wallet.as_ref().map(|w| w.mnemonic.to_string()).unwrap_or_default();
-                let view = View::QrCode { qr: QrCode { title: String::new(), highlight: false, redrawn: false, data: words.into_bytes(), white: None } };
-                Nav::To(view)
+                Nav::To(View::QrCode { qr: QrCode::page("Plaintext QR".to_string(), words.into_bytes(), false) })
+            }
+            // `display_seed_qr`: the number of each word in the list, four digits
+            "backup_seed_qr" => {
+                let Some(wallet) = self.wallet.as_ref() else { return Nav::To(View::not_built("SeedQR", "no key is loaded")) };
+                let numbers: String = wallet
+                    .mnemonic
+                    .split_whitespace()
+                    .map(|word| format!("{:04}", specte_model::wordlist::words().iter().position(|w| *w == word).unwrap_or(0)))
+                    .collect();
+                // `SeedQRView.display_qr` with its transcript tools says a swipe changes the mode
+                let mut qr = QrCode::seed("SeedQR\nSwipe to change mode".to_string(), numbers.into_bytes());
+                qr.tools = true;
+                Nav::To(View::QrCode { qr })
             }
             "public_key" => Nav::To(Ui::menu(Menu::PublicKey)),
             "pubkey_text_xpub" => self.pub_key_text(false),
@@ -798,8 +903,9 @@ impl Ui {
             "pubkey_qr_xpub" => self.pub_key_qr(false),
             "pubkey_qr_zpub" => self.pub_key_qr(true),
             "wallet" => Nav::To(Ui::menu(Menu::Wallet)),
-            "wallet_passphrase" => Nav::To(View::PassphraseFlow {
-                flow: PassphraseFlow { mnemonic: self.wallet.as_ref().map(|w| w.mnemonic.clone()).unwrap_or_default(), typed: None },
+            // `Home.passphrase` asks before the editor opens, and makes the wallet anew with the passphrase
+            "wallet_passphrase" => Nav::To(View::Prompt {
+                prompt: Prompt { text: "Add or change wallet\npassphrase?".to_string(), header: None, answer: true, purpose: PromptPurpose::WalletPassphrase, toggled: false, redrawn: false },
             }),
             "address" => Nav::To(Ui::menu(Menu::Address)),
             "list_addresses" => Nav::To(Ui::menu(Menu::ReceiveChange)),
@@ -826,7 +932,7 @@ impl Ui {
         match setting.kind {
             SettingKind::Network => self.settings.network = if setting.index == 0 { "main" } else { "test" },
             SettingKind::PolicyType => self.settings.policy = Policy::at(setting.index),
-            SettingKind::ScriptType => self.settings.script = Script::at(setting.index),
+            SettingKind::ScriptType => self.settings.script = setting.values[setting.index],
         }
     }
 
@@ -835,7 +941,7 @@ impl Ui {
     fn about_qr(&self) -> View {
         let title = "selfcustody.github.io/krux";
         let msg = format!("{title}\nHardware: amigo\nVersion: {}", t::VERSION);
-        View::QrCode { qr: QrCode { title: msg, highlight: true, redrawn: false, data: title.as_bytes().to_vec(), white: None } }
+        View::QrCode { qr: QrCode::page(msg, title.as_bytes().to_vec(), true) }
     }
 
     // ------------------------------------------------------------------ public keys and addresses
@@ -846,15 +952,18 @@ impl Ui {
         let Some(shown) = self.account_pubkey(slip132) else {
             return Nav::To(View::not_built("Extended Public Key", "no key is loaded"));
         };
-        let derivation = self.derivation_pretty();
-        let info = vec![String::new(), derivation, String::new(), shown];
-        let lines = crate::format::lines_of(&info.join("\n")).len();
-        let height = (lines as i64 + 1) * t::FONT_HEIGHT;
+        // `info_text = "\n\n" + derivation_str(pretty=True) + "\n\n" + xpub`, as the display
+        // breaks it in lines (`to_lines`): two blank, the path, a blank, the key in lines of
+        // the columns of the panel; the menu starts a blank line under it
+        let text = format!("\n\n{}\n\n{shown}", self.derivation_pretty());
+        let info = crate::format::lines_of(&text);
+        let height = (info.len() as i64 + 1) * t::FONT_HEIGHT;
         Nav::To(View::PubKeyText {
             info: crate::view::PubKeyText {
                 info,
                 fingerprint: self.fingerprint_pretty(),
                 nav: MenuNav::new(MenuNav::max_lines_below(height, 2, false)),
+                redrawn: false,
             },
         })
     }
@@ -866,7 +975,7 @@ impl Ui {
             return Nav::To(View::not_built("Extended Public Key", "no key is loaded"));
         };
         let title = if slip132 { "ZPUB" } else { "XPUB" };
-        Nav::To(View::QrCode { qr: QrCode { title: title.to_string(), highlight: false, redrawn: false, data: expression.into_bytes(), white: None } })
+        Nav::To(View::QrCode { qr: QrCode::seed(title.to_string(), expression.into_bytes()) })
     }
 
     /// The account public key of the wallet, the `xpub` of the network or its SLIP-132
@@ -880,11 +989,13 @@ impl Ui {
     }
 
     /// The key expression of the account (`Key.key_expression`):
-    /// "[<fingerprint>/84'/0'/0']<xpub>", the fingerprint the one at `m/0`.
+    /// "[<fingerprint>/84h/0h/0h]<xpub>", the fingerprint the one at `m/0`.
     fn key_expression(&mut self, slip132: bool) -> Option<String> {
         let pubkey = self.account_pubkey(slip132)?;
         let wallet = self.wallet.as_ref()?;
-        Some(format!("[{}/{}]{}", wallet.fingerprint, &wallet.derivation[1..], pubkey))
+        // `Key.key_expression`: the fingerprint, then the path without its "m" (which
+        // keeps its slash), then the key
+        Some(format!("[{}{}]{}", wallet.fingerprint, &wallet.derivation[1..], pubkey))
     }
 
     /// The derivation as the screens write it (`Key.format_derivation(derivation, pretty=True)`):
@@ -896,34 +1007,41 @@ impl Ui {
     /// The fingerprint as the screens write it (`Key.format_fingerprint(fp, pretty=True)`):
     /// "⊚ 73c5480d".
     fn fingerprint_pretty(&self) -> String {
-        self.wallet.as_ref().map_or(String::new(), |w| format!("\u{229C}\u{2009}{}", w.fingerprint))
+        self.wallet.as_ref().map_or(String::new(), |w| crate::format::pretty_fingerprint(&w.fingerprint))
     }
 
     /// A page of the addresses of a branch (`Addresses.list_address_type`): the first page;
     /// the next ones by the range item at the end of the list.
     fn address_list(&mut self, branch: u32) -> Nav {
         let mut list = Addresses { branch, first: 0, addresses: Vec::new() };
-        self.refresh_addresses(&mut list);
-        Nav::To(View::AddressList { list, nav: MenuNav::new(MenuNav::max_lines(1, false)) })
+        // a list that cannot be read says why, and does not stand there empty
+        match self.refresh_addresses(&mut list) {
+            Ok(()) => Nav::To(View::AddressList { list, nav: MenuNav::new(MenuNav::max_lines(1, false)) }),
+            Err(e) => Nav::To(View::not_built("List Addresses", &e)),
+        }
     }
 
     /// The addresses of the page, as the wallet derives them at the account's path
-    /// (`Wallet.obtain_addresses`): the branch and the index, through the `Crypto` seam.
-    fn refresh_addresses(&mut self, list: &mut Addresses) {
+    /// (`Wallet.obtain_addresses`): the branch and the index, through the `Crypto` seam,
+    /// with the key read and its wallet on the list first.
+    fn refresh_addresses(&mut self, list: &mut Addresses) -> Result<(), String> {
         list.addresses.clear();
-        let Some(wallet) = self.wallet.clone() else { return };
-        let Some(script) = wallet.script.legacy_script() else { return };
-        if self.load_for(&wallet).is_err() {
-            return;
-        }
+        let wallet = self.wallet.clone().ok_or("no key is loaded")?;
+        let script = wallet.script.legacy_script().ok_or_else(|| format!("{} is not in this build", wallet.script.name()))?;
+        self.load_for(&wallet)?;
+        let request = |index: u32| format!("{script} {}/{}/{}", wallet.derivation, list.branch, index);
         for i in 0..Self::max_addresses() as u32 {
             let index = list.first + i;
-            let request = format!("{script} {}/{}/{}", wallet.derivation, list.branch, index);
-            match self.crypto.show_address("showaddr", &request, wallet.network) {
+            match self.crypto.show_address("showaddr", &request(index), wallet.network) {
                 Ok(Some(shown)) if !shown.address.is_empty() => list.addresses.push(shown.address),
-                _ => break,
+                Ok(_) => break,
+                Err(e) => return Err(format!("error: {e}")),
             }
         }
+        if list.addresses.is_empty() {
+            return Err(format!("error: the key derived no address at {}", request(list.first)));
+        }
+        Ok(())
     }
 
     /// An item of the list of addresses was chosen: an address is shown, the range item
@@ -936,12 +1054,17 @@ impl Ui {
         if at + 2 == rows {
             list.first += Self::max_addresses() as u32;
             *nav = MenuNav::new(nav.view.max);
-            self.refresh_addresses(list);
+            if let Err(e) = self.refresh_addresses(list) {
+                return Nav::To(View::not_built("List Addresses", &e));
+            }
             return Nav::Stay;
         }
         let Some(address) = list.addresses.get(at).cloned() else { return Nav::Stay };
-        let title = format!("{}\u{2009}{}", list.first as usize + at, crate::format::format_address(&address));
-        Nav::To(View::QrCode { qr: QrCode { title, highlight: false, redrawn: false, data: address.into_bytes(), white: None } })
+        // the title of the QR is the prefix of the list and the address as it is spaced
+        let title = format!("{}.\u{2009}{}", list.first as usize + at, crate::format::format_address(&address));
+        let mut qr = QrCode::seed(title, address.into_bytes());
+        qr.address = true;
+        Nav::To(View::QrCode { qr })
     }
 
     /// The words of the entry under the screen that is up, for the editor pushed by a scan.
@@ -956,11 +1079,49 @@ impl Ui {
             .unwrap_or_default()
     }
 
-    /// Reads the key of the wallet into the crypto seam, where a screen asks the wallet of it.
+    /// Reads the key of the wallet into the crypto seam, where a screen asks the wallet of
+    /// it, and puts its wallet on the device's list ([`Ui::register_wallet`]): the loader
+    /// makes a default wallet of the key at every reading, which the one of the settings takes.
     fn load_for(&mut self, wallet: &Loaded) -> Result<(), String> {
         self.crypto.load_mnemonic(&wallet.mnemonic)?;
         self.crypto.set_passphrase(&wallet.passphrase)?;
-        Ok(())
+        let coin = usize::from(wallet.network == "test");
+        self.register_wallet(wallet.script, wallet.network, coin)
+    }
+
+    /// The key's wallet goes on the device's list, in the place of the default the loader
+    /// makes, as the settings name it: the script type and the network. It is made by the
+    /// seam the Specter device adds a wallet by (`device_wallet_descriptor`, then
+    /// `add_wallet`, which checks that the key owns it): the addresses of the key are read
+    /// against it (`showaddr` places the path on a wallet of the list), as nothing else of
+    /// the Specter frontend is.
+    fn register_wallet(&mut self, script: Script, network: &'static str, coin: usize) -> Result<(), String> {
+        let kind = match script {
+            Script::Legacy => "Legacy",
+            Script::NestedSegwit => "Nested Segwit",
+            Script::NativeSegwit | Script::Taproot => "Native Segwit",
+        };
+        let derivation = format!("m/{}h/{coin}h/0h", script.purpose());
+        self.crypto.remove_wallet(WALLET_NAME);
+        self.crypto.remove_wallet(DEFAULT_WALLET);
+        // the key is the same on every network: the wallet goes on the list in the network
+        // the device's wallet is on, whichever the settings say (the list checks the version
+        // of the keys against the network the device was started with), the settings' first
+        let mut last = Ok(());
+        for name in [network, "main", "test", "regtest"] {
+            last = self
+                .crypto
+                .device_wallet_descriptor(kind, &derivation, name)
+                .and_then(|descriptor| match descriptor {
+                    Some(descriptor) => self.crypto.add_wallet(WALLET_NAME, &descriptor),
+                    None => Ok(()),
+                });
+            if last.is_ok() {
+                return Ok(());
+            }
+            self.crypto.remove_wallet(WALLET_NAME);
+        }
+        last
     }
 
     // ------------------------------------------------------------------ the flows under the screens
@@ -1181,11 +1342,18 @@ impl Ui {
                 View::Menu { .. }
                 | View::AddressList { .. }
                 | View::NotBuilt { .. }
-                | View::QrCode { .. }
                 | View::PubKeyText { .. }
                 | View::SettingValue { .. },
                 Outcome::Esc,
             ) => Nav::Stay,
+            // the menu over a QR code ends both ("< Back to Menu" is `MENU_EXIT` for the
+            // caller); its other items hand the code what to do
+            (View::QrCode { .. }, Outcome::Esc) => Nav::Return(Outcome::Esc),
+            (View::QrCode { qr }, Outcome::QrToggled) => {
+                qr.toggle();
+                Nav::Stay
+            }
+            (View::QrCode { .. }, Outcome::QrShown) => Nav::Stay,
             // "Reboot" and "Restore factory settings" say Yes: the device starts over
             (View::Menu { .. }, Outcome::Prompt(PromptPurpose::Reboot, true) | Outcome::Prompt(PromptPurpose::FactorySettings, true)) => {
                 Nav::Replace(View::PowerOff { text: text::REBOOTING.to_string() })
@@ -1195,6 +1363,11 @@ impl Ui {
                 View::Menu { .. } | View::DisclaimerAck { .. },
                 Outcome::Prompt(PromptPurpose::Shutdown, true),
             ) => Nav::Replace(View::PowerOff { text: text::SHUTTING_DOWN.to_string() }),
+            // "Add or change wallet passphrase?" said Yes: the editor of a passphrase, over the Wallet menu
+            (View::Menu { .. }, Outcome::Prompt(PromptPurpose::WalletPassphrase, true)) => {
+                let mnemonic = self.wallet.as_ref().map(|w| w.mnemonic.clone()).unwrap_or_default();
+                Nav::To(View::PassphraseFlow { flow: PassphraseFlow { mnemonic, typed: None } })
+            }
             (View::Menu { .. } | View::DisclaimerAck { .. }, Outcome::Prompt(..)) => Nav::Stay,
             (View::DisclaimerAck { .. }, _) => Nav::Stay,
             // a screen that ended over a flow: the flow goes on as before
@@ -1370,12 +1543,17 @@ impl Ui {
     /// is the frame being stepped, off the stack.
     fn wallet_info_of(&mut self, new: bool, words: Option<Secret>, passphrase: Option<Secret>) -> WalletInfo {
         let network = t::network_name(self.settings.network);
-        let coin = usize::from(self.settings.network == "test");
-        let derivation = format!("m/{}h/{}h/0h", self.settings.script.purpose(), coin);
+        let derivation = self.settings.derivation();
+        // the policy as `generate_wallet_info` names it: a miniscript wallet of taproot
+        // says so when it is the login that shows it
+        let policy = match self.settings.policy {
+            Policy::Miniscript if self.settings.script_type() == "Taproot - 48" => "TR Miniscript".to_string(),
+            policy => policy.name().to_string(),
+        };
         let mut info = vec![
             String::new(),
             network.to_string(),
-            self.settings.policy.name().to_string(),
+            policy,
             format!("\u{21B3}\u{2009}{derivation}"),
         ];
         // `Utils.generate_wallet_info(..., is_login=True)`: the network, the policy, the
@@ -1540,23 +1718,31 @@ impl Ui {
         if settings.policy != Policy::SingleSig {
             return Err(format!("{} wallets are not built in this frontend", settings.policy.name()));
         }
-        if settings.script.legacy_script().is_none() {
-            return Err(format!("{} is not in this build", settings.script.name()));
+        // the single-sig policy has the single-sig script types only
+        let script = Script::named(settings.script_type()).unwrap_or(Script::NativeSegwit);
+        if script.legacy_script().is_none() {
+            return Err(format!("{} is not in this build", script.name()));
         }
         self.crypto.load_mnemonic(mnemonic).map_err(|e| format!("error: {e}"))?;
         if let Err(e) = self.crypto.set_passphrase(&passphrase) {
             self.crypto.unload();
             return Err(format!("error: {e}"));
         }
-        let fingerprint = self.crypto.answer("fingerprint", "", settings.network).unwrap_or_default();
         let coin = usize::from(settings.network == "test");
+        if let Err(e) = self.register_wallet(script, settings.network, coin) {
+            self.crypto.unload();
+            return Err(format!("error: {e}"));
+        }
+        let fingerprint = self.crypto.answer("fingerprint", "", settings.network).unwrap_or_default();
         Ok(Loaded {
             mnemonic: mnemonic.clone(),
             passphrase,
             fingerprint,
             network: settings.network,
-            script: settings.script,
-            derivation: format!("m/{}'/{}/0'", settings.script.purpose(), coin),
+            script,
+            // `DER_SINGLE` ("m/%dh/%dh/%dh", key.py:36): the three steps hardened, as the
+            // upstream writes them (`Key.derivation`, also in its key expression)
+            derivation: format!("m/{}h/{coin}h/0h", script.purpose()),
         })
     }
 }
@@ -1589,7 +1775,6 @@ pub fn blank() -> Snapshot {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use alloc::vec;
     use core::sync::atomic::{AtomicU64, Ordering};
     use specte_crypto::{Network, RealCrypto};
 
@@ -1607,6 +1792,14 @@ mod tests {
 
     fn states(ui: &Ui) -> Vec<&'static str> {
         ui.stack.iter().map(|v| v.state()).collect()
+    }
+
+    /// The way an item of the menu that is up names, taken as a press on it takes it; the
+    /// menu stays under the screen it opens.
+    fn take(ui: &mut Ui, way: &'static str) {
+        let nav = ui.flow(0, way, "");
+        let top = ui.stack.pop().expect("a screen is up");
+        ui.settle(nav, top);
     }
 
     #[test]
@@ -1669,5 +1862,151 @@ mod tests {
         let snapshot = ui.snapshot();
         assert_eq!(snapshot.state, "passphrase.review", "{:?}", states(&ui));
         assert!(snapshot.message.contains("Passphrase (1):"));
+    }
+
+    /// The script type follows the policy: `policy_type` is linked to `script_type`
+    /// (`LinkedCategorySetting`), so after Multisig is chosen the Script Type page lists the
+    /// multisig names and opens on the policy's own, and turned to a multisig type then back
+    /// to Single-sig it opens on the single-sig default. The walk `p2_walk_05` stood
+    /// unresolved in the comparison until this.
+    #[test]
+    fn the_script_type_follows_the_policy_type() {
+        let mut ui = started();
+        ui.stack.clear();
+        ui.stack.push(Ui::menu(Menu::DefaultWallet));
+        ui.key(Key::Press); // the first press wakes the buttons
+        ui.key(Key::Key1); // Policy Type
+        ui.key(Key::Press);
+        assert_eq!(ui.snapshot().title, "Policy Type");
+        assert_eq!(ui.snapshot().message, "Single-sig");
+        ui.key(Key::Key1);
+        assert_eq!(ui.snapshot().message, "Multisig");
+        ui.key(Key::Press); // Go
+        assert_eq!(ui.snapshot().state, "menu.settings.default_wallet");
+        ui.key(Key::Key1); // Script Type
+        ui.key(Key::Press);
+        assert_eq!(ui.snapshot().title, "Script Type");
+        assert_eq!(ui.snapshot().message, "Native Segwit - 48");
+        ui.key(Key::Key2);
+        assert_eq!(ui.snapshot().message, "Nested Segwit - 48");
+        ui.key(Key::Press);
+        ui.key(Key::Key2); // Policy Type again
+        ui.key(Key::Press);
+        assert_eq!(ui.snapshot().message, "Multisig");
+        ui.key(Key::Key2);
+        ui.key(Key::Press);
+        ui.key(Key::Key1); // Script Type
+        ui.key(Key::Press);
+        // the multisig type kept is not one of the single-sig: the default is shown
+        assert_eq!(ui.snapshot().message, "Native Segwit - 84");
+        // the derivations the login shows for each (`Key.get_default_derivation`)
+        assert_eq!(Settings::default().derivation(), "m/84h/0h/0h");
+        assert_eq!(Settings { policy: Policy::MultiSig, ..Settings::default() }.derivation(), "m/48h/0h/0h/2h");
+        assert_eq!(Settings { policy: Policy::MultiSig, script: "Legacy - 45", ..Settings::default() }.derivation(), "m/45h");
+        assert_eq!(Settings { policy: Policy::Miniscript, ..Settings::default() }.derivation(), "m/48h/0h/0h/2h");
+        assert_eq!(Settings { network: "test", ..Settings::default() }.derivation(), "m/84h/1h/0h");
+    }
+
+    /// The account key and the first addresses of the mnemonic of the stories are those of
+    /// the test vector of BIP-84 (bitcoin/bips, bip-0084.mediawiki, read on 2027-01-01); embit,
+    /// the library of the upstream, says the same. The three steps of the account's path
+    /// are hardened: a coin-type step that is not sends the key elsewhere, and nothing on the
+    /// screens says so.
+    #[test]
+    fn the_account_key_and_the_addresses_are_those_of_the_bip84_vector() {
+        const XPUB: &str = "xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V";
+        const ZPUB: &str = "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs";
+        let mut ui = started();
+        ui.load_words("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about").expect("the words of the stories");
+        assert_eq!(ui.wallet().map(|w| w.derivation.as_str()), Some("m/84h/0h/0h"));
+        for (way, key) in [("pubkey_text_xpub", XPUB), ("pubkey_text_zpub", ZPUB)] {
+            take(&mut ui, way);
+            let View::PubKeyText { info, .. } = ui.view() else { panic!("{way}: {:?}", states(&ui)) };
+            let text = info.info.join("\n");
+            assert!(text.contains("↳\u{2009}m/84h/0h/0h"), "{way}: {text}");
+            // the key in lines of the columns of the panel (25), nine lines for the menu under it
+            assert_eq!(info.info.len(), 9, "{way}: {text}");
+            let pieces: Vec<String> = (0..5).map(|i| key[i * 25..(i * 25 + 25).min(key.len())].to_string()).collect();
+            assert_eq!(info.info[4..9], pieces[..], "{way}: {text}");
+            ui.stack.pop();
+        }
+        take(&mut ui, "pubkey_qr_xpub");
+        let View::QrCode { qr, .. } = ui.view() else { panic!("{:?}", states(&ui)) };
+        assert_eq!(qr.data, format!("[73c5da0a/84h/0h/0h]{XPUB}").as_bytes());
+        assert_eq!(qr.style, QrStyle::Seed);
+        // the code is drawn whole, its title a padding under the QR offset of the display
+        let draws = ui.draws();
+        assert!(draws.iter().any(|d| matches!(d, crate::layout::Draw::Text { y: 335, text, .. } if text == "XPUB")), "{draws:?}");
+        assert!(!draws.iter().any(|d| matches!(d, crate::layout::Draw::Text { text, .. } if text.contains("brightness"))), "{draws:?}");
+        // the buttons wake on the first press (the device has a touch); ENTER: the menu
+        // of the QR, in the order of the upstream
+        ui.key(Key::Press);
+        ui.key(Key::Press);
+        assert_eq!(ui.snapshot().state, "menu.qr_export", "{:?}", states(&ui));
+        assert_eq!(ui.snapshot().buttons.iter().map(|b| b.text.as_str()).collect::<Vec<_>>(), ["Return to QR Viewer", "Toggle Brightness", "Save QR Image to SD Card", "Print as QR", "< Back to Menu"]);
+        // "Return to QR Viewer": the code again, whole
+        ui.key(Key::Press);
+        let View::QrCode { qr, .. } = ui.view() else { panic!("{:?}", states(&ui)) };
+        assert_eq!(qr.style, QrStyle::Seed);
+        assert!(ui.draws().iter().any(|d| matches!(d, crate::layout::Draw::Text { y: 335, text, .. } if text == "XPUB")), "{:?}", ui.draws());
+        // the menu again, "Toggle Brightness": the code is drawn with its brightness turned
+        ui.key(Key::Press);
+        ui.key(Key::Key1);
+        ui.key(Key::Press);
+        let View::QrCode { qr, .. } = ui.view() else { panic!("{:?}", states(&ui)) };
+        assert_eq!(qr.white, Some(true));
+        // the menu a third time, on its first item again: PAGE_PREV wraps to "< Back to
+        // Menu", and the screen ends: the menu the code was opened from is up (Home here,
+        // the way being taken by its name)
+        ui.key(Key::Press);
+        ui.key(Key::Key2);
+        ui.key(Key::Press);
+        assert_eq!(ui.snapshot().buttons.iter().map(|b| b.text.as_str()).collect::<Vec<_>>(), ["Backup Mnemonic", "Extended Public Key", "Wallet", "Address", "Sign", "Reboot"]);
+        for (way, first) in [("addresses_receive", "bc1qcr8te4kr609gcawutmrza0j4xv80jy8z306fyu"), ("addresses_change", "bc1q8c6fshw2dlwun7ekn9qwf37cu2rn755upcp6el")] {
+            take(&mut ui, way);
+            let View::AddressList { list, .. } = ui.view() else { panic!("{way}: {:?}", states(&ui)) };
+            assert_eq!(list.addresses.first().map(String::as_str), Some(first), "{way}");
+            assert_eq!(list.addresses.len(), Ui::max_addresses());
+            // the first address as a code: its title the number of the list and the address
+            // spaced, the words of the title one in two drawn in the highlight colour
+            let title = format!("{}.\u{2009}{}", list.first, crate::format::format_address(&list.addresses[0]));
+            ui.key(Key::Press);
+            let View::QrCode { qr, .. } = ui.view() else { panic!("{way}: {:?}", states(&ui)) };
+            assert_eq!(qr.title, title, "{way}");
+            assert!(qr.address);
+            let draws = ui.draws();
+            let words: Vec<(i64, i64, String)> = draws
+                .iter()
+                .filter_map(|d| match d {
+                    crate::layout::Draw::Text { x, y, text } => Some((*x, *y, text.clone())),
+                    _ => None,
+                })
+                .collect();
+            // "0. bc1q cr8t e4kr 609g cawu tmrz a0j4 xv80 jy8z 306f yu": three lines, as the
+            // reference recorded them (the x of the Amigo, from the right)
+            let expected = [
+                (28, 335, "0.\u{2009}bc1q cr8t e4kr 609g".to_string()),
+                (16, 359, "cawu tmrz a0j4 xv80 jy8z".to_string()),
+                (118, 383, "306f yu".to_string()),
+                (208, 335, "bc1q".to_string()),
+                (88, 335, "e4kr".to_string()),
+                (256, 359, "cawu".to_string()),
+                (136, 359, "a0j4".to_string()),
+                (16, 359, "jy8z".to_string()),
+                (118, 383, "yu".to_string()),
+            ];
+            if way == "addresses_receive" {
+                for e in expected {
+                    assert!(words.contains(&e), "{way}: {e:?} not in {words:?}");
+                }
+            } else {
+                // the change branch: its own address in its three lines, and as many words drawn again
+                assert!(words.contains(&(28, 335, "0.\u{2009}bc1q 8c6f shw2 dlwu".to_string())), "{way}: {words:?}");
+                // its three lines and six words drawn again
+                assert_eq!(words.len(), 9, "{way}: {words:?}");
+            }
+            ui.stack.pop();
+            ui.stack.pop();
+        }
     }
 }

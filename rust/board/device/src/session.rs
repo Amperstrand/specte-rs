@@ -219,6 +219,16 @@ impl Session {
         }
     }
 
+    /// The name of the screen the Krux frontend is on (`View::state`), for the recordings
+    /// the inventory reads; `None` where another frontend is up.
+    #[cfg(feature = "krux")]
+    pub fn krux_state(&self) -> Option<&'static str> {
+        match &self.app {
+            App::Krux(ui) => Some(ui.borrow().view().state()),
+            _ => None,
+        }
+    }
+
     fn on(app: App) -> Session {
         let shown_frame = animated_part(&app);
         let screen = app.widgets(&app.snapshot());

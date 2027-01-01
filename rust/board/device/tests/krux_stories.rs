@@ -107,13 +107,16 @@ fn screen_of(lines: &[String]) -> serde_json::Value {
 }
 
 fn record(session: &Session, input: &serde_json::Value, lines: &[String]) -> serde_json::Value {
+    // as the reference records (`tools/krux/ref.py`, `Record`): the calls the display made
+    // for the screen the last input left up — here the whole of what the screen draws, as
+    // the panel is redrawn from its state at every input, never a running list
     let v = screen_of(lines);
     serde_json::json!({
         "input": input,
         "draws": session.krux_draws().unwrap_or_default(),
         "snapshot": {
             "screen": v["screen"],
-            "state": v["state"],
+            "state": session.krux_state(),
             "title": v["title"],
             "message": v["message"],
             "buttons": v["buttons"],
