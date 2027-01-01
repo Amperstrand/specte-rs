@@ -896,9 +896,11 @@ class TheProfilesOnTheirTrees(unittest.TestCase):
         filed["views"][0]["titles"] = ["Something else"]
         catalogue.recount(filed)
         fresh = copy.deepcopy(self.built["krux"])
-        fresh["upstream"].update(tree_digest="0" * 16, git_head="0" * 40, git_clean=False)
+        fresh["upstream"].update(tree_digest="0" * 16)
+        said = {"tree_digest": "0" * 16, "tree_files": 88, "git_head": "0" * 40, "git_clean": False}
         with tempfile.TemporaryDirectory() as tmp, mock.patch.multiple(catalogue, ROOT=Path(tmp), CATALOGUE_DIR=Path(tmp) / "spec" / "catalogue"), \
-                mock.patch.object(inventory, "build", lambda wallet, root, cards=None: copy.deepcopy(fresh)):
+                mock.patch.object(inventory, "build", lambda wallet, root, cards=None: copy.deepcopy(fresh)), \
+                mock.patch.object(inventory, "tree_identity", lambda root, sources: dict(said)):
             self.assertEqual(inventory.check("krux", self.roots["krux"], self.cards), (False, ["krux: no catalogue at spec/catalogue/krux.json"]))
             path = inventory.write(filed)
             self.assertEqual((path, path.read_text(encoding="utf-8")), (Path(tmp) / "spec" / "catalogue" / "krux.json", catalogue.dumps(filed)))
@@ -908,7 +910,8 @@ class TheProfilesOnTheirTrees(unittest.TestCase):
         self.assertEqual(lines, [
             f"krux: the checkout is at {'0' * 40}, the card names {self.cards['wallets']['krux']['commit']}",
             "krux: the checkout has uncommitted changes",
-            f"krux: the tree digest changed: {self.built['krux']['upstream']['tree_digest']} -> {'0' * 16}",
+            "krux: counts is not what the tree gives",          # the whole file (the collections with ids: by id below)
+            f"krux: upstream is not what the tree gives: {self.built['krux']['upstream']['tree_digest']} -> {'0' * 16}",
             f"krux: views changed: {moved}",
             "krux: controls removed: ctl:Home:test-only",       # what the file has and the tree gives no more
         ])
@@ -1499,7 +1502,7 @@ class TheTracesOfTheTree(unittest.TestCase):
         self.assertEqual(sum(1 for t in recorded if t.steps), 10, "one recording has no key: it is spent from the start")
         self.assertEqual(sorted({t.origin for t in recorded}), ["spec/seedsigner/recorded/p0.json", "spec/seedsigner/recorded/p2_xpub_export.json"])
         home = next(t for t in recorded if t.name == "p0_home")
-        self.assertEqual((home.steps, home.boot_obs, home.alive), ([], None, False))
+        self.assertEqual((home.steps, home.alive, home.boot_obs.screen), ([], False, "MainMenuView"), "the boot screen is the recording's first entry")
         back = next(t for t in recorded if t.name == "p0_back_stack")
         menu = ["Scan", "Seeds", "Tools", "Settings"]
         self.assertEqual((back.setup, back.boot_obs.screen, back.boot_obs.controls(), back.boot_obs.note), ("home", "MainMenuView", menu, "focus=0"))
@@ -1604,7 +1607,7 @@ class TheEvidence(unittest.TestCase):
                 self.assertTrue(set(ev["reach"]) <= {rid for name in ids for rid in ids[name]}, "nothing is reached that the catalogue does not have")
                 self.assertEqual(list(ev["reach"]), sorted(ev["reach"]))
                 for rid, rec in ev["reach"].items():
-                    self.assertEqual(sorted(rec), ["executors", "stories", "verdict"])
+                    self.assertEqual(sorted(rec), ["basis", "executors", "stories", "verdict"])
                     self.assertIn(rec["verdict"], ("exercised", "named"))
                     self.assertTrue(rec["executors"])
 
@@ -1662,26 +1665,37 @@ class TheEvidence(unittest.TestCase):
     def test_seedsigner_is_joined_by_what_the_recordings_showed(self) -> None:
         ev = self.ev["seedsigner"]
         self.assertEqual({r["verdict"] for r in ev["reach"].values()}, {"exercised"})
-        self.assertTrue(all(r["executors"] == ["recording"] and r["stories"] == [] for r in ev["reach"].values()), "a story of keys alone reaches nothing by name")
-        self.assertEqual(ev["reach"]["view:MainMenuView"], {"stories": [], "executors": ["recording"], "verdict": "exercised"})
-        self.assertEqual(ev["reach"]["ctl:MainMenuView:seeds"], {"stories": [], "executors": ["recording"], "verdict": "exercised"},
+        recorded_names = {t.name for t in taps.seedsigner_traces(taps.card_for("seedsigner")) if any(o is not None for _, o in t.steps)}
+        self.assertTrue(all(r["executors"] == ["recording"] and r["stories"] and set(r["stories"]) <= recorded_names for r in ev["reach"].values()),
+                        "what reaches is a recording, by its name; a story of keys alone reaches nothing")
+        self.assertEqual((ev["reach"]["view:MainMenuView"]["verdict"], ev["reach"]["view:MainMenuView"]["basis"]), ("exercised", ["shown"]))
+        seeds = ev["reach"]["ctl:MainMenuView:seeds"]
+        self.assertEqual((seeds["verdict"], seeds["basis"], seeds["executors"]), ("exercised", ["pressed"], ["recording"]),
                          "the press of the joystick on Seeds, the focus on it")
+        self.assertIn("p0_back_stack", seeds["stories"])
         self.assertEqual(ev["reach"]["cap:seeds"]["verdict"], "exercised", "a capability is reached with its control")
         reached = {rid for rid, r in ev["reach"].items() if r["verdict"] == "exercised"}
         self.assertEqual(ev["summary"]["capabilities"]["exercised"], sum(1 for c in catalogue.load("seedsigner")["capabilities"] if c["id"] in reached))
 
-    def test_krux_is_joined_by_label_with_the_inventory_of_its_campaign(self) -> None:
+    def test_krux_is_joined_by_file_and_labels_with_the_inventory_of_its_campaign(self) -> None:
+        """The inventory of the Krux campaign is joined by the source file of a menu and by its labels: a label
+        taken in one menu is not credited to a control of the same label in another file (the first draft
+        credited ``view:Bip85`` with a "QR Code" taken in the backup menu)."""
         ev, cat = self.ev["krux"], catalogue.load("krux")
-        by_label = {}
-        for c in cat["controls"]:
-            by_label.setdefault(c["label"], []).append(c["id"])
-        items = [i for m in json.loads((ROOT / "docs" / "krux-inventory.json").read_text(encoding="utf-8"))["menus"] for i in m.get("items", [])]
-        built = [i for i in items if i.get("status") == "built" and i.get("label") in by_label]
-        self.assertTrue(built)
-        for item in built:
-            for rid in by_label[item["label"]]:
-                self.assertIn(ev["reach"][rid]["verdict"], ("named", "exercised"), (rid, item["label"]))
-                self.assertTrue(any(e.startswith("rust") for e in ev["reach"][rid]["executors"]))
+        menus = json.loads((ROOT / "docs" / "krux-inventory.json").read_text(encoding="utf-8"))["menus"]
+        by_id = {c["id"]: c for c in cat["controls"]}
+        pressed = [rid for rid, r in ev["reach"].items() if rid.startswith("ctl:") and r["verdict"] == "exercised"]
+        self.assertTrue(pressed)
+        for rid in pressed:
+            ctl = by_id[rid]
+            files = {m["source"].split(":")[0] for m in menus for i in m.get("items", []) if i.get("label") == ctl["label"]}
+            self.assertIn(ctl["menu"][5:].split("#")[0], files, (rid, ctl["label"]))
+            rec = ev["reach"][rid]
+            self.assertTrue(rec["stories"] and all(e.startswith("rust") for e in rec["executors"]), rec)
+            self.assertEqual(rec["basis"], ["pressed"])
+        for rid, rec in ev["reach"].items():
+            if rid.startswith("view:") and rec["verdict"] == "exercised":
+                self.assertEqual((rec["basis"], all(e.startswith("rust") for e in rec["executors"])), (["shown"], True), rid)
         named = {rid for rid, r in ev["reach"].items() if r["verdict"] == "named"}
         controls = {rid for rid in named if rid.startswith("ctl:")}
         self.assertTrue(controls)
@@ -1694,8 +1708,9 @@ class TheEvidence(unittest.TestCase):
         cap = next(c["id"] for c in ev.cat["capabilities"] if c["control"] == control)
         for story, executor, verdict in (("s1", "sim", "named"), ("s2", "rust", "exercised"), ("s3", "bench", "unreached"), ("s1", "sim", "exercised")):
             ev.mark(control, story, executor, verdict)
-        self.assertEqual(ev.reach[control], {"stories": ["s1", "s2", "s3"], "executors": ["sim", "rust", "bench"], "verdict": "exercised"})
-        self.assertEqual(ev.reach[cap], {"stories": ["s1", "s2", "s3"], "executors": ["sim", "rust", "bench"], "verdict": "exercised"}, "a capability is reached with its control")
+        record = {"stories": ["s1", "s2", "s3"], "executors": ["sim", "rust", "bench"], "verdict": "exercised", "basis": []}
+        self.assertEqual(ev.reach[control], record)
+        self.assertEqual(ev.reach[cap], record, "a capability is reached with its control")
         ev.input(ROOT / "port" / "ledger.json", "why", 3)
         ev.input(ROOT / "nowhere.json", "why", 3)
         self.assertEqual(ev.inputs, [{"path": "port/ledger.json", "sha256": hashlib.sha256((ROOT / "port" / "ledger.json").read_bytes()).hexdigest()[:16], "role": "why", "records": 3}])

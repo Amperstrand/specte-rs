@@ -16,9 +16,11 @@ from __future__ import annotations
 
 import json
 import os
+import queue
 import re
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -190,25 +192,65 @@ def card_for(wallet: str, load: bool = True, **kw) -> Card:
 
 # =========================================================================== taps
 class ProcessTap(Tap):
-    """The loopback of ``specte-device`` over its console: a line in, events out until the ``ack``."""
+    """The loopback of ``specte-device`` over its console: a line in, events out until the ``ack``.
+
+    The output is read by a thread of its own into a queue, so that every wait honours the
+    deadline: a loopback that falls silent ends the run with a ``TapError``, it does not hang it.
+    ``close()`` ends the process; ``run.py`` calls it in a ``finally``.
+    """
 
     def __init__(self, cmd: list[str], card: Card, timeout: float = 60.0, env: dict | None = None):
         self.cmd, self.card, self.timeout = cmd, card, timeout
         self.env = {**os.environ, **(env or {})}
         self.wallet = card.wallet
         self._proc: subprocess.Popen | None = None
+        self._lines: queue.Queue = queue.Queue()
         self.boot_observations: list[Obs] = []
 
     @property
     def alive(self) -> bool:
         return self._proc is not None and self._proc.poll() is None
 
+    def _pump(self, proc: subprocess.Popen) -> None:
+        try:
+            for raw in proc.stdout:          # ends when the pipe closes
+                self._lines.put(raw)
+        except Exception:  # noqa: BLE001
+            pass
+        self._lines.put(None)
+
     def _start(self) -> Obs:
         self.close()
+        self._lines = queue.Queue()
         self._proc = subprocess.Popen(self.cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                       text=True, bufsize=1, env=self.env)
-        first = self._read(lambda ev: ev.get("event") == "screen", self.timeout, "no first screen")
+        threading.Thread(target=self._pump, args=(self._proc,), daemon=True).start()
+        first = self._event(lambda ev: ev.get("event") == "screen", self.timeout, "no first screen")
         return Obs.from_event(first)
+
+    def _event(self, want, timeout: float, what: str) -> dict | None:
+        """The next event ``want`` takes, before the deadline; None at the deadline."""
+        deadline = time.monotonic() + timeout
+        while True:
+            left = deadline - time.monotonic()
+            if left <= 0:
+                return None
+            try:
+                raw = self._lines.get(timeout=left)
+            except queue.Empty:
+                return None
+            if raw is None:
+                self._proc = None if not self.alive else self._proc
+                raise TapError(f"the loopback closed its console ({what})")
+            raw = raw.strip()
+            if not raw.startswith("{"):
+                continue
+            try:
+                ev = json.loads(raw)
+            except ValueError:
+                raise TapError(f"a line of the console that is not JSON: {raw[:80]}") from None
+            if want(ev):
+                return ev
 
     def reset(self, setup: str | None = None) -> Obs:
         obs = self._start()
@@ -218,86 +260,54 @@ class ProcessTap(Tap):
             self.boot_observations.append(obs)
         return obs
 
-    def act(self, action: Action) -> Obs:
-        if not self.alive:
+    def _say(self, action_line: str) -> tuple[dict | None, dict | None]:
+        """Write a line; collect the events until its acknowledgement: (the last screen, the ack)."""
+        if not self.alive or self._proc is None or self._proc.stdin is None:
             raise TapError("the loopback is not running")
-        line = json.dumps(action.cmd(), ensure_ascii=False)
-        assert self._proc and self._proc.stdin and self._proc.stdout
-        self._proc.stdin.write(line + "\n")
-        self._proc.stdin.flush()
-        last, ack = None, None
+        try:
+            self._proc.stdin.write(action_line + "\n")
+            self._proc.stdin.flush()
+        except (BrokenPipeError, OSError):
+            raise TapError("the loopback closed its console") from None
+        last = ack = None
         deadline = time.monotonic() + self.timeout
-        while time.monotonic() < deadline:
-            raw = self._proc.stdout.readline()
-            if not raw:
-                self.close()
-                raise TapError(f"the loopback closed its console on {line}")
-            raw = raw.strip()
-            if not raw.startswith("{"):
-                continue
-            ev = json.loads(raw)
+        while ack is None:
+            ev = self._event(lambda e: True, max(0.0, deadline - time.monotonic()), f"after {action_line}")
+            if ev is None:
+                raise TapError(f"no acknowledgement of {action_line}")
             if ev.get("event") == "screen":
                 last = ev
             elif ev.get("event") == "ack":
                 ack = ev
-                break
-        if ack is None:
-            raise TapError(f"no acknowledgement of {line}")
+        return last, ack
+
+    def act(self, action: Action) -> Obs:
+        line = json.dumps(action.cmd(), ensure_ascii=False)
+        last, ack = self._say(line)
         if not ack.get("ok"):
             raise TapError(f"refused {line}: {ack.get('error')}")
         if last is None:
             raise TapError(f"no screen after {line}")
         return Obs.from_event(last)
 
-    def _read(self, want, timeout: float, what: str) -> dict:
-        assert self._proc and self._proc.stdout
-        deadline = time.monotonic() + timeout
-        while time.monotonic() < deadline:
-            raw = self._proc.stdout.readline()
-            if not raw:
-                raise TapError(f"the loopback closed its console ({what})")
-            raw = raw.strip()
-            if raw.startswith("{"):
-                ev = json.loads(raw)
-                if want(ev):
-                    return ev
-        raise TapError(what)
-
     def observe(self) -> Obs | None:
-        if not self.alive:
-            return None
-        assert self._proc and self._proc.stdin and self._proc.stdout
-        self._proc.stdin.write(json.dumps({"cmd": "screen"}) + "\n")
-        self._proc.stdin.flush()
-        last, ack = None, None
-        deadline = time.monotonic() + self.timeout
-        while time.monotonic() < deadline:
-            raw = self._proc.stdout.readline()
-            if not raw:
-                return None
-            raw = raw.strip()
-            if not raw.startswith("{"):
-                continue
-            ev = json.loads(raw)
-            if ev.get("event") == "screen":
-                last = ev
-            elif ev.get("event") == "ack":
-                ack = ev
-                break
-        if last is None and not ack:
-            return None
-        return Obs.from_event(last) if last else None
+        last, ack = self._say(json.dumps({"cmd": "screen"}))
+        return Obs.from_event(last) if last is not None and ack.get("ok") else None
 
     def close(self) -> None:
-        if self._proc is None:
+        proc, self._proc = self._proc, None
+        if proc is None:
             return
         try:
-            if self._proc.stdin:
-                self._proc.stdin.close()
-            self._proc.wait(timeout=5)
+            if proc.stdin:
+                proc.stdin.close()
+            proc.wait(timeout=5)
         except Exception:  # noqa: BLE001
-            self._proc.kill()
-        self._proc = None
+            proc.kill()
+            try:
+                proc.wait(timeout=5)
+            except Exception:  # noqa: BLE001
+                pass
 
 
 def loopback_command(wallet: str, binary: str | None = None, network: str = "regtest") -> list[str]:
@@ -447,8 +457,8 @@ def specter_traces(card: Card, root: Path = ROOT) -> list[RecordingTap]:
                     pending = None
             if pending is not None:
                 steps.append((pending, Obs()))
-            out.append(RecordingTap(card, st["id"], [s for s in steps if s[0] is not None], st.get("setup", {}).get("state"),
-                                    origin=str(f.relative_to(root))))
+            out.append(RecordingTap(card, st.get("id") or f"{f.stem}#{i}", [s for s in steps if s[0] is not None],
+                                    (st.get("setup") or {}).get("state"), origin=str(f.relative_to(root))))
     return out
 
 
@@ -458,21 +468,21 @@ def seedsigner_traces(card: Card, root: Path = ROOT) -> list[RecordingTap]:
     out = []
     for f in sorted((root / "spec" / "seedsigner" / "stories").glob("*.json")):
         data = json.loads(f.read_text(encoding="utf-8"))
-        for st in data.get("stories", []):
-            out.append(RecordingTap(card, st["name"], [(Action("button", k), None) for k in st.get("keys", [])], st.get("settings") and "home",
-                                    origin=str(f.relative_to(root))))
+        for i, st in enumerate(data.get("stories", [])):
+            out.append(RecordingTap(card, st.get("name") or f"{f.stem}#{i}", [(Action("button", k), None) for k in st.get("keys", [])],
+                                    "home" if st.get("settings") else None, origin=str(f.relative_to(root))))
     for f in sorted((root / "spec" / "seedsigner" / "recorded").glob("*.json")):
         data = json.loads(f.read_text(encoding="utf-8"))
         for name, rec in data.items():
-            steps = []
+            steps, boot = [], None
             for s in rec.get("steps", []):
+                obs = Obs(raw=s, screen=s.get("screen"), title=s.get("title"), note=s.get("note"), message=s.get("message"),
+                          buttons=_buttons_text(s.get("buttons") or []))
                 if s.get("key"):
-                    obs = Obs(raw=s, screen=s.get("screen"), title=s.get("title"), note=s.get("note"), message=s.get("message"),
-                              buttons=_buttons_text(s.get("buttons") or []))
                     steps.append((Action("button", s["key"]), obs))
-            out.append(RecordingTap(card, name, steps, "home", origin=str(f.relative_to(root)),
-                                    boot=Obs(raw={}, screen="MainMenuView", title="Home", note="focus=0",
-                                             buttons=_buttons_text(["Scan", "Seeds", "Tools", "Settings"])) if steps else None))
+                elif not steps and boot is None:
+                    boot = obs          # the first entry, before any key: the screen the boot came to
+            out.append(RecordingTap(card, name, steps, "home", origin=str(f.relative_to(root)), boot=boot))
     return out
 
 
@@ -483,14 +493,14 @@ def krux_traces(card: Card, root: Path = ROOT, recordings: Path | None = None) -
     out = []
     for f in sorted((root / "spec" / "krux" / "stories").glob("*.json")):
         data = json.loads(f.read_text(encoding="utf-8"))
-        for st in data.get("stories", []):
+        for i, st in enumerate(data.get("stories", [])):
             steps = []
             for s in st.get("steps", []):
                 if "k" in s:
                     steps.append((Action("button", s["k"]), None))
                 elif "tap" in s:
                     steps.append((Action("tap", None, None, tuple(s["tap"])), None))
-            out.append(RecordingTap(card, st["name"], steps, "disclaimer" if st.get("acknowledged") is False else "login",
+            out.append(RecordingTap(card, st.get("name") or f"{f.stem}#{i}", steps, "disclaimer" if st.get("acknowledged") is False else "login",
                                     origin=str(f.relative_to(root))))
     if recordings and recordings.is_dir():
         for f in sorted(recordings.glob("*.json")):

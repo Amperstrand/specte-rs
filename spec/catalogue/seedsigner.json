@@ -22,9 +22,7 @@
   ],
   "sources": "src",
   "tree_digest": "9ce35736ae897281",
-  "tree_files": 86,
-  "git_head": "cffdf248151ed1b7fc1984c5ee3aa198db756e3c",
-  "git_clean": true
+  "tree_files": 86
  },
  "counts": {
   "modules": 64,
@@ -32,7 +30,7 @@
   "views": 124,
   "controls": 98,
   "transitions": 307,
-  "capabilities": 97,
+  "capabilities": 98,
   "settings": 24,
   "security": 43,
   "strings": 733
@@ -2008,6 +2006,7 @@
   {"id": "cap:tools/calc-12th-24th-word/12-words", "label": "12 words", "control": "ctl:ToolsCalcFinalWordNumWordsView:12-words", "view": "view:ToolsCalcFinalWordNumWordsView", "menu_path": ["Tools", "Calc 12th/24th word", "12 words"], "line": 300},
   {"id": "cap:tools/calc-12th-24th-word/24-words", "label": "24 words", "control": "ctl:ToolsCalcFinalWordNumWordsView:24-words", "view": "view:ToolsCalcFinalWordNumWordsView", "menu_path": ["Tools", "Calc 12th/24th word", "24 words"], "line": 300},
   {"id": "cap:tools/new-seed", "label": "New seed", "control": "ctl:ToolsMenuView:new-seed", "view": "view:ToolsMenuView", "menu_path": ["Tools", "New seed"], "line": 29},
+  {"id": "cap:tools/new-seed#2", "label": "New seed", "control": "ctl:ToolsMenuView:new-seed#2", "view": "view:ToolsMenuView", "menu_path": ["Tools", "New seed"], "line": 29},
   {"id": "cap:tools/new-seed/12-words", "label": "12 words", "control": "ctl:ToolsDiceEntropyMnemonicLengthView:12-words", "view": "view:ToolsDiceEntropyMnemonicLengthView", "menu_path": ["Tools", "New seed", "12 words"], "line": 245},
   {"id": "cap:tools/new-seed/24-words", "label": "24 words", "control": "ctl:ToolsDiceEntropyMnemonicLengthView:24-words", "view": "view:ToolsDiceEntropyMnemonicLengthView", "menu_path": ["Tools", "New seed", "24 words"], "line": 245},
   {"id": "cap:tools/verify-address", "label": "Verify address", "control": "ctl:ToolsMenuView:verify-address", "view": "view:ToolsMenuView", "menu_path": ["Tools", "Verify address"], "line": 29}

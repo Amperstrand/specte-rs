@@ -24,21 +24,21 @@
  "summary": {
   "views": {
    "total": 40,
-   "exercised": 11,
+   "exercised": 9,
    "named": 0,
-   "unreached": 29
+   "unreached": 31
   },
   "controls": {
    "total": 114,
-   "exercised": 33,
-   "named": 4,
-   "unreached": 77
+   "exercised": 25,
+   "named": 3,
+   "unreached": 86
   },
   "capabilities": {
-   "total": 113,
-   "exercised": 33,
+   "total": 114,
+   "exercised": 25,
    "named": 3,
-   "unreached": 77
+   "unreached": 86
   },
   "transitions": {
    "total": 105,
@@ -96,7 +96,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:address": {
    "stories": [
@@ -105,14 +108,20 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:address/change": {
    "stories": [],
    "executors": [
     "rust"
    ],
-   "verdict": "named"
+   "verdict": "named",
+   "basis": [
+    "inventory"
+   ]
   },
   "cap:address/list-addresses": {
    "stories": [
@@ -121,7 +130,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:address/receive": {
    "stories": [
@@ -130,7 +142,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:backup-mnemonic": {
    "stories": [
@@ -139,29 +154,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
-  },
-  "cap:backup-mnemonic/other-formats": {
-   "stories": [
-    "p0_other_formats",
-    "p2_walk_06",
-    "p2_walk_21",
-    "p2_walk_25",
-    "p2_walk_28",
-    "p2_walks_b_00",
-    "p2_walks_b_01",
-    "p2_walks_b_06",
-    "p2_walks_b_20",
-    "p2_walks_c_04",
-    "p2_walks_c_17",
-    "p2_walks_c_22",
-    "p2_walks_c_25",
-    "p2_walks_c_26"
-   ],
-   "executors": [
-    "rust (the frontend's recordings)"
-   ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:backup-mnemonic/plaintext-qr": {
    "stories": [
@@ -170,55 +166,22 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:backup-mnemonic/qr-code": {
    "stories": [
-    "p2_walk_03",
-    "p2_walk_05",
-    "p2_walk_08",
-    "p2_walk_10",
-    "p2_walk_14",
-    "p2_walk_15",
-    "p2_walk_18",
-    "p2_walk_20",
-    "p2_walk_23",
-    "p2_walk_25",
-    "p2_walk_27",
-    "p2_walk_28",
-    "p2_walk_29",
-    "p2_walks_b_00",
-    "p2_walks_b_01",
-    "p2_walks_b_05",
-    "p2_walks_b_06",
-    "p2_walks_b_07",
-    "p2_walks_b_09",
-    "p2_walks_b_12",
-    "p2_walks_b_21",
-    "p2_walks_b_24",
-    "p2_walks_b_26",
-    "p2_walks_b_29",
-    "p2_walks_c_00",
-    "p2_walks_c_02",
-    "p2_walks_c_04",
-    "p2_walks_c_05",
-    "p2_walks_c_06",
-    "p2_walks_c_07",
-    "p2_walks_c_09",
-    "p2_walks_c_10",
-    "p2_walks_c_13",
-    "p2_walks_c_15",
-    "p2_walks_c_17",
-    "p2_walks_c_22",
-    "p2_walks_c_25",
-    "p2_walks_c_26",
-    "p2_walks_c_27",
     "p1_backup_qr"
    ],
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:backup-mnemonic/seedqr": {
    "stories": [
@@ -227,7 +190,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:backup-mnemonic/seedqr/return-to-qr-viewer": {
    "stories": [
@@ -237,7 +203,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:backup-mnemonic/seedqr/toggle-brightness": {
    "stories": [
@@ -247,187 +216,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
-  },
-  "cap:backup-mnemonic/stackbit-1248": {
-   "stories": [
-    "p2_walk_06",
-    "p2_walk_21",
-    "p2_walk_25",
-    "p2_walks_b_01",
-    "p2_walks_b_20",
-    "p2_walks_c_04",
-    "p2_walks_c_22"
-   ],
-   "executors": [
-    "rust (the frontend's recordings)"
-   ],
-   "verdict": "exercised"
-  },
-  "cap:backup-mnemonic/words": {
-   "stories": [
-    "p1_addresses",
-    "p1_backup_qr",
-    "p1_editor_esc",
-    "p1_home_round",
-    "p1_passphrase_menu_back",
-    "p1_passphrase_typed",
-    "p1_wallet_info_back",
-    "p1_wallet_passphrase",
-    "p1_words_24",
-    "p1_words_esc",
-    "p1_words_invalid_edit",
-    "p1_words_proceed_no",
-    "p1_words_valid_load_wallet",
-    "p1_words_valid_wallet_info",
-    "p1_xpub_text_qr",
-    "p2_walk_02",
-    "p2_walk_07",
-    "p2_walk_08",
-    "p2_walk_10",
-    "p2_walk_11",
-    "p2_walk_14",
-    "p2_walk_15",
-    "p2_walk_18",
-    "p2_walk_23",
-    "p2_walk_25",
-    "p2_walk_27",
-    "p2_walk_28",
-    "p2_walks_b_08",
-    "p2_walks_b_09",
-    "p2_walks_b_12",
-    "p2_walks_b_21",
-    "p2_walks_b_26",
-    "p2_walks_b_29",
-    "p2_walks_c_00",
-    "p2_walks_c_02",
-    "p2_walks_c_05",
-    "p2_walks_c_06",
-    "p2_walks_c_09",
-    "p2_walks_c_13",
-    "p2_walks_c_15",
-    "p2_walks_c_16",
-    "p2_walks_c_17",
-    "p2_walks_c_25",
-    "p2_walks_c_29"
-   ],
-   "executors": [
-    "rust (the frontend's recordings)"
-   ],
-   "verdict": "exercised"
-  },
-  "cap:bip85/qr-code": {
-   "stories": [
-    "p2_walk_03",
-    "p2_walk_05",
-    "p2_walk_08",
-    "p2_walk_10",
-    "p2_walk_14",
-    "p2_walk_15",
-    "p2_walk_18",
-    "p2_walk_20",
-    "p2_walk_23",
-    "p2_walk_25",
-    "p2_walk_27",
-    "p2_walk_28",
-    "p2_walk_29",
-    "p2_walks_b_00",
-    "p2_walks_b_01",
-    "p2_walks_b_05",
-    "p2_walks_b_06",
-    "p2_walks_b_07",
-    "p2_walks_b_09",
-    "p2_walks_b_12",
-    "p2_walks_b_21",
-    "p2_walks_b_24",
-    "p2_walks_b_26",
-    "p2_walks_b_29",
-    "p2_walks_c_00",
-    "p2_walks_c_02",
-    "p2_walks_c_04",
-    "p2_walks_c_05",
-    "p2_walks_c_06",
-    "p2_walks_c_07",
-    "p2_walks_c_09",
-    "p2_walks_c_10",
-    "p2_walks_c_13",
-    "p2_walks_c_15",
-    "p2_walks_c_17",
-    "p2_walks_c_22",
-    "p2_walks_c_25",
-    "p2_walks_c_26",
-    "p2_walks_c_27",
-    "p1_backup_qr"
-   ],
-   "executors": [
-    "rust (the frontend's recordings)"
-   ],
-   "verdict": "exercised"
-  },
-  "cap:customize/network": {
-   "stories": [
-    "p0_settings_back",
-    "p0_settings_default_wallet",
-    "p2_walk_00",
-    "p2_walk_01",
-    "p2_walk_04",
-    "p2_walk_05",
-    "p2_walk_22",
-    "p2_walk_24",
-    "p2_walks_b_07",
-    "p2_walks_b_13",
-    "p2_walks_b_17",
-    "p2_walks_b_19",
-    "p2_walks_b_23",
-    "p2_walks_b_27",
-    "p2_walks_c_10",
-    "p2_walks_c_14",
-    "p2_walks_c_21"
-   ],
-   "executors": [
-    "rust (the frontend's recordings)"
-   ],
-   "verdict": "exercised"
-  },
-  "cap:customize/policy-type": {
-   "stories": [
-    "p2_walk_00",
-    "p2_walk_04",
-    "p2_walk_05",
-    "p2_walk_26",
-    "p2_walks_b_04",
-    "p2_walks_b_07",
-    "p2_walks_b_17",
-    "p2_walks_b_23",
-    "p2_walks_b_27",
-    "p2_walks_c_08",
-    "p2_walks_c_10",
-    "p2_walks_c_14",
-    "p2_walks_c_21"
-   ],
-   "executors": [
-    "rust (the frontend's recordings)"
-   ],
-   "verdict": "exercised"
-  },
-  "cap:customize/script-type": {
-   "stories": [
-    "p0_settings_default_wallet",
-    "p2_walk_03",
-    "p2_walk_04",
-    "p2_walk_05",
-    "p2_walks_b_13",
-    "p2_walks_b_16",
-    "p2_walks_b_17",
-    "p2_walks_b_19",
-    "p2_walks_b_23",
-    "p2_walks_c_10",
-    "p2_walks_c_21"
-   ],
-   "executors": [
-    "rust (the frontend's recordings)"
-   ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:extended-public-key": {
    "stories": [
@@ -436,7 +228,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:i-understand": {
    "stories": [
@@ -445,7 +240,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:load-mnemonic": {
    "stories": [
@@ -522,7 +320,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:mnemonicloader/from-storage": {
    "stories": [
@@ -546,7 +347,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:mnemonicloader/other-formats": {
    "stories": [
@@ -568,7 +372,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:mnemonicloader/qr-code": {
    "stories": [
@@ -610,13 +417,15 @@
     "p2_walks_c_22",
     "p2_walks_c_25",
     "p2_walks_c_26",
-    "p2_walks_c_27",
-    "p1_backup_qr"
+    "p2_walks_c_27"
    ],
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:mnemonicloader/stackbit-1248": {
    "stories": [
@@ -631,7 +440,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:mnemonicloader/word-numbers": {
    "stories": [
@@ -641,7 +453,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:mnemonicloader/words": {
    "stories": [
@@ -693,7 +508,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:new-mnemonic": {
    "stories": [
@@ -732,7 +550,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:passphrase": {
    "stories": [
@@ -741,7 +562,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:passphrase/type-bip39-passphrase": {
    "stories": [
@@ -752,7 +576,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:settings": {
    "stories": [
@@ -792,21 +619,30 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:shutdown": {
    "stories": [],
    "executors": [
     "rust"
    ],
-   "verdict": "named"
+   "verdict": "named",
+   "basis": [
+    "inventory"
+   ]
   },
   "cap:sign": {
    "stories": [],
    "executors": [
     "rust"
    ],
-   "verdict": "named"
+   "verdict": "named",
+   "basis": [
+    "inventory"
+   ]
   },
   "cap:tools": {
    "stories": [
@@ -832,31 +668,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
-  },
-  "cap:tools/datum-tool/from-storage": {
-   "stories": [
-    "p0_from_storage",
-    "p1_editor_esc",
-    "p1_words_proceed_no",
-    "p2_walk_06",
-    "p2_walk_28",
-    "p2_walks_b_04",
-    "p2_walks_b_06",
-    "p2_walks_b_12",
-    "p2_walks_b_21",
-    "p2_walks_b_29",
-    "p2_walks_c_00",
-    "p2_walks_c_05",
-    "p2_walks_c_06",
-    "p2_walks_c_16",
-    "p2_walks_c_17",
-    "p2_walks_c_28"
-   ],
-   "executors": [
-    "rust (the frontend's recordings)"
-   ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:wallet": {
    "stories": [
@@ -866,14 +681,20 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:Addresses:change": {
    "stories": [],
    "executors": [
     "rust"
    ],
-   "verdict": "named"
+   "verdict": "named",
+   "basis": [
+    "inventory"
+   ]
   },
   "ctl:Addresses:list-addresses": {
    "stories": [
@@ -882,7 +703,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:Addresses:receive": {
    "stories": [
@@ -891,79 +715,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
-  },
-  "ctl:Bip85:qr-code": {
-   "stories": [
-    "p2_walk_03",
-    "p2_walk_05",
-    "p2_walk_08",
-    "p2_walk_10",
-    "p2_walk_14",
-    "p2_walk_15",
-    "p2_walk_18",
-    "p2_walk_20",
-    "p2_walk_23",
-    "p2_walk_25",
-    "p2_walk_27",
-    "p2_walk_28",
-    "p2_walk_29",
-    "p2_walks_b_00",
-    "p2_walks_b_01",
-    "p2_walks_b_05",
-    "p2_walks_b_06",
-    "p2_walks_b_07",
-    "p2_walks_b_09",
-    "p2_walks_b_12",
-    "p2_walks_b_21",
-    "p2_walks_b_24",
-    "p2_walks_b_26",
-    "p2_walks_b_29",
-    "p2_walks_c_00",
-    "p2_walks_c_02",
-    "p2_walks_c_04",
-    "p2_walks_c_05",
-    "p2_walks_c_06",
-    "p2_walks_c_07",
-    "p2_walks_c_09",
-    "p2_walks_c_10",
-    "p2_walks_c_13",
-    "p2_walks_c_15",
-    "p2_walks_c_17",
-    "p2_walks_c_22",
-    "p2_walks_c_25",
-    "p2_walks_c_26",
-    "p2_walks_c_27",
-    "p1_backup_qr"
-   ],
-   "executors": [
-    "rust (the frontend's recordings)"
-   ],
-   "verdict": "exercised"
-  },
-  "ctl:DatumToolMenu:from-storage": {
-   "stories": [
-    "p0_from_storage",
-    "p1_editor_esc",
-    "p1_words_proceed_no",
-    "p2_walk_06",
-    "p2_walk_28",
-    "p2_walks_b_04",
-    "p2_walks_b_06",
-    "p2_walks_b_12",
-    "p2_walks_b_21",
-    "p2_walks_b_29",
-    "p2_walks_c_00",
-    "p2_walks_c_05",
-    "p2_walks_c_06",
-    "p2_walks_c_16",
-    "p2_walks_c_17",
-    "p2_walks_c_28"
-   ],
-   "executors": [
-    "rust (the frontend's recordings)"
-   ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:Disclaimer:i-understand": {
    "stories": [
@@ -972,14 +727,20 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:Disclaimer:shutdown": {
    "stories": [],
    "executors": [
     "rust"
    ],
-   "verdict": "named"
+   "verdict": "named",
+   "basis": [
+    "inventory"
+   ]
   },
   "ctl:Home:address": {
    "stories": [
@@ -988,7 +749,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:Home:backup-mnemonic": {
    "stories": [
@@ -997,7 +761,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:Home:extended-public-key": {
    "stories": [
@@ -1006,7 +773,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:Home:passphrase": {
    "stories": [
@@ -1015,21 +785,20 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
-  },
-  "ctl:Home:shutdown": {
-   "stories": [],
-   "executors": [
-    "rust"
-   ],
-   "verdict": "named"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:Home:sign": {
    "stories": [],
    "executors": [
     "rust"
    ],
-   "verdict": "named"
+   "verdict": "named",
+   "basis": [
+    "inventory"
+   ]
   },
   "ctl:Home:wallet": {
    "stories": [
@@ -1039,7 +808,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:Login:about": {
    "stories": [
@@ -1077,7 +849,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:Login:load-mnemonic": {
    "stories": [
@@ -1154,7 +929,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:Login:new-mnemonic": {
    "stories": [
@@ -1193,7 +971,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:Login:settings": {
    "stories": [
@@ -1233,7 +1014,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:Login:tools": {
    "stories": [
@@ -1259,7 +1043,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:MnemonicLoader:from-storage": {
    "stories": [
@@ -1283,7 +1070,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:MnemonicLoader:other-formats": {
    "stories": [
@@ -1305,7 +1095,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:MnemonicLoader:qr-code": {
    "stories": [
@@ -1347,13 +1140,15 @@
     "p2_walks_c_22",
     "p2_walks_c_25",
     "p2_walks_c_26",
-    "p2_walks_c_27",
-    "p1_backup_qr"
+    "p2_walks_c_27"
    ],
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:MnemonicLoader:stackbit-1248": {
    "stories": [
@@ -1368,7 +1163,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:MnemonicLoader:word-numbers": {
    "stories": [
@@ -1378,7 +1176,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:MnemonicLoader:words": {
    "stories": [
@@ -1430,29 +1231,10 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
-  },
-  "ctl:MnemonicsView:other-formats": {
-   "stories": [
-    "p0_other_formats",
-    "p2_walk_06",
-    "p2_walk_21",
-    "p2_walk_25",
-    "p2_walk_28",
-    "p2_walks_b_00",
-    "p2_walks_b_01",
-    "p2_walks_b_06",
-    "p2_walks_b_20",
-    "p2_walks_c_04",
-    "p2_walks_c_17",
-    "p2_walks_c_22",
-    "p2_walks_c_25",
-    "p2_walks_c_26"
-   ],
-   "executors": [
-    "rust (the frontend's recordings)"
-   ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:MnemonicsView:plaintext-qr": {
    "stories": [
@@ -1461,55 +1243,22 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:MnemonicsView:qr-code": {
    "stories": [
-    "p2_walk_03",
-    "p2_walk_05",
-    "p2_walk_08",
-    "p2_walk_10",
-    "p2_walk_14",
-    "p2_walk_15",
-    "p2_walk_18",
-    "p2_walk_20",
-    "p2_walk_23",
-    "p2_walk_25",
-    "p2_walk_27",
-    "p2_walk_28",
-    "p2_walk_29",
-    "p2_walks_b_00",
-    "p2_walks_b_01",
-    "p2_walks_b_05",
-    "p2_walks_b_06",
-    "p2_walks_b_07",
-    "p2_walks_b_09",
-    "p2_walks_b_12",
-    "p2_walks_b_21",
-    "p2_walks_b_24",
-    "p2_walks_b_26",
-    "p2_walks_b_29",
-    "p2_walks_c_00",
-    "p2_walks_c_02",
-    "p2_walks_c_04",
-    "p2_walks_c_05",
-    "p2_walks_c_06",
-    "p2_walks_c_07",
-    "p2_walks_c_09",
-    "p2_walks_c_10",
-    "p2_walks_c_13",
-    "p2_walks_c_15",
-    "p2_walks_c_17",
-    "p2_walks_c_22",
-    "p2_walks_c_25",
-    "p2_walks_c_26",
-    "p2_walks_c_27",
     "p1_backup_qr"
    ],
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:MnemonicsView:seedqr": {
    "stories": [
@@ -1518,25 +1267,227 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
-  "ctl:MnemonicsView:stackbit-1248": {
+  "ctl:PassphraseEditor:type-bip39-passphrase": {
    "stories": [
-    "p2_walk_06",
-    "p2_walk_21",
-    "p2_walk_25",
-    "p2_walks_b_01",
-    "p2_walks_b_20",
-    "p2_walks_c_04",
-    "p2_walks_c_22"
+    "p1_passphrase_menu_back",
+    "p1_passphrase_typed",
+    "p1_wallet_passphrase"
    ],
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
-  "ctl:MnemonicsView:words": {
+  "ctl:SeedQRView:return-to-qr-viewer": {
    "stories": [
+    "p1_addresses",
+    "p1_xpub_text_qr"
+   ],
+   "executors": [
+    "rust (the frontend's recordings)"
+   ],
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
+  },
+  "ctl:SeedQRView:toggle-brightness": {
+   "stories": [
+    "p1_addresses",
+    "p1_xpub_text_qr"
+   ],
+   "executors": [
+    "rust (the frontend's recordings)"
+   ],
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
+  },
+  "view:Addresses": {
+   "stories": [
+    "p1_addresses"
+   ],
+   "executors": [
+    "rust (the frontend's recordings)"
+   ],
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
+  },
+  "view:Disclaimer": {
+   "stories": [
+    "p0_disclaimer_shutdown"
+   ],
+   "executors": [
+    "rust (the frontend's recordings)"
+   ],
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
+  },
+  "view:Home": {
+   "stories": [
+    "p1_addresses",
+    "p1_backup_qr",
+    "p1_home_round",
+    "p1_passphrase_typed",
+    "p1_wallet_info_back",
+    "p1_wallet_passphrase",
+    "p1_words_valid_load_wallet",
+    "p1_xpub_text_qr"
+   ],
+   "executors": [
+    "rust (the frontend's recordings)"
+   ],
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
+  },
+  "view:Login": {
+   "stories": [
+    "p0_about",
+    "p0_disclaimer_shutdown",
+    "p0_from_storage",
+    "p0_load_mnemonic_menu",
+    "p0_login_menu_round",
+    "p0_new_mnemonic_menu",
+    "p0_other_formats",
+    "p0_settings_back",
+    "p0_settings_default_wallet",
+    "p0_settings_factory",
+    "p0_settings_round",
+    "p0_tools",
+    "p1_addresses",
+    "p1_backup_qr",
+    "p1_editor_esc",
+    "p1_home_round",
+    "p1_passphrase_menu_back",
+    "p1_passphrase_typed",
+    "p1_wallet_info_back",
+    "p1_wallet_passphrase",
+    "p1_words_24",
+    "p1_words_esc",
+    "p1_words_invalid_edit",
+    "p1_words_proceed_no",
+    "p1_words_valid_load_wallet",
+    "p1_words_valid_wallet_info",
+    "p1_xpub_text_qr",
+    "p2_walk_00",
+    "p2_walk_01",
+    "p2_walk_02",
+    "p2_walk_03",
+    "p2_walk_04",
+    "p2_walk_05",
+    "p2_walk_06",
+    "p2_walk_07",
+    "p2_walk_08",
+    "p2_walk_09",
+    "p2_walk_10",
+    "p2_walk_11",
+    "p2_walk_12",
+    "p2_walk_13",
+    "p2_walk_14",
+    "p2_walk_15",
+    "p2_walk_16",
+    "p2_walk_17",
+    "p2_walk_18",
+    "p2_walk_19",
+    "p2_walk_20",
+    "p2_walk_21",
+    "p2_walk_22",
+    "p2_walk_23",
+    "p2_walk_24",
+    "p2_walk_25",
+    "p2_walk_26",
+    "p2_walk_27",
+    "p2_walk_28",
+    "p2_walk_29",
+    "p2_walks_b_00",
+    "p2_walks_b_01",
+    "p2_walks_b_02",
+    "p2_walks_b_03",
+    "p2_walks_b_04",
+    "p2_walks_b_05",
+    "p2_walks_b_06",
+    "p2_walks_b_07",
+    "p2_walks_b_08",
+    "p2_walks_b_09",
+    "p2_walks_b_10",
+    "p2_walks_b_11",
+    "p2_walks_b_12",
+    "p2_walks_b_13",
+    "p2_walks_b_14",
+    "p2_walks_b_15",
+    "p2_walks_b_16",
+    "p2_walks_b_17",
+    "p2_walks_b_18",
+    "p2_walks_b_19",
+    "p2_walks_b_20",
+    "p2_walks_b_21",
+    "p2_walks_b_22",
+    "p2_walks_b_23",
+    "p2_walks_b_24",
+    "p2_walks_b_25",
+    "p2_walks_b_26",
+    "p2_walks_b_27",
+    "p2_walks_b_28",
+    "p2_walks_b_29",
+    "p2_walks_c_00",
+    "p2_walks_c_01",
+    "p2_walks_c_02",
+    "p2_walks_c_03",
+    "p2_walks_c_04",
+    "p2_walks_c_05",
+    "p2_walks_c_06",
+    "p2_walks_c_07",
+    "p2_walks_c_08",
+    "p2_walks_c_09",
+    "p2_walks_c_10",
+    "p2_walks_c_11",
+    "p2_walks_c_12",
+    "p2_walks_c_13",
+    "p2_walks_c_14",
+    "p2_walks_c_15",
+    "p2_walks_c_16",
+    "p2_walks_c_17",
+    "p2_walks_c_18",
+    "p2_walks_c_19",
+    "p2_walks_c_20",
+    "p2_walks_c_21",
+    "p2_walks_c_22",
+    "p2_walks_c_23",
+    "p2_walks_c_24",
+    "p2_walks_c_25",
+    "p2_walks_c_26",
+    "p2_walks_c_27",
+    "p2_walks_c_28",
+    "p2_walks_c_29"
+   ],
+   "executors": [
+    "rust (the frontend's recordings)"
+   ],
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
+  },
+  "view:MnemonicLoader": {
+   "stories": [
+    "p0_from_storage",
+    "p0_load_mnemonic_menu",
+    "p0_other_formats",
     "p1_addresses",
     "p1_backup_qr",
     "p1_editor_esc",
@@ -1553,41 +1504,78 @@
     "p1_words_valid_wallet_info",
     "p1_xpub_text_qr",
     "p2_walk_02",
+    "p2_walk_03",
+    "p2_walk_05",
+    "p2_walk_06",
     "p2_walk_07",
     "p2_walk_08",
     "p2_walk_10",
     "p2_walk_11",
+    "p2_walk_12",
     "p2_walk_14",
     "p2_walk_15",
     "p2_walk_18",
+    "p2_walk_20",
+    "p2_walk_21",
     "p2_walk_23",
     "p2_walk_25",
     "p2_walk_27",
     "p2_walk_28",
+    "p2_walk_29",
+    "p2_walks_b_00",
+    "p2_walks_b_01",
+    "p2_walks_b_04",
+    "p2_walks_b_05",
+    "p2_walks_b_06",
+    "p2_walks_b_07",
     "p2_walks_b_08",
     "p2_walks_b_09",
     "p2_walks_b_12",
+    "p2_walks_b_20",
     "p2_walks_b_21",
+    "p2_walks_b_24",
     "p2_walks_b_26",
     "p2_walks_b_29",
     "p2_walks_c_00",
     "p2_walks_c_02",
+    "p2_walks_c_04",
     "p2_walks_c_05",
     "p2_walks_c_06",
+    "p2_walks_c_07",
     "p2_walks_c_09",
+    "p2_walks_c_10",
     "p2_walks_c_13",
     "p2_walks_c_15",
     "p2_walks_c_16",
     "p2_walks_c_17",
+    "p2_walks_c_22",
     "p2_walks_c_25",
+    "p2_walks_c_26",
+    "p2_walks_c_27",
+    "p2_walks_c_28",
     "p2_walks_c_29"
    ],
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
-  "ctl:PassphraseEditor:type-bip39-passphrase": {
+  "view:MnemonicsView": {
+   "stories": [
+    "p1_backup_qr"
+   ],
+   "executors": [
+    "rust (the frontend's recordings)"
+   ],
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
+  },
+  "view:PassphraseEditor": {
    "stories": [
     "p1_passphrase_menu_back",
     "p1_passphrase_typed",
@@ -1596,169 +1584,52 @@
    "executors": [
     "rust (the frontend's recordings)"
    ],
-   "verdict": "exercised"
-  },
-  "ctl:SeedQRView:return-to-qr-viewer": {
-   "stories": [
-    "p1_addresses",
-    "p1_xpub_text_qr"
-   ],
-   "executors": [
-    "rust (the frontend's recordings)"
-   ],
-   "verdict": "exercised"
-  },
-  "ctl:SeedQRView:toggle-brightness": {
-   "stories": [
-    "p1_addresses",
-    "p1_xpub_text_qr"
-   ],
-   "executors": [
-    "rust (the frontend's recordings)"
-   ],
-   "verdict": "exercised"
-  },
-  "ctl:WalletSettings:network": {
-   "stories": [
-    "p0_settings_back",
-    "p0_settings_default_wallet",
-    "p2_walk_00",
-    "p2_walk_01",
-    "p2_walk_04",
-    "p2_walk_05",
-    "p2_walk_22",
-    "p2_walk_24",
-    "p2_walks_b_07",
-    "p2_walks_b_13",
-    "p2_walks_b_17",
-    "p2_walks_b_19",
-    "p2_walks_b_23",
-    "p2_walks_b_27",
-    "p2_walks_c_10",
-    "p2_walks_c_14",
-    "p2_walks_c_21"
-   ],
-   "executors": [
-    "rust (the frontend's recordings)"
-   ],
-   "verdict": "exercised"
-  },
-  "ctl:WalletSettings:policy-type": {
-   "stories": [
-    "p2_walk_00",
-    "p2_walk_04",
-    "p2_walk_05",
-    "p2_walk_26",
-    "p2_walks_b_04",
-    "p2_walks_b_07",
-    "p2_walks_b_17",
-    "p2_walks_b_23",
-    "p2_walks_b_27",
-    "p2_walks_c_08",
-    "p2_walks_c_10",
-    "p2_walks_c_14",
-    "p2_walks_c_21"
-   ],
-   "executors": [
-    "rust (the frontend's recordings)"
-   ],
-   "verdict": "exercised"
-  },
-  "ctl:WalletSettings:script-type": {
-   "stories": [
-    "p0_settings_default_wallet",
-    "p2_walk_03",
-    "p2_walk_04",
-    "p2_walk_05",
-    "p2_walks_b_13",
-    "p2_walks_b_16",
-    "p2_walks_b_17",
-    "p2_walks_b_19",
-    "p2_walks_b_23",
-    "p2_walks_c_10",
-    "p2_walks_c_21"
-   ],
-   "executors": [
-    "rust (the frontend's recordings)"
-   ],
-   "verdict": "exercised"
-  },
-  "view:Addresses": {
-   "stories": [],
-   "executors": [
-    "rust"
-   ],
-   "verdict": "exercised"
-  },
-  "view:Bip85": {
-   "stories": [],
-   "executors": [
-    "rust"
-   ],
-   "verdict": "exercised"
-  },
-  "view:DatumToolMenu": {
-   "stories": [],
-   "executors": [
-    "rust"
-   ],
-   "verdict": "exercised"
-  },
-  "view:Disclaimer": {
-   "stories": [],
-   "executors": [
-    "rust"
-   ],
-   "verdict": "exercised"
-  },
-  "view:Home": {
-   "stories": [],
-   "executors": [
-    "rust"
-   ],
-   "verdict": "exercised"
-  },
-  "view:Login": {
-   "stories": [],
-   "executors": [
-    "rust"
-   ],
-   "verdict": "exercised"
-  },
-  "view:MnemonicLoader": {
-   "stories": [],
-   "executors": [
-    "rust"
-   ],
-   "verdict": "exercised"
-  },
-  "view:MnemonicsView": {
-   "stories": [],
-   "executors": [
-    "rust"
-   ],
-   "verdict": "exercised"
-  },
-  "view:PassphraseEditor": {
-   "stories": [],
-   "executors": [
-    "rust"
-   ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:SeedQRView": {
-   "stories": [],
-   "executors": [
-    "rust"
+   "stories": [
+    "p1_addresses",
+    "p1_xpub_text_qr"
    ],
-   "verdict": "exercised"
+   "executors": [
+    "rust (the frontend's recordings)"
+   ],
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
-  "view:WalletSettings": {
-   "stories": [],
-   "executors": [
-    "rust"
+  "view:Tools": {
+   "stories": [
+    "p0_tools",
+    "p2_walk_01",
+    "p2_walk_03",
+    "p2_walk_13",
+    "p2_walks_b_03",
+    "p2_walks_b_22",
+    "p2_walks_b_24",
+    "p2_walks_b_25",
+    "p2_walks_b_28",
+    "p2_walks_c_01",
+    "p2_walks_c_03",
+    "p2_walks_c_06",
+    "p2_walks_c_07",
+    "p2_walks_c_11",
+    "p2_walks_c_18",
+    "p2_walks_c_19",
+    "p2_walks_c_23",
+    "p2_walks_c_28"
    ],
-   "verdict": "exercised"
+   "executors": [
+    "rust (the frontend's recordings)"
+   ],
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   }
  },
  "divergences": {

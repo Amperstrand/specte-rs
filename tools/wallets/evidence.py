@@ -11,7 +11,9 @@ of it, from what is in the tree, joined by name and never guessed:
 * for specter-diy, ``spec/legacy-map.json`` (which GUI call site a story reaches, made by the
   gate's own tools) and the ledger of the port (``port/ledger.json``);
 * for krux, ``docs/krux-inventory.json`` (the inventory the Krux campaign made from the
-  frontend's menus and its recordings): a *named* match is one by label alone;
+  frontend's menus and its recordings), joined by the source file of a menu and by its labels
+  (the menu site of that file whose labels are the inventory's; a match by label alone, across
+  files, is not made);
 * the divergences: the ledger for specter-diy; the "Known divergences" of ``docs/seedsigner.md``
   and ``docs/krux.md`` for the two others, read as they are written (their names, their first
   words), classed only where the text says it (a boundary that is not compared, a feature not
@@ -19,6 +21,9 @@ of it, from what is in the tree, joined by name and never guessed:
 
 Verdicts: ``exercised`` (reached by a story or a recording on a named executor), ``named`` (an
 inventory says it exists under that label), ``unreached`` (nothing in the tree reaches it).
+The ``basis`` of a record says on what its verdict rests: ``shown`` (a screen was seen that
+is this view), ``offered`` (a screen a story reaches shows this control; nothing says it was
+pressed), ``pressed`` (a story or a recording took it), ``inventory`` (a named match).
 A verdict is never ``verified`` here: verification is a comparison of two recordings, which
 ``tools/krux/compare.py`` and the SeedSigner comparison make, and whose summaries are not in the
 tree.
@@ -60,8 +65,10 @@ class Evidence:
         self.inputs: list[dict] = []
         self.card = taps.card_for(wallet)
 
-    def mark(self, rid: str, story: str | None, executor: str, verdict: str) -> None:
-        rec = self.reach.setdefault(rid, {"stories": [], "executors": [], "verdict": verdict})
+    def mark(self, rid: str, story: str | None, executor: str, verdict: str, basis: str = "") -> None:
+        rec = self.reach.setdefault(rid, {"stories": [], "executors": [], "verdict": verdict, "basis": []})
+        if basis and basis not in rec["basis"]:
+            rec["basis"].append(basis)
         order = {"exercised": 0, "named": 1, "unreached": 2}
         if order[verdict] < order[rec["verdict"]]:
             rec["verdict"] = verdict
@@ -72,7 +79,7 @@ class Evidence:
         if rid.startswith("ctl:"):   # a capability is reached with its control
             for cap in self.cat["capabilities"]:
                 if cap["control"] == rid:
-                    self.mark(cap["id"], story, executor, verdict)
+                    self.mark(cap["id"], story, executor, verdict, basis)
 
     def input(self, path: Path, role: str, records: int) -> None:
         if path.exists():
@@ -83,33 +90,35 @@ class Evidence:
     def corpus(self) -> dict:
         traces = taps.traces_for(self.wallet, self.card, self.root)
         graphs, with_obs, steps = [], 0, 0
+        views_by_id = {v["id"]: v for v in self.cat["views"]}
+        controls_by_id = {c["id"]: c for c in self.cat["controls"]}
         for t in traces:
             steps += len(t.steps)
-            if any(o is not None for _, o in t.steps):
-                with_obs += 1
-                graphs.append(engine.graph_from_trace(self.card, t.name, t.steps, t.setup, t.boot_obs, t.origin))
+            if not any(o is not None for _, o in t.steps):
+                continue
+            with_obs += 1
+            tg = engine.graph_from_trace(self.card, t.name, t.steps, t.setup, t.boot_obs, t.origin)
+            graphs.append(tg)
+            for node in tg.nodes.values():
+                for vid in node.views:
+                    self.mark(vid, t.name, "recording", "exercised", "shown")
+            for e in tg.edges.values():
+                node = tg.nodes.get(e.frm)
+                if e.obs is None or node is None:
+                    continue
+                label = e.action.label
+                if label is None and e.action.do == "button" and (e.action.value or "").upper() == "PRESS":
+                    label = focused_label(node.obs)   # the joystick's press chooses the focused option
+                if label is None:
+                    continue
+                for vid in node.views:
+                    for cid in views_by_id.get(vid, {}).get("controls", []):
+                        if controls_by_id[cid]["label"] == label:
+                            self.mark(cid, t.name, "recording", "exercised", "pressed")
         g = engine.merge_graphs(graphs, self.wallet) if graphs else engine.Graph(self.wallet)
-        for node in g.nodes.values():
-            for vid in node.views:
-                self.mark(vid, None, "recording", "exercised")
-        for key, e in g.edges.items():
-            if e.obs is None:
-                continue
-            node = g.nodes.get(e.frm)
-            label = e.action.label
-            if label is None and e.action.do == "button" and (e.action.value or "").upper() == "PRESS":
-                label = focused_label(node.obs) if node else None   # the joystick's press chooses the focused option
-            if label is None:
-                continue
-            for vid in (node.views if node else []):
-                view = next((v for v in self.cat["views"] if v["id"] == vid), None)
-                for cid in (view or {}).get("controls", []):
-                    ctl = next(c for c in self.cat["controls"] if c["id"] == cid)
-                    if ctl["label"] == label:
-                        self.mark(cid, None, "recording", "exercised")
-        seen = {str(p.relative_to(self.root)) for p in self._story_files()}
-        for p in sorted(seen):
-            self.input(self.root / p, "stories-or-recordings", sum(1 for t in traces if str(t.origin).endswith(p.split("/")[-1])))
+        for p in sorted({str(t.origin) for t in traces}):
+            self.input(Path(p) if p.startswith("/") else self.root / p, "stories-or-recordings",
+                       sum(1 for t in traces if str(t.origin) == p))
         return {"stories": len(traces), "steps": steps, "with_observations": with_obs, "nodes": len(g.nodes), "edges": len(g.edges)}
 
     def _story_files(self) -> list[Path]:
@@ -125,40 +134,65 @@ class Evidence:
         data = _load(path)
         rows = data.get("screens", {}).get("rows", [])
         self.input(path, "legacy map: GUI call sites and the stories that reach them", len(rows))
+        views_by_id = {v["id"]: v for v in self.cat["views"]}
+        controls_by_id = {c["id"]: c for c in self.cat["controls"]}
         for row in rows:
             vid = f"view:{row['file']}#{row['line']}"
-            if not any(v["id"] == vid for v in self.cat["views"]):
+            if vid not in views_by_id:
                 continue
             stories = row.get("stories") or []
-            if stories:
-                for s in stories:
-                    self.mark(vid, s, "legacy_sim, spec (the suites of the gate)", "exercised")
-            for ctl in (next(v for v in self.cat["views"] if v["id"] == vid)).get("controls", []):
-                label = next(c["label"] for c in self.cat["controls"] if c["id"] == ctl)
-                texts = json.dumps(row.get("texts") or {})
-                if stories and label in texts:
+            for s in stories:
+                self.mark(vid, s, "legacy_sim, spec (the suites of the gate)", "exercised", "shown")
+            texts = json.dumps(row.get("texts") or {})
+            for cid in views_by_id[vid].get("controls", []):
+                if stories and controls_by_id[cid]["label"] in texts:   # the screen shows it; a press is not shown here
                     for s in stories:
-                        self.mark(ctl, s, "legacy_sim, spec", "exercised")
+                        self.mark(cid, s, "legacy_sim, spec", "exercised", "offered")
 
     def join_krux(self) -> None:
         path = self.root / "docs" / "krux-inventory.json"
         if not path.exists():
             return
         data = _load(path)
-        items = [i for m in data.get("menus", []) for i in m.get("items", [])]
+        menus = data.get("menus", [])
+        items = [i for m in menus for i in m.get("items", [])]
         self.input(path, "the Krux campaign's inventory (the frontend's menus, its recordings)", len(items))
-        by_label: dict[str, list[dict]] = {}
+        executor = "rust (the frontend's recordings)"
+        # the catalogue's menu sites by file: menu:<file>#<line> -> its controls
+        sites: dict[str, dict[str, list[dict]]] = {}
         for c in self.cat["controls"]:
-            by_label.setdefault(c["label"], []).append(c)
-        for item in items:
-            for ctl in by_label.get(item.get("label"), []):
-                taken = item.get("taken_in") or []
-                if taken and item.get("status") == "built":
-                    for s in taken:
-                        self.mark(ctl["id"], s, "rust (the frontend's recordings)", "exercised")
-                    self.mark(ctl["view"], None, "rust", "exercised")
-                elif item.get("status") == "built":
-                    self.mark(ctl["id"], None, "rust", "named")
+            site = c.get("menu") or ""
+            if site.startswith("menu:"):
+                sites.setdefault(site[5:].split("#", 1)[0], {}).setdefault(site, []).append(c)
+
+        for menu in menus:
+            m = re.match(r"^(.+?):", menu.get("source") or "")
+            if not m:
+                continue
+            want = {i.get("label") for i in menu.get("items", [])}
+            # the menu site of that file whose labels are this menu's (the inventory's lines
+            # do not always match the tree: a file and its labels are what is joined)
+            best, best_score = [], -1.0
+            for controls in sites.get(m.group(1), {}).values():
+                have = {c["label"] for c in controls}
+                score = len(want & have) - 0.25 * len(have - want)
+                if score > best_score:
+                    best, best_score = controls, score
+            if best_score <= 0:
+                continue
+            for s in menu.get("reached_in") or []:
+                for vid in sorted({c["view"] for c in best}):
+                    self.mark(vid, s, executor, "exercised", "shown")
+            for item in menu.get("items", []):
+                for ctl in best:
+                    if ctl["label"] != item.get("label"):
+                        continue
+                    taken = item.get("taken_in") or []
+                    if taken and item.get("status") == "built":
+                        for s in taken:
+                            self.mark(ctl["id"], s, executor, "exercised", "pressed")
+                    elif item.get("status") == "built":
+                        self.mark(ctl["id"], None, "rust", "named", "inventory")
 
     def join_divergences(self) -> dict:
         out = {"ledger": None, "total": 0, "intentional": [], "open_findings": [], "named": [], "not_compared": [], "not_built": []}

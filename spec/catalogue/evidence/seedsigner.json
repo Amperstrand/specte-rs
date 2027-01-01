@@ -7,10 +7,10 @@
   "commit": "cffdf248151ed1b7fc1984c5ee3aa198db756e3c"
  },
  "inputs": [
-  {"path": "spec/seedsigner/recorded/p0.json", "sha256": "69eb66ae8a25203b", "role": "stories-or-recordings", "records": 20},
+  {"path": "spec/seedsigner/recorded/p0.json", "sha256": "69eb66ae8a25203b", "role": "stories-or-recordings", "records": 10},
   {"path": "spec/seedsigner/recorded/p2_xpub_export.json", "sha256": "7c18ee7d1b0cfc62", "role": "stories-or-recordings", "records": 1},
   {"path": "spec/seedsigner/stories/fuzz.json", "sha256": "bd379dac57a26fcd", "role": "stories-or-recordings", "records": 30},
-  {"path": "spec/seedsigner/stories/p0.json", "sha256": "9045436b6abcbf26", "role": "stories-or-recordings", "records": 20},
+  {"path": "spec/seedsigner/stories/p0.json", "sha256": "9045436b6abcbf26", "role": "stories-or-recordings", "records": 10},
   {"path": "spec/seedsigner/stories/p1.json", "sha256": "fe2c6f4de90a5399", "role": "stories-or-recordings", "records": 15},
   {"path": "spec/seedsigner/stories/p2.json", "sha256": "aa09f831491e5c3b", "role": "stories-or-recordings", "records": 4}
  ],
@@ -18,8 +18,8 @@
   "stories": 70,
   "steps": 4903,
   "with_observations": 10,
-  "nodes": 136,
-  "edges": 167
+  "nodes": 135,
+  "edges": 164
  },
  "summary": {
   "views": {
@@ -35,10 +35,10 @@
    "unreached": 87
   },
   "capabilities": {
-   "total": 97,
+   "total": 98,
    "exercised": 11,
    "named": 0,
-   "unreached": 86
+   "unreached": 87
   },
   "transitions": {
    "total": 307,
@@ -61,270 +61,501 @@
  },
  "reach": {
   "cap:notyetimplementedview/back-to-main-menu": {
-   "stories": [],
+   "stories": [
+    "p0_settings_advanced",
+    "p0_tools"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:poweroptionsview/restart": {
-   "stories": [],
+   "stories": [
+    "p0_home_grid",
+    "p0_power_options"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:scan": {
-   "stories": [],
+   "stories": [
+    "p0_camera_error",
+    "p0_home_grid",
+    "p0_power_options",
+    "p0_seeds_menu"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:seedexportxpubsigtypeview/single-sig": {
-   "stories": [],
+   "stories": [
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:seedfinalizeview/done": {
-   "stories": [],
+   "stories": [
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:seeds": {
-   "stories": [],
+   "stories": [
+    "p0_back_stack",
+    "p0_load_seed",
+    "p0_seeds_menu",
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:seeds/load-a-seed/enter-12-word-seed": {
-   "stories": [],
+   "stories": [
+    "p0_back_stack",
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:seeds/load-a-seed/scan-a-seedqr": {
-   "stories": [],
+   "stories": [
+    "p0_back_stack",
+    "p0_load_seed",
+    "p0_seeds_menu"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:settings": {
-   "stories": [],
+   "stories": [
+    "p0_settings_advanced",
+    "p0_settings_menu"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:tools": {
-   "stories": [],
+   "stories": [
+    "p0_tools"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "cap:tools/calc-12th-24th-word": {
-   "stories": [],
+   "stories": [
+    "p0_tools"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:LoadSeedView:enter-12-word-seed": {
-   "stories": [],
+   "stories": [
+    "p0_back_stack",
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:LoadSeedView:scan-a-seedqr": {
-   "stories": [],
+   "stories": [
+    "p0_back_stack",
+    "p0_load_seed",
+    "p0_seeds_menu"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:MainMenuView:scan": {
-   "stories": [],
+   "stories": [
+    "p0_camera_error",
+    "p0_home_grid",
+    "p0_power_options",
+    "p0_seeds_menu"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:MainMenuView:seeds": {
-   "stories": [],
+   "stories": [
+    "p0_back_stack",
+    "p0_load_seed",
+    "p0_seeds_menu",
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:MainMenuView:settings": {
-   "stories": [],
+   "stories": [
+    "p0_settings_advanced",
+    "p0_settings_menu"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:MainMenuView:tools": {
-   "stories": [],
+   "stories": [
+    "p0_tools"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:NotYetImplementedView:back-to-main-menu": {
-   "stories": [],
+   "stories": [
+    "p0_settings_advanced",
+    "p0_tools"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:PowerOptionsView:restart": {
-   "stories": [],
+   "stories": [
+    "p0_home_grid",
+    "p0_power_options"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:SeedExportXpubSigTypeView:single-sig": {
-   "stories": [],
+   "stories": [
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:SeedFinalizeView:done": {
-   "stories": [],
+   "stories": [
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "ctl:ToolsMenuView:calc-12th-24th-word": {
-   "stories": [],
+   "stories": [
+    "p0_tools"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "pressed"
+   ]
   },
   "view:LoadSeedView": {
-   "stories": [],
+   "stories": [
+    "p0_back_stack",
+    "p0_load_seed",
+    "p0_seeds_menu",
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:MainMenuView": {
-   "stories": [],
+   "stories": [
+    "p0_back_stack",
+    "p0_camera_error",
+    "p0_home_grid",
+    "p0_load_seed",
+    "p0_power_options",
+    "p0_seeds_menu",
+    "p0_settings_advanced",
+    "p0_settings_menu",
+    "p0_tools",
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:NotYetImplementedView": {
-   "stories": [],
+   "stories": [
+    "p0_settings_advanced",
+    "p0_tools"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:PowerOptionsView": {
-   "stories": [],
+   "stories": [
+    "p0_home_grid",
+    "p0_power_options",
+    "p0_seeds_menu"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:ScanView": {
-   "stories": [],
+   "stories": [
+    "p0_camera_error"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:SeedExportXpubDetailsView": {
-   "stories": [],
+   "stories": [
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:SeedExportXpubQRFormatView": {
-   "stories": [],
+   "stories": [
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:SeedExportXpubScriptTypeView": {
-   "stories": [],
+   "stories": [
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:SeedExportXpubSigTypeView": {
-   "stories": [],
+   "stories": [
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:SeedExportXpubWarningView": {
-   "stories": [],
+   "stories": [
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:SeedFinalizeView": {
-   "stories": [],
+   "stories": [
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:SeedMnemonicEntryView": {
-   "stories": [],
+   "stories": [
+    "p0_back_stack",
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:SeedOptionsView": {
-   "stories": [],
+   "stories": [
+    "p2_xpub_export"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:SettingsMenuView": {
-   "stories": [],
+   "stories": [
+    "p0_settings_advanced",
+    "p0_settings_menu"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:ToolsMenuView": {
-   "stories": [],
+   "stories": [
+    "p0_tools"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:VersionView": {
-   "stories": [],
+   "stories": [
+    "p0_settings_menu"
+   ],
    "executors": [
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   }
  },
  "divergences": {

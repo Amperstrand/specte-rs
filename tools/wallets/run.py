@@ -160,39 +160,55 @@ def _tap(args, card):
     raise SystemExit(f"unknown tap {args.tap}")
 
 
+def _live(args, card, tap) -> tuple[engine.Graph, engine.Explorer, dict]:
+    """The crawl and the walks on a live tap (the spec model or the loopback)."""
+    ex = engine.Explorer(tap, card, engine.Budget(steps=args.steps, sessions=args.sessions))
+    extra: dict = {}
+    if args.tap == "spec" and not args.setup:
+        # every setup of the committed stories is a seed: the spec model boots into each
+        graphs, per_setup = [], {}
+        floor = min(40, max(1, args.steps))
+        one = engine.Budget(steps=max(args.steps // max(1, len(card.state_setups)), floor), sessions=args.sessions)
+        for name in card.state_setups:
+            ex.budget = one
+            g = ex.explore(name)
+            graphs.append(g)
+            per_setup[name] = g.summary()
+        g = engine.merge_graphs(graphs, args.wallet)
+        extra["setups"] = {name: {"state": t["state"], "vars": t["vars"], "stories": len(t["stories"]),
+                                  "nodes": per_setup[name]["nodes"], "edges": per_setup[name]["edges"]}
+                           for name, t in card.setup_table.items()}
+    else:
+        g = ex.explore(args.setup)
+    if args.walks:
+        extra["walks"] = [j.show() for j in ex.walks(args.setup, count=args.walks, seed=args.seed)]
+    return g, ex, extra
+
+
 def cmd_explore(args) -> int:
     card = taps.card_for(args.wallet)
     out = Path(args.out) if args.out else BUILD / args.wallet / args.tap
     out.mkdir(parents=True, exist_ok=True)
     result = {"wallet": args.wallet, "tap": args.tap, "setup": args.setup, "catalogue": catalogue.catalogue_path(args.wallet).name}
-    if args.tap == "recording":
-        traces = _tap(args, card)
-        graphs = [engine.graph_from_trace(card, t.name, t.steps, t.setup, t.boot_obs, t.origin) for t in traces
-                  if any(o is not None for _, o in t.steps)]
-        g = engine.merge_graphs(graphs, args.wallet)
-        ex = engine.Explorer(traces[0] if traces else engine.Tap(), card)
-        result["traces"] = len(traces)
-        result["with_observations"] = len(graphs)
-    else:
-        tap = _tap(args, card)
-        ex = engine.Explorer(tap, card, engine.Budget(steps=args.steps, sessions=args.sessions))
-        if args.tap == "spec" and not args.setup:
-            # every setup of the committed stories is a seed: the spec model boots into each
-            graphs, per_setup = [], {}
-            one = engine.Budget(steps=max(args.steps // max(1, len(card.state_setups)), 40), sessions=args.sessions)
-            for name in card.state_setups:
-                ex.budget = one
-                g = ex.explore(name)
-                graphs.append(g)
-                per_setup[name] = g.summary()
+    try:
+        if args.tap == "recording":
+            traces = _tap(args, card)
+            graphs = [engine.graph_from_trace(card, t.name, t.steps, t.setup, t.boot_obs, t.origin) for t in traces
+                      if any(o is not None for _, o in t.steps)]
             g = engine.merge_graphs(graphs, args.wallet)
-            result["setups"] = {name: {"state": t["state"], "vars": t["vars"], "stories": len(t["stories"]),
-                                       "nodes": per_setup[name]["nodes"], "edges": per_setup[name]["edges"]}
-                                for name, t in card.setup_table.items()}
+            ex = engine.Explorer(traces[0] if traces else engine.Tap(), card)
+            result["traces"] = len(traces)
+            result["steps_all"] = sum(len(t.steps) for t in traces)
+            result["with_observations"] = len(graphs)
         else:
-            g = ex.explore(args.setup)
-        result["walks"] = [j.show() for j in ex.walks(args.setup, count=args.walks, seed=args.seed)] if args.walks else []
-        tap.close()
+            tap = _tap(args, card)
+            try:
+                g, ex, extra = _live(args, card, tap)
+            finally:
+                tap.close()   # the loopback ends with the run, on every exit
+            result.update(extra)
+    except engine.TapError as e:
+        raise SystemExit(f"explore: {e}") from None
     result["graph"] = g.summary()
     result["error_paths"] = [j.show() for j in ex.error_journeys(g)][:50]
     hyps = ex.hypotheses(g)
@@ -203,7 +219,8 @@ def cmd_explore(args) -> int:
         "summary": g.summary(),
         "nodes": [{"key": k, "order": n.order, "views": n.views, "screen": n.obs.screen, "title": n.obs.title, "note": n.obs.note,
                    "controls": n.obs.controls()} for k, n in g.nodes.items()],
-        "edges": [{"from": e.frm, "action": str(e.action), "do": e.action.do, "to": e.to, "error": e.error, "session": e.session} for e in g.edges.values()],
+        "edges": [{"from": e.frm, "action": str(e.action), "do": e.action.do, "to": e.to, "error": e.error, "session": e.session}
+                  for e in g.edges.values()],
     }, indent=1, ensure_ascii=False), encoding="utf-8")
     journeys = ex.journeys(g)
     (out / "journeys.json").write_text(json.dumps([{"kind": j.kind, "reaches": j.reaches, "steps": j.steps()} for j in journeys], indent=1, ensure_ascii=False),

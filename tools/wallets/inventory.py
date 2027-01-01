@@ -10,6 +10,7 @@ Where the upstream is: ``--upstream-root``, else ``SPECTE_UPSTREAM_ROOT``, else
 from __future__ import annotations
 
 import hashlib
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -65,10 +66,14 @@ def tree_identity(root: Path, sources: str) -> dict:
 
 
 def build(wallet: str, root: Path, cards: dict | None = None) -> dict:
+    """The catalogue of ``wallet`` from the tree at ``root``. What git says of the checkout is
+    not written into it (a tree exported without its history and a checkout give the same file):
+    ``check`` reads it and says it."""
     cards = cards or catalogue.load_cards()
     card = cards["wallets"][wallet]
     profile = PROFILES[card["profile"]]
-    return profile.build(Path(root), card, tree_identity(Path(root), card["sources"]))
+    tree = tree_identity(Path(root), card["sources"])
+    return profile.build(Path(root), card, {k: tree[k] for k in ("tree_digest", "tree_files")})
 
 
 def write(cat: dict) -> Path:
@@ -89,13 +94,19 @@ def check(wallet: str, root: Path, cards: dict | None = None) -> tuple[bool, lis
     lines += problems
     fresh = build(wallet, root, cards)
     card = cards["wallets"][wallet]
-    head = fresh["upstream"].get("git_head")
-    if head is not None and head != card["commit"]:
-        lines.append(f"{wallet}: the checkout is at {head}, the card names {card['commit']}")
-    if fresh["upstream"]["git_clean"] is False:
+    tree = tree_identity(Path(root), card["sources"])
+    if tree["git_head"] is not None and tree["git_head"] != card["commit"]:
+        lines.append(f"{wallet}: the checkout is at {tree['git_head']}, the card names {card['commit']}")
+    if tree["git_clean"] is False:
         lines.append(f"{wallet}: the checkout has uncommitted changes")
-    if filed.get("upstream", {}).get("tree_digest") != fresh["upstream"]["tree_digest"]:
-        lines.append(f"{wallet}: the tree digest changed: {filed.get('upstream', {}).get('tree_digest')} -> {fresh['upstream']['tree_digest']}")
+    # the whole file: nothing a profile writes escapes the check
+    for key in sorted(set(filed) | set(fresh)):
+        if key != "upstream" and json.dumps(filed.get(key), sort_keys=True) != json.dumps(fresh.get(key), sort_keys=True) \
+                and key not in catalogue.PREFIX:
+            lines.append(f"{wallet}: {key} is not what the tree gives")
+    if json.dumps(filed.get("upstream"), sort_keys=True) != json.dumps(fresh.get("upstream"), sort_keys=True):
+        lines.append(f"{wallet}: upstream is not what the tree gives: {filed.get('upstream', {}).get('tree_digest')}"
+                     f" -> {fresh['upstream'].get('tree_digest')}")
     d = catalogue.diff(filed, fresh)
     for name, part in d.items():
         for kind in ("added", "removed", "changed"):

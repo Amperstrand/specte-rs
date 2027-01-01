@@ -21,9 +21,7 @@
   ],
   "sources": "src",
   "tree_digest": "b4ebc030f9a9e493",
-  "tree_files": 88,
-  "git_head": "659df8d38f2a1f92ca1f96180a818659a2e90240",
-  "git_clean": true
+  "tree_files": 88
  },
  "counts": {
   "modules": 88,
@@ -31,7 +29,7 @@
   "views": 40,
   "controls": 114,
   "transitions": 105,
-  "capabilities": 113,
+  "capabilities": 114,
   "settings": 73,
   "security": 90,
   "strings": 2355
@@ -1425,6 +1423,7 @@
   {"id": "cap:review-again", "label": "Review Again", "control": "ctl:Home:review-again", "view": "view:Home", "menu_path": ["Review Again"], "line": 251},
   {"id": "cap:settings", "label": "Settings", "control": "ctl:Login:settings", "view": "view:Login", "menu_path": ["Settings"], "line": 82},
   {"id": "cap:shutdown", "label": "Shutdown", "control": "ctl:Disclaimer:shutdown", "view": "view:Disclaimer", "menu_path": ["Shutdown"], "line": 103},
+  {"id": "cap:shutdown#2", "label": "Shutdown", "control": "ctl:Home:shutdown", "view": "view:Home", "menu_path": ["Shutdown"], "line": 47},
   {"id": "cap:sign", "label": "Sign", "control": "ctl:Home:sign", "view": "view:Home", "menu_path": ["Sign"], "line": 47},
   {"id": "cap:sign-to-qr-code", "label": "Sign to QR code", "control": "ctl:Home:sign-to-qr-code", "view": "view:Home", "menu_path": ["Sign to QR code"], "line": 251},
   {"id": "cap:sign-to-sd-card", "label": "Sign to SD card", "control": "ctl:Home:sign-to-sd-card", "view": "view:Home", "menu_path": ["Sign to SD card"], "line": 251},

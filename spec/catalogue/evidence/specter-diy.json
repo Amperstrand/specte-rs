@@ -40,10 +40,10 @@
    "unreached": 45
   },
   "capabilities": {
-   "total": 64,
+   "total": 65,
    "exercised": 20,
    "named": 0,
-   "unreached": 44
+   "unreached": 45
   },
   "transitions": {
    "total": 25,
@@ -76,7 +76,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "cap:src-apps-bip85-py-131/close": {
    "stories": [
@@ -110,7 +113,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "cap:src-apps-bip85-py-182/close": {
    "stories": [
@@ -144,7 +150,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "cap:src-apps-xpubs-xpubs-py-107/close": {
    "stories": [
@@ -194,7 +203,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "cap:src-apps-xpubs-xpubs-py-306/close": {
    "stories": [
@@ -204,7 +216,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "cap:src-hosts-core-py-98/close": {
    "stories": [
@@ -219,7 +234,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "cap:src-hosts-qr-py-1064/cancel": {
    "stories": [
@@ -230,7 +248,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "cap:src-hosts-qr-py-685/close": {
    "stories": [
@@ -241,7 +262,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "cap:src-hosts-qr-py-693/close": {
    "stories": [
@@ -252,7 +276,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "cap:src-hosts-qr-py-713/close": {
    "stories": [
@@ -263,7 +290,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "cap:src-hosts-qr-py-715/close": {
    "stories": [
@@ -274,7 +304,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "cap:src-keystore-flash-py-342/ok": {
    "stories": [
@@ -288,7 +321,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "cap:src-keystore-flash-py-347/ok": {
    "stories": [
@@ -302,7 +338,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "cap:src-keystore-flash-py-353/ok": {
    "stories": [
@@ -316,7 +355,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "cap:src-keystore-ram-py-364/ok": {
    "stories": [
@@ -327,7 +369,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "cap:src-keystore-ram-py-379/compact-seedqr-binary": {
    "stories": [
@@ -342,7 +387,11 @@
     "legacy_sim, spec",
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered",
+    "pressed"
+   ]
   },
   "cap:src-keystore-ram-py-379/plaintext": {
    "stories": [
@@ -357,7 +406,11 @@
     "legacy_sim, spec",
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered",
+    "pressed"
+   ]
   },
   "cap:src-keystore-ram-py-379/seedqr-digits": {
    "stories": [
@@ -372,7 +425,11 @@
     "legacy_sim, spec",
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered",
+    "pressed"
+   ]
   },
   "cap:src-specter-py-135/ok": {
    "stories": [
@@ -386,7 +443,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "cap:src-specter-py-152/ok": {
    "stories": [
@@ -400,7 +460,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/apps/bip85.py#131:close": {
    "stories": [
@@ -434,7 +497,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/apps/bip85.py#182:close": {
    "stories": [
@@ -468,7 +534,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/apps/xpubs/xpubs.py#107:close": {
    "stories": [
@@ -518,7 +587,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/apps/xpubs/xpubs.py#306:close": {
    "stories": [
@@ -528,7 +600,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/hosts/core.py#98:close": {
    "stories": [
@@ -543,7 +618,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/hosts/qr.py#1064:cancel": {
    "stories": [
@@ -554,7 +632,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/hosts/qr.py#685:close": {
    "stories": [
@@ -565,7 +646,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/hosts/qr.py#693:close": {
    "stories": [
@@ -576,7 +660,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/hosts/qr.py#713:close": {
    "stories": [
@@ -587,7 +674,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/hosts/qr.py#715:close": {
    "stories": [
@@ -598,7 +688,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/keystore/flash.py#342:ok": {
    "stories": [
@@ -612,7 +705,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/keystore/flash.py#347:ok": {
    "stories": [
@@ -626,7 +722,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/keystore/flash.py#353:ok": {
    "stories": [
@@ -640,7 +739,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/keystore/ram.py#364:ok": {
    "stories": [
@@ -651,7 +753,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/keystore/ram.py#379:compact-seedqr-binary": {
    "stories": [
@@ -666,7 +771,11 @@
     "legacy_sim, spec",
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered",
+    "pressed"
+   ]
   },
   "ctl:src/keystore/ram.py#379:plaintext": {
    "stories": [
@@ -681,7 +790,11 @@
     "legacy_sim, spec",
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered",
+    "pressed"
+   ]
   },
   "ctl:src/keystore/ram.py#379:seedqr-digits": {
    "stories": [
@@ -696,7 +809,11 @@
     "legacy_sim, spec",
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered",
+    "pressed"
+   ]
   },
   "ctl:src/specter.py#135:ok": {
    "stories": [
@@ -710,7 +827,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/specter.py#152:ok": {
    "stories": [
@@ -724,7 +844,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "ctl:src/specter.py#476:close": {
    "stories": [
@@ -737,7 +860,10 @@
    "executors": [
     "legacy_sim, spec"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "offered"
+   ]
   },
   "view:src/apps/backup.py#26": {
    "stories": [
@@ -746,7 +872,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/bip85.py#112": {
    "stories": [
@@ -780,7 +909,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/bip85.py#116": {
    "stories": [
@@ -814,7 +946,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/bip85.py#124": {
    "stories": [
@@ -848,7 +983,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/bip85.py#131": {
    "stories": [
@@ -882,7 +1020,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/bip85.py#154": {
    "stories": [
@@ -916,7 +1057,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/bip85.py#174": {
    "stories": [
@@ -950,7 +1094,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/bip85.py#182": {
    "stories": [
@@ -984,7 +1131,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/bip85.py#80": {
    "stories": [
@@ -1018,7 +1168,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/bip85.py#94": {
    "stories": [
@@ -1052,7 +1205,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/signmessage/signmessage.py#69": {
    "stories": [
@@ -1061,7 +1217,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/wallets/manager.py#118": {
    "stories": [
@@ -1089,7 +1248,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/wallets/manager.py#125": {
    "stories": [
@@ -1117,7 +1279,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/wallets/manager.py#128": {
    "stories": [
@@ -1145,7 +1310,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/wallets/manager.py#137": {
    "stories": [
@@ -1173,7 +1341,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/wallets/manager.py#273": {
    "stories": [
@@ -1182,7 +1353,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/wallets/manager.py#382": {
    "stories": [
@@ -1192,7 +1366,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/wallets/manager.py#677": {
    "stories": [
@@ -1201,7 +1378,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/wallets/manager.py#681": {
    "stories": [
@@ -1210,7 +1390,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/wallets/wallet.py#45": {
    "stories": [
@@ -1233,7 +1416,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/wallets/wallet.py#55": {
    "stories": [
@@ -1256,7 +1442,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/wallets/wallet.py#62": {
    "stories": [
@@ -1279,7 +1468,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/wallets/wallet.py#77": {
    "stories": [
@@ -1292,7 +1484,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/wallets/wallet.py#86": {
    "stories": [
@@ -1305,7 +1500,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/wallets/wallet.py#94": {
    "stories": [
@@ -1318,7 +1516,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/wallets/wallet.py#99": {
    "stories": [
@@ -1331,7 +1532,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/xpubs/xpubs.py#107": {
    "stories": [
@@ -1381,7 +1585,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/xpubs/xpubs.py#113": {
    "stories": [
@@ -1431,7 +1638,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/xpubs/xpubs.py#119": {
    "stories": [
@@ -1481,7 +1691,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/xpubs/xpubs.py#281": {
    "stories": [
@@ -1491,7 +1704,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/xpubs/xpubs.py#296": {
    "stories": [
@@ -1501,7 +1717,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/xpubs/xpubs.py#306": {
    "stories": [
@@ -1511,7 +1730,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/xpubs/xpubs.py#349": {
    "stories": [
@@ -1527,7 +1749,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/xpubs/xpubs.py#373": {
    "stories": [
@@ -1543,7 +1768,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/xpubs/xpubs.py#393": {
    "stories": [
@@ -1555,7 +1783,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/xpubs/xpubs.py#73": {
    "stories": [
@@ -1605,7 +1836,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/xpubs/xpubs.py#88": {
    "stories": [
@@ -1655,7 +1889,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/apps/xpubs/xpubs.py#93": {
    "stories": [
@@ -1705,7 +1942,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/hosts/core.py#93": {
    "stories": [
@@ -1720,7 +1960,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/hosts/core.py#98": {
    "stories": [
@@ -1735,7 +1978,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/hosts/qr.py#1064": {
    "stories": [
@@ -1746,7 +1992,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/hosts/qr.py#655": {
    "stories": [
@@ -1757,7 +2006,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/hosts/qr.py#685": {
    "stories": [
@@ -1768,7 +2020,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/hosts/qr.py#693": {
    "stories": [
@@ -1779,7 +2034,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/hosts/qr.py#713": {
    "stories": [
@@ -1790,7 +2048,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/hosts/qr.py#715": {
    "stories": [
@@ -1801,7 +2062,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/hosts/sd.py#99": {
    "stories": [
@@ -1813,7 +2077,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/flash.py#275": {
    "stories": [
@@ -1826,7 +2093,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/flash.py#315": {
    "stories": [
@@ -1837,7 +2107,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/flash.py#333": {
    "stories": [
@@ -1851,7 +2124,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/flash.py#342": {
    "stories": [
@@ -1865,7 +2141,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/flash.py#347": {
    "stories": [
@@ -1879,7 +2158,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/flash.py#353": {
    "stories": [
@@ -1893,7 +2175,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/ram.py#308": {
    "stories": [
@@ -1911,7 +2196,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/ram.py#328": {
    "stories": [
@@ -2089,7 +2377,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/ram.py#336": {
    "stories": [
@@ -2267,7 +2558,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/ram.py#348": {
    "stories": [
@@ -2445,7 +2739,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/ram.py#358": {
    "stories": [
@@ -2456,7 +2753,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/ram.py#361": {
    "stories": [
@@ -2467,7 +2767,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/ram.py#364": {
    "stories": [
@@ -2478,7 +2781,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/ram.py#368": {
    "stories": [
@@ -2492,7 +2798,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/ram.py#376": {
    "stories": [
@@ -2506,7 +2815,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/ram.py#379": {
    "stories": [
@@ -2521,7 +2833,10 @@
     "legacy_sim, spec (the suites of the gate)",
     "recording"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/ram.py#396": {
    "stories": [
@@ -2535,7 +2850,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/ram.py#400": {
    "stories": [
@@ -2549,7 +2867,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/ram.py#404": {
    "stories": [
@@ -2563,7 +2884,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/ram.py#409": {
    "stories": [
@@ -2577,7 +2901,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/keystore/sdcard.py#51": {
    "stories": [
@@ -2588,7 +2915,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#135": {
    "stories": [
@@ -2602,7 +2932,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#136": {
    "stories": [
@@ -2616,7 +2949,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#142": {
    "stories": [
@@ -2630,7 +2966,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#152": {
    "stories": [
@@ -2644,7 +2983,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#229": {
    "stories": [
@@ -2653,7 +2995,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#262": {
    "stories": [
@@ -2830,7 +3175,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#266": {
    "stories": [
@@ -3007,7 +3355,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#272": {
    "stories": [
@@ -3184,7 +3535,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#283": {
    "stories": [
@@ -3361,7 +3715,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#300": {
    "stories": [
@@ -3374,7 +3731,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#322": {
    "stories": [
@@ -3387,7 +3747,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#363": {
    "stories": [
@@ -3535,7 +3898,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#408": {
    "stories": [
@@ -3580,7 +3946,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#420": {
    "stories": [
@@ -3625,7 +3994,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#451": {
    "stories": [
@@ -3652,7 +4024,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#476": {
    "stories": [
@@ -3665,7 +4040,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#491": {
    "stories": [
@@ -3684,7 +4062,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#501": {
    "stories": [
@@ -3703,7 +4084,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#582": {
    "stories": [
@@ -3738,7 +4122,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#592": {
    "stories": [
@@ -3773,7 +4160,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   },
   "view:src/specter.py#600": {
    "stories": [
@@ -3808,7 +4198,10 @@
    "executors": [
     "legacy_sim, spec (the suites of the gate)"
    ],
-   "verdict": "exercised"
+   "verdict": "exercised",
+   "basis": [
+    "shown"
+   ]
   }
  },
  "divergences": {

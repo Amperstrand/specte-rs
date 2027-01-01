@@ -118,7 +118,8 @@ def kind_of_string(text: str, call: str | None, keyword: str | None, in_doc: boo
 
 def menu_paths(views: dict[str, dict], controls_of: dict[str, list[dict]], edges: dict[str, list[dict]],
                roots: list[str], max_depth: int = 10) -> list[dict]:
-    """One capability per control: the shortest path of labels from a root of the menus to it.
+    """One capability per control (two controls of one label: ``#2``): the shortest path of
+    labels from a root of the menus to it.
     A control no root reaches keeps one record, under a path that starts at its own view:
     ``["(Tools)", "Flash Tools"]`` (``unrooted``)."""
     out: dict[str, dict] = {}
@@ -130,10 +131,10 @@ def menu_paths(views: dict[str, dict], controls_of: dict[str, list[dict]], edges
         view, path, depth = queue.pop(0)
         for ctl in controls_of.get(view, []):
             label = ctl["label"]
-            cap = {"id": cap_id(path + [label]), "label": label, "control": ctl["id"], "view": view,
-                   "menu_path": path + [label], "line": ctl["line"]}
-            if cap["id"] not in out:
-                out[cap["id"]] = cap
+            cid = _capability_id(out, path + [label], ctl)
+            if cid not in out:
+                out[cid] = {"id": cid, "label": label, "control": ctl["id"], "view": view,
+                            "menu_path": path + [label], "line": ctl["line"]}
         if depth >= max_depth:
             continue
         for tr in edges.get(view, []):
@@ -145,11 +146,23 @@ def menu_paths(views: dict[str, dict], controls_of: dict[str, list[dict]], edges
     for view, ctrls in controls_of.items():
         if view not in seen:
             for ctl in ctrls:
+                if any(c["control"] == ctl["id"] for c in out.values()):
+                    continue
                 start = view.split(":", 1)[1]
-                cap = {"id": cap_id([f"({start})", ctl["label"]]), "label": ctl["label"], "control": ctl["id"], "view": view,
-                       "menu_path": [f"({start})", ctl["label"]], "line": ctl["line"], "unrooted": True}
-                out.setdefault(cap["id"], cap)
+                cid = _capability_id(out, [f"({start})", ctl["label"]], ctl)
+                out[cid] = {"id": cid, "label": ctl["label"], "control": ctl["id"], "view": view,
+                            "menu_path": [f"({start})", ctl["label"]], "line": ctl["line"], "unrooted": True}
     return sorted(out.values(), key=lambda c: (c["menu_path"], c["control"]))
+
+
+def _capability_id(out: dict, path: list[str], ctl: dict) -> str:
+    """The id of the capability of one control: the path's id, ``#2`` where a second control of
+    the same view carries the same label (SeedSigner's two "New seed")."""
+    base, n = cap_id(path), 1
+    while base in out and out[base]["control"] != ctl["id"]:
+        n += 1
+        base = f"{cap_id(path)}#{n}"
+    return base
 
 
 def edges_by_from(transitions: list[dict]) -> dict[str, list[dict]]:

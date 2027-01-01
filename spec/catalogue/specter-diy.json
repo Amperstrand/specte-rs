@@ -21,9 +21,7 @@
   ],
   "sources": "src",
   "tree_digest": "8c25e536e4e1df74",
-  "tree_files": 76,
-  "git_head": null,
-  "git_clean": null
+  "tree_files": 76
  },
  "counts": {
   "modules": 76,
@@ -31,7 +29,7 @@
   "views": 163,
   "controls": 65,
   "transitions": 25,
-  "capabilities": 64,
+  "capabilities": 65,
   "settings": 1,
   "security": 82,
   "strings": 956
@@ -1140,6 +1138,7 @@
   {"id": "cap:lock-device", "label": "Lock device", "control": "ctl:src/specter.py#363:lock-device", "view": "view:src/specter.py#363", "menu_path": ["Lock device"], "line": 363},
   {"id": "cap:more", "label": "More", "control": "ctl:src/specter.py#363:more", "view": "view:src/specter.py#363", "menu_path": ["More"], "line": 363},
   {"id": "cap:settings", "label": "Settings", "control": "ctl:src/specter.py#262:settings", "view": "view:src/specter.py#262", "menu_path": ["Settings"], "line": 262},
+  {"id": "cap:settings#2", "label": "Settings", "control": "ctl:src/specter.py#363:settings", "view": "view:src/specter.py#363", "menu_path": ["Settings"], "line": 363},
   {"id": "cap:settings/key-management", "label": "Key management", "control": "ctl:src/specter.py#408:key-management", "view": "view:src/specter.py#408", "menu_path": ["Settings", "Key management"], "line": 408},
   {"id": "cap:settings/network", "label": "Network", "control": "ctl:src/specter.py#408:network", "view": "view:src/specter.py#408", "menu_path": ["Settings", "Network"], "line": 408}
  ],

@@ -23,7 +23,7 @@ symbols      sym:<path>#<qualname>             a class, a function or a method
 views        view:<Class>                      a screen, page or view the source defines
 controls     ctl:<View>:<slug>[#n]             one actionable control of a view
 transitions  tr:<hash8>                        an edge: view, action, the view it leads to
-capabilities cap:<menu/path>                   a menu item, with the path of labels to it
+capabilities cap:<menu/path>[#n]              a menu item, with the path of labels to it
 settings     set:<name>                        a setting, its default and its choices
 security     sec:<path>#<line>:<kind>          a place the source decides something of security
 strings      (path group, [line, kind, text])  a literal a user can read, with its kind, grouped by file
@@ -238,7 +238,7 @@ def validate(cat: dict, cards: dict | None = None) -> list[str]:
         path = cap.get("menu_path")
         if not (isinstance(path, list) and path and all(isinstance(p, str) for p in path)):
             out.append(f"{cap['id']}: menu_path is not a list of labels")
-        elif cap_id(path) != cap["id"]:
+        elif cap["id"] != cap_id(path) and not re.fullmatch(re.escape(cap_id(path)) + r"#[2-9][0-9]*", cap["id"]):
             out.append(f"{cap['id']}: its id is not the id of its menu_path")
     for sec in cat["security"]:
         if sec.get("status") != "candidate":
