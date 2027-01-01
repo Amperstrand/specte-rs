@@ -16,8 +16,15 @@ export const HEIGHT = 800;
 export type Network = 'main' | 'test' | 'signet' | 'regtest';
 export type Wallet = 'real' | 'recorded';
 /** The frontend the device boots into: the Specter-DIY one (the page's default, as it always
- * was), or the SeedSigner one (the module's feature `seedsigner`; its panel is 240 by 240). */
-export type Frontend = 'specter' | 'seedsigner';
+ * was), the SeedSigner one (the module's feature `seedsigner`; its panel is 240 by 240), or
+ * the Krux one (the feature `krux`, D24; 320 by 480, the panel of the Amigo). */
+export type Frontend = 'specter' | 'seedsigner' | 'krux';
+
+/** The frontends that keep nothing: no keystore, no card, nothing saved (the SeedSigner and
+ * Krux ones, booted through `Emulator.with_frontend`). */
+export function keepsNothing(frontend: Frontend): boolean {
+  return frontend !== 'specter';
+}
 
 /** The network a device boots on: one the module knows, else regtest (a setting or a story
  * setup of another name, or none). */
@@ -90,17 +97,16 @@ export class Device {
     this.network = opts.network ?? 'regtest';
     this.wallet = opts.wallet ?? 'real';
     this.frontend = opts.frontend ?? 'specter';
-    // the SeedSigner frontend keeps nothing: no keystore, no card, nothing saved
-    this.persist = this.frontend === 'seedsigner' ? null : (opts.persist ?? null);
-    this.emu =
-      this.frontend === 'seedsigner'
-        ? mod.Emulator.with_frontend('seedsigner', this.network, this.wallet, null, null, '')
+    // the SeedSigner and Krux frontends keep nothing: no keystore, no card, nothing saved
+    this.persist = keepsNothing(this.frontend) ? null : (opts.persist ?? null);
+    this.emu = keepsNothing(this.frontend)
+        ? mod.Emulator.with_frontend(this.frontend, this.network, this.wallet, null, null, '')
         : new mod.Emulator(this.network, this.wallet, opts.flash ?? null, opts.card ?? null, JSON.stringify(opts.vars ?? {}));
     const size = this.emu.size();
     this.width = size[0] ?? WIDTH;
     this.height = size[1] ?? HEIGHT;
     this.consume(this.opening());
-    if (opts.cardBlocks !== undefined && this.frontend !== 'seedsigner') this.insertCard(opts.cardBlocks);
+    if (opts.cardBlocks !== undefined && !keepsNothing(this.frontend)) this.insertCard(opts.cardBlocks);
   }
 
   /** Boots the device again with what the browser keeps: the reboot of the board. A harness

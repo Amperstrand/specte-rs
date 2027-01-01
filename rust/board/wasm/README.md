@@ -48,8 +48,8 @@ a device that starts over boots again with what they hold, as the board does):
 | export | what |
 |---|---|
 | `new(network, wallet, flash, card, vars_json)` | boots a device: `network` one of main, test, signet, regtest; `wallet` `real` or `recorded`; `flash` the bytes of the keystore at rest — `None` is a chip that was never written, an image of another size is refused and nothing is erased; `card` the bytes of the card (`None`: the slot is empty; 512-byte blocks to 4 MiB); `vars_json` the model's variables over the defaults, as the setup of a story brings them |
-| `with_frontend(frontend, …)` | the same, into the frontend `frontend` names: `specter` (as `new`), or `seedsigner` — the SeedSigner frontend of the device (`specte-device/seedsigner`, behind the module's feature `seedsigner`, which `tools/wasm-emulator/build.sh` builds with). It has no keystore and no card and persists nothing: a `flash`, a `card` or `vars_json` given for it is refused. A frontend of another name is refused, and a module built without the feature refuses `seedsigner` with the device's own words (`SEEDSIGNER_NOT_BUILT`) |
-| `size()` | the panel of this device, `[width, height]`: 480 by 800 for the Specter frontend, 240 by 240 for the SeedSigner one — `render`, `touch` and `screen_widgets` are in these pixels, and `!identity` says `"frontend"` and the two sizes |
+| `with_frontend(frontend, …)` | the same, into the frontend `frontend` names: `specter` (as `new`), `seedsigner` — the SeedSigner frontend of the device (`specte-device/seedsigner`, behind the module's feature `seedsigner`) — or `krux` — the Krux frontend of the device (`specte-device/krux`, behind the module's feature `krux`, `docs/krux.md`); `tools/wasm-emulator/build.sh` builds the module with both by default. Each has no keystore and no card and persists nothing: a `flash`, a `card` or `vars_json` given for it is refused. A frontend of another name is refused, and a module built without a feature refuses its frontend with the device's own words (`SEEDSIGNER_NOT_BUILT`, `KRUX_NOT_BUILT`) |
+| `size()` | the panel of this device, `[width, height]`: 480 by 800 for the Specter frontend, 240 by 240 for the SeedSigner one, 320 by 480 for the Krux one — `render`, `touch` and `screen_widgets` are in these pixels, and `!identity` says `"frontend"` and the two sizes |
 | `flash_size()`, `card_max_bytes()` | the sizes `new` takes, so the page writes no number of its own |
 | `opening()` | the first screen the console comes up on |
 | `command(line)` | one line of the console, as the harness speaks it: a command object, a bare value of the legacy protocol, or `!status`, `!identity`, `!reset`, `!wipe`, `!fb` |
@@ -59,7 +59,7 @@ a device that starts over boots again with what they hold, as the board does):
 | `poll()`, `render()` | the turn of the loop between events; the panel as RGBA, the size `size()` says, ready for an `ImageData` with no pass over the pixels in JS (the framebuffer the `!fb` line reads stays the ARGB8888 of the board) |
 | `screen_widgets()`, `qr_payloads()` | the geometry of the screen that is up (buttons, keys, codes), and what the codes say |
 | `flash_dump()`, `flash_dirty()`, `card_dump()`, `card_dirty()` | what the page persists, and whether it changed since it last saved |
-| `insert_card(size_blocks)`, `remove_card()` | a card in the slot, formatted FAT, or out of it: the device boots again; on the SeedSigner frontend `insert_card` is refused and `remove_card` does nothing (it has no card) |
+| `insert_card(size_blocks)`, `remove_card()` | a card in the slot, formatted FAT, or out of it: the device boots again; on the SeedSigner and Krux frontends `insert_card` is refused and `remove_card` does nothing (they have no card) |
 | `seed_entropy(bytes)`, `reboot()` | for a harness on a host: seed the pool, boot again (the browser never calls them) |
 | `check_expectation(story, step, event, expect, response)` | what a screen event and the answer of a host request fail of one expectation of a story step: the twelve keys, read in Rust by `specte-expect` (the reader of the story test of the device crate), so no runner in JS holds a rule of a story or parses a PSBT; the failures, none for a pass |
 
@@ -103,6 +103,10 @@ unaffected: it always has real randomness.
 
 ## What is not wired, and what to know
 
+- **The Krux frontend** (the feature `krux`, `with_frontend('krux', …)`) is the device's
+  third frontend as the loopback and the window run it (`docs/krux.md`): the panel of the
+  Amigo (320×480), its touch and its three keys `PRESS`, `KEY1`, `KEY2`; the first press of a
+  key wakes the keys, as on the device; it signs nothing and keeps nothing.
 - **The SeedSigner frontend** (the feature `seedsigner`, `with_frontend('seedsigner', …)`)
   is the device's second frontend as the loopback and the window run it (`docs/seedsigner.md`):
   its keys come as `{"cmd":"button","value":"UP"}`, its camera frame closes the scan screen

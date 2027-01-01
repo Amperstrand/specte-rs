@@ -338,7 +338,7 @@ pub fn console(incoming: mpsc::Sender<Incoming>) {
 
 pub struct DeviceArgs {
     pub network: String,
-    /// the frontend the device boots into (`--frontend=specter|seedsigner`; the Specter
+    /// the frontend the device boots into (`--frontend=specter|seedsigner|krux`; the Specter
     /// frontend unless said)
     pub frontend: Frontend,
     /// the wallet behind the seam: the real one unless `--wallet=recorded` was given
@@ -376,19 +376,31 @@ impl DeviceArgs {
             Some(arg) => {
                 let name = &arg["--frontend=".len()..];
                 // `Frontend::from_name` gives `None` for a frontend the build was not made with:
-                // the SeedSigner frontend named is then refused with the device's own words
+                // the frontend named is then refused with the device's own words
                 match Frontend::from_name(name) {
                     Some(frontend) if frontend.built() => frontend,
-                    Some(_) => {
+                    Some(Frontend::SeedSigner) => {
                         eprintln!("--frontend={name}: {}", specte_device::SEEDSIGNER_NOT_BUILT);
+                        std::process::exit(2);
+                    }
+                    Some(Frontend::Krux) => {
+                        eprintln!("--frontend={name}: {}", specte_device::KRUX_NOT_BUILT);
+                        std::process::exit(2);
+                    }
+                    Some(_) => {
+                        eprintln!("--frontend={name}: not built");
                         std::process::exit(2);
                     }
                     None if name.trim().eq_ignore_ascii_case("seedsigner") => {
                         eprintln!("--frontend={name}: {}", specte_device::SEEDSIGNER_NOT_BUILT);
                         std::process::exit(2);
                     }
+                    None if name.trim().eq_ignore_ascii_case("krux") => {
+                        eprintln!("--frontend={name}: {}", specte_device::KRUX_NOT_BUILT);
+                        std::process::exit(2);
+                    }
                     None => {
-                        eprintln!("--frontend={name}: expected `specter` or `seedsigner` (the default is specter)");
+                        eprintln!("--frontend={name}: expected `specter`, `seedsigner` or `krux` (the default is specter)");
                         std::process::exit(2);
                     }
                 }
@@ -608,8 +620,45 @@ pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) 
             spec, "boot", vars, clock, wallet, card, keystore,
         )),
         Frontend::SeedSigner => seedsigner_session(args, wallet, clock, spec, vars, card, keystore),
+        Frontend::Krux => krux_session(args, wallet, clock, spec, vars, card, keystore),
     };
     (panel, session)
+}
+
+/// The Krux frontend on the wallet the loopback was built with: it keeps its key in its
+/// memory alone (no keystore, no card) and persists nothing; its panel is the 320 by 480
+/// of the Amigo it is made for.
+#[cfg(feature = "krux")]
+fn krux_session(
+    args: &DeviceArgs,
+    wallet: Box<dyn specte_model::Crypto>,
+    clock: Box<dyn Clock>,
+    _spec: Spec,
+    _vars: BTreeMap<String, Var>,
+    _card: Box<dyn Storage>,
+    _keystore: Box<dyn KeyStore>,
+) -> Session {
+    Session::with_krux(specte_krux::Ui::new(
+        wallet,
+        clock,
+        &args.network,
+        specte_krux::theme::WIDTH,
+        specte_krux::theme::HEIGHT,
+    ))
+}
+
+#[cfg(not(feature = "krux"))]
+fn krux_session(
+    _args: &DeviceArgs,
+    _wallet: Box<dyn specte_model::Crypto>,
+    _clock: Box<dyn Clock>,
+    _spec: Spec,
+    _vars: BTreeMap<String, Var>,
+    _card: Box<dyn Storage>,
+    _keystore: Box<dyn KeyStore>,
+) -> Session {
+    eprintln!("{}", specte_device::KRUX_NOT_BUILT);
+    std::process::exit(2)
 }
 
 /// The SeedSigner frontend on the wallet the loopback was built with: its seeds live in its

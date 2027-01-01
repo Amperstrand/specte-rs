@@ -30,7 +30,7 @@ use specte_crypto::{Entropy, Network, RealCrypto};
 use specte_device::pointer::{Pointer, Sample, Slide, MOVE_PX};
 use specte_device::timed::{Stats, TimedCrypto};
 use specte_device::{
-    display_of, Board, Flow, Frontend, Scanner, ScannerSaid, ScannerTold, Session, SEEDSIGNER_NOT_BUILT,
+    display_of, Board, Flow, Frontend, Scanner, ScannerSaid, ScannerTold, Session, KRUX_NOT_BUILT, SEEDSIGNER_NOT_BUILT,
 };
 use specte_model::{
     normalize_label, AbsentCard, AbsentKeyStore, Clock, FlashKeyStore, KeyStore, Model,
@@ -403,6 +403,16 @@ fn is_card_sized(bytes: &[u8]) -> bool {
     !bytes.is_empty() && bytes.len() % 512 == 0 && bytes.len() <= 4 * 1024 * 1024
 }
 
+/// The network as the Krux frontend names it (`Settings().wallet.network`): `main` or
+/// `test`, the testnets of the device its testnet, as the loopback's `--network` gives it.
+#[cfg(feature = "krux")]
+fn krux_network_name(network: Network) -> &'static str {
+    match network {
+        Network::Main => "main",
+        Network::Test | Network::Signet | Network::Regtest => "test",
+    }
+}
+
 /// The network as the SeedSigner frontend names it: its settings keep the name, the value screen
 /// offers `mainnet`, `testnet` and `regtest`, and the export of the xpub reads it. Signet is
 /// the frontend's testnet, as its three values have no name of their own for it.
@@ -565,21 +575,24 @@ impl Emulator {
     ) -> Result<Emulator, JsValue> {
         // `Frontend::from_name` gives `None` for a frontend the build was not made with, so the
         // name is asked for that case too: the SeedSigner frontend refused is the device's words
-        let frontend = match Frontend::from_name(frontend) {
+        let name = frontend.trim().to_ascii_lowercase();
+        let frontend = match Frontend::from_name(&name) {
             Some(frontend) if frontend.built() => frontend,
+            Some(Frontend::Krux) => return Err(JsValue::from_str(KRUX_NOT_BUILT)),
             Some(_) => return Err(JsValue::from_str(SEEDSIGNER_NOT_BUILT)),
-            None if frontend.trim().eq_ignore_ascii_case("seedsigner") => {
-                return Err(JsValue::from_str(SEEDSIGNER_NOT_BUILT));
-            }
+            None if name == "krux" => return Err(JsValue::from_str(KRUX_NOT_BUILT)),
+            None if name == "seedsigner" => return Err(JsValue::from_str(SEEDSIGNER_NOT_BUILT)),
             None => {
                 return Err(JsValue::from_str(&format!(
-                    "a frontend of specter or seedsigner, not {frontend:?}"
+                    "a frontend of specter, seedsigner or krux, not {frontend:?}"
                 )));
             }
         };
-        if frontend == Frontend::SeedSigner && (flash.is_some() || card.is_some() || !vars_json.is_empty()) {
+        // the SeedSigner and Krux frontends have no keystore and no card, and persist nothing
+        if matches!(frontend, Frontend::SeedSigner | Frontend::Krux) && (flash.is_some() || card.is_some() || !vars_json.is_empty())
+        {
             return Err(JsValue::from_str(
-                "the SeedSigner frontend has no keystore and no card, and persists nothing",
+                "the SeedSigner and Krux frontends have no keystore and no card, and persist nothing",
             ));
         }
         if Network::from_name(network).is_none() {
@@ -908,8 +921,8 @@ impl Emulator {
     /// volume, and the device booted with it. What a card that is pulled and put back is.
     /// Refused on the SeedSigner frontend: it has no card.
     pub fn insert_card(&mut self, size_blocks: u32) -> Result<(), JsValue> {
-        if self.frontend == Frontend::SeedSigner {
-            return Err(JsValue::from_str("the SeedSigner frontend has no card"));
+        if matches!(self.frontend, Frontend::SeedSigner | Frontend::Krux) {
+            return Err(JsValue::from_str("the SeedSigner and Krux frontends have no card"));
         }
         let len = (size_blocks as usize) * 512;
         if size_blocks < 32 || size_blocks as usize > card_max_bytes() / 512 {
@@ -933,7 +946,7 @@ impl Emulator {
     /// Takes the card out of the slot, and the device booted without one. Nothing on the
     /// SeedSigner frontend: it has no card, and is not booted again.
     pub fn remove_card(&mut self) {
-        if self.frontend == Frontend::SeedSigner {
+        if matches!(self.frontend, Frontend::SeedSigner | Frontend::Krux) {
             return;
         }
         self.card = None;
@@ -1030,6 +1043,23 @@ impl Emulator {
                 #[cfg(not(feature = "seedsigner"))]
                 {
                     unreachable!("refused at the start: the build was not made with the SeedSigner frontend")
+                }
+            }
+            Frontend::Krux => {
+                // no keystore, no card, no spec: the frontend holds its words in memory alone
+                #[cfg(feature = "krux")]
+                {
+                    Session::with_krux(specte_krux::Ui::new(
+                        wallet,
+                        clock,
+                        krux_network_name(network),
+                        self.panel.width as i64,
+                        self.panel.height as i64,
+                    ))
+                }
+                #[cfg(not(feature = "krux"))]
+                {
+                    unreachable!("refused at the start: the build was not made with the Krux frontend")
                 }
             }
             Frontend::Specter => {

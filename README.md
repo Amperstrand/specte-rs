@@ -6,7 +6,8 @@ same screens, same texts, same flows, same host protocol. specter-diy is the fir
 to prototype a general method (see `docs/framework.md`): extract an existing firmware's UX
 into a machine-readable spec, then build the replacement against that spec with the same
 tests on both sides. Krux and SeedSigner are deferred until the Specter-DIY port is complete
-(`docs/coordination/DECISIONS.md`, D14).
+(`docs/coordination/DECISIONS.md`, D14) — but for the two frontends the owner made its
+exceptions (D23, D24: `docs/seedsigner.md`, `docs/krux.md`).
 
 It runs today, with the real wallet behind it: as the firmware of the STM32F469I-DISCO
 board, and as the same device application on a computer, in a desktop window and as a
@@ -55,10 +56,11 @@ upstream project moves.
   the texts, the flows and the host protocol, as closely as the Rust stack allows. Pixel identity
   is not a goal.
 - **One backend, several faces.** A feature flag chooses which wallet a build mirrors, so
-  that a build boots into the one it was made for: `specter-diy` by default, and `seedsigner`
+  that a build boots into the one it was made for: `specter-diy` by default, `seedsigner`
   behind the feature `seedsigner` since 2026-12-31 (an implementation spike authorized by the
-  owner for SEEDSIGNER-MODE-06; `docs/seedsigner.md`; D14 defers the port as a whole until
-  the Specter-DIY port is complete, and `krux` stays deferred).
+  owner for SEEDSIGNER-MODE-06; `docs/seedsigner.md`) and `krux` behind the feature `krux`
+  since 2027-01-01 (authorized by the owner for KRUX-MODE-08; `docs/krux.md`). D14 keeps its
+  direction — the Specter-DIY port first — and these two are its exceptions (D23, D24).
 - **Nothing of our own where the ecosystem has it.** Crypto and primitives come from the crates the
   Rust wallet ecosystem uses in production;
   `docs/research/experiments/2026-12-09-rust-wallet-ecosystem.md` says who uses what. What is
@@ -312,7 +314,8 @@ firmware check PASS, 110 of 110 stories on each of `spec`, `legacy_sim` and `loo
      and simulation-first verification.
   3. Milestone 3 (#56): unattended windows land green work on `main`. Milestone 4 (#57):
      the rig of the scanner.
-  4. Krux and SeedSigner as the next targets, when the port of Specter-DIY is complete (D14).
+  4. Krux and SeedSigner as the next targets, when the port of Specter-DIY is complete (D14;
+     their frontends are the owner's exceptions, D23 and D24).
 
 ## SeedSigner mode (2026-12-31)
 
@@ -329,10 +332,25 @@ what is built, what says it is not, and what is missing). The Specter frontend's
 are unchanged and pass without the feature. Nothing of a transaction is signed in this
 mode yet.
 
+## Krux mode (2027-01-01)
+
+A third frontend over the same application: the crate `specte-krux` behind the feature
+`krux` of `specte-device`, selected in the loopback and the window with `--frontend=krux`,
+and in the browser page with `?frontend=krux` — the 320×480 panel of the Amigo, the touch
+and its three buttons, nothing kept in the browser. It mirrors the screens, the keypad and
+the menus of selfcustody/krux at `v26.11.0` (`659df8d8`), compared call by call with the
+actual upstream run from its pinned checkout: 117 stories (27 journeys and 90 random walks),
+6834 steps compared, 4444 equal (65.0%; 1482 of the journeys' 1484), 26 of the 27 journeys
+at every step, no divergence unresolved (`docs/krux.md` has the numbers, the named causes of every other step, and the
+inventory of what is built, what says it is not, and what is missing). The Specter
+frontend's suites are unchanged and pass without the feature. Nothing of a transaction is
+signed in this mode yet.
+
 ## Read next
 
 - `docs/capabilities.md`: what a user can do, and where each thing is proven.
 - `docs/seedsigner.md`: the SeedSigner frontend, its selection, its stories and its divergences.
+- `docs/krux.md`: the Krux frontend, its selection, its stories, its causes and its inventory.
 - `docs/workflows.md`: the quick start, Sparrow by the card, a signature by the camera.
 - `docs/architecture.md`: the parts and how they meet.
 - `docs/verification.md`: the gate, the four tiers, the ledger.

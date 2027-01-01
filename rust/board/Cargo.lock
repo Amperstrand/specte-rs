@@ -1803,6 +1803,7 @@ dependencies = [
  "specte-card",
  "specte-crypto",
  "specte-expect",
+ "specte-krux",
  "specte-model",
  "specte-qr-encode",
  "specte-render",
@@ -1820,6 +1821,19 @@ dependencies = [
  "bitcoin",
  "serde_json",
  "specte-model",
+]
+
+[[package]]
+name = "specte-krux"
+version = "0.1.0"
+dependencies = [
+ "embedded-graphics",
+ "serde",
+ "serde_json",
+ "specte-crypto",
+ "specte-model",
+ "specte-render",
+ "zeroize",
 ]
 
 [[package]]
@@ -1920,6 +1934,7 @@ dependencies = [
  "specte-crypto",
  "specte-device",
  "specte-expect",
+ "specte-krux",
  "specte-model",
  "specte-render",
  "specte-seedsigner",

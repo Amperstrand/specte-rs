@@ -109,6 +109,28 @@ The stories of the frontend (`spec/seedsigner/stories`) are replayed on the sess
 `seedsigner_stories`; with `SPECTE_STORY_OUT=<dir>` the recording of each step is written
 there for the comparison with the upstream (`docs/seedsigner.md`).
 
+## Run the Krux frontend
+
+The frontend is behind the feature `krux`; the simulators choose it with
+`--frontend=krux` (the default is `specter`). The panel is 320×480 in that mode, and the
+first press of a key wakes the buttons, as on the device.
+
+```
+cd rust/board && cargo host-test -p specte-krux
+cd rust/board && cargo host-test -p specte-device --features krux --test krux_stories
+cd rust/board && cargo build -p specte-device --features krux --example loopback --target x86_64-unknown-linux-gnu
+cd rust/board && cargo host-run -p specte-device --features krux --example window -- main --scale 1 --frontend=krux
+```
+
+The stories (`spec/krux/stories`) are replayed on the session by `krux_stories`; with
+`SPECTE_KRUX_OUT=<dir>` the recording of each step is written there. The comparison with
+the upstream needs its pinned checkout and its simulator (`docs/krux.md`, "The reference and
+the comparison"): `<krux>/.venv/bin/python tools/krux/all.py --krux <checkout>` records both
+sides under `build/krux/comparison/` and compares them; `tools/krux/inventory.py` writes
+`docs/krux-inventory.json` from the inventory example of the crate and those recordings.
+`tests/krux` is the suite of Robot Framework over the loopback
+(`robot --pythonpath tests/krux tests/krux/krux_journeys.robot`).
+
 ## Run the desktop window
 
 ```

@@ -351,7 +351,12 @@ impl Session {
     /// nothing, and the button says why. The console's `click` is a tap as the legacy's is,
     /// and does not come through here.
     pub fn tap(&mut self, x: i64, y: i64, out: &mut Vec<String>) {
-        if self.app.frontend() == super::Frontend::SeedSigner {
+        // The frontends that say what a tap on each thing they drew does, by its place
+        // (`App::tap_button`, `App::tap_key`): the SeedSigner one and the Krux one, where
+        // the halves of a prompt are regions of the panel and the keys of a keypad are
+        // letters. Found by a text, as the widgets of the Specter frontend let a tap be, a
+        // tap on a letter of the Krux keypad was no button of the device.
+        if matches!(self.app.frontend(), super::Frontend::SeedSigner | super::Frontend::Krux) {
             self.tap_frontend(x, y, out);
             return;
         }
@@ -374,10 +379,10 @@ impl Session {
         }
     }
 
-    /// A tap on the screen of the SeedSigner frontend: the frontend said what each button
-    /// and each key it drew is for ([`App::tap_button`], [`App::tap_key`]), and the tap is
-    /// made on what it landed on, by its place on the screen. A tap that lands on nothing is
-    /// silent.
+    /// A tap on the screen of the SeedSigner frontend, or of the Krux one: the frontend said
+    /// what each button and each key it drew is for ([`App::tap_button`], [`App::tap_key`]),
+    /// and the tap is made on what it landed on, by its place on the screen. A tap that
+    /// lands on nothing is silent.
     fn tap_frontend(&mut self, x: i64, y: i64, out: &mut Vec<String>) {
         let landed = match hit(&self.screen, x, y) {
             None => return,

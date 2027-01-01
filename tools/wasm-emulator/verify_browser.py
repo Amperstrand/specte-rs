@@ -5,6 +5,9 @@ frontend (`?frontend=seedsigner`): the page boots its Home screen, a press of th
 moves the focus, a tap on "Settings" opens the Settings menu, the keyboard and the buttons of
 the page are the joystick, nothing of it is stored, the control of the header brings the
 Specter frontend back and the SeedSigner one again, and gives up the focus with its choice.
+Then the Krux frontend (`?frontend=krux`): its disclaimer over the 320×480 panel, woken and
+acknowledged by the keys, a tap on "Settings", the message of the card at the back of
+Settings, nothing stored, the control of the header back and again.
 Then the device mode on a phone (390 by 844, touch): the Specter-DIY device in its glass on
 its board's strip and the SeedSigner in its case, entered by the header's button, tapped by
 touch, kept across a reload, left by the strip; and on a wide page the panel stands where it
@@ -131,6 +134,11 @@ async def main():
             await seedsigner(pw, errors)
         except AssertionError as e:
             print('seedsigner leg: FAIL', e)
+            rc = 1
+        try:
+            await krux(pw, errors)
+        except AssertionError as e:
+            print('krux leg: FAIL', e)
             rc = 1
         try:
             await device_mode(pw, errors)
@@ -505,6 +513,124 @@ async def seedsigner(pw, errors) -> None:
     assert after == ['seedsigner', 'MainMenuView', 'focus=2', 'seedsigner'], f'after the control chose the SeedSigner frontend, the arrow was not the joystick\'s: {after}'
     await browser.close()
     print('seedsigner leg: ok')
+
+
+async def krux(pw, errors) -> None:
+    """The Krux frontend in the page (D24): chosen by the address, booted into the disclaimer of
+    the upstream over the 320×480 panel of the Amigo; the keyboard is the device's keys (the
+    first press wakes them, as on the device); a tap on the panel opens Settings, the page's
+    buttons and a line of the console are its keys too; nothing of it reaches the browser's
+    storage; the control of the header brings the Specter frontend back, and the Krux one
+    again."""
+    browser = await pw.chromium.launch()
+    page = await browser.new_page(viewport={'width': 1280, 'height': 900})
+    page.on('console', lambda m: errors.append(f'console.{m.type}: {m.text}') if m.type in ('error',) else None)
+    page.on('pageerror', lambda e: errors.append(f'pageerror: {e}'))
+    await page.goto(HTML.split('?')[0] + '?frontend=krux')
+    await page.wait_for_selector('#warn-modal:not(.hidden)', timeout=15000)
+    await page.click('#warn-accept')
+    await page.wait_for_function("() => window.specte?.device?.lastScreen", timeout=15000)
+    await asyncio.sleep(0.3)
+    booted = await page.evaluate("[window.specte.device.lastScreen.screen, window.specte.device.frontend, document.querySelector('#frontend').value, window.specte.device.command('!identity')[0].frontend]")
+    assert booted == ['Disclaimer.show', 'krux', 'krux', 'krux'], f'the Krux frontend did not boot into its disclaimer: {booted}'
+    box = await page.locator('#panel').bounding_box()
+    assert box['height'] > box['width'] and abs(box['height'] / box['width'] - 480 / 320) < 0.02, f'the panel is not the Amigo\u2019s (320 by 480): {box}'
+    size = await page.evaluate("Array.from(window.specte.device.emu.size())")
+    assert size == [320, 480], f'the module says its panel is {size}'
+    # the boot of this frontend opened no database of the page (the card's) and read no saved
+    # device image; the page's own settings are the Specter page's
+    stores = await page.evaluate("indexedDB.databases().then(l => [l.map(d => d.name), Object.keys(localStorage)])")
+    assert stores[0] == [], f'the Krux boot opened the database of the card: {stores}'
+    assert not any(k.endswith('flash') for k in stores[1]), f'a device image is saved on the Krux page: {stores[1]}'
+    # the stories of the Specter frontend are not played here
+    await page.keyboard.press('/')
+    await asyncio.sleep(0.2)
+    assert await page.is_visible('#stories-off-note'), "the list does not say that the stories are the Specter frontend's"
+    assert await page.is_disabled('#btn-play-all'), '"play all" is live under the Krux frontend'
+    assert await page.is_disabled('#btn-stories'), 'the stories of the Specter frontend can be played on the Krux frontend'
+    kept = await page.evaluate("[window.specte.device.frontend, window.specte.device.lastScreen.screen]")
+    assert kept == ['krux', 'Disclaimer.show'], f'the device is not the Krux one: {kept}'
+    await page.keyboard.press('Escape')
+    await page.evaluate("document.activeElement instanceof HTMLElement && document.activeElement.blur()")
+    await asyncio.sleep(0.2)
+    box = await page.locator('#panel').bounding_box()
+    await page.screenshot(path=str(SHOTS / 'emu-13-krux-disclaimer.png'))
+    # the keyboard is the device's keys: the first press wakes them, the second takes
+    # "I understand", and the Login menu is up with its five items
+    await page.keyboard.press('Enter')
+    await asyncio.sleep(0.15)
+    woke = await page.evaluate("[window.specte.device.lastScreen.screen, window.specte.device.lastScreen.note]")
+    assert woke == ['Disclaimer._acknowledge', 'focus=0'], f'the first press did not wake the keys: {woke}'
+    await page.keyboard.press('Enter')
+    await asyncio.sleep(0.2)
+    login = await page.evaluate("[window.specte.device.lastScreen.screen, window.specte.device.lastScreen.note, window.specte.device.lastScreen.buttons.map(b => b.text)]")
+    # (the note of a menu says its window too: `focus=0 window=1..5`)
+    assert login[0] == 'Menu.run_loop' and login[1].split(' ')[0] == 'focus=0' and login[2] == ['Load Mnemonic', 'New Mnemonic', 'Settings', 'Tools', 'About'], f'the second press did not acknowledge the disclaimer: {login}'
+    # ArrowRight is KEY1 (PAGE): the focus moves; ArrowLeft is KEY2 (PAGE_PREV): it comes back
+    for key, want in (('ArrowRight', 'focus=1'), ('ArrowLeft', 'focus=0')):
+        await page.keyboard.press(key)
+        await asyncio.sleep(0.15)
+        note = await page.evaluate("window.specte.device.lastScreen.note")
+        assert note.split(' ')[0] == want, f'after {key} the focus is {note}, not {want}'
+    # the buttons of the page are the device's: KEY1 twice lands on Settings
+    for _ in range(2):
+        await page.click('#joystick button[data-key="KEY1"]')
+        await asyncio.sleep(0.15)
+    note = await page.evaluate("window.specte.device.lastScreen.note")
+    assert note.split(' ')[0] == 'focus=2', f'after the page\u2019s KEY1 the focus is {note}'
+    # a tap on the panel by coordinates: the middle of the Settings row, as the module lays it out
+    widgets = await page.evaluate("JSON.parse(window.specte.device.emu.screen_widgets())")
+    settings = next(b for b in widgets['buttons'] if b['text'] == 'Settings')
+    fx = (settings['x'] + settings['w'] / 2) / size[0]
+    fy = (settings['y'] + settings['h'] / 2) / size[1]
+    await page.mouse.move(box['x'] + box['width'] * fx, box['y'] + box['height'] * fy)
+    await page.mouse.down()
+    await page.mouse.up()
+    await asyncio.sleep(0.3)
+    opened = await page.evaluate("window.specte.device.lastScreen.buttons.map(b => b.text)")
+    assert opened[0] == 'Default Wallet' and len(opened) == 9, f'a tap on Settings opened {opened}'
+    await page.screenshot(path=str(SHOTS / 'emu-14-krux-settings.png'))
+    # lines of the console press KEY1 nine times (PAGE, down: over the seven namespaces and
+    # Factory Settings): the first press only wakes the buttons, asleep since the touch; the
+    # focus lands on "< Back", the ninth item; the press of the page takes it: the message of
+    # the card, then the Login menu once it is over
+    await page.click('#btn-console')
+    for _ in range(9):
+        await page.fill('#console-input', '{"cmd":"button","value":"KEY1"}')
+        await page.click('#console-send')
+    await asyncio.sleep(0.2)
+    back = await page.evaluate("window.specte.device.lastScreen.note")
+    assert back.split(' ')[0] == 'focus=8', f'KEY1 did not bring the focus to Back: {back}'
+    await page.click('#joystick button[data-key="PRESS"]')
+    await asyncio.sleep(0.6)
+    flash = await page.evaluate("[window.specte.device.lastScreen.screen, window.specte.device.lastScreen.message]")
+    assert flash[0] == 'Page.flash_text' and 'SD card not detected' in flash[1], f'the back of Settings did not speak of the card: {flash}'
+    await asyncio.sleep(3)
+    await page.click('#joystick button[data-key="PRESS"]')
+    await asyncio.sleep(0.3)
+    again = await page.evaluate("window.specte.device.lastScreen.buttons.map(b => b.text)")
+    assert again == ['Load Mnemonic', 'New Mnemonic', 'Settings', 'Tools', 'About'], f'the back of Settings did not end at the Login menu: {again}'
+    # nothing of this frontend is stored: no flash, no card; the Storage tab says so and its buttons are off
+    stored = await page.evaluate("[window.specte.device.flashDump().length, window.specte.device.cardDump().length, document.getElementById('btn-card-in').disabled, document.getElementById('btn-flash-wipe').disabled]")
+    assert stored == [0, 0, True, True], f'the Krux device keeps a storage, or the Storage tab is live: {stored}'
+    await page.click('#btn-storage')
+    await asyncio.sleep(0.2)
+    assert await page.is_visible('#storage-note-seedsigner'), 'the Storage tab does not say the Krux frontend keeps nothing'
+    # the control of the header brings the Specter frontend back, and the address follows
+    await page.select_option('#frontend', 'specter')
+    await page.wait_for_function("() => window.specte?.device?.frontend === 'specter' && window.specte.device.lastScreen", timeout=15000)
+    assert 'frontend=krux' not in page.url, page.url
+    box = await page.locator('#panel').bounding_box()
+    assert box['height'] / box['width'] > 1.6, f'the Specter panel is not tall: {box}'
+    # the control chooses the Krux frontend again: the disclaimer is up, over the Amigo's panel
+    await page.select_option('#frontend', 'krux')
+    await page.wait_for_function("() => window.specte?.device?.frontend === 'krux' && window.specte.device.lastScreen", timeout=15000)
+    assert 'frontend=krux' in page.url, page.url
+    assert await page.evaluate("window.specte.device.lastScreen.screen") == 'Disclaimer.show'
+    box = await page.locator('#panel').bounding_box()
+    assert abs(box['height'] / box['width'] - 480 / 320) < 0.02, f'the panel did not come back to the Amigo\u2019s: {box}'
+    await browser.close()
+    print('krux leg: ok')
 
 
 sys.exit(asyncio.run(main()))
