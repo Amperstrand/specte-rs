@@ -21,14 +21,24 @@ icons are drawn here, from the geometry of the page's favicon, in pure Python (z
 struct: no imaging dependency), at the sizes named; `--check` re-draws them and says whether
 the files beside the page are these.
 
+The page says where it is from: `built from <repository>@<commit> on <time>`, the commit and the
+run of the workflow that packed it as links, in the fine print of the warning and in the Help
+tab — read from the environment of the run (`GITHUB_SHA`, `GITHUB_REPOSITORY`,
+`GITHUB_SERVER_URL`, `GITHUB_RUN_ID`: the default environment of every step of a workflow);
+where no commit is named (a build on a workstation), `built from an unknown commit`.
+
 The file is a deliverable, not a source: it is rebuilt from the tree, and is not committed.
 """
 from __future__ import annotations
 
 import argparse
 import base64
+from collections.abc import Mapping
+from datetime import datetime, timezone
+import html
 import io
 import json
+import os
 import pathlib
 import re
 import struct
@@ -68,6 +78,45 @@ manifest = {
 def inline(text: str) -> str:
     """Inside a script tag, no `</script` closes the tag early."""
     return re.sub(r'</script', r'<\\/script', text, flags=re.I)
+
+
+# ---------------------------------------------------------------- the source of the page
+
+# A visitor could not tell which commit a page was packed from: it is rebuilt from `main` by
+# .github/workflows/pages.yml, and said nothing of it. The packer writes it into the page,
+# from the environment of the run that packed it — GITHUB_SHA, GITHUB_REPOSITORY,
+# GITHUB_SERVER_URL and GITHUB_RUN_ID are the default environment of every step of a workflow,
+# so the workflow hands them over as it is — the commit and the run as links, and the time of
+# the packing in UTC. Where no commit is named (a build on a workstation), the line says so.
+COMMIT = re.compile(r'[0-9a-f]{40}')
+RUN_ID = re.compile(r'[0-9]+')
+SOURCE_MARKERS = ('__SOURCE_LINE__', '__SOURCE_LINE_HELP__')  # the fine print of the warning, the Help tab
+
+
+def source_line(env: Mapping[str, str], now: datetime | None = None) -> str:
+    """`built from <repository>@<commit> on <time>` as the page says it: the commit a link to
+    itself where the run names its repository and an http(s) server (the whole sha in the
+    link, seven characters in the text), the run of the workflow a link beside it, the time of
+    the packing in UTC. A sha that is not forty hex digits is not a commit: the line says
+    `an unknown commit` rather than repeat what it was given."""
+    when = (now or datetime.now(timezone.utc)).astimezone(timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+    sha = env.get('GITHUB_SHA', '')
+    if not COMMIT.fullmatch(sha):
+        return f'built from an unknown commit on {when}'
+    repo = env.get('GITHUB_REPOSITORY', '')
+    server = env.get('GITHUB_SERVER_URL', '')
+    run = env.get('GITHUB_RUN_ID', '')
+    said = html.escape(f'{repo}@{sha[:7]}' if repo else sha[:7])
+    if not (repo and server.startswith(('https://', 'http://'))):
+        return f'built from {said} on {when}'
+
+    def link(path: str, text: str) -> str:
+        return f'<a href="{html.escape(server + "/" + repo + "/" + path, quote=True)}" target="_blank" rel="noopener">{text}</a>'
+
+    line = f'built from {link("commit/" + sha, said)} on {when}'
+    if RUN_ID.fullmatch(run):
+        line += f' ({link("actions/runs/" + run, "run " + html.escape(run))})'
+    return line
 
 
 # ---------------------------------------------------------------- the icon, drawn here
@@ -207,7 +256,10 @@ def main() -> int:
     for path in made.values():
         if not path.exists():
             sys.exit(f'no {path}: tools/wasm-emulator/build.sh --web makes it')
+    line = source_line(os.environ)
     parts = {
+        marker: line for marker in SOURCE_MARKERS
+    } | {
         '__WASM_B64__': base64.b64encode(made['specte_wasm_bg.wasm'].read_bytes()).decode('ascii'),
         '__GLUE_JS__': inline(made['specte_wasm.js'].read_text(encoding='utf-8')),
         '__APP_JS__': inline(made['app.bundle.js'].read_text(encoding='utf-8')),
@@ -233,6 +285,7 @@ def main() -> int:
     written = write_beside(args.out)
     print(f'wrote {args.out} ({args.out.stat().st_size / 1e6:.1f} MB, {count} stories of {len(stories)} files)')
     print(f'beside it, to install the page as an app: {", ".join(written)}')
+    print(f'the page says it was {re.sub("<[^>]+>", "", line)}')
     return 0
 
 

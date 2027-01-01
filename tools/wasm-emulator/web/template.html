@@ -493,6 +493,7 @@
   .form-row label { color: var(--dim); font-size: 13px; min-width: 130px; }
   .note { color: var(--dim); font-size: 12.5px; margin: 8px 0; }
   .note b { color: var(--text); }
+  #page-source-help a { color: var(--accent); }
   h3 { font-size: 14px; margin: 14px 0 6px; color: var(--accent); }
   hr { border: none; border-top: 1px solid var(--edge); margin: 12px 0; }
   code { background: var(--chip); padding: 1px 6px; border-radius: 5px; font-size: 12px; }
@@ -630,7 +631,9 @@
       <li>Use it to explore the screens, the flows and the host protocol of the Specter-DIY port, with the public test vector (<i>abandon&nbsp;…&nbsp;about</i>) or throwaway keys only.</li>
     </ul>
     <button id="warn-accept" class="primary" autofocus>I understand: this is a test build, and I will not use it for real funds</button>
-    <p class="fine">The source: <a href="https://github.com/Amperstrand/specte-rs" target="_blank" rel="noopener">Amperstrand/specte-rs</a> — a research project, not a wallet product. This notice is shown on every load.</p>
+    <p class="fine">The source: <a href="https://github.com/Amperstrand/specte-rs" target="_blank" rel="noopener">Amperstrand/specte-rs</a> — a research project, not a wallet product. This notice is shown on every load.<br>
+    <!-- which commit, and when: pack_emulator.py writes it from the environment of the run that packed the page (the commit and its run as links; "an unknown commit" on a workstation) -->
+    <span id="page-source">This page was __SOURCE_LINE__.</span></p>
   </div>
 </div>
 <header id="page-header" inert>
@@ -803,6 +806,7 @@
       <p class="note"><b>Drive it.</b> The panel is live: tap it, set a PIN, make or recover a key, register a wallet, sign through the console or a code. The console tab speaks the protocol the firmware tests speak.<br><b>Play a story.</b> The Stories tab replays the acceptance suite of the firmware — the same user stories the project's gate runs against the board, the legacy MicroPython firmware and the Rust build — on a fresh device of its own, checking every screen on the way. While a story plays, the side panel steps aside and a slim line under the panel carries its progress; <b>details</b> brings the step log back.</p>
       <h3>Where things come from</h3>
       <p class="note"><code>specte-device / specte-model / specte-wallet / specte-crypto / specte-card / specte-render</code> — the crates of the uploaded project, built for <code>wasm32-unknown-unknown</code> unchanged; the browser module (<code>specte-wasm</code>) holds the board's seams. Codes are decoded in the page by the browser's own <code>BarcodeDetector</code> where it has one, and by <a href="https://github.com/cozmo/jsQR" style="color:var(--accent)">jsQR</a> where it has not. The device itself draws its own QR codes.</p>
+      <p class="note" id="page-source-help">This page was __SOURCE_LINE_HELP__.</p>
       <h3>Not for mainnet</h3>
       <p class="note">A research emulator of a research firmware. Treat every key it shows as a test key, whatever network it says.</p>
       <h3>The device mode, and the page as an app</h3>
