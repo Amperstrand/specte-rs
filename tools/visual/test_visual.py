@@ -781,6 +781,34 @@ class TheCausesAndWhatFollows(unittest.TestCase):
         self.assertTrue(any(o.startswith("UI.pin.row.words") for o in one["obligations"]), one["obligations"])
         self.assertEqual(self.causes["summary"]["roots"], 1)
 
+    def test_two_causes_of_one_cluster_list_only_their_own_clusters_as_the_map_says(self):
+        """A layout cluster makes one cause per place. A second cluster that stands under only one of
+        them is listed under that one alone, whichever cluster is read first: the causes of one cluster
+        hold sets of their own, and what is listed is what the `cluster_cause` map says (review of #565, M-1)."""
+        from visual.causes import Inventories, attribute
+
+        def moved(story, template, *boxes):
+            return {"story": story, "step": 1, "phase": "stable", "k": 0, "class": "LAYOUT_DIFFERENCE", "template": template,
+                    "findings": [{"measure": "layout", "code": "moved", "decides": True, "detail": "a: a line of text at another place"}],
+                    "codes": ["moved"], "reasons": ["x"], "kind": "legacy_vs_port",
+                    "layout": {"items": [{"status": "moved", "a": {"bbox": list(box), "kind": "ink", "h": 30}} for box in boxes]}}
+
+        top, low = [20, 20, 440, 30], [20, 700, 440, 30]
+        records = [moved("a.1", "menu", top, low), moved("a.3", "menu", top, low),      # a line off at the top and one lower, on two screens
+                   moved("a.2", "alert", top)]                                          # a line off at the top, on another template
+        clusters = reconcile(cluster(records), sources=([], [], []))
+        for order in (clusters, clusters[::-1]):
+            doc = attribute(records, order, Inventories())
+            by_subject = {c["subject"]: c for c in doc["causes"]}
+            upper, lower = by_subject["moved:ink:0:full"], by_subject["moved:ink:1:full"]
+            both, = [cid for cid, ids in doc["cluster_cause"].items() if upper["id"] in ids and lower["id"] in ids]
+            upper_only, = [cid for cid, ids in doc["cluster_cause"].items() if upper["id"] in ids and lower["id"] not in ids]
+            self.assertEqual((len(doc["causes"]), len(doc["cluster_cause"])), (2, 2))
+            self.assertEqual((upper["clusters"], lower["clusters"]), (sorted([both, upper_only]), [both]))
+            self.assertEqual((upper["templates"], lower["templates"]), (["alert", "menu"], ["menu"]))
+            for cause in doc["causes"]:                   # what causes.json lists is what its cluster_cause map says
+                self.assertEqual(cause["clusters"], sorted(cid for cid, ids in doc["cluster_cause"].items() if cause["id"] in ids), cause["subject"])
+
     def test_the_calibration_says_whether_the_known_is_found(self):
         from visual import calibrate as vc
 
