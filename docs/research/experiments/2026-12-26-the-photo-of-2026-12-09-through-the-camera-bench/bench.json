@@ -24,7 +24,7 @@
    400
   ]
  ],
- "note": "the panel's rims read on a grid by eye; the top right corner lies outside the photograph",
+ "note": "the panel's rims read on a grid by eye, in the order panelmeasure.rectify takes them (panelmeasure.py:266-267); the corner at (635, -25), the framebuffer's bottom right, lies outside the photograph",
  "agreement_reach1": {
   "right": 0.879,
   "mirrored": 0.862,
@@ -39,12 +39,13 @@
  "agreement_reach0": {
   "right": 0.629,
   "mirrored": 0.614,
-  "upside_down": 0.196,
+  "upside_down": 0.193,
   "same": {
    "right": false,
    "mirrored": false,
    "upside_down": false
-  }
+  },
+  "note": "opticalhil.agrees with reach 0, the photograph allowed no cell either way; not quoted in the report. upside_down stood at 0.196 as first written: both re-runs print 0.193"
  },
  "shift_render_on_photo": [
   2,
@@ -56,10 +57,6 @@
   8,
   1.95
  ],
- "cells_2px_reach0": {
-  "right": 0.09,
-  "mirrored": 0.043
- },
  "shift_note": "panelmeasure.shift (panelmeasure.py:315-330): the (dx, dy) by which the render must move to lie on the photograph, integer px of the rectified 480 by 800 picture, positive right and down; the third number is the peak, the correlation's maximum over the mean of its next twenty ranks, a ratio without unit",
  "channel_order": {
   "order": "RGB",
@@ -106,7 +103,15 @@
      70
     ]
    ],
-   "fraction_of_frame": 0.00735
+   "fraction_of_frame": 0.00735,
+   "corners_span_px": [
+    87,
+    70
+   ],
+   "blob_box_px": [
+    108,
+    84
+   ]
   },
   "0.9 of the top (229.5)": {
    "corners": [

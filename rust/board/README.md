@@ -474,7 +474,7 @@ not turn on.
   these numbers, not in a photo of a board
   (`docs/research/experiments/2026-12-21-hold-blocks-for-the-camera/`). The board package's
   camera tools on the same photo (2026-12-26, no board touched): by its light the panel is not
-  found; laid on the framebuffer by hand it agrees with `menu-frame.png` (0.88) — and with the
+  found; laid on the framebuffer by hand it agrees with `menu-frame.png` (0.88), and with the
   same in a mirror (0.86), so the first screen cannot say "nothing mirrored" as it is
   (`docs/research/experiments/2026-12-26-the-photo-of-2026-12-09-through-the-camera-bench.md`).
 - Time: `time-driver-any` lands on TIM12 on this chip. `embassy-stm32` generates the

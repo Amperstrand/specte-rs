@@ -1,8 +1,8 @@
 # The photo of 2026-12-09 through the board package's camera bench (2026-12-26)
 
 **What this is.** No board was touched. The one real photograph of the panel that the tree
-holds — `../2026-12-09-touch-on-the-panel/01-panel-before-960.jpg`, the main menu, with what
-the firmware drew beside it, `menu-frame.png` — was put through the camera tools of the board
+holds, `2026-12-09-touch-on-the-panel/01-panel-before-960.jpg` (the main menu), with what the
+firmware drew beside it, `menu-frame.png`, was put through the camera tools of the board
 package (`embassy-stm32f469i-disco`, `tools/panel-cam/`, pull request #85), to see what they
 say of a photo of this jig before #546 takes them to the board. The numbers are in
 `2026-12-26-the-photo-of-2026-12-09-through-the-camera-bench/bench.json`; the pictures beside each other
@@ -18,7 +18,7 @@ package's `panel-cam/optical-hil`, the branch of its #85, as of `e0768e3`, its h
 record was committed: `panelmeasure.py` and `opticalhil.py` are the same at the branch's head
 `da234ce`, where every number was taken again on 2027-01-01.
 
-The tools were made on a dark bench — a phone above the panel, the panel the only light — and
+The tools were made on a dark bench, a phone above the panel and the panel the only light, and
 they look for the panel's lit rectangle first. This jig is another thing: the room is lit, the
 board lies on its side under a wrap that throws highlights, and the camera sees the panel from
 aside.
@@ -36,13 +36,14 @@ the whole frame, the room being lit. That is the same wall `bench_camera.py`'s `
 this photo (#543): a rig from the lit region is for the dark bench, not for this one.
 
 **With the panel's rims read by hand, the photo is the framebuffer's picture.** Four corners
-read on a grid by eye — the two ends of the network's strip and the far rim, the top right
-corner lying outside the photograph — and the photo laid on the 480 by 800 of the framebuffer:
+read on a grid by eye (the two ends of the network's strip and the far rim; the corner at
+(635, -25), the framebuffer's bottom right, lies outside the photograph), and the photo laid on
+the 480 by 800 of the framebuffer:
 
 | | |
 |---|---|
 | the photograph against `menu-frame.png`, the package's coarse agreement (its `same` is 0.80) | **0.88**, `same` |
-| the render moved onto the photograph (phase correlation) | 2 and 9 px — the quad's own error: nothing bound it to a tenth of a pixel |
+| the render moved onto the photograph (phase correlation) | 2 and 9 px, the quad's own error: read by eye, it is bound to no fraction of a pixel |
 | the channels' order (`panelmeasure.channel_order`) | RGB, by 0.0008 over RBG (0.5918 against 0.5910): not told apart |
 | the two photographs after the tap (`04-panel-after-tap-960.jpg`, `05-panel-final-960.jpg`), rectified with the same quad, against the menu | 0.05 and 0.097, not `same`: other screens, as the console says |
 
@@ -51,24 +52,25 @@ panel's middle with the photograph allowed one cell either way (`opticalhil.py:5
 the package's `AGREE`. The shift is in integer pixels of the rectified picture, where a cell is 6.
 
 So on 2026-12-09 the panel showed what the firmware had drawn, as far as a picture of 6 px
-cells can say, and nothing of it was shifted, blank or torn by more than those cells.
+cells can say: nothing of it blank, and nothing moved but the quad's 2 and 9 px. A still of one
+screen says nothing of tearing.
 
 **And the menu is a mirror to the camera.** The render held up to a mirror agrees with the
 photograph 0.86, as drawn 0.88; upside down, 0.22. The main menu is the same from left to right
-as from right to left — buttons across the width, a centred question — and at 0.74 of a camera
+as from right to left (buttons across the width, a centred question), and at 0.74 of a camera
 pixel to one of the panel's, soft by two, the letters are what is left to tell the two apart,
 and they do not. #546's second look asks for *nothing mirrored*: **the first screen as it is
 cannot answer that**, by this measure. Two things can: the phase correlation's peak, 4.2
-against the render as drawn and 1.9 against the mirror; or a mark that is in one corner and no
+against the render as drawn and 1.95 against the mirror; or a mark that is in one corner and no
 other, by design.
 
 ## What it does not show
 
 - Not #546. Nothing was flashed, no console opened, no photograph taken: every step there is
   Tier D and takes the owner's word (`docs/verification.md`), and the camera of the jig points
-  down (#541) — a photo of the bench today would be `SKIP`.
+  down (#541); a photo of the bench today would be `SKIP`.
 - Not whether the image of `main` on BSP `v0.3.0` shows its panel. The firmware of 2026-12-09
-  was another build.
+  was another build, `main` at `1e76e9e`.
 - Nothing at the panel's pixel pitch, and no colour: the numbers are as this camera sees them.
 
 ## What it proposes for #546 and #541
@@ -92,9 +94,10 @@ other, by design.
 
 ## To run it again
 
-From the root of this tree, with the package's `tools/panel-cam` on the path: the block reads
-`docs/research/` of this tree, and `opticalhil.py` imports its neighbours as modules. The package
-has no `requirements.txt` and pins no versions; its CI installs `numpy pillow
+From the root of this tree, because the block reads `docs/research/` of this tree, and with the
+package's `tools/panel-cam` on the path, because it imports `panelmeasure` and `opticalhil` from
+there (`opticalhil.py` finds its own neighbours, `opticalhil.py:36-40`). The package has no
+`requirements.txt` and pins no versions; its CI installs `numpy pillow
 opencv-python-headless scikit-image` on Python 3.12 (`.github/workflows/ci.yml:111-115`), and
 `opticalhil.py` imports scipy as well (`opticalhil.py:34`). This tree's `requirements.txt` has
 numpy and Pillow only. The numbers were taken again on 2027-01-01 with Python 3.12.14, numpy
