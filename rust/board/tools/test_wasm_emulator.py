@@ -259,28 +259,35 @@ class TheTree(unittest.TestCase):
         build is made with the feature, the deploy judges the frontend's own harness, and the
         frontend keeps nothing (the Storage tab says so, and its buttons are off); on its page
         a key before the first boot is no device's, no story of the Specter frontend is played,
-        and the boot opens no store of the browser."""
+        and the boot opens no store of the browser. The Krux frontend (`?frontend=krux`, since
+        2027-01-01) is chosen and kept the same way: the rules are made by the frontends that
+        keep nothing, named once."""
         page = (TOOLS / "web" / "template.html").read_text()
         for id_ in ("frontend", "joystick", "storage-note-seedsigner", "stories-off-note"):
             self.assertIn(f'id="{id_}"', page)
         self.assertIn('value="seedsigner"', page)
+        self.assertIn('value="krux"', page, "the Krux frontend is a choice of the page")
         for key in ("UP", "DOWN", "LEFT", "RIGHT", "PRESS", "KEY1", "KEY2", "KEY3"):
             self.assertIn(f'data-key="{key}"', page)
-        self.assertIn("with_frontend('seedsigner'", (TOOLS / "src" / "device.ts").read_text())
+        device = (TOOLS / "src" / "device.ts").read_text()
+        self.assertIn("export function keepsNothing(frontend: Frontend): boolean", device, "the frontends that keep nothing are named once")
+        self.assertIn("return frontend !== 'specter';", device, "the SeedSigner and Krux frontends keep nothing")
+        self.assertIn("mod.Emulator.with_frontend(this.frontend,", device, "a frontend that keeps nothing is booted by its name")
         self.assertIn("history.replaceState", (TOOLS / "web" / "app.ts").read_text(), "the address keeps the choice")
         page_code = (TOOLS / "web" / "app.ts").read_text()
-        self.assertIn("device?.frontend === 'seedsigner'", page_code, "a key before the first boot is no device's: the page does not throw")
-        self.assertIn("if (storiesOff()) throw new Error(STORIES_OFF);", page_code, "no story of the Specter frontend is played on the SeedSigner page")
-        self.assertIn("pageFrontend() === 'seedsigner' ? makeMainDevice() : await bootFromStore()", page_code, "the SeedSigner boot opens no store of the browser")
+        self.assertIn("device && keepsNothing(device.frontend)", page_code, "a key before the first boot is no device's: the page does not throw")
+        self.assertIn("if (storiesOff()) throw new Error(STORIES_OFF);", page_code, "no story of the Specter frontend is played on the SeedSigner or the Krux page")
+        self.assertIn("keepsNothing(pageFrontend()) ? makeMainDevice() : await bootFromStore()", page_code, "the SeedSigner and Krux boots open no store of the browser")
         self.assertIn("blur();", page_code, "the control of the header gives up the focus with its choice")
-        self.assertIn("b.disabled = storiesOff();", page_code, "a story's play is off under the SeedSigner frontend")
-        device = (TOOLS / "src" / "device.ts").read_text()
-        self.assertIn("this.frontend !== 'seedsigner') this.insertCard(opts.cardBlocks)", device, "the typed Device gives no card to the SeedSigner frontend")
+        self.assertIn("b.disabled = storiesOff();", page_code, "a story's play is off under the SeedSigner and the Krux frontends")
+        self.assertIn("function kruxKey(k: string): string | null", page_code, "the keyboard is the three keys of the Amigo under the Krux frontend")
+        self.assertIn("!keepsNothing(this.frontend)) this.insertCard(opts.cardBlocks)", device, "the typed Device gives no card to a frontend that keeps nothing")
         build = (TOOLS / "build.sh").read_text()
-        self.assertIn('FEATURES="${SPECTE_WASM_FEATURES-seedsigner}"', build)
+        self.assertIn('FEATURES="${SPECTE_WASM_FEATURES-seedsigner,krux}"', build, "the browser build is made with the two features")
         self.assertIn('--features "$FEATURES"', build)
         manifest = (BOARD / "wasm" / "Cargo.toml").read_text()
         self.assertIn('seedsigner = ["dep:specte-seedsigner", "specte-device/seedsigner"]', manifest)
+        self.assertIn('krux = ["dep:specte-krux", "specte-device/krux"]', manifest)
         workflow = (ROOT / ".github" / "workflows" / "pages.yml").read_text()
         self.assertIn("harness/seedsigner.ts", workflow)
         self.assertIn('grep -qx "${want} passed, 0 failed" build/wasm-emulator/seedsigner.txt', workflow)
