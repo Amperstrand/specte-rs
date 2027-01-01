@@ -56,7 +56,8 @@ def tree_identity(root: Path, sources: str) -> dict:
     if (Path(root) / ".git").exists():
         try:
             head = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
-            status = subprocess.run(["git", "-C", str(root), "status", "--porcelain"], capture_output=True, text=True, check=True).stdout
+            status = subprocess.run(["git", "--no-optional-locks", "-C", str(root), "status", "--porcelain"], capture_output=True,
+                                    text=True, check=True).stdout
             clean = not status.strip()
         except (subprocess.CalledProcessError, OSError):
             pass

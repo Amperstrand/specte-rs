@@ -439,6 +439,9 @@ def specter_traces(card: Card, root: Path = ROOT) -> list[RecordingTap]:
                     if pending is not None:
                         steps.append((pending, Obs()))
                     pending = _specter_step(raw)
+                    if pending is not None and raw.get("expect") is not None:   # the step carries what it expects
+                        steps.append((pending, _obs_from_expect(raw["expect"])))
+                        pending = None
                 elif pending is not None and raw.get("expect") is not None:
                     steps.append((pending, _obs_from_expect(raw["expect"])))
                     pending = None

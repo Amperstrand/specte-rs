@@ -26,7 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import catalogue  # noqa: E402
-import coverage  # noqa: E402
+import evidence  # noqa: E402
 import engine  # noqa: E402
 import inventory  # noqa: E402
 import report  # noqa: E402
@@ -85,7 +85,7 @@ def cmd_check(args) -> int:
             bad.append(f"{wallet}: no catalogue at {p.relative_to(catalogue.ROOT)}")
             continue
         bad += catalogue.validate(json.loads(p.read_text(encoding="utf-8")), cards)
-        e = coverage.path_of(wallet)
+        e = evidence.path_of(wallet)
         if e.exists():
             bad += validate_evidence(json.loads(e.read_text(encoding="utf-8")), cards)
         else:
@@ -122,22 +122,22 @@ def cmd_coverage(args) -> int:
     for wallet in _wallets(args):
         try:
             if args.check:
-                path = coverage.path_of(wallet)
+                path = evidence.path_of(wallet)
                 if not path.exists():
                     print(f"{wallet}: no evidence at {path.relative_to(catalogue.ROOT)}")
                     rc = 1
                     continue
                 filed = json.loads(path.read_text(encoding="utf-8"))
-                fresh = coverage.Evidence(wallet).build()
+                fresh = evidence.Evidence(wallet).build()
                 if json.dumps(filed, sort_keys=True) != json.dumps(fresh, sort_keys=True):
                     print(f"{wallet}: the evidence is not what the tree gives (run: run.py coverage --write --wallet {wallet})")
                     rc = 1
                 else:
                     print(f"{wallet}: the evidence is what the tree gives")
             else:
-                data = coverage.Evidence(wallet).build()
+                data = evidence.Evidence(wallet).build()
                 if args.write:
-                    path = coverage.write(wallet)
+                    path = evidence.write(wallet)
                     print(f"{wallet}: wrote {path.relative_to(catalogue.ROOT)}: " + ", ".join(
                         f"{k} {v['exercised']}/{v['named']}/{v['unreached']} of {v['total']}" for k, v in data["summary"].items() if k in ("views", "controls", "capabilities")))
                 else:

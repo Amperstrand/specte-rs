@@ -30,15 +30,15 @@
   },
   "controls": {
    "total": 98,
-   "exercised": 10,
+   "exercised": 11,
    "named": 0,
-   "unreached": 88
+   "unreached": 87
   },
   "capabilities": {
    "total": 97,
-   "exercised": 10,
+   "exercised": 11,
    "named": 0,
-   "unreached": 87
+   "unreached": 86
   },
   "transitions": {
    "total": 307,
@@ -68,6 +68,13 @@
    "verdict": "exercised"
   },
   "cap:poweroptionsview/restart": {
+   "stories": [],
+   "executors": [
+    "recording"
+   ],
+   "verdict": "exercised"
+  },
+  "cap:scan": {
    "stories": [],
    "executors": [
     "recording"
@@ -138,6 +145,13 @@
    "verdict": "exercised"
   },
   "ctl:LoadSeedView:scan-a-seedqr": {
+   "stories": [],
+   "executors": [
+    "recording"
+   ],
+   "verdict": "exercised"
+  },
+  "ctl:MainMenuView:scan": {
    "stories": [],
    "executors": [
     "recording"

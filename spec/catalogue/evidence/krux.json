@@ -7,12 +7,12 @@
   "commit": "659df8d38f2a1f92ca1f96180a818659a2e90240"
  },
  "inputs": [
+  {"path": "docs/krux-inventory.json", "sha256": "63e4e9810b111dce", "role": "the Krux campaign's inventory (the frontend's menus, its recordings)", "records": 95},
   {"path": "spec/krux/stories/p0.json", "sha256": "adec800c6d10a9c6", "role": "stories-or-recordings", "records": 12},
   {"path": "spec/krux/stories/p1.json", "sha256": "3b90e17148dbb8ff", "role": "stories-or-recordings", "records": 15},
   {"path": "spec/krux/stories/p2_walks.json", "sha256": "3ceb51889bcd9904", "role": "stories-or-recordings", "records": 30},
   {"path": "spec/krux/stories/p2_walks_b.json", "sha256": "fd0db37e0a42d468", "role": "stories-or-recordings", "records": 30},
-  {"path": "spec/krux/stories/p2_walks_c.json", "sha256": "2c5290edc8beaf80", "role": "stories-or-recordings", "records": 30},
-  {"path": "docs/krux-inventory.json", "sha256": "63e4e9810b111dce", "role": "the Krux campaign's inventory (the frontend's menus, its recordings)", "records": 95}
+  {"path": "spec/krux/stories/p2_walks_c.json", "sha256": "2c5290edc8beaf80", "role": "stories-or-recordings", "records": 30}
  ],
  "corpus": {
   "stories": 117,
@@ -41,10 +41,10 @@
    "unreached": 77
   },
   "transitions": {
-   "total": 100,
+   "total": 105,
    "exercised": 0,
    "named": 0,
-   "unreached": 100
+   "unreached": 105
   },
   "settings": {
    "total": 73,

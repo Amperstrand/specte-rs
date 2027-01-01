@@ -7,6 +7,7 @@
   "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd"
  },
  "inputs": [
+  {"path": "spec/legacy-map.json", "sha256": "91e245e0afd8b907", "role": "legacy map: GUI call sites and the stories that reach them", "records": 163},
   {"path": "spec/stories/divergences_v1.json", "sha256": "06252ec842d5350d", "role": "stories-or-recordings", "records": 6},
   {"path": "spec/stories/legacy_v1.json", "sha256": "952651df317484c4", "role": "stories-or-recordings", "records": 29},
   {"path": "spec/stories/qr_payloads_v1.json", "sha256": "cdd04bf9246e95ee", "role": "stories-or-recordings", "records": 19},
@@ -16,15 +17,14 @@
   {"path": "spec/stories/sd_host_v1.json", "sha256": "34a9083870a91053", "role": "stories-or-recordings", "records": 1},
   {"path": "spec/stories/wallet_types_v1.json", "sha256": "1bb39c2e4d2af8e9", "role": "stories-or-recordings", "records": 4},
   {"path": "spec/stories/ways_back_v1.json", "sha256": "e73f808183b9d913", "role": "stories-or-recordings", "records": 13},
-  {"path": "spec/legacy-map.json", "sha256": "91e245e0afd8b907", "role": "legacy map: GUI call sites and the stories that reach them", "records": 163},
   {"path": "port/ledger.json", "sha256": "019f2b1d7e95f167", "role": "the ledger of the port: its divergences", "records": 58}
  ],
  "corpus": {
   "stories": 170,
   "steps": 1552,
   "with_observations": 170,
-  "nodes": 83,
-  "edges": 227
+  "nodes": 179,
+  "edges": 344
  },
  "summary": {
   "views": {
@@ -339,7 +339,8 @@
     "ways_back.mnemonic_saved"
    ],
    "executors": [
-    "legacy_sim, spec"
+    "legacy_sim, spec",
+    "recording"
    ],
    "verdict": "exercised"
   },
@@ -353,7 +354,8 @@
     "ways_back.mnemonic_saved"
    ],
    "executors": [
-    "legacy_sim, spec"
+    "legacy_sim, spec",
+    "recording"
    ],
    "verdict": "exercised"
   },
@@ -367,7 +369,8 @@
     "ways_back.mnemonic_saved"
    ],
    "executors": [
-    "legacy_sim, spec"
+    "legacy_sim, spec",
+    "recording"
    ],
    "verdict": "exercised"
   },
@@ -660,7 +663,8 @@
     "ways_back.mnemonic_saved"
    ],
    "executors": [
-    "legacy_sim, spec"
+    "legacy_sim, spec",
+    "recording"
    ],
    "verdict": "exercised"
   },
@@ -674,7 +678,8 @@
     "ways_back.mnemonic_saved"
    ],
    "executors": [
-    "legacy_sim, spec"
+    "legacy_sim, spec",
+    "recording"
    ],
    "verdict": "exercised"
   },
@@ -688,7 +693,8 @@
     "ways_back.mnemonic_saved"
    ],
    "executors": [
-    "legacy_sim, spec"
+    "legacy_sim, spec",
+    "recording"
    ],
    "verdict": "exercised"
   },
@@ -2512,7 +2518,8 @@
     "ways_back.mnemonic_saved"
    ],
    "executors": [
-    "legacy_sim, spec (the suites of the gate)"
+    "legacy_sim, spec (the suites of the gate)",
+    "recording"
    ],
    "verdict": "exercised"
   },

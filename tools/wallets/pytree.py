@@ -14,10 +14,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT / "tools") not in sys.path:
-    sys.path.insert(0, str(ROOT / "tools"))
 
-import extract_inventory as legacy  # noqa: E402  (fingerprint and digest: one definition for the tree)
+# ``tools/extract_inventory.py`` is loaded by its file, not by name: putting ``tools/`` on
+# sys.path would put the tree's own ``tools/coverage.py`` in front of the standard library's
+import importlib.util  # noqa: E402
+
+_spec = importlib.util.spec_from_file_location("extract_inventory", ROOT / "tools" / "extract_inventory.py")
+legacy = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(legacy)   # fingerprint and digest: one definition for the tree
 
 from catalogue import sym_id  # noqa: E402
 
@@ -186,8 +190,12 @@ def literal(node: ast.AST | None, scope: dict | None = None, translators: tuple 
         items = [literal(e, scope, translators, constants, depth + 1) for e in node.elts]
         return UNRESOLVED if any(i is UNRESOLVED for i in items) else (tuple(items) if isinstance(node, ast.Tuple) else items)
     if isinstance(node, ast.JoinedStr):
-        parts = [literal(v, scope, translators, constants, depth + 1) for v in node.values]
+        parts = [literal(v.value if isinstance(v, ast.FormattedValue) else v, scope, translators, constants, depth + 1)
+                 for v in node.values]
         return UNRESOLVED if any(p is UNRESOLVED for p in parts) else "".join(str(p) for p in parts)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        v = literal(node.operand, scope, translators, constants, depth + 1)
+        return UNRESOLVED if not isinstance(v, (int, float)) or isinstance(v, bool) else -v
     if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
         a = literal(node.left, scope, translators, constants, depth + 1)
         b = literal(node.right, scope, translators, constants, depth + 1)
@@ -206,6 +214,8 @@ def literal(node: ast.AST | None, scope: dict | None = None, translators: tuple 
         return UNRESOLVED
     if isinstance(node, ast.Name) and scope is not None and node.id in scope and depth < 6:
         return literal(scope[node.id], scope, translators, constants, depth + 1)
+    if isinstance(node, ast.Name) and constants is not None and node.id in constants:
+        return constants[node.id]   # a constant of the module, by its name
     if isinstance(node, ast.Attribute) and constants is not None:
         key = ast.unparse(node)
         if key in constants:
@@ -213,11 +223,20 @@ def literal(node: ast.AST | None, scope: dict | None = None, translators: tuple 
     return UNRESOLVED
 
 
+def _preorder(node: ast.AST):
+    """The nodes of a tree in source order (a parent before its children, in field order)."""
+    yield node
+    for field, value in ast.iter_fields(node):
+        for kid in (value if isinstance(value, list) else [value]):
+            if isinstance(kid, ast.AST):
+                yield from _preorder(kid)
+
+
 def assignments_in(node: ast.AST) -> dict[str, ast.AST]:
-    """``name = expr`` and ``name += expr`` of a function's body, the last assignment winning
-    (an addition is the concatenation of what it had and what it adds)."""
+    """``name = expr`` and ``name += expr`` of a function's body, in source order, the last
+    assignment winning (an addition is the concatenation of what it had and what it adds)."""
     out: dict[str, ast.AST] = {}
-    for sub in ast.walk(node):
+    for sub in _preorder(node):
         targets = []
         if isinstance(sub, ast.Assign):
             targets = [t for t in sub.targets if isinstance(t, ast.Name)]

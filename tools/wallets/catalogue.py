@@ -324,7 +324,7 @@ def pins_named_elsewhere(root: Path = ROOT) -> dict[str, list[tuple[str, str]]]:
                                                   json.loads(inv.read_text()).get("legacy_commit", "")))
     gen = root / "tools" / "krux" / "gen_stories.py"
     if gen.exists():
-        m = re.search(r'UPSTREAM\s*=\s*"[^"]*?([0-9a-f]{40})"', gen.read_text())
+        m = re.search(r'UPSTREAM\s*=\s*"[^"]*?([0-9a-f]{40})', gen.read_text())
         if m:
             out.setdefault("krux", []).append(("tools/krux/gen_stories.py:UPSTREAM", m.group(1)))
     ki = root / "docs" / "krux-inventory.json"

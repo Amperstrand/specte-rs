@@ -188,8 +188,7 @@ def _screens_in(mod: pytree.Module, start: int, end: int, views: dict, class_nam
 
 
 def build(root: Path, card: dict, upstream_tree: dict) -> dict:
-    import extract_inventory as legacy
-
+    legacy = pytree.legacy
     data = legacy.build(Path(root))
     inv = data["inventory"]
     cat = catalogue.new_catalogue(WALLET, card, COMMENT)

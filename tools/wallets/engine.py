@@ -45,7 +45,13 @@ class Action:
             return {"cmd": "click", "text": self.label}
         if self.do == "tap":
             return {"cmd": "tap", "x": self.args[0], "y": self.args[1]}
-        return {"cmd": self.do, "value": self.label if self.label is not None else self.value}
+        if self.do == "host":
+            return {"cmd": "host", "request": self.value, "confirm": self.label or "Confirm"}
+        if self.do == "scan":
+            return {"cmd": "qr", "frame": self.value}
+        if self.label is not None and self.do in ("click", "button", "key"):
+            return {"cmd": self.do, "value": self.label}
+        return {"cmd": self.do, "value": self.value}
 
     def step(self) -> dict:
         """A step of a story, as the stories of ``spec/stories`` write one."""
@@ -86,9 +92,9 @@ class Obs:
 
     @classmethod
     def from_event(cls, ev: dict) -> "Obs":
+        buttons = [{"text": b} if isinstance(b, str) else dict(b) for b in (ev.get("buttons") or [])]
         return cls(raw=ev, screen=ev.get("screen"), title=ev.get("title"), note=ev.get("note"), message=ev.get("message"),
-                   buttons=list(ev.get("buttons") or []), labels=list(ev.get("labels") or []), popup=bool(ev.get("popup")),
-                   error=ev.get("error"))
+                   buttons=buttons, labels=list(ev.get("labels") or []), popup=bool(ev.get("popup")), error=ev.get("error"))
 
     def controls(self) -> list[str]:
         """The labels a user can act on: the buttons that are not key glyphs nor inactive."""
@@ -156,7 +162,7 @@ class Card:
 
     # ---------------------------------------------------------------- the state identity
     def key(self, obs: Obs) -> str:
-        return json.dumps([obs.screen, obs.popup, obs.title, obs.note, obs.controls()], ensure_ascii=False)
+        return json.dumps([obs.screen, obs.popup, obs.title, obs.note, obs.message, obs.controls()], ensure_ascii=False)
 
     def is_reset(self, obs: Obs) -> bool:
         return False
@@ -385,6 +391,7 @@ class Explorer:
                     g.edges[edge.key()] = edge
                     if not self.tap.alive:
                         break
+                    g.refused += 1
                     again = self.tap.observe()
                     if again is None or self.card.key(again) != cur:
                         break
@@ -630,6 +637,8 @@ def mismatch(a: Obs, b: Obs) -> str | None:
         return "buttons"
     if (a.note or "").strip() != (b.note or "").strip():
         return "note"
+    if (a.message or "").strip() != (b.message or "").strip():
+        return "message"
     return None
 
 

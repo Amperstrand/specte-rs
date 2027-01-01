@@ -66,12 +66,21 @@ def _dest_name(call: ast.Call) -> str | None:
     return None
 
 
-def _option_label(node, options: dict[str, str], constants: dict) -> str | None:
-    """The label of an option expression: a class option by name, or an inline ``ButtonOption``."""
+def _option_label(node, options: dict[str, str], constants: dict, owner: str | None = None,
+                 bare: dict[str, int] | None = None) -> str | None:
+    """The label of an option expression: a class option by its class and its name
+    (``X.NAME``, or ``NAME`` in the class that owns the method), or an inline ``ButtonOption``.
+    A bare name shared by several classes (``SCAN`` of the Home and of a SeedQR prompt) is not read."""
+    def own(name: str) -> str | None:
+        if owner:
+            v = options.get(f"{owner}.{name}")
+            if v is not None:
+                return v
+        return options.get(name) if (bare or {}).get(name, 0) <= 1 else None
     if isinstance(node, ast.Attribute):
-        return options.get(ast.unparse(node)) or options.get(node.attr)
+        return options.get(ast.unparse(node)) or own(node.attr)
     if isinstance(node, ast.Name):
-        return options.get(node.id)
+        return own(node.id)
     if isinstance(node, ast.Call) and pytree.call_name(node) in OPTION_CALLS and node.args:
         v = pytree.literal(node.args[0], None, ("_", "t"), constants)
         return v if isinstance(v, str) else None
@@ -126,6 +135,7 @@ def build(root: Path, card: dict, upstream_tree: dict) -> dict:
 
     # every option of the tree, by class and by name: {"ToolsMenuView.IMAGE": "New seed", "IMAGE": ...}
     options: dict[str, str] = {}
+    bare: dict[str, int] = {}
     constants: dict[str, object] = {}
     for m in mods:
         if m.tree is not None:
@@ -139,6 +149,7 @@ def build(root: Path, card: dict, upstream_tree: dict) -> dict:
                 label = _option_label(sub.value, {}, constants)
                 if label is not None:
                     options[f"{s['qualname']}.{sub.targets[0].id}"] = label
+                    bare[sub.targets[0].id] = bare.get(sub.targets[0].id, 0) + 1
                     options.setdefault(sub.targets[0].id, label)
 
     # ------------------------------------------------------------------ views
@@ -200,7 +211,7 @@ def build(root: Path, card: dict, upstream_tree: dict) -> dict:
                     and isinstance(sub.value, (ast.List, ast.Tuple)):
                 items = []
                 for e in sub.value.elts:
-                    label = _option_label(e, options, constants)
+                    label = _option_label(e, options, constants, owner, bare)
                     if label is None:
                         items = []
                         break
@@ -220,7 +231,7 @@ def build(root: Path, card: dict, upstream_tree: dict) -> dict:
                     elif kw.arg == "button_data":
                         data = kw.value.id if isinstance(kw.value, ast.Name) else kw.value
                 if data is not None and not isinstance(data, str):
-                    v = _inline_labels(data, options, constants)
+                    v = _inline_labels(data, options, constants, owner, bare)
                     if v:
                         lists[f"<inline:{sub.lineno}>"] = v
                         data = f"<inline:{sub.lineno}>"
@@ -314,11 +325,12 @@ def build(root: Path, card: dict, upstream_tree: dict) -> dict:
     return cat
 
 
-def _inline_labels(data: ast.AST, options: dict[str, str], constants: dict) -> list[tuple[str, int, ast.AST]]:
+def _inline_labels(data: ast.AST, options: dict[str, str], constants: dict, owner: str | None = None,
+                   bare: dict[str, int] | None = None) -> list[tuple[str, int, ast.AST]]:
     out = []
     if isinstance(data, (ast.List, ast.Tuple)):
         for e in data.elts:
-            label = _option_label(e, options, constants)
+            label = _option_label(e, options, constants, owner, bare)
             if label is None:
                 return []
             out.append((label, e.lineno, e))

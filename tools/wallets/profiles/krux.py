@@ -59,8 +59,9 @@ def _labels(node, scope, constants, depth: int = 0) -> list[str]:
     return []
 
 
-def _handler(node, path: str, by_qual: dict[str, str], class_name: str | None):
-    """``self.method`` -> its symbol id; ``None`` -> disabled; a conditional -> (handler, True)."""
+def _handler(node, path: str, by_qual: dict[str, str], class_name: str | None, bases_of: dict | None = None):
+    """``self.method`` -> its symbol id, in the page's class or in one of its bases; ``None`` ->
+    disabled; a conditional -> (handler, True)."""
     if node is None:
         return None, False
     if isinstance(node, ast.Constant) and node.value is None:
@@ -69,7 +70,19 @@ def _handler(node, path: str, by_qual: dict[str, str], class_name: str | None):
     if conditional:
         node = node.body if isinstance(node.orelse, ast.Constant) and node.orelse.value is None else node.orelse
     if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "self" and class_name:
-        return by_qual.get(f"{path}#{class_name}.{node.attr}"), conditional
+        found = by_qual.get(f"{path}#{class_name}.{node.attr}")
+        if found is None:   # an inherited handler: the bases of the page, nearest first
+            queue = [b for b in (bases_of or {}).get(class_name, [])]
+            seen = set()
+            while queue and found is None:
+                base = queue.pop(0)
+                if base in seen:
+                    continue
+                seen.add(base)
+                found = by_qual.get(f"{path}#{base}.{node.attr}") or next(
+                    (v for k, v in by_qual.items() if k.endswith(f"#{base}.{node.attr}")), None)
+                queue.extend((bases_of or {}).get(base, []))
+        return found, conditional
     if isinstance(node, ast.Name):
         return by_qual.get(f"{path}#{node.id}") or f"dynamic:{node.id}", conditional
     if isinstance(node, ast.Lambda):
@@ -185,6 +198,7 @@ def build(root: Path, card: dict, upstream_tree: dict) -> dict:
     by_qual = {f"{s['path']}#{s['qualname']}": s["id"] for s in symbols}
     symbols_by_id = {s["id"]: s for s in symbols}
     classes = {s["qualname"]: s for s in symbols if s["kind"] == "class"}
+    bases_of = {name: list(c["bases"]) for name, c in classes.items()}
     pages = _closure(classes, PAGE_BASES)
     namespaces = _closure(classes, SETTINGS_BASES)
 
@@ -238,7 +252,7 @@ def build(root: Path, card: dict, upstream_tree: dict) -> dict:
                     labels = _labels(label_node, scope, constants)
                     if not labels:
                         continue
-                    handler, conditional = _handler(handler_node, m.path, by_qual, owner)
+                    handler, conditional = _handler(handler_node, m.path, by_qual, owner, bases_of)
                     base = ctl_id(view, labels[0])
                     seen_ctl[base] = seen_ctl.get(base, 0) + 1
                     cid = ctl_id(view, labels[0], seen_ctl[base])

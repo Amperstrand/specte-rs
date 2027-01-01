@@ -52,7 +52,8 @@ def _load(path: Path):
 class Evidence:
     def __init__(self, wallet: str, root: Path = ROOT):
         self.wallet, self.root = wallet, root
-        self.cat = catalogue.load(wallet) if (root / "spec" / "catalogue" / f"{wallet}.json").exists() else None
+        self.cat = (json.loads((root / "spec" / "catalogue" / f"{wallet}.json").read_text(encoding="utf-8"))
+                    if (root / "spec" / "catalogue" / f"{wallet}.json").exists() else None)
         if self.cat is None:
             raise SystemExit(f"{wallet}: no catalogue; run: tools/wallets/run.py inventory --write --wallet {wallet}")
         self.reach: dict[str, dict] = {}
@@ -188,11 +189,13 @@ class Evidence:
 
     # ------------------------------------------------------------------ the file
     def build(self) -> dict:
-        corpus = self.corpus()
+        # the records of the tree's own tools and campaigns first (they name the executor), then
+        # the corpus, replayed
         if self.wallet == "specter-diy":
             self.join_specter()
         elif self.wallet == "krux":
             self.join_krux()
+        corpus = self.corpus()
         summary = {}
         for name in COLLECTIONS_OF_INTEREST:
             total = len(self.cat.get(name, []))
