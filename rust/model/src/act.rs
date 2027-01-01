@@ -31,6 +31,26 @@ impl Model {
             return self.scan_frame(frame);
         }
         if let Action::Digits(d) = action {
+            // a digit of the keyboard of a text screen is a key of the keyboard, as its other
+            // keys are (the device sends the digit of a keypad as `digits`): it is typed where
+            // the text of the screen goes (`keyboard`); where the page shown has no digit the
+            // rows say it as they say any key
+            if self.text_keyboard() {
+                let shown = d.len() == 1
+                    && d.as_bytes()[0].is_ascii_digit()
+                    && self
+                        .keyboard_map(&self.state)
+                        .is_some_and(|map| map.iter().any(|row| row.contains(&d.as_str())));
+                if shown {
+                    self.keyboard_key(d);
+                    return Ok(self.emit());
+                }
+                return Err(format!(
+                    "no transition for {:?} in state {:?}",
+                    action.kind(),
+                    self.state
+                ));
+            }
             let buf = self.input_buffer(&self.state);
             let cur = self.str_var(&buf);
             self.set(&buf, Var::Str(cur + d));
@@ -54,6 +74,15 @@ impl Model {
         if let Action::Key(k) = action {
             if k == "Back" && self.template_of(&self.state) == Some("derivation_input") {
                 return self.act(&Action::Click("Back".into()));
+            }
+            // a key of the keyboard of a text screen types into the text of the screen, changes
+            // its page or its case, or stands for Done or Back, which the rows decide
+            // (`keyboard`, as `InputScreen.cb` acts before any flow)
+            if let Some(stood_for) = self.keyboard_key(k) {
+                return match stood_for {
+                    Some(click) => self.act(&click),
+                    None => Ok(self.emit()),
+                };
             }
             if self.key_taken(k) {
                 return Ok(self.emit());
@@ -494,6 +523,8 @@ impl Model {
         if matches!(action, Action::Text(_)) {
             self.typed_on.insert(self.state.clone());
         }
+        // the warning of a text screen leaves with the screen (`keyboard`)
+        self.keyboard_left(&prev_state);
         if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" {
             if let Action::Pin(p) = action {
                 if card_pin_changed || !self.keystore.keeps_nothing() {
