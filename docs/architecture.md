@@ -119,27 +119,31 @@ A stand-in says so: a loopback on the recorded answers has `"crypto": "recorded"
   a mock of the applet, and the tool of a host. On the loopback it is reached through a
   socket, with the tool as the relay to a reader or a simulator.
 
-## Two frontends, one session
+## Three frontends, one session
 
-Since 2026-12-31 the session engine runs either frontend. `App`
+Since 2026-12-31 the session engine runs more than one frontend. `App`
 (`session/app.rs`) is the one behind `Session`: `App::Specter(Model)`, the spec
-interpreter, or `App::SeedSigner(RefCell<Ui>)`, the SeedSigner frontend
-(`rust/board/seedsigner`, behind the feature `seedsigner`). Both are asked the same
-things — the snapshot of the screen, the widgets to draw, what a key, a tap, a
-scan or a console line does — and both answer with the same `Snapshot` and
-`ScreenWidgets`, so the renderer, the hit-testing, the screen event of the console
-and `specte-expect` are each written once. The frontend is chosen by the build (the
-feature) and by the simulator (`--frontend`); `Frontend` names it and
-`display_of` says which panel it is made for (240×240 or 480×800).
+interpreter, `App::SeedSigner(RefCell<Ui>)`, the SeedSigner frontend
+(`rust/board/seedsigner`, behind the feature `seedsigner`), and, since 2027-01-01,
+`App::Krux(RefCell<Ui>)`, the Krux frontend (`rust/board/krux`, behind the feature
+`krux`). All are asked the same things — the snapshot of the screen, the widgets to
+draw, what a key, a tap, a scan or a console line does — and all answer with the same
+`Snapshot` and `ScreenWidgets`, so the renderer, the hit-testing, the screen event of the
+console and `specte-expect` are each written once. The frontend is chosen by the build (the
+feature) and by the simulator (`--frontend`); `Frontend` names it and `display_of` says
+which panel it is made for (240×240, 480×800 or 320×480).
 
-The SeedSigner frontend keeps its own what and borrows the how: its views and
+Each frontend keeps its own what and borrows the how: its views and
 navigation rules are its own (`view.rs`, `nav.rs`), its colours and metrics are
 its own (`theme.rs`), and its secrets, derivations and word list are the
 model's (`TextEntry`, `wordlist`, the `Crypto` seam) — there is one text entry,
-one BIP-39 matcher, one signing and deriving code, under both faces. Each face
+one BIP-39 matcher, one signing and deriving code, under all the faces. Each face
 refuses what the other takes: the Specter session refuses the joystick's keys by
-name, the SeedSigner session refuses a PIN, text and every request of a host.
-`docs/seedsigner.md` says what the frontend mirrors and how it is compared.
+name, the SeedSigner session refuses a PIN, text and every request of a host, and so does
+the Krux session, which takes no card either.
+`docs/seedsigner.md` and `docs/krux.md` say what each frontend mirrors and how it is
+compared; a fourth frontend is written the same way, over the same engine (KRUX-MODE-08,
+`docs/krux-campaign.md`).
 
 ## One session engine
 

@@ -365,3 +365,48 @@ carries none of it while nothing enables the feature, which its manifest does no
 (`rust/board/firmware/Cargo.toml`).
 
 Done by #650 (this entry).
+
+## D24. The Krux frontend is the owner's second exception to D14, behind its feature (2027-01-01)
+
+Given by the owner on 2027-01-01 in the session of the mission KRUX-MODE-08 (a z.ai chat
+session on the sandbox host, `sess_c560e90d`, on the model zai/glm-5.4), in the one message
+of that mission: a functional Krux frontend in this repository, made with the method and
+the tooling of the SeedSigner campaign, toward "one Rust hardware wallet backend, multiple
+interchangeable frontends, multiple hardware targets, common automated qualification
+infrastructure"; "Do not claim support merely because a menu entry exists"; "Simulate the
+hardware, not the application"; "Use public test vectors, synthetic mnemonics and
+disposable regtest wallets exclusively"; "Begin immediately. Continue autonomously for the
+full eight-hour window." The mission asked that the campaign be recorded here as a bounded
+exception to D14 that weakens neither the priority of Specter-DIY nor the security and
+merge requirements. The message is kept with the report of the lane
+(`docs/krux-campaign.md`).
+
+(1) D14 keeps its direction — the Specter-DIY port first — and the exception of D23 stays
+the first; this entry is the second: the Krux frontend (the crate `specte-krux` behind the
+feature `krux` of `specte-device`, `docs/krux.md`) is in the tree of the lane
+`lane/krux-frontend-01`, to land by its pull requests under D1 as any other work; the lane
+could not push at its commit (no credential on its host) and hands its commits on as a
+bundle. (2) A build without the feature has none of it; the firmware is built without the
+feature unless the owner decides otherwise. (3) Each frontend keeps its own security policy,
+and none stands in for another's checks: the Specter session refuses the device's keys by
+name, the Krux session refuses a PIN, text and every request of a host, and a request a
+frontend takes not is refused, never answered. (4) The Krux mode persists nothing, signs no
+transaction, and is a mirror, not a fork: nothing of the upstream is carried into the tree
+(selfcustody/krux is read, never changed), and a difference from it is a known divergence
+named in `docs/krux.md`; a feature not built says so on its screen, and nowhere does a menu
+entry alone stand for support. The frontend is identified as a Specte-RS frontend, not as an
+official Krux firmware distribution. (5) The work that follows it — the signing of a PSBT
+and of a message, the multisig and miniscript policies, the encrypted mnemonic and its
+storage, the generation of a mnemonic, the tools, the persistent settings — is not
+authorized by this entry and waits for the owner's word, as D14 says. (6) The comparison
+with the actual upstream is evidence of a mirror and nothing more: not a qualification of
+hardware, of the Krux firmware, or of production security, and nothing of this lane presents
+simulator qualification as any of them.
+
+D1, D9, D10, D12, D21 and D23 hold unchanged. A different word reverts any change made under
+this entry with one revert of the pull requests that made it; the firmware carries none of
+it while nothing enables the feature, which its manifest does not
+(`rust/board/firmware/Cargo.toml`).
+
+Done by the pull request of the lane that carries this entry (its first pull request, of the
+frontend's foundation).
