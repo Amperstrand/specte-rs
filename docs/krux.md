@@ -8,7 +8,7 @@ the feature `krux` of `specte-device` and the `--frontend` option of the simulat
 without the feature has no Krux code. **This is a Specte-RS frontend that mirrors Krux, not an
 official Krux firmware distribution.**
 
-Numbers in this page were read on 2027-01-01 from the tree of the commit ``8fdb55a``, from the
+Numbers in this page were read on 2027-01-01 from the tree of commit `fef35a4`, from the
 recordings of `build/krux/comparison/summary.json` (made by `tools/krux/all.py`) and from
 `docs/krux-inventory.json` (made by `tools/krux/inventory.py`).
 
@@ -54,7 +54,8 @@ Descriptor, Customize, BIP85 and Mnemonic XOR; Scan Address and Export Addresses
 Amigo of this build has no card); **Sign PSBT and Sign Message**; the transcription modes
 of the QR view (the grids a SeedQR is read from); Compact SeedQR and every encrypted QR.
 `docs/krux-inventory.json` lists every menu, every item, whether it is built, says it is
-not, or is disabled, and the stories that reach and take each.
+not, or is disabled, and the stories that reach and take each: 68 of the 95 items are taken
+by a story, and 42 screens are reached.
 
 ## Selection
 
@@ -110,20 +111,21 @@ a fill of the frontend over the same rectangle are one selection.
 
 The stories are `spec/krux/stories/*.json`, composed deterministically by
 `tools/krux/gen_stories.py` on the upstream's own keypad rules (`tools/krux/plan.py`):
-`p0.json` and `p1.json` are the journeys by priority, `p2_walks.json` is thirty random
-walks of sixty presses from the seed `0x4B525558`, the same on both sides. Every story
+`p0.json` and `p1.json` are the journeys by priority; `p2_walks.json`, `p2_walks_b.json`
+and `p2_walks_c.json` are thirty random walks of sixty presses each, from the seeds
+`0x4B525558`, `0x52414E44` and `0x44495633`, the same on both sides. Every story
 states its start: the disclaimer acknowledged or not, the settings of the upstream, a
 device with no stored mnemonic.
 
-| what was compared (2027-01-01, the code of commit `8fdb55a`) | |
+| what was compared (2027-01-01, the tree of commit `fef35a4`) | |
 |---|---|
-| stories | 57 (27 journeys, 30 random walks) |
-| steps compared (one per input) | 3267 |
-| steps equal | 2570 (78.7%) |
-| steps divergent, by their cause (`tools/krux/compare.py` names each) | 697: 627 of a feature not built, 69 of the simulator's camera, 1 of the simulator ending at a reboot, **0 unresolved** |
-| steps not compared | 17 (a walk goes on after the upstream's simulator ended the application at a reboot) |
+| stories | 117 (27 journeys, 90 random walks in three corpora) |
+| steps compared (one per input) | 6834 |
+| steps equal | 4444 (65.0%; 1482 of the journeys' 1484, 2962 of the walks' 5350) |
+| steps divergent, by their cause (`tools/krux/compare.py` names each) | 2390: 2206 of a feature not built, 182 of the simulator's camera, 2 of the simulator ending at a reboot, **0 unresolved** |
+| steps not compared | 50 (a walk goes on after the upstream's simulator ended the application at a reboot) |
 | journeys equal at every step | 26 of 27 |
-| random walks equal at every step | 5 of 30 |
+| random walks equal at every step | 11 of 90 |
 
 Twenty-six of the twenty-seven journeys are equal at every step — 1482 of the journeys'
 1484 steps — including the ones that read the wallet: the account key in both its versions,
@@ -132,10 +134,10 @@ sides, embit on the upstream's and `specte-wallet` on this side. The twenty-seve
 (`p1_backup_qr`) is equal for 78 of its 80 steps and ends where it takes, on purpose, the
 two items of the Backup menu that say they are not built. A divergent step in a walk is one
 of the causes above: the frontend drew its screen saying a feature is not built where the
-upstream went on with it (627 steps, in the walks mostly: the camera, the dice, the formats),
+upstream went on with it (2206 steps, in the walks mostly: the camera, the dice, the formats),
 the upstream's simulator failed its camera where the frontend waits for a frame on its
-virtual one (69 steps), or the simulator ended the application where the frontend reboots
-(one step, `p2_walk_16`). Five walks of thirty are equal at every step; the others step
+virtual one (182 steps), or the simulator ended the application where the frontend reboots
+(two steps, `p2_walk_16` and `p2_walks_b_17`). Eleven walks of ninety are equal at every step; the others step
 into what is not built, and say so on the screen at the same input as the upstream leaves
 the built path. The comparison stops with exit code 2 while any divergence is unresolved.
 

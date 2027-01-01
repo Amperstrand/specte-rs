@@ -62,14 +62,14 @@ without the owner's word.
 The inventory is written by the machine from two sources (`tools/krux/inventory.py`): the
 menus of the crate as the `inventory` example prints them (each item citing the upstream line
 that builds it), and the recordings of the stories (which menu each story reached, which item
-it took). `docs/krux-inventory.json` (2027-01-01, the tree of the lane's last commit):
-**21 menus, 95 items: 62 built, 30 that say they are not built, 3 disabled; 59 taken by a
-story; 41 screens reached.**
+it took). `docs/krux-inventory.json` (2027-01-01, the tree of commit `fef35a4`):
+**21 menus, 95 items: 62 built, 30 that say they are not built, 3 disabled; 68 taken by a
+story; 42 screens reached.**
 
 The stories (`spec/krux/stories/`) are composed deterministically by `tools/krux/gen_stories.py`
-on the upstream's own keypad rules: `p0.json` (12 journeys), `p1.json` (15 journeys) and
-`p2_walks.json` (30 random walks of 60 presses from the seed `0x4B525558`), 57 stories, 3284
-inputs. Each states its start: the disclaimer acknowledged or not, the settings of the
+on the upstream's own keypad rules: `p0.json` (12 journeys), `p1.json` (15 journeys) and three corpora of walks
+(`p2_walks.json`, `p2_walks_b.json`, `p2_walks_c.json`: 30 random walks of 60 presses each,
+from the seeds `0x4B525558`, `0x52414E44` and `0x44495633`), 117 stories, 6884 inputs. Each states its start: the disclaimer acknowledged or not, the settings of the
 upstream, a device with no stored mnemonic.
 
 ## 4. The differential comparison
@@ -82,13 +82,13 @@ clock, a record of every call its panel's `lcd` receives), the same stories repl
 Visual metrics are kept apart from the functional comparison: the pixels are never judged, the
 strings, their places, the filled rectangles and the QR data are.
 
-| what was compared (2027-01-01, the code of commit `8fdb55a`) | |
+| what was compared (2027-01-01, the tree of commit `fef35a4`) | |
 |---|---|
-| stories | 57 (27 journeys, 30 random walks); 3267 inputs compared, 17 not compared |
-| inputs equal | 2570 (78.7%) |
-| divergent, all named | 697: 627 of a feature not built (the frontend says so where the upstream went on), 69 of the simulator's camera, 1 of the simulator ending at a reboot, **0 unresolved** |
+| stories | 117 (27 journeys, 90 random walks in three corpora); 6834 inputs compared, 50 not compared |
+| inputs equal | 4444 (65.0%; the journeys 1482 of 1484) |
+| divergent, all named | 2390: 2206 of a feature not built (the frontend says so where the upstream went on), 182 of the simulator's camera, 2 of the simulator ending at a reboot, **0 unresolved** |
 | journeys equal at every step | 26 of 27 (the 27th ends on the two not-built items it takes on purpose) |
-| random walks equal at every step | 5 of 30 |
+| random walks equal at every step | 11 of 90 |
 
 **What the comparison found, and the frontend now mirrors** (`docs/krux.md`, "What the
 comparison taught"): the script types follow the policy type; the account's path is
@@ -102,18 +102,23 @@ public key's screen a press redraws the menu's area alone, never the box above i
 
 Every discrepancy is classified by the comparison: implementation bug (fixed, each with its
 test), simulator limitation (camera, reboot), hardware limitation (none met), intentional
-divergence (none approved), unimplemented (627 inputs, each on a screen that says so),
+divergence (none approved), unimplemented (2206 inputs, each on a screen that says so),
 unresolved (none stands). No security-related difference was normalized away: the recordings
 of a passphrase entry and of its review are masked on both sides and the story runner
 asserts that no recording of any step contains the passphrase.
 
 ## 5. Random walks, fuzzing
 
-Thirty deterministic random walks (60 presses each, the seed `0x4B525558`, the same on both
-sides) run in the corpus; five are equal at every step and the others end in a cause named
-above. `proptest`, Hypothesis and `cargo-fuzz` were **not** run in this window: the Rust
-crates of the frontend carry their unit tests and the story replays, and no fuzz target was
-written (section 14). A second seed of walks is the cheapest next extension of the corpus.
+Ninety deterministic random walks (60 presses each, three seeds, the same on both sides) run
+in the corpus: eleven are equal at every step and the others end in a cause named above. On the
+host, `rust/board/device/tests/krux_walks.rs` walks the real session with the same generator:
+fifty walks of six hundred events (buttons, taps anywhere on the panel, a mnemonic of random
+words, lines the frontend must refuse) hold that the frontend never panics, that a screen is
+always up, that every line of the console is an event, that a PIN and the requests of a host
+are refused, and that the test mnemonic is taken and the same with its last word changed is
+refused, whatever the walk did before. `proptest`, Hypothesis and `cargo-fuzz` were **not**
+run in this window (no property crate is in the tree; adding one is a dependency to record,
+section 14).
 
 ## 6. Bitcoin functionality, verified independently
 
@@ -175,7 +180,7 @@ none.
 
 ## 9. Regression results (the tree of the lane's last commit)
 
-- `specte-krux`: 15 unit tests; `krux_stories` (57 stories on the session): 1 passed.
+- `specte-krux`: 15 unit tests; `krux_stories` (117 stories on the session): 1 passed; `krux_walks`: 2 passed (about ten seconds).
 - `specte-device` without a frontend feature: 211 unit tests and its suites pass, with the
   card tests of the simulator once `dosfstools` and `mtools` are on the PATH.
 - SeedSigner: `specte-seedsigner` 20 tests; `seedsigner_stories` with the feature
@@ -243,7 +248,7 @@ in the tree and was used as it stands:
 
 ## 13. State of the tree, and how to resume
 
-- Branch `lane/krux-frontend-01`, from `main` `53fa0f2`: `20cb7b0` (the seams of the model a frontend of a device with three keys needs), `41af442` (the frontend's screens, menus, keypads and flows, behind the feature `krux`; Refs D24), `73c2c06` (the screens as the upstream draws them on the Amigo), `7249351` (the reference executor, the story runner and the comparison), `3872227` (the screens of a key, the messages of a moment, the back of Settings), `5dbaf99` (the stories composed, thirty walks), `a8758ee` (the QR screens, the long presses, the About page), `6d47193` (a doc of the seam), `8fdb55a` (the key's wallet registered, the QR screens, the passphrase asked first, the account key and the addresses at the upstream's path), `d7c4118` (the comparison's causes, the reference's hashes and its missing card, five journeys, the inventory), `6a7a7c1` (the Robot journeys), `7fef007` (the wasm page), `aaf17ca` (the fix of the Robot suite, of the page and of its leg), then the pages, and this page — the last commit of the branch. A pull request split, in that order: shared seams (`20cb7b0`), frontend foundation (`41af442`, `73c2c06`, `3872227`), core journeys and the key (`5dbaf99`, `a8758ee`, `8fdb55a`, `6a7a7c1`), differential testing and reference adapter (`7249351`, `d7c4118`), wasm (`7fef007` and its fix), docs and qualification (the pages).
+- Branch `lane/krux-frontend-01`, from `main` `53fa0f2`: `20cb7b0` (the seams of the model a frontend of a device with three keys needs), `41af442` (the frontend's screens, menus, keypads and flows, behind the feature `krux`; Refs D24), `73c2c06` (the screens as the upstream draws them on the Amigo), `7249351` (the reference executor, the story runner and the comparison), `3872227` (the screens of a key, the messages of a moment, the back of Settings), `5dbaf99` (the stories composed, thirty walks), `a8758ee` (the QR screens, the long presses, the About page), `6d47193` (a doc of the seam), `8fdb55a` (the key's wallet registered, the QR screens, the passphrase asked first, the account key and the addresses at the upstream's path), `d7c4118` (the comparison's causes, the reference's hashes and its missing card, five journeys, the inventory), `6a7a7c1` (the Robot journeys), `7fef007` (the wasm page), `aaf17ca` (the fix of the Robot suite, of the page and of its leg), `fef35a4` (two more seeds of walks, the random-walk test, the inventory), then the pages, and this page — the last commit of the branch. A pull request split, in that order: shared seams (`20cb7b0`), frontend foundation (`41af442`, `73c2c06`, `3872227`), core journeys and the key (`5dbaf99`, `a8758ee`, `8fdb55a`, `6a7a7c1`), differential testing and reference adapter (`7249351`, `d7c4118`), wasm (`7fef007` and its fix), docs and qualification (the pages).
 - Nothing is merged; the exact tree to qualify is the head of the branch.
 - **Resuming without repeating the discovery**: the pinned checkout and its `.venv` under
   `work/krux`; a display (`Xvfb :99 -screen 0 1280x1024x24`); then
@@ -258,8 +263,8 @@ in the tree and was used as it stands:
 
 1. Push the branch, open the pull requests of section 13's split, and let the gate run on the
    union with `main`.
-2. A second seed of walks (and a third) in `gen_stories.py`; property tests and a fuzz target
-   for the keypad's matcher and for `format::lines_of`.
+2. Property tests and a fuzz target for the keypad's matcher and for `format::lines_of`
+   (a property crate is a dependency to record on the pull request).
 3. The signing pages: PSBT by QR over the seam's `review` and `sign`, with an independent
    verification of a signature against a public vector; then descriptors and the regtest
    oracle.
