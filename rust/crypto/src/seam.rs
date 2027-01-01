@@ -352,6 +352,11 @@ impl Crypto for RealCrypto {
         }))
     }
 
+    /// The files of the legacy as its wallet makes them, for the card (`Crypto::saved`):
+    /// the descriptor with the checksum the legacy adds (`add_checksum` of embit), every
+    /// key of an account in either format (`_dump_account`, src/apps/xpubs/xpubs.py:208-255),
+    /// and the four derivations of BIP-85 as the firmware makes them (`crate` `specte-wallet`,
+    /// `bip85`). The JSON is that of `json.dump`: `, ` and `: `, and no newline at the end.
     fn saved(&self, what: Saved<'_>, _network: &str) -> Result<String, String> {
         self.unlocked()?;
         // every string of the files goes as `json.dump` writes it
