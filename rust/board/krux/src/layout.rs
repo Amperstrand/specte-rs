@@ -693,15 +693,23 @@ fn menu_rows(s: &mut Screen, items: &[String], selected: usize, enabled: &[bool]
 }
 
 /// The status bar (`Menu.draw_status_bar`): the bar of the information's colour, the
-/// fingerprint of the wallet and "Test" on testnet.
+/// fingerprint of the wallet and "Test" on testnet. The words are on the panel too: without
+/// them a menu would not say which key is loaded, nor that the network is a testnet.
 fn status_bar(s: &mut Screen, ui: &Ui, height: i64) {
     s.log.push(Draw::Fill { x: s.flip_fill(0, s.w), y: 0, w: s.w, h: height, color: t::five_six(t::INFO_BACKGROUND) });
     let fp = ui.wallet().map(|w| crate::format::lines_of(&w.fingerprint).first().cloned().unwrap_or_default()).unwrap_or_default();
+    let y = height - t::FONT_HEIGHT - 1;
     if ui.network() == "test" {
-        s.log.push(Draw::Text { x: s.flip_text(12, "Test"), y: height - t::FONT_HEIGHT - 1, text: "Test".to_string() });
+        s.text(12, y, "Test", t::FOREGROUND, t::TEXT_SIZE);
     }
     let fp = crate::format::pretty_fingerprint(&fp);
-    s.log.push(Draw::Text { x: s.flip_text((s.w - fp.chars().count() as i64 * t::FONT_WIDTH) / 2, &fp), y: height - t::FONT_HEIGHT - 1, text: fp });
+    let x = (s.w - fp.chars().count() as i64 * t::FONT_WIDTH) / 2;
+    if fp.is_empty() {
+        // the record keeps the call the upstream makes; the panel has no word to draw
+        s.log.push(Draw::Text { x: s.flip_text(x, &fp), y, text: fp });
+    } else {
+        s.text(x, y, &fp, t::FOREGROUND, t::TEXT_SIZE);
+    }
 }
 
 /// The text of a prompt and the header above it, centred (`Page.prompt`, and
@@ -755,18 +763,22 @@ fn prompt_rows(s: &mut Screen, y: i64, answer: bool, toggled: bool, active: bool
         let x = s.w - (s.w / 2 + 1);
         s.log.push(Draw::Line { x0: x, y0: y - t::FONT_HEIGHT / 2, x1: x, y1: y - t::FONT_HEIGHT / 2 + 2 * t::FONT_HEIGHT, color: t::five_six(t::FRAME) });
     }
-    // the touch regions (`x_keypad_map` [0, w/2, w], `y_keypad_map` [y-36, y+60]): rows
-    // the renderer draws nothing of, under the words as the panel shows them
+    // The touch regions (`x_keypad_map` [0, w/2, w], `y_keypad_map` [y-36, y+60]). A row of
+    // a prompt is No at 0 and Yes at 1 (`View::select`), and a region lies where its word is
+    // drawn on the Amigo's panel: Yes on the left, No on the right. The panel draws each
+    // word in its region, in the colour of its answer where that is the one chosen (the
+    // outline of the record): the words above are the comparison's alone.
     let region_h = (y - 3 * t::FONT_HEIGHT / 2 + 4 * t::FONT_HEIGHT).min(s.h) - (y - 3 * t::FONT_HEIGHT / 2);
-    for (x, tap) in [(t::DEFAULT_PADDING, Tap::Choose(1)), (s.w / 2 + t::DEFAULT_PADDING, Tap::Choose(0))] {
+    for (x, tap, word) in [(t::DEFAULT_PADDING, Tap::Choose(0), "No"), (s.w / 2 + t::DEFAULT_PADDING, Tap::Choose(1), "Yes")] {
+        let chosen = active && ((word == "Yes") == answer);
         s.widgets.buttons.push(BtnVm {
             x: s.flip_fill(x, usable / 2),
             y: y - 3 * t::FONT_HEIGHT / 2,
             w: usable / 2,
             h: region_h,
-            text: String::new(),
-            color: t::BACKGROUND.to_string(),
-            text_color: t::BACKGROUND.to_string(),
+            text: word.to_string(),
+            color: if chosen { if answer { t::GO.to_string() } else { t::ESC_NO.to_string() } } else { t::BACKGROUND.to_string() },
+            text_color: if chosen { t::BACKGROUND.to_string() } else { t::FOREGROUND.to_string() },
             enabled: true,
         });
         s.taps.push((Thing::Row(s.widgets.buttons.len() - 1), tap));
@@ -776,11 +788,13 @@ fn prompt_rows(s: &mut Screen, y: i64, answer: bool, toggled: bool, active: bool
 /// The "<", "Go", ">" pad of a setting's screen (`SettingsPage._draw_settings_pad`): three
 /// cells outlined in the frame's colour two thirds down, the words a line under the top
 /// of the cells. The pad is for the touch: a tap on a cell is the button it names, and
-/// the buttons need no cursor.
+/// the buttons need no cursor: "<" is PAGE_PREV, "Go" is ENTER and ">" is PAGE
+/// (`touch_to_physical`).
 fn settings_pad(s: &mut Screen) {
     let offset_y = s.h * 2 / 3;
     let button_width = (s.w - 2 * t::DEFAULT_PADDING) / 3;
     for (i, label) in ["<", "Go", ">"].iter().enumerate() {
+        let key = [crate::view::PAGE_PREV, crate::view::ENTER, crate::view::PAGE][i];
         let x = t::DEFAULT_PADDING + button_width * i as i64;
         s.log.push(Draw::Outline { x: s.flip_outline(x, button_width - 1), y: offset_y, w: button_width - 1, h: 3 * t::FONT_HEIGHT, color: t::five_six(t::FRAME) });
         s.log.push(Draw::Text { x: s.flip_text(x + (button_width - label.chars().count() as i64 * t::FONT_WIDTH) / 2, label), y: offset_y + t::FONT_HEIGHT, text: label.to_string() });
@@ -794,7 +808,7 @@ fn settings_pad(s: &mut Screen) {
             text_color: t::FOREGROUND.to_string(),
             enabled: true,
         });
-        s.taps.push((Thing::Row(s.widgets.buttons.len() - 1), Tap::Choose(i)));
+        s.taps.push((Thing::Row(s.widgets.buttons.len() - 1), Tap::Press(key)));
     }
 }
 

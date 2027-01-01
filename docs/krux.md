@@ -221,8 +221,10 @@ is re-implemented here. Its limits, as the walks met them:
 - An invalid mnemonic is refused, on the keypad (Go does nothing, the word is typed again)
   and on the console (D21, #501): the same validation, the same decision.
 - The letters typed are never in a snapshot, a console event or a frame: the note of the
-  entry counts them. The words of a mnemonic and the passphrase are held in `Zeroizing`
-  buffers and go when the view does.
+  entry counts them. The passphrase, and the words of a mnemonic as the wallet holds them,
+  are in `Zeroizing` buffers and go when the view does. The words as they are typed, the
+  rows of the editor and the payload of a QR are plain copies that are freed un-wiped (a
+  follow-up of the review of the lane; the recordings stay on the test mnemonic).
 - One frontend cannot stand in for another: the Specter session refuses the device's keys by
   name, the Krux session refuses a PIN, text and every request of a host, and nothing of one
   is reachable from the other.

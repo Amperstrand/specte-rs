@@ -43,11 +43,14 @@ use crate::view::{
 /// hands it back as one of these.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tap {
-    /// The row at this index of the screen's rows: a menu item, Yes or No, a word of the
-    /// editor, or a key of the settings pad (`0` is `<`, `2` is `>`).
+    /// The row at this index of the screen's rows: a menu item, Yes or No, or a word of
+    /// the editor.
     Choose(usize),
     /// The key of the keypad under the tap, by its index among the keys of the screen.
     Key(usize),
+    /// A button of the device: a cell of the pad of a setting names one (`<` is PAGE_PREV,
+    /// Go is ENTER, `>` is PAGE), and the tap is that press and nothing else.
+    Press(Key),
 }
 
 /// What became of a frame the camera read.
@@ -815,6 +818,8 @@ impl Ui {
                     Nav::Stay
                 }
             }
+            // a cell of the pad of a setting: the button it names, and no click of a row
+            Tap::Press(key) => self.run(view, key),
         }
     }
 

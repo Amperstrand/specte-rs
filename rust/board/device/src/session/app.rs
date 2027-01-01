@@ -111,15 +111,15 @@ impl App {
         }
     }
 
-    /// The Specter model, where this is the Specter frontend. The SeedSigner frontend has
-    /// none: a host that serves both asks [`App::frontend`] first.
+    /// The Specter model, where this is the Specter frontend. The SeedSigner and Krux
+    /// frontends have none: a host that serves them asks [`App::frontend`] first.
     pub fn model(&self) -> &Model {
         match self {
             App::Specter(model) => model,
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => panic!("the SeedSigner frontend has no Specter model"),
             #[cfg(feature = "krux")]
-            App::Krux(_) => panic!("the SeedSigner frontend has no Specter model"),
+            App::Krux(_) => panic!("the Krux frontend has no Specter model"),
         }
     }
 
@@ -129,7 +129,7 @@ impl App {
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => panic!("the SeedSigner frontend has no Specter model"),
             #[cfg(feature = "krux")]
-            App::Krux(_) => panic!("the SeedSigner frontend has no Specter model"),
+            App::Krux(_) => panic!("the Krux frontend has no Specter model"),
         }
     }
 
@@ -281,7 +281,7 @@ impl App {
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => Err("the SeedSigner frontend takes no request of a host".to_string()),
             #[cfg(feature = "krux")]
-            App::Krux(_) => Err("the SeedSigner frontend takes no request of a host".to_string()),
+            App::Krux(_) => Err("the Krux frontend takes no request of a host".to_string()),
         }
     }
 
