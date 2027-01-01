@@ -587,14 +587,6 @@ pub trait Crypto: Send {
     fn xpub_export(&self, _derivation: &str, _network: &str) -> Result<Option<ShownXpub>, String> {
         Err(String::from("not in this build"))
     }
-    /// The fingerprint of the public key at a derivation, eight hex digits, as a
-    /// frontend names a key by it: the Krux frontend shows the fingerprint of the first
-    /// child of the master key (`Key.__init__`, src/krux/key.py:181), where the Specter
-    /// frontend shows the master's ([`Crypto::answer`] `fingerprint`). `Ok(None)` only
-    /// from the recorded answers; a derivation the wallet refuses is an `Err`.
-    fn child_fingerprint(&self, _derivation: &str, _network: &str) -> Result<Option<String>, String> {
-        Ok(None)
-    }
     /// The request is over, however it ended (answered, signed, backed out): what was
     /// read for it is forgotten, and nothing is left that a later tap could sign.
     fn cancel(&mut self);

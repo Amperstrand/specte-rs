@@ -352,18 +352,6 @@ impl Crypto for RealCrypto {
         }))
     }
 
-    /// The fingerprint of the key at a derivation (`ChildKey.fingerprint` of embit,
-    /// src/krux/key.py:181): the hash160 of its public key, eight hex digits. The Krux
-    /// frontend names a key by the one at `m/0`.
-    fn child_fingerprint(&self, derivation: &str, _network: &str) -> Result<Option<String>, String> {
-        self.unlocked()?;
-        let indexes = path::parse(derivation.trim_end_matches('/')).map_err(|_| refused("Unknown error"))?;
-        let key = self.public_at(&indexes)?;
-        key.my_fingerprint_with(&self.secp)
-            .map(|fingerprint| Some(fingerprint.to_hex_string(Case::Lower)))
-            .map_err(|_| refused("Unknown error"))
-    }
-
     fn saved(&self, what: Saved<'_>, _network: &str) -> Result<String, String> {
         self.unlocked()?;
         // every string of the files goes as `json.dump` writes it

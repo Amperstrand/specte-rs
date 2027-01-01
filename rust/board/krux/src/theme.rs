@@ -82,6 +82,11 @@ pub const TOGGLE: &str = CYAN;
 pub const ERROR: &str = RED;
 pub const HIGHLIGHT: &str = LIGHTBLUE;
 
+/// How long the upstream keeps a message on the panel before it goes on (`display.py`:
+/// `FLASH_MSG_TIME`, `settings_page.py`: `PERSIST_MSG_TIME`), in milliseconds.
+pub const FLASH_MS: u64 = 2000;
+pub const PERSIST_MS: u64 = 2500;
+
 /// The height of the top bar of a status screen, for a label.
 pub const TITLE_SIZE: i64 = 24;
 /// The renderer's unit for a text the size of the font.

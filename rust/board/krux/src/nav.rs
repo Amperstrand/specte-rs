@@ -478,6 +478,7 @@ pub fn is_word(word: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::vec;
 
     #[test]
     fn a_short_menu_pages_through_its_items() {
@@ -531,13 +532,23 @@ mod tests {
 
     #[test]
     fn the_passphrase_keypad_has_a_more_key() {
+        // the layout is made for the longest keyset (26) with the fixed keys and the More
+        // key: 30 keys, 5 by 6 (`KeypadLayout`); the More key sits before Del
         let pad = Keypad::new(&PASSPHRASE_KEYSETS, None);
-        assert_eq!(pad.total_keys(), 52 + 3 + 1);
-        assert_eq!(pad.layout.max_index, 63);
-        assert_eq!(pad.empty_keys(), 7);
-        assert_eq!(pad.del_index(), 33);
-        assert_eq!(pad.more_index(), Some(32));
-        assert_eq!(pad.label(32).as_deref(), Some("ABC"));
+        assert_eq!(pad.total_keys(), 26 + 3 + 1);
+        assert_eq!(pad.layout.max_index, 30);
+        assert_eq!(pad.empty_keys(), 0);
+        assert_eq!(pad.del_index(), 27);
+        assert_eq!(pad.more_index(), Some(26));
+        assert_eq!(pad.label(26).as_deref(), Some("ABC"));
+        // a shorter keyset keeps the fixed keys at the bottom right, and the More key names
+        // the keyset after it
+        let mut pad = Keypad::new(&PASSPHRASE_KEYSETS, None);
+        pad.next_keyset();
+        pad.next_keyset();
+        assert_eq!(pad.empty_keys(), 6);
+        assert_eq!(pad.del_index(), 27);
+        assert_eq!(pad.label(26).as_deref(), Some("<>."));
     }
 
     #[test]
@@ -563,7 +574,9 @@ mod tests {
         assert_eq!(autocomplete("ab"), None);
         assert_eq!(autocomplete(""), None);
         assert_eq!(possible_letters("ab"), vec!['a', 'i', 'l', 'o', 's', 'u']);
-        assert_eq!(possible_letters("").len(), 16);
+        // the list has no word under x
+        assert_eq!(possible_letters("").len(), 25);
+        assert!(!possible_letters("").contains(&'x'));
         assert!(possible_letters("").starts_with(&['a', 'b', 'c']));
     }
 }

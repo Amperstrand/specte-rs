@@ -98,13 +98,20 @@ pub struct Prompt {
 pub struct Notice {
     pub text: String,
     pub kind: NoticeKind,
+    /// when the message is over, in nanoseconds of the device: a message the upstream
+    /// flashes for a while and goes on from (`Page.flash_text`) is over at its duration;
+    /// None where a button ends it
+    pub until: Option<u64>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum NoticeKind {
-    /// "Checking for SD card…", then the message that none is there (`_settings_exit_check`).
+    /// "Loading…" (`Login._load_key_from_words`): drawn, and the Home menu over it at once
+    Loading,
+    /// "Checking for SD card…" (`SettingsPage._settings_exit_check`): drawn, and the
+    /// message about the card over it at once
     CheckingSd,
-    /// A message flashed (`Page.flash_text`): any button goes back.
+    /// `Page.flash_text`: on the panel for its duration, then the flow goes on
     Flash,
     /// The text of the About page, before its QR (`Disclaimer.show`, not acknowledging).
     AboutText,
@@ -125,6 +132,11 @@ pub struct Capture {
     /// the words the autocomplete takes from: the whole list, or the final words of a new
     /// mnemonic (`alt_wordlist`)
     pub final_words: Option<Vec<&'static str>>,
+    /// the header shows "« swipe »" instead of its title at this draw: the More key was
+    /// pressed and no swipe was made yet (`capture_from_keypad`, `show_swipe_hint`)
+    pub hint: bool,
+    /// no swipe was made in this capture (`swipe_has_not_been_used`)
+    pub swipe_unused: bool,
 }
 
 /// The review of the words before the wallet is made (`MnemonicEditor.edit`).
@@ -158,6 +170,10 @@ pub struct WalletInfo {
     pub new: bool,
     /// the menu under the box: `offset` is the box's height
     pub nav: MenuNav,
+    /// the cursor moved under the box since the screen was drawn: the loop of the menu
+    /// redraws the menu alone (`Menu.run_loop`, the area under `menu_offset`), and the box
+    /// above stays as it was
+    pub partial: bool,
 }
 
 /// The review of a passphrase (`PassphraseEditor.load_passphrase_menu`): the fingerprint,
@@ -207,6 +223,8 @@ impl View {
                 esc_prompt: true,
                 autocomplete: true,
                 final_words: None,
+                hint: false,
+                swipe_unused: true,
             },
         }
     }
@@ -221,6 +239,8 @@ impl View {
                 esc_prompt: true,
                 autocomplete: false,
                 final_words: None,
+                hint: false,
+                swipe_unused: true,
             },
         }
     }
@@ -365,7 +385,12 @@ impl View {
     /// Whether the view is a screen of its own; a frame that is not one pushes the screen
     /// that comes next ([`crate::Ui::step`]).
     pub fn is_screen(&self) -> bool {
-        !matches!(self, View::WordsEntry { .. } | View::PassphraseFlow { .. })
+        match self {
+            View::WordsEntry { .. } | View::PassphraseFlow { .. } => false,
+            // a message drawn on the way to the next screen is no screen
+            View::Notice { notice } => !matches!(notice.kind, NoticeKind::Loading | NoticeKind::CheckingSd),
+            _ => true,
+        }
     }
 
     /// The name of the screen: the upstream's page and method.
@@ -375,6 +400,7 @@ impl View {
             View::DisclaimerAck { .. } => "Disclaimer._acknowledge",
             View::Prompt { .. } => "Page.prompt",
             View::Notice { notice } => match notice.kind {
+                NoticeKind::Loading => "Login._load_key_from_words",
                 NoticeKind::CheckingSd => "SettingsPage._settings_exit_check",
                 NoticeKind::Flash => "Page.flash_text",
                 NoticeKind::AboutText => "Disclaimer.show",
@@ -415,6 +441,7 @@ impl View {
                 PromptPurpose::FactorySettings => "settings.factory",
             },
             View::Notice { notice } => match notice.kind {
+                NoticeKind::Loading => "loading",
                 NoticeKind::CheckingSd => "settings.exit.check_sd",
                 NoticeKind::Flash => "flash",
                 NoticeKind::AboutText => "about.text",
@@ -496,5 +523,6 @@ pub fn wallet_info(new: bool, lines: usize) -> WalletInfo {
         network: String::new(),
         new,
         nav: MenuNav::new(MenuNav::max_lines_below(height, if new { 3 } else { 4 }, false)),
+        partial: false,
     }
 }

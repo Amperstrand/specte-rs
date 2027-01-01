@@ -133,12 +133,16 @@ pub fn about_text() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use alloc::vec;
 
     #[test]
     fn a_text_breaks_at_its_last_space() {
         let lines = to_lines("Krux is a research and development project, made by nerds building tools for their own interests, open to the world.", 20);
         assert_eq!(lines[0], "Krux is a research and");
-        assert_eq!(lines[1], "development project,");
+        // the space after "made" is the last one before the line is full: the line is
+        // 25 columns, and the next one starts at "by"
+        assert_eq!(lines[1], "development project, made");
+        assert!(lines[2].starts_with("by "));
         assert!(lines.iter().all(|l| l.chars().count() <= columns()));
     }
 
@@ -169,5 +173,16 @@ mod tests {
         assert_eq!(disclaimer_pages(false).len(), 1);
         let about = about_text();
         assert_eq!(lines_of(&about).len(), count_lines(&text::DISCLAIMER_1) + 1 + count_lines(&text::DISCLAIMER_2) + 1 + 1);
+    }
+}
+
+/// A fingerprint as the upstream writes it beside a name (`Key.format_fingerprint`,
+/// pretty): the symbol of a fingerprint, a thin space, the eight digits; nothing where
+/// there is none.
+pub fn pretty_fingerprint(hex: &str) -> String {
+    if hex.is_empty() {
+        String::new()
+    } else {
+        format!("\u{229A}\u{2009}{hex}")
     }
 }

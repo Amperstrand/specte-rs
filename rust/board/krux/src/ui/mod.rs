@@ -189,6 +189,7 @@ pub struct Loaded {
 pub mod text {
     pub const ARE_YOU_SURE: &str = "Are you sure?";
     pub const PROCEED: &str = "Proceed?";
+    pub const LOADING: &str = "Loading…";
     pub const DONE: &str = "Done?";
     pub const ENTER_WORDS: &str = "Enter each word of your BIP39 mnemonic.";
     pub const REBOOTING: &str = "Rebooting…";
@@ -210,6 +211,11 @@ pub struct Ui {
     crypto: Box<dyn Crypto>,
     /// the clock, behind a cell: the device asks the time of a screen it only borrows
     clock: RefCell<Box<dyn Clock>>,
+    /// what the way drew before the screen that is up, since the input: the messages the
+    /// upstream draws on its way to a screen ("Loading…", "Checking for SD card…"). It is
+    /// part of the record of the screen, as the record of the reference is everything drawn
+    /// since the last clear.
+    preamble: RefCell<Vec<crate::layout::Draw>>,
     width: i64,
     height: i64,
     /// the frames of the way: the screen up at the end, the flows under it
@@ -236,6 +242,7 @@ impl Ui {
         Ui {
             crypto,
             clock: RefCell::new(clock),
+            preamble: RefCell::new(Vec::new()),
             width,
             height,
             stack: vec![View::Disclaimer { page: 0 }],
@@ -412,7 +419,46 @@ impl Ui {
     /// until a screen is up again, and a frame that is not a screen pushes the screen that
     /// comes next ([`Ui::step`]).
     fn input(&mut self, event: Result<Key, Tap>) {
-        let mut event = Some(event);
+        self.preamble.borrow_mut().clear();
+        self.drive(Some(event));
+        self.expire();
+    }
+
+    /// The messages of a moment that are over: the upstream went on from them when their
+    /// duration passed, and so does the device; what they drew is gone before the screen
+    /// that follows, as on the upstream (`flash_text` ends with a clear).
+    fn expire(&mut self) {
+        loop {
+            let Some(top) = self.stack.pop() else {
+                self.stack.push(Ui::menu(Menu::Login));
+                return;
+            };
+            let over = match &top {
+                View::Notice { notice } => notice.until.is_some_and(|until| self.now_ns() >= until),
+                _ => false,
+            };
+            if !over {
+                self.stack.push(top);
+                return;
+            }
+            let View::Notice { notice } = &top else { unreachable!() };
+            let text = notice.text.clone();
+            let mut preamble = self.preamble.borrow_mut();
+            preamble.push(crate::layout::Draw::Clear);
+            let x = (self.width - text.chars().count() as i64 * t::FONT_WIDTH) / 2;
+            preamble.push(crate::layout::Draw::Text { x, y: (self.height - t::FONT_HEIGHT) / 2, text });
+            preamble.push(crate::layout::Draw::Clear);
+            drop(preamble);
+            // the message ends as a button would end it: the frame under goes on, and the
+            // screens it pushes are driven to the one that is up
+            if !self.settle(Nav::Return(Outcome::Esc), top) {
+                self.drive(None);
+            }
+        }
+    }
+
+    fn drive(&mut self, event: Option<Result<Key, Tap>>) {
+        let mut event = event;
         let mut guard = 0;
         loop {
             guard += 1;
@@ -546,10 +592,17 @@ impl Ui {
                 }
             },
             View::Notice { notice } => match notice.kind {
+                // not screens: the way draws them and goes on (`Ui::step`)
+                crate::view::NoticeKind::Loading => Nav::Stay,
                 crate::view::NoticeKind::CheckingSd => Nav::Replace(View::Notice {
-                    notice: crate::view::Notice { text: text::SD_NOT_DETECTED.to_string(), kind: crate::view::NoticeKind::Flash },
+                    notice: crate::view::Notice { text: text::SD_NOT_DETECTED.to_string(), kind: crate::view::NoticeKind::Flash, until: None },
                 }),
-                crate::view::NoticeKind::Flash => Nav::Return(Outcome::Esc),
+                // the message is on the panel for its duration: the upstream sleeps then,
+                // and a button that comes before it is over is not taken
+                crate::view::NoticeKind::Flash => match notice.until {
+                    Some(until) if self.now_ns() < until => Nav::Stay,
+                    _ => Nav::Return(Outcome::Esc),
+                },
                 crate::view::NoticeKind::AboutText => Nav::To(self.about_qr()),
             },
             View::NotBuilt { .. } => Nav::Return(Outcome::Esc),
@@ -589,6 +642,10 @@ impl Ui {
             }
             View::WalletInfo { info } => {
                 let items: &[&str] = if info.new { &["Continue", "Wallet Options"] } else { &["Load Wallet", "Passphrase", "Customize"] };
+                if matches!(key, PAGE | PAGE_PREV | crate::view::LONG_PAGE | crate::view::LONG_PAGE_PREV) {
+                    // the loop of the menu draws the menu alone when the cursor moves
+                    info.partial = true;
+                }
                 // "< Back" asks whether the key is left (`Login._load_key_from_words`)
                 match info.nav.key(key, items.len() + 1) {
                     Some(crate::nav::Done::Choose(0)) => self.load_wallet(),
@@ -691,7 +748,7 @@ impl Ui {
                 prompt: Prompt { text: text::RESTORE.to_string(), header: None, answer: true, purpose: PromptPurpose::FactorySettings, toggled: false },
             }),
             "settings_back" => Nav::To(View::Notice {
-                notice: crate::view::Notice { text: text::CHECKING_SD.to_string(), kind: crate::view::NoticeKind::CheckingSd },
+                notice: crate::view::Notice { text: text::CHECKING_SD.to_string(), kind: crate::view::NoticeKind::CheckingSd, until: None },
             }),
             "setting_network" => Nav::To(View::SettingValue {
                 setting: SettingValue {
@@ -712,7 +769,7 @@ impl Ui {
             }),
             "qr_code" => Nav::To(View::QrCapture { title: "Scan a QR code".to_string() }),
             "about" => Nav::To(View::Notice {
-                notice: crate::view::Notice { text: crate::format::about_text(), kind: crate::view::NoticeKind::AboutText },
+                notice: crate::view::Notice { text: crate::format::about_text(), kind: crate::view::NoticeKind::AboutText, until: None },
             }),
             "backup" => Nav::To(Ui::menu(Menu::Backup)),
             "backup_qr" => Nav::To(Ui::menu(Menu::BackupQr)),
@@ -901,34 +958,58 @@ impl Ui {
                 WordsStage::Proceed => Some(View::Prompt {
                     prompt: Prompt { text: text::PROCEED.to_string(), header: Some(text::ENTER_WORDS.to_string()), answer: true, purpose: PromptPurpose::WordsProceed, toggled: false },
                 }),
-                WordsStage::Entering => {
+                WordsStage::Entering | WordsStage::Editor => {
                     let n = entry.words.len();
-                    // after the twelfth word, "Done?" asks whether the mnemonic is whole
-                    if n == 12 && !entry.asked_done {
-                        return Some(View::Prompt {
-                            prompt: Prompt { text: text::DONE.to_string(), header: None, answer: true, purpose: PromptPurpose::DoneWords, toggled: false },
-                        });
+                    if matches!(entry.stage, WordsStage::Entering) {
+                        // after the twelfth word, "Done?" asks whether the mnemonic is whole
+                        if n == 12 && !entry.asked_done {
+                            return Some(View::Prompt {
+                                prompt: Prompt { text: text::DONE.to_string(), header: None, answer: true, purpose: PromptPurpose::DoneWords, toggled: false },
+                            });
+                        }
+                        // twenty-four words end the entry: the editor follows (`_load_key_from_keypad`)
+                        if n >= 24 {
+                            entry.stage = WordsStage::Editor;
+                        }
                     }
-                    if n >= 24 {
-                        entry.stage = WordsStage::Editor;
-                        return None;
+                    if matches!(entry.stage, WordsStage::Entering) {
+                        Some(View::capture_word(n + 1))
+                    } else {
+                        // the editor is a new instance each time it is shown, its checksum
+                        // read and its fingerprint shown where the checksum verifies
+                        let mnemonic = entry.mnemonic.clone().unwrap_or_else(|| Zeroizing::new(entry.words.join(" ")));
+                        let fingerprint = self.fingerprint_with(&mnemonic, &Zeroizing::new(String::new()));
+                        let words: Vec<String> = mnemonic.split_whitespace().map(String::from).collect();
+                        // `Key.extract_fingerprint(mnemonic)`: the symbol and the eight digits
+                        Some(View::editor(&words, &crate::format::pretty_fingerprint(&fingerprint)))
                     }
-                    Some(View::capture_word(n + 1))
                 }
-                WordsStage::Editor => {
-                    // the editor is a new instance each time it is shown, its checksum
-                    // read and its fingerprint shown where the checksum verifies
-                    let mnemonic = entry.mnemonic.clone().unwrap_or_else(|| Zeroizing::new(entry.words.join(" ")));
-                    let fingerprint = self.fingerprint_with(&mnemonic, &Zeroizing::new(String::new()));
-                    let words: Vec<String> = mnemonic.split_whitespace().map(String::from).collect();
-                    Some(View::editor(&words, &fingerprint))
+                WordsStage::WalletInfo => Some(View::WalletInfo { info: self.wallet_info_of(false, entry.mnemonic.clone(), entry.passphrase.clone()) }),
+            },
+            // a message the upstream draws on its way to the next screen (`display.clear()`,
+            // the text, and on): no screen, part of the record of the screen that follows
+            View::Notice { notice } if matches!(notice.kind, crate::view::NoticeKind::Loading | crate::view::NoticeKind::CheckingSd) => match notice.kind {
+                crate::view::NoticeKind::Loading => {
+                    let text = notice.text.clone();
+                    self.preamble.borrow_mut().push(crate::layout::Draw::Clear);
+                    self.preamble.borrow_mut().push(crate::layout::Draw::Text { x: (self.width - text.chars().count() as i64 * t::FONT_WIDTH) / 2, y: (self.height - t::FONT_HEIGHT) / 2, text });
+                    Some(Ui::menu(Menu::Home))
                 }
-                WordsStage::WalletInfo => Some(View::WalletInfo { info: self.wallet_info(false) }),
+                crate::view::NoticeKind::CheckingSd => {
+                    let text = notice.text.clone();
+                    self.preamble.borrow_mut().push(crate::layout::Draw::Clear);
+                    self.preamble.borrow_mut().push(crate::layout::Draw::Text { x: (self.width - text.chars().count() as i64 * t::FONT_WIDTH) / 2, y: (self.height - t::FONT_HEIGHT) / 2, text });
+                    // no card is in the device: the message that the changes last until
+                    // shutdown, for as long as the upstream keeps it
+                    self.preamble.borrow_mut().push(crate::layout::Draw::Clear);
+                    Some(View::Notice { notice: crate::view::Notice { text: text::SD_NOT_DETECTED.to_string(), kind: crate::view::NoticeKind::Flash, until: Some(self.now_ns() + t::PERSIST_MS * 1_000_000) } })
+                }
+                _ => None,
             },
             View::PassphraseFlow { flow } => match &flow.typed {
                 None => Some(Ui::menu(Menu::Passphrase)),
                 Some(passphrase) => {
-                    let fingerprint = self.fingerprint_with(&flow.mnemonic, passphrase);
+                    let fingerprint = crate::format::pretty_fingerprint(&self.fingerprint_with(&flow.mnemonic, passphrase));
                     Some(View::PassphraseReview { review: PassphraseReview { fingerprint, passphrase: passphrase.clone(), answer: true } })
                 }
             },
@@ -1019,19 +1100,46 @@ impl Ui {
             }
             (View::WalletInfo { info }, Outcome::Passphrase(passphrase)) => {
                 let new = info.new;
-                // the wallet's passphrase is changed through the Home's, which rebuilds the key
-                if self.wallet.is_some() {
-                    self.set_wallet_passphrase(passphrase);
+                // the passphrase chosen is the key's from now on (`_load_key_from_words`):
+                // the words flow keeps it, and the information is made anew with it
+                if let Some(entry) = self.stack.iter_mut().rev().find_map(|v| match v {
+                    View::WordsEntry { entry } => Some(entry),
+                    _ => None,
+                }) {
+                    entry.passphrase = Some(passphrase);
                 }
                 Nav::Replace(View::WalletInfo { info: self.wallet_info(new) })
             }
-            (View::WalletInfo { .. }, Outcome::Esc) => Nav::Stay,
+            (View::WalletInfo { info }, Outcome::Esc) => {
+                // the loop of the key's information starts over: a new menu, its cursor at
+                // the first item, the box drawn whole
+                let new = info.new;
+                Nav::Replace(View::WalletInfo { info: self.wallet_info(new) })
+            }
+            // the Back of the passphrase menu, or the Esc of its keypad: the editor ends
+            // and the key's information is back (`load_passphrase_menu` returns None)
+            // the passphrase typed on the menu's keypad, or its Esc: the editor gets it
+            // (`_clicked_item` returns what the item's handler returned)
+            (View::Menu { kind, .. }, outcome @ (Outcome::Esc | Outcome::Buffer(_))) if *kind == crate::view::MenuKind(Menu::Passphrase.state()) => Nav::Return(outcome),
+            // a message drawn on the way hands what ended it to the frame under
+            (View::Notice { notice }, outcome) if matches!(notice.kind, crate::view::NoticeKind::Loading | crate::view::NoticeKind::CheckingSd) => Nav::Return(outcome),
+            // the Back of the Settings menu, once the message about the card is over: the
+            // Login menu is back as it was (`_settings_exit_check` ends the page)
+            (View::Menu { kind, .. }, Outcome::Esc) if *kind == crate::view::MenuKind(Menu::Settings.state()) && matches!(child, View::Notice { .. }) => {
+                Nav::Return(Outcome::Esc)
+            }
             (View::WalletInfo { info }, Outcome::Prompt(PromptPurpose::WalletInfoBack, true)) => {
                 let _ = info;
                 self.unload();
                 Nav::Return(Outcome::Esc)
             }
-            (View::WalletInfo { .. }, Outcome::Prompt(PromptPurpose::WalletInfoBack, false)) => Nav::Stay,
+            // the loop starts over: the key is made anew, the box and the menu drawn whole
+            (View::WalletInfo { info }, Outcome::Prompt(PromptPurpose::WalletInfoBack, false)) => {
+                // a new menu under the box: the cursor at its first item
+                info.partial = false;
+                info.nav.selected = 0;
+                Nav::Stay
+            }
             (View::WalletInfo { .. }, Outcome::Prompt(..)) => Nav::Stay,
             // the passphrase of the wallet loaded, from its Home menu (`Home.passphrase`)
             (View::Menu { .. }, Outcome::Passphrase(passphrase)) => {
@@ -1094,10 +1202,16 @@ impl Ui {
 
     /// A press on the keypad of a capture (`Page.capture_from_keypad`).
     fn capture(&mut self, capture: &mut Capture, key: Key) -> Nav {
+        // the header is drawn anew at every turn: the hint of the swipe shows once, after
+        // the More key, and a swipe ends the hints
+        capture.hint = false;
         let enter = key == ENTER;
         if !enter {
             // `pad.navigate(btn)`, then the loop draws the keys and `get_valid_index`
             // moves the cursor off a letter the buffer does not take
+            if key.is_long() {
+                capture.swipe_unused = false;
+            }
             capture.pad.navigate(key);
             capture.pad.get_valid_index();
             return Nav::Stay;
@@ -1123,6 +1237,9 @@ impl Ui {
             return Nav::Return(Outcome::Buffer(capture.buffer.clone()));
         }
         if capture.pad.more_index() == Some(at) {
+            if capture.swipe_unused {
+                capture.hint = true;
+            }
             capture.pad.next_keyset();
             let possible = self.possible_for(capture);
             capture.pad.reset(possible);
@@ -1231,25 +1348,36 @@ impl Ui {
     /// The information of a key as the upstream writes it (`Utils.generate_wallet_info`,
     /// with `is_login=True`) and the line of its passphrase (`Login._load_key_from_words`).
     fn wallet_info(&mut self, new: bool) -> WalletInfo {
+        self.wallet_info_of(new, self.loading_mnemonic(), self.loading_passphrase())
+    }
+
+    /// The same, for the words and the passphrase said: the flow frame hands them where it
+    /// is the frame being stepped, off the stack.
+    fn wallet_info_of(&mut self, new: bool, words: Option<Secret>, passphrase: Option<Secret>) -> WalletInfo {
         let network = t::network_name(self.settings.network);
         let coin = usize::from(self.settings.network == "test");
-        let derivation = format!("m/{}'/{}/0'", self.settings.script.purpose(), coin);
+        let derivation = format!("m/{}h/{}h/0h", self.settings.script.purpose(), coin);
         let mut info = vec![
             String::new(),
             network.to_string(),
             self.settings.policy.name().to_string(),
             format!("\u{21B3}\u{2009}{derivation}"),
         ];
+        // `Utils.generate_wallet_info(..., is_login=True)`: the network, the policy, the
+        // derivation as `Key.format_derivation` writes it (the hardened steps as "h");
+        // then the line of the passphrase (`_load_key_from_words`)
         if !new {
             let passphrase = self.loading_passphrase();
-            info.push(String::new());
             match passphrase {
                 Some(p) if !p.is_empty() => info.push(format!("{} ({}): *…*", text::PASSPHRASE, p.chars().count())),
                 _ => info.push(text::NO_PASSPHRASE.to_string()),
             }
         }
         let lines = info.len();
-        WalletInfo { info, fingerprint: self.loading_fingerprint(), network: network.to_string(), new, nav: crate::view::wallet_info(new, lines).nav }
+        let words = words.unwrap_or_default();
+        let passphrase = passphrase.unwrap_or_else(|| Zeroizing::new(String::new()));
+        let fingerprint = crate::format::pretty_fingerprint(&self.fingerprint_with(&words, &passphrase));
+        WalletInfo { info, fingerprint, network: network.to_string(), new, nav: crate::view::wallet_info(new, lines).nav, partial: false }
     }
 
     /// The passphrase chosen for the key being loaded, where one was.
@@ -1262,22 +1390,17 @@ impl Ui {
 
     /// The fingerprint of the key being loaded, as the editor shows it: of the words with
     /// no passphrase (`Key.extract_fingerprint(mnemonic)`), read through the wallet.
-    fn loading_fingerprint(&mut self) -> String {
-        match self.loading_mnemonic() {
-            Some(words) => self.fingerprint_with(&words, &Zeroizing::new(String::new())),
-            None => String::new(),
-        }
-    }
 
-    /// The fingerprint of a key at `m/0`, as the upstream names it (`Key.extract_fingerprint`):
-    /// the words read into the wallet with the passphrase, and the wallet's answer. The
-    /// words read are the wallet's from then on, as they would be on the device.
+    /// The fingerprint as the upstream names a key by it (`Key.extract_fingerprint`: embit's
+    /// `fingerprint` of the child at m/0 is its parent's, the master's): the words read into
+    /// the wallet with the passphrase, and the wallet's answer, eight hex digits. The words
+    /// read are the wallet's from then on, as they would be on the device.
     fn fingerprint_with(&mut self, mnemonic: &Secret, passphrase: &Secret) -> String {
         if self.crypto.load_mnemonic(mnemonic).is_err() {
             return String::new();
         }
         let _ = self.crypto.set_passphrase(passphrase);
-        self.crypto.child_fingerprint("m/0", self.settings.network).ok().flatten().unwrap_or_default()
+        self.crypto.answer("fingerprint", "", self.settings.network).unwrap_or_default()
     }
 
     // ------------------------------------------------------------------ the camera
@@ -1323,7 +1446,8 @@ impl Ui {
     /// The log of what the screen draws, for the comparison with the upstream
     /// ([`crate::layout::draws`]).
     pub fn draws(&self) -> Vec<crate::layout::Draw> {
-        crate::layout::draws(self.width, self.height, self.view(), self)
+        // what the way drew before the screen, then the screen
+        self.preamble.borrow().iter().cloned().chain(crate::layout::draws(self.width, self.height, self.view(), self)).collect()
     }
 
     /// What the panel draws; what a tap on each thing on it does is kept from the same
@@ -1385,8 +1509,10 @@ impl Ui {
         let passphrase = self.loading_passphrase().unwrap_or_else(|| Zeroizing::new(String::new()));
         match self.make_key(&words, passphrase, self.settings) {
             Ok(loaded) => {
+                // "Loading…" is drawn, and the Home menu over it
                 self.wallet = Some(loaded);
-                Nav::ClearTo(Ui::menu(Menu::Home))
+                self.stack.clear();
+                Nav::Replace(View::Notice { notice: crate::view::Notice { text: text::LOADING.to_string(), kind: crate::view::NoticeKind::Loading, until: None } })
             }
             Err(e) => Nav::To(View::not_built("Load Wallet", &e)),
         }
@@ -1407,7 +1533,7 @@ impl Ui {
             self.crypto.unload();
             return Err(format!("error: {e}"));
         }
-        let fingerprint = self.crypto.child_fingerprint("m/0", settings.network).ok().flatten().unwrap_or_default();
+        let fingerprint = self.crypto.answer("fingerprint", "", settings.network).unwrap_or_default();
         let coin = usize::from(settings.network == "test");
         Ok(Loaded {
             mnemonic: mnemonic.clone(),
@@ -1440,5 +1566,93 @@ pub fn blank() -> Snapshot {
         keys: Vec::new(),
         popup: false,
         state: "blank".to_string(),
+    }
+}
+
+/// The tests of the flows: what the device shows after a way of inputs. The crypto is the
+/// wallet's; the clock steps past the messages of a moment.
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use alloc::vec;
+    use core::sync::atomic::{AtomicU64, Ordering};
+    use specte_crypto::{Network, RealCrypto};
+
+    struct Stepping;
+    impl Clock for Stepping {
+        fn now_ns(&mut self) -> u64 {
+            static STEP: AtomicU64 = AtomicU64::new(0);
+            STEP.fetch_add(3_000_000_000, Ordering::Relaxed) + 3_000_000_000
+        }
+    }
+
+    fn started() -> Ui {
+        Ui::new(Box::new(RealCrypto::new(Network::Main)), Box::new(Stepping), "main", t::WIDTH, t::HEIGHT).acknowledged()
+    }
+
+    fn states(ui: &Ui) -> Vec<&'static str> {
+        ui.stack.iter().map(|v| v.state()).collect()
+    }
+
+    #[test]
+    fn the_back_of_settings_ends_at_the_login_menu() {
+        let mut ui = started();
+        // the first press wakes the buttons; Settings is the third item of the Login menu
+        for key in [Key::Press, Key::Key1, Key::Key1, Key::Press] {
+            ui.key(key);
+        }
+        assert_eq!(ui.snapshot().state, "menu.settings");
+        ui.key(Key::Key2);
+        ui.key(Key::Press);
+        let states = states(&ui);
+        assert_eq!(ui.snapshot().state, "menu.login", "{states:?}");
+        // the message about the card was drawn on the way, and is over
+        assert!(ui.preamble.borrow().iter().any(|draw| matches!(draw, crate::layout::Draw::Text { text, .. } if text.contains("SD card"))), "{:?}", ui.preamble.borrow());
+    }
+
+    #[test]
+    fn the_passphrase_typed_is_reviewed_and_kept() {
+        let mut ui = started();
+        let words = Secret::new("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about".to_string());
+        ui.stack.clear();
+        ui.stack.push(View::WordsEntry { entry: WordsEntry { words: Vec::new(), stage: WordsStage::WalletInfo, asked_done: true, passphrase: None, mnemonic: Some(words.clone()) } });
+        ui.stack.push(View::PassphraseFlow { flow: PassphraseFlow { mnemonic: words, typed: None } });
+        ui.key(Key::Press);
+        assert_eq!(ui.snapshot().state, "menu.passphrase");
+        ui.key(Key::Press);
+        assert_eq!(ui.snapshot().state, "passphrase.entry");
+        // "h" is the eighth key; the More key the twenty-seventh
+        for _ in 0..7 {
+            ui.key(Key::Key1);
+        }
+        ui.key(Key::Press);
+        assert_eq!(ui.snapshot().note, "focus=7 keyset=0 typed=1");
+        for _ in 0..19 {
+            ui.key(Key::Key1);
+        }
+        assert_eq!(ui.snapshot().note, "focus=26 keyset=0 typed=1");
+        ui.key(Key::Press);
+        assert_eq!(ui.snapshot().note, "focus=0 keyset=1 typed=1");
+        // the hint of the swipe is drawn for the More key, once
+        assert!(ui.draws().iter().any(|draw| matches!(draw, crate::layout::Draw::Text { text, .. } if text == "\u{AB} swipe \u{BB}")));
+        // a swipe (a long press of PAGE) moves the cursor and ends the hints
+        ui.key(Key::Key1Long);
+        assert_eq!(ui.snapshot().note, "focus=1 keyset=1 typed=1");
+        for _ in 0..25 {
+            ui.key(Key::Key1);
+        }
+        ui.key(Key::Press);
+        assert_eq!(ui.snapshot().note, "focus=0 keyset=2 typed=1");
+        assert!(ui.draws().iter().all(|draw| !matches!(draw, crate::layout::Draw::Text { text, .. } if text == "\u{AB} swipe \u{BB}")));
+        // Go: the review, with the count and the text (the cursor jumps over the six
+        // empty keys between the twenty and the fixed ones)
+        for _ in 0..23 {
+            ui.key(Key::Key1);
+        }
+        assert_eq!(ui.snapshot().note, "focus=29 keyset=2 typed=1");
+        ui.key(Key::Press);
+        let snapshot = ui.snapshot();
+        assert_eq!(snapshot.state, "passphrase.review", "{:?}", states(&ui));
+        assert!(snapshot.message.contains("Passphrase (1):"));
     }
 }

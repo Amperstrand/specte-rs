@@ -52,6 +52,8 @@ pub enum Draw {
     Line { x0: i64, y0: i64, x1: i64, y1: i64, color: u16 },
     /// a QR code of `n` modules a side, its card at (x, y)
     Qr { x: i64, y: i64, n: usize },
+    /// the panel cleared (`Display.clear`): what was drawn before is gone
+    Clear,
 }
 
 /// A builder of the widgets of one screen.
@@ -134,34 +136,6 @@ impl Screen {
             self.text((self.w - line.chars().count() as i64 * t::FONT_WIDTH) / 2, y + i as i64 * t::FONT_HEIGHT, line, color, t::TEXT_SIZE);
         }
         lines.len()
-    }
-
-    /// A row: a button the height of its lines, filled with the text colour where it is
-    /// selected (`Menu._draw_touch_menu`), and what a tap on it does. A row that is not
-    /// selected is drawn in the background colour, so the panel shows text alone.
-    fn row(&mut self, x: i64, y: i64, w: i64, h: i64, lines: &[String], selected: bool, enabled: bool, color: &str, tap: Tap) -> usize {
-        let index = self.widgets.buttons.len();
-        if selected {
-            self.log.push(Draw::Fill { x: self.flip_fill(x, w), y, w, h, color: t::five_six(color) });
-        }
-        for (j, line) in lines.iter().enumerate() {
-            let unflipped = x + (w - line.chars().count() as i64 * t::FONT_WIDTH) / 2;
-            self.log.push(Draw::Text { x: self.flip_text(unflipped, line), y: y + j as i64 * t::FONT_HEIGHT, text: line.clone() });
-        }
-        self.widgets.buttons.push(BtnVm {
-            x: self.flip_fill(x, w),
-            y,
-            w,
-            h,
-            text: lines.join("\n"),
-            color: if selected { color.to_string() } else { t::BACKGROUND.to_string() },
-            text_color: if selected { t::BACKGROUND.to_string() } else { color.to_string() },
-            enabled,
-        });
-        if enabled {
-            self.taps.push((Thing::Row(index), tap));
-        }
-        index
     }
 
     /// A key of the keypad (`Keypad.draw_keys`, keypads.py:146-216) in the cell of `col`
@@ -286,7 +260,8 @@ pub fn snapshot(w: i64, h: i64, view: &View, ui: &Ui) -> Snapshot {
         }
         View::PassphraseReview { review } => {
             snap.title = review.fingerprint.clone();
-            snap.message = format!("{} ({}):\n{}\nProceed?", text::PASSPHRASE, review.passphrase.chars().count(), text::PASSPHRASE);
+            // the passphrase is counted, never written
+            snap.message = format!("{} ({}):\n{}\nProceed?", text::PASSPHRASE, review.passphrase.chars().count(), "*".repeat(review.passphrase.chars().count()));
             snap.buttons = vec![button("No"), button("Yes")];
             snap.note = format!("answer={} len={}", if review.answer { "Yes" } else { "No" }, review.passphrase.chars().count());
         }
@@ -358,6 +333,10 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<Draw
             prompt_rows(&mut s, rows_y, prompt.answer, prompt.toggled, active);
         }
         View::Notice { notice } => {
+            // a message of a moment starts with a clear (`Page.flash_text`)
+            if !matches!(notice.kind, NoticeKind::AboutText) {
+                s.log.push(Draw::Clear);
+            }
             let lines = format::lines_of(&notice.text);
             let y = ((s.h - lines.len() as i64 * t::FONT_HEIGHT) / 2).max(0);
             let color = match notice.kind {
@@ -385,6 +364,10 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<Draw
             let items = ui.menu_items(*kind);
             let window: Vec<MenuItem> = items.iter().skip(nav.view.offset).take(nav.view.len(items.len())).cloned().collect();
             let offset = ui.menu_offset(*kind);
+            if offset.rows <= t::STATUS_BAR_HEIGHT {
+                // `Menu.run_loop` clears the panel at every turn, before the rows and the bar
+                s.log.push(Draw::Clear);
+            }
             if let Some(bar) = offset.bar {
                 status_bar(&mut s, ui, bar);
             }
@@ -400,24 +383,32 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<Draw
             menu_rows(&mut s, &window, nav.selected, &enabled, t::STATUS_BAR_HEIGHT, active);
         }
         View::WalletInfo { info } => {
-            // the box with the information, the fingerprint and the network over it
+            // `_wallet_info_menu` (login.py:202-232): the box of the information, a line and
+            // a blank under the words of the path; the fingerprint and the name of the
+            // network over it; the menu under the box
             let y = t::DEFAULT_PADDING;
+            if !info.partial {
+            s.log.push(Draw::Clear);
+            let box_w = s.w - 2 * t::DEFAULT_PADDING + 6;
+            s.log.push(Draw::Fill { x: s.flip_fill(t::DEFAULT_PADDING - 3, box_w), y: y - 1, w: box_w, h: info.info.len() as i64 * t::FONT_HEIGHT + 2, color: t::five_six(t::INFO_BACKGROUND) });
             for (i, line) in info.info.iter().enumerate() {
                 let color = match i {
                     1 => t::network_color(ui.network()),
                     _ => t::FOREGROUND,
                 };
-                s.text((s.w - line.chars().count() as i64 * t::FONT_WIDTH) / 2, y + i as i64 * t::FONT_HEIGHT, line, color, t::TEXT_SIZE);
+                s.centered(line, y + i as i64 * t::FONT_HEIGHT, color);
             }
-            let fingerprint = crate::format::lines_of(&info.fingerprint).first().cloned().unwrap_or_default();
-            s.text((s.w - fingerprint.chars().count() as i64 * t::FONT_WIDTH) / 2, y, &fingerprint, t::HIGHLIGHT, t::TEXT_SIZE);
+            s.centered(&info.fingerprint, y, t::HIGHLIGHT);
+            s.centered(&info.info[1].clone(), y + t::FONT_HEIGHT, t::network_color(ui.network()));
+            }
             let menu_offset = info.info.len() as i64 * t::FONT_HEIGHT + t::DEFAULT_PADDING;
             let rows: Vec<String> = if info.new {
                 vec!["Continue".to_string(), "Wallet Options".to_string(), "< Back".to_string()]
             } else {
                 vec!["Load Wallet".to_string(), "Passphrase".to_string(), "Customize".to_string(), "< Back".to_string()]
             };
-            let enabled: Vec<bool> = if info.new { vec![true, true, true] } else { vec![true, true, false, true] };
+            // every item is drawn as the upstream draws it; "Customize" says it is not built
+            let enabled: Vec<bool> = vec![true; if info.new { 3 } else { 4 }];
             menu_rows(&mut s, &rows, info.nav.selected, &enabled, menu_offset, active);
         }
         View::PassphraseReview { review } => {
@@ -425,18 +416,27 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<Draw
             let fingerprint = crate::format::lines_of(&review.fingerprint).first().cloned().unwrap_or_default();
             s.text((s.w - fingerprint.chars().count() as i64 * t::FONT_WIDTH) / 2, y, &fingerprint, t::HIGHLIGHT, t::TEXT_SIZE);
             s.centered(&format!("{} ({}):", text::PASSPHRASE, review.passphrase.chars().count()), t::DEFAULT_PADDING + 2 * t::FONT_HEIGHT, t::HIGHLIGHT);
-            // the passphrase is drawn as it is on the panel: the user reads what was typed
+            // the passphrase is drawn as it is on the panel, for the user to read what was
+            // typed; the record of the screen counts its letters: no passphrase is in a
+            // recording (`docs/krux.md`)
             let shown = review.passphrase.to_string();
-            for line in format::lines_of(&shown) {
-                s.centered(&line, t::DEFAULT_PADDING + 3 * t::FONT_HEIGHT, t::FOREGROUND);
+            let count = shown.chars().count();
+            for (i, line) in format::lines_of(&shown).iter().enumerate() {
+                let unflipped = (s.w - line.chars().count() as i64 * t::FONT_WIDTH) / 2;
+                let y = t::DEFAULT_PADDING + 3 * t::FONT_HEIGHT + i as i64 * t::FONT_HEIGHT;
+                s.log.push(Draw::Text { x: s.flip_text(unflipped, &"*".repeat(count)), y, text: "*".repeat(count) });
+                s.widgets.labels.push(Lbl { x: s.flip_text(unflipped, line), y, w: s.w - unflipped, h: t::TEXT_SIZE, text: line.clone(), size: t::TEXT_SIZE, color: t::FOREGROUND.to_string(), center: false, wrap: false, opacity: 100, char_wrap: false });
             }
             s.centered(text::PROCEED, t::BOTTOM_PROMPT_LINE, t::FOREGROUND);
-            let rows_y = t::BOTTOM_PROMPT_LINE + 2 * t::FONT_HEIGHT - 3 * t::FONT_HEIGHT / 2;
+            let rows_y = t::BOTTOM_PROMPT_LINE + 2 * t::FONT_HEIGHT;
             prompt_rows(&mut s, rows_y, review.answer, false, active);
         }
         View::SettingValue { setting } => {
+            // `category_setting` (settings_page.py:343-395): the title and the value centred
+            // as a block of two lines more, the pad under them
+            s.log.push(Draw::Clear);
             let title_lines = format::lines_of(&setting.title);
-            let title_lines_n = title_lines.len() as i64;
+            let title_lines_n = (title_lines.len() + 1) as i64;
             let offset_y = ((s.h - (title_lines_n + 2) * t::FONT_HEIGHT) / 2).max(0);
             for (i, line) in title_lines.iter().enumerate() {
                 s.text((s.w - line.chars().count() as i64 * t::FONT_WIDTH) / 2, offset_y + i as i64 * t::FONT_HEIGHT, line, t::HIGHLIGHT, t::TEXT_SIZE);
@@ -447,7 +447,7 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<Draw
                 (crate::view::SettingKind::Network, _) => t::TEST_TXT_COLOR,
                 _ => t::FOREGROUND,
             };
-            s.centered(value, offset_y + (title_lines_n + 1) * t::FONT_HEIGHT, color);
+            s.centered(value, offset_y + title_lines_n * t::FONT_HEIGHT, color);
             settings_pad(&mut s);
         }
         View::PubKeyText { info, .. } => {
@@ -464,7 +464,10 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<Draw
             // it where the checksum verifies
             s.centered(text::BIP39_MNEMONIC, t::MINIMAL_PADDING, t::FOREGROUND);
             if editor.valid {
-                s.centered(&editor.fingerprint, t::MINIMAL_PADDING, t::HIGHLIGHT);
+                // the header has the fingerprint as its second line, and the page draws
+                // the fingerprint again in the highlight colour
+                s.centered(&editor.fingerprint, t::MINIMAL_PADDING + t::FONT_HEIGHT, t::FOREGROUND);
+                s.centered(&editor.fingerprint, t::MINIMAL_PADDING + t::FONT_HEIGHT, t::HIGHLIGHT);
             }
             let header_offset = 2 * t::MINIMAL_PADDING + (1 + usize::from(editor.valid)) as i64 * t::FONT_HEIGHT;
             // `_map_words` (162-258): the words over three quarters of the panel, a line each,
@@ -544,12 +547,24 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<Draw
             let mut offset_y = if big { t::MINIMAL_PADDING } else { t::DEFAULT_PADDING };
             let shown = if capture.autocomplete { capture.buffer.to_string() } else { "*".repeat(capture.buffer.chars().count()) };
             if shown.chars().count() as i64 * t::FONT_WIDTH < s.w {
-                let title = format::lines_of(&capture.title);
-                s.centered(title.first().map(String::as_str).unwrap_or(""), offset_y, t::HIGHLIGHT);
+                let title = if capture.hint { "\u{AB} swipe \u{BB}".to_string() } else { format::lines_of(&capture.title).into_iter().next().unwrap_or_default() };
+                s.centered(&title, offset_y, t::HIGHLIGHT);
                 offset_y += if big { 2 * t::FONT_HEIGHT } else { 3 * t::FONT_HEIGHT / 2 };
             }
             s.centered(&shown, offset_y, t::FOREGROUND);
             keypad(&mut s, capture, active);
+            // `draw_keyset_index`: a small bar a keyset under the keys, the current one bright
+            if capture.pad.has_more_key() {
+                let n = capture.pad.keysets.len() as i64;
+                let bar = (t::FONT_WIDTH + t::FONT_WIDTH / 3) * n;
+                let x_offset = (s.w - bar) / 2;
+                let y = *capture.pad.layout.y_keypad_map.last().unwrap_or(&s.h) + 2;
+                for i in 0..n {
+                    let color = if i as usize == capture.pad.keyset_index { t::FOREGROUND } else { t::FRAME };
+                    let x = x_offset + (t::FONT_WIDTH + t::FONT_WIDTH / 3) * i;
+                    s.log.push(Draw::Fill { x: s.flip_fill(x, t::FONT_WIDTH), y, w: t::FONT_WIDTH, h: t::FONT_HEIGHT / 6, color: t::five_six(color) });
+                }
+            }
         }
         View::WordsEntry { .. } | View::PassphraseFlow { .. } => {}
     }
@@ -659,6 +674,7 @@ fn status_bar(s: &mut Screen, ui: &Ui, height: i64) {
     if ui.network() == "test" {
         s.log.push(Draw::Text { x: s.flip_text(12, "Test"), y: height - t::FONT_HEIGHT - 1, text: "Test".to_string() });
     }
+    let fp = crate::format::pretty_fingerprint(&fp);
     s.log.push(Draw::Text { x: s.flip_text((s.w - fp.chars().count() as i64 * t::FONT_WIDTH) / 2, &fp), y: height - t::FONT_HEIGHT - 1, text: fp });
 }
 
@@ -667,9 +683,13 @@ fn status_bar(s: &mut Screen, ui: &Ui, height: i64) {
 fn prompt_lines(s: &mut Screen, text: &str, header: Option<&str>, draw: bool) -> (i64, usize) {
     let mut y = s.h / 2;
     if let Some(header) = header {
+        // the title was drawn before the prompt (`_load_key_from_keypad`): the loop of the
+        // prompt draws Yes and No alone
         let lines = format::lines_of(header);
-        for (i, line) in lines.iter().enumerate() {
-            s.centered(line, t::DEFAULT_PADDING + i as i64 * t::FONT_HEIGHT, t::HIGHLIGHT);
+        if draw {
+            for (i, line) in lines.iter().enumerate() {
+                s.centered(line, t::DEFAULT_PADDING + i as i64 * t::FONT_HEIGHT, t::HIGHLIGHT);
+            }
         }
         y = t::BOTTOM_PROMPT_LINE;
     }
@@ -727,13 +747,28 @@ fn prompt_rows(s: &mut Screen, y: i64, answer: bool, toggled: bool, active: bool
     }
 }
 
-/// The "<", "Go", ">" pad of a setting's screen (`SettingsPage._draw_settings_pad`).
+/// The "<", "Go", ">" pad of a setting's screen (`SettingsPage._draw_settings_pad`): three
+/// cells outlined in the frame's colour two thirds down, the words a line under the top
+/// of the cells. The pad is for the touch: a tap on a cell is the button it names, and
+/// the buttons need no cursor.
 fn settings_pad(s: &mut Screen) {
     let offset_y = s.h * 2 / 3;
     let button_width = (s.w - 2 * t::DEFAULT_PADDING) / 3;
     for (i, label) in ["<", "Go", ">"].iter().enumerate() {
         let x = t::DEFAULT_PADDING + button_width * i as i64;
-        s.row(x, offset_y, button_width - 1, 3 * t::FONT_HEIGHT, &[label.to_string()], false, true, t::FOREGROUND, Tap::Choose(i));
+        s.log.push(Draw::Outline { x: s.flip_outline(x, button_width - 1), y: offset_y, w: button_width - 1, h: 3 * t::FONT_HEIGHT, color: t::five_six(t::FRAME) });
+        s.log.push(Draw::Text { x: s.flip_text(x + (button_width - label.chars().count() as i64 * t::FONT_WIDTH) / 2, label), y: offset_y + t::FONT_HEIGHT, text: label.to_string() });
+        s.widgets.buttons.push(BtnVm {
+            x: s.flip_fill(x, button_width),
+            y: offset_y,
+            w: button_width,
+            h: 3 * t::FONT_HEIGHT,
+            text: label.to_string(),
+            color: t::BACKGROUND.to_string(),
+            text_color: t::FOREGROUND.to_string(),
+            enabled: true,
+        });
+        s.taps.push((Thing::Row(s.widgets.buttons.len() - 1), Tap::Choose(i)));
     }
 }
 
