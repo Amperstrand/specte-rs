@@ -8,6 +8,13 @@ say of a photo of this jig before #546 takes them to the board. The numbers are 
 `2026-12-26-the-photo-of-2026-12-09-through-the-camera-bench/bench.json`; the pictures beside each other
 in `2026-12-26-the-photo-of-2026-12-09-through-the-camera-bench/side-by-side.jpg`.
 
+**Where it was read.** The record's commit sits on `e072cd14`, `main` of 2026-12-26; the
+photograph's folder is the one `653c63d` added on 2026-12-09, untouched since, and the firmware
+in the photograph was `main` at `1e76e9e`, as that day's record says. The tools are those of the
+package's `panel-cam/optical-hil`, the branch of its #85, as of `e0768e3`, its head when the
+record was committed: `panelmeasure.py` and `opticalhil.py` are the same at the branch's head
+`da234ce`, where every number was taken again on 2027-01-01.
+
 The tools were made on a dark bench — a phone above the panel, the panel the only light — and
 they look for the panel's lit rectangle first. This jig is another thing: the room is lit, the
 board lies on its side under a wrap that throws highlights, and the camera sees the panel from
@@ -15,11 +22,15 @@ aside.
 
 ## What was seen
 
-**The panel is not found by its light.** `panelmeasure.find_panel` takes, at its threshold, the
-wrap's highlight — 0.7 per cent of the frame, a patch 80 by 70 px at the top right — and at 0.9
-or 0.8 of the frame's top brightness the whole frame, the room being lit. That is the same wall
-`bench_camera.py`'s `corners` hit on this photo (#543): a rig from the lit region is for the
-dark bench, not for this one.
+**The panel is not found by its light.** `panelmeasure.find_panel` takes, at its default
+threshold, the wrap's highlight: 0.7 per cent of the frame, a patch 87 by 70 px across its
+corners at the top right. Its threshold is a level on the brightest channel of a pixel, 0 to 255
+in this photograph, and the default is 0.92 of the frame's top brightness, the 99.9th percentile
+of that channel (`panelmeasure.py:76-85`): 234.6 where the top is 255. Lowered to 0.9 or 0.8 of
+the top brightness, it still takes the highlight, 0.9 and 1.6 per cent of the frame. Only the
+levels 0.9 and 0.8 themselves, which the CLI's `--threshold` takes (`panelmeasure.py:374`), take
+the whole frame, the room being lit. That is the same wall `bench_camera.py`'s `corners` hit on
+this photo (#543): a rig from the lit region is for the dark bench, not for this one.
 
 **With the panel's rims read by hand, the photo is the framebuffer's picture.** Four corners
 read on a grid by eye — the two ends of the network's strip and the far rim, the top right
@@ -86,4 +97,5 @@ print(oh.agrees(np.asarray(t), np.asarray(ref)), oh.agrees(np.asarray(t), np.asa
 EOF
 ```
 
-Refs #546, #541, #543, #544. The package's bench: `embassy-stm32f469i-disco`, `docs/panel-cam.md`.
+Refs #546, #541, #543, #544. The package's bench: `embassy-stm32f469i-disco`, `docs/panel-cam.md`
+(as of `da234ce` of `panel-cam/optical-hil`).
