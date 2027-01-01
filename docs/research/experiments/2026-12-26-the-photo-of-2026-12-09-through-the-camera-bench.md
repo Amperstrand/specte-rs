@@ -6,7 +6,10 @@ the firmware drew beside it, `menu-frame.png` — was put through the camera too
 package (`embassy-stm32f469i-disco`, `tools/panel-cam/`, pull request #85), to see what they
 say of a photo of this jig before #546 takes them to the board. The numbers are in
 `2026-12-26-the-photo-of-2026-12-09-through-the-camera-bench/bench.json`; the pictures beside each other
-in `2026-12-26-the-photo-of-2026-12-09-through-the-camera-bench/side-by-side.jpg`.
+in `2026-12-26-the-photo-of-2026-12-09-through-the-camera-bench/side-by-side.jpg`; and
+`2026-12-26-the-photo-of-2026-12-09-through-the-camera-bench/01-rectified-by-hand.jpg` is the
+photograph as rectified (`panelmeasure.rectify`, with the quad of `bench.json`), black where the
+photograph ends.
 
 **Where it was read.** The record's commit sits on `e072cd14`, `main` of 2026-12-26; the
 photograph's folder is the one `653c63d` added on 2026-12-09, untouched since, and the firmware
@@ -40,8 +43,12 @@ corner lying outside the photograph — and the photo laid on the 480 by 800 of 
 |---|---|
 | the photograph against `menu-frame.png`, the package's coarse agreement (its `same` is 0.80) | **0.88**, `same` |
 | the render moved onto the photograph (phase correlation) | 2 and 9 px — the quad's own error: nothing bound it to a tenth of a pixel |
-| the channels' order | RGB |
-| the two photographs after the tap, against the menu | 0.05 and 0.10: other screens, as the console says |
+| the channels' order (`panelmeasure.channel_order`) | RGB, by 0.0008 over RBG (0.5918 against 0.5910): not told apart |
+| the two photographs after the tap (`04-panel-after-tap-960.jpg`, `05-panel-final-960.jpg`), rectified with the same quad, against the menu | 0.05 and 0.097, not `same`: other screens, as the console says |
+
+The agreement is a correlation: the two as pictures of 6 px cells, softened, compared over the
+panel's middle with the photograph allowed one cell either way (`opticalhil.py:559-591`); 0.80 is
+the package's `AGREE`. The shift is in integer pixels of the rectified picture, where a cell is 6.
 
 So on 2026-12-09 the panel showed what the firmware had drawn, as far as a picture of 6 px
 cells can say, and nothing of it was shifted, blank or torn by more than those cells.
@@ -66,12 +73,15 @@ other, by design.
 
 ## What it proposes for #546 and #541
 
-1. **A card with markers, shown on demand.** The board package's `hil-screens` — in the package
-   since `v0.3.0`, the pin of #544 — draws the calibration card: ArUco markers at the corners and a
-   run marker in one corner. A console command that shows it for a few seconds gives the
-   camera a rig solved to a tenth of a pixel (`panelrig.py calibrate`), with the roll and the
-   mirror bound by the markers — and the "nothing mirrored" of #546 becomes a line of the
-   solver's, not of a person's eye.
+1. **A card with markers, shown on demand.** The board package's `hil-screens` draws the
+   calibration card: four ArUco markers in the corners and one in the middle that names the run
+   (`hil-screens/src/calib.rs`; `panelrig.py`'s docstring). The crate is in `v0.3.0`, the pin of
+   #544; the card is not: it came with `cd96d84` on `panel-cam/optical-hil`, the branch of the
+   package's #85, and is not in the package's `main` (`ab37be5`, 2026-12-30). A console command
+   that shows it for a few seconds gives the camera a rig solved to a quarter of a pixel
+   (`panelrig.py calibrate`; `panelaudit.py`'s docstring), with the roll and the mirror bound by
+   the markers, and the "nothing mirrored" of #546 becomes a line of the solver's, not of a
+   person's eye.
 2. **Photograph against photograph.** With a rig, the package's `panelaudit.py` compares each
    screen of #546 with the same screen of the run of 2026-12-10, and `opticalhil.py check`
    refuses what may not be judged: the frame's account, the camera against the rig, a lit edge
@@ -82,10 +92,17 @@ other, by design.
 
 ## To run it again
 
-In the board package's `tools/panel-cam`, with its `requirements.txt`:
+From the root of this tree, with the package's `tools/panel-cam` on the path: the block reads
+`docs/research/` of this tree, and `opticalhil.py` imports its neighbours as modules. The package
+has no `requirements.txt` and pins no versions; its CI installs `numpy pillow
+opencv-python-headless scikit-image` on Python 3.12 (`.github/workflows/ci.yml:111-115`), and
+`opticalhil.py` imports scipy as well (`opticalhil.py:34`). This tree's `requirements.txt` has
+numpy and Pillow only. The numbers were taken again on 2027-01-01 with Python 3.12.14, numpy
+2.6.0, Pillow 13.0.0, opencv-python-headless 5.1.0, scikit-image 0.26.0 and scipy 1.18.1, and
+on 2026-12-28 by the review with the package's own `.venv` (Python 3.12.3): the same numbers.
 
 ```sh
-python3 - <<'EOF'
+PYTHONPATH=<the package>/tools/panel-cam python3 - <<'EOF'
 import numpy as np, panelmeasure as pm, opticalhil as oh
 from PIL import Image
 d = "docs/research/experiments/2026-12-09-touch-on-the-panel/"
@@ -93,7 +110,17 @@ img, ref = Image.open(d + "01-panel-before-960.jpg").convert("RGB"), Image.open(
 print(pm.find_panel(img))                                   # the wrap's highlight, not the panel
 quad = [(108, 500), (33, 150), (635, -25), (710, 400)]      # TL, TR, BR, BL: read by eye on a grid
 t, _ = pm.rectify(img, quad)
-print(oh.agrees(np.asarray(t), np.asarray(ref)), oh.agrees(np.asarray(t), np.asarray(ref.transpose(Image.FLIP_LEFT_RIGHT))))
+T, R = np.asarray(t), np.asarray(ref)
+M, U = np.asarray(ref.transpose(Image.FLIP_LEFT_RIGHT)), np.asarray(ref.transpose(Image.ROTATE_180))
+print(oh.agrees(T, R), oh.agrees(T, M), oh.agrees(T, U))            # reach 1: as drawn, mirrored, upside down
+print(oh.agrees(T, R, 0), oh.agrees(T, M, 0), oh.agrees(T, U, 0))   # reach 0: no cell either way
+print(pm.shift(t, ref), pm.shift(t, ref.transpose(Image.FLIP_LEFT_RIGHT)))  # (dx, dy, the peak)
+print(pm.channel_order(t, ref))                                     # (the order, its correlation, its margin)
+for n in ("04-panel-after-tap-960.jpg", "05-panel-final-960.jpg"):
+    print(n, oh.agrees(np.asarray(pm.rectify(Image.open(d + n).convert("RGB"), quad)[0]), R))
+top = np.percentile(np.asarray(img).max(axis=2), 99.9)
+print(top, pm.find_panel(img, 0.9 * top), pm.find_panel(img, 0.8 * top))  # of the top brightness: the highlight still
+print(pm.find_panel(img, 0.9), pm.find_panel(img, 0.8))                  # the levels themselves: the whole frame
 EOF
 ```
 
