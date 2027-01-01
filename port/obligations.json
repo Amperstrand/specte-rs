@@ -1,8 +1,8 @@
 {
  "keywords_at": "python/specter_harness/keywords.py#find=SIGNED-PSBT-PLACEHOLDER",
  "counts": {
-  "not_waived": 379,
-  "open": 369,
+  "not_waived": 380,
+  "open": 370,
   "in_course": 10,
   "waived": 0,
   "by_category": {
@@ -61,8 +61,8 @@
     "waived": 0
    },
    "divergence": {
-    "total": 40,
-    "open": 40,
+    "total": 41,
+    "open": 41,
     "in_course": 0,
     "waived": 0
    }
@@ -3091,6 +3091,20 @@
    "claimed": "",
    "kind": "divergence",
    "n": 155
+  },
+  {
+   "title": "The text area of the legacy's input screens grows without bound (`lv.ta`, InputScreen) and the case its shift key leaves is kept in a class attribute from one screen to the next (`self.CHARSET[i] = ...`, src/gui/screens/input.py:164-166). The keyboard of the port holds at most 128 characters (`keyboard::MAX_TYPED`: past the bound a key types nothing, the backspace still takes), and a text screen entered shows the letter page in lower case.",
+   "closes": [
+    "DIV.text-keyboard-bound"
+   ],
+   "why": "between the input screens of the legacy (Specter-DIY fa39eb7) and the keyboard of the text screens of the port",
+   "acceptance": "The owner's word on the bound and the reset, or a change that follows the legacy there.",
+   "verification": "as the entry says",
+   "tier": "",
+   "executors": [],
+   "claimed": "",
+   "kind": "divergence",
+   "n": 156
   }
  ],
  "journeys": [
@@ -18560,6 +18574,30 @@
    "issue": "#631",
    "about": [],
    "why": "between the legacy scrolls the page of a menu to the rows below its fold, under a note and the port cuts them at the bottom of the page and nothing scrolls"
+  },
+  {
+   "id": "DIV.text-keyboard-bound",
+   "category": "divergence",
+   "title": "The text area of the legacy's input screens grows without bound (`lv.ta`, InputScreen) and the case its shift key leaves is kept in a class attribute from one screen to the next (`self.CHARSET[i] = ...`, src/gui/screens/input.py:164-166). The keyboard of the port holds at most 128 characters (`keyboard::MAX_TYPED`: past the bound a key types nothing, the backspace still takes), and a text screen entered shows the letter page in lower case.",
+   "status": "open",
+   "tier": "",
+   "executors": [],
+   "acceptance": "The owner's word on the bound and the reset, or a change that follows the legacy there.",
+   "verification": "as the entry says",
+   "dependencies": [],
+   "source": "an open finding or decision of the research registry",
+   "evidence": [
+    "rust#specte-model::a_text_screen_holds_so_much_and_no_more",
+    "rust#specte-model::a_text_screen_entered_again_shows_its_keyboard_as_it_was_made"
+   ],
+   "kind": "decision",
+   "between": [
+    "the input screens of the legacy (Specter-DIY fa39eb7)",
+    "the keyboard of the text screens of the port"
+   ],
+   "issue": "specte-rs #442 (SPECTER-KEYBOARD-05)",
+   "about": [],
+   "why": "between the input screens of the legacy (Specter-DIY fa39eb7) and the keyboard of the text screens of the port"
   }
  ],
  "stories": {
@@ -33380,6 +33418,25 @@
     "rust#specte-device::the_last_row_of_the_menu_is_cut_above_back_and_their_taps_are_their_own"
    ],
    "issue": "#631",
+   "about": [],
+   "tier": ""
+  },
+  {
+   "id": "text-keyboard-bound",
+   "what": "The text area of the legacy's input screens grows without bound (`lv.ta`, InputScreen) and the case its shift key leaves is kept in a class attribute from one screen to the next (`self.CHARSET[i] = ...`, src/gui/screens/input.py:164-166). The keyboard of the port holds at most 128 characters (`keyboard::MAX_TYPED`: past the bound a key types nothing, the backspace still takes), and a text screen entered shows the letter page in lower case.",
+   "between": [
+    "the input screens of the legacy (Specter-DIY fa39eb7)",
+    "the keyboard of the text screens of the port"
+   ],
+   "status": "open",
+   "registry": "",
+   "kind": "decision",
+   "closes_when": "The owner's word on the bound and the reset, or a change that follows the legacy there.",
+   "evidence": [
+    "rust#specte-model::a_text_screen_holds_so_much_and_no_more",
+    "rust#specte-model::a_text_screen_entered_again_shows_its_keyboard_as_it_was_made"
+   ],
+   "issue": "specte-rs #442 (SPECTER-KEYBOARD-05)",
    "about": [],
    "tier": ""
   }
