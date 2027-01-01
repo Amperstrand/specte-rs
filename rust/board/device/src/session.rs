@@ -87,7 +87,7 @@ use specte_model::{Model, ScreenWidgets};
 use app::App;
 use panel::animated_part;
 
-pub use app::{display_of, Frontend, SEEDSIGNER_NOT_BUILT};
+pub use app::{display_of, Frontend, KRUX_NOT_BUILT, SEEDSIGNER_NOT_BUILT};
 pub use crate::board::{Board, CardAsk};
 
 /// How many screens of the way the model keeps (see `Session::forget`).
@@ -198,6 +198,14 @@ impl Session {
     #[cfg(feature = "seedsigner")]
     pub fn with_seedsigner(ui: specte_seedsigner::Ui) -> Session {
         Session::on(App::SeedSigner(core::cell::RefCell::new(ui)))
+    }
+
+    /// A session of the Krux frontend ([`specte_krux::Ui`]): the device boots into its
+    /// disclaimer, as the upstream does with no acknowledgment stored. Built with the feature
+    /// `krux` of this crate.
+    #[cfg(feature = "krux")]
+    pub fn with_krux(ui: specte_krux::Ui) -> Session {
+        Session::on(App::Krux(core::cell::RefCell::new(ui)))
     }
 
     fn on(app: App) -> Session {

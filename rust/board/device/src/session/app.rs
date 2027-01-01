@@ -6,13 +6,14 @@
 //! The Specter arm delegates every call to the model as the session did before this type
 //! existed: nothing of its behaviour is here. The SeedSigner arm ([`specte_seedsigner::Ui`])
 //! is compiled when the device is built with the feature `seedsigner`: a build of the Specter
-//! frontend alone links none of it (README, "One backend, several faces").
+//! frontend alone links none of it (README, "One backend, several faces"); the Krux arm
+//! ([`specte_krux::Ui`]) with the feature `krux`, the same way.
 
-#[cfg(feature = "seedsigner")]
+#[cfg(any(feature = "seedsigner", feature = "krux"))]
 use alloc::format;
 use alloc::string::{String, ToString};
 use alloc::vec::Vec;
-#[cfg(feature = "seedsigner")]
+#[cfg(any(feature = "seedsigner", feature = "krux"))]
 use core::cell::RefCell;
 
 use specte_model::input::Key;
@@ -23,6 +24,8 @@ use specte_model::{snapshot_widgets, Action, Model, ScreenWidgets, Snapshot};
 pub enum Frontend {
     Specter,
     SeedSigner,
+    /// The Krux frontend (`specte-krux`), behind the feature `krux` (D24).
+    Krux,
 }
 
 impl Frontend {
@@ -30,6 +33,7 @@ impl Frontend {
         match self {
             Frontend::Specter => "specter-diy",
             Frontend::SeedSigner => "seedsigner",
+            Frontend::Krux => "krux",
         }
     }
 
@@ -40,6 +44,8 @@ impl Frontend {
             "specter" | "specter-diy" => Some(Frontend::Specter),
             #[cfg(feature = "seedsigner")]
             "seedsigner" => Some(Frontend::SeedSigner),
+            #[cfg(feature = "krux")]
+            "krux" => Some(Frontend::Krux),
             _ => None,
         }
     }
@@ -52,6 +58,10 @@ impl Frontend {
             Frontend::SeedSigner => true,
             #[cfg(not(feature = "seedsigner"))]
             Frontend::SeedSigner => false,
+            #[cfg(feature = "krux")]
+            Frontend::Krux => true,
+            #[cfg(not(feature = "krux"))]
+            Frontend::Krux => false,
         }
     }
 }
@@ -60,6 +70,10 @@ pub enum App {
     Specter(Model),
     #[cfg(feature = "seedsigner")]
     SeedSigner(RefCell<specte_seedsigner::Ui>),
+    /// The Krux frontend ([`specte_krux::Ui`]), compiled with the feature `krux`, the
+    /// same way.
+    #[cfg(feature = "krux")]
+    Krux(RefCell<specte_krux::Ui>),
 }
 
 /// The display the frontend draws on: the Specter frontend the panel of the board, the
@@ -73,10 +87,18 @@ pub fn display_of(frontend: Frontend) -> (u32, u32) {
             #[cfg(not(feature = "seedsigner"))]
             (240, 240)
         }
+        Frontend::Krux => {
+            #[cfg(feature = "krux")]
+            return (specte_krux::theme::WIDTH as u32, specte_krux::theme::HEIGHT as u32);
+            #[cfg(not(feature = "krux"))]
+            (320, 480)
+        }
     }
 }
 
 pub const SEEDSIGNER_NOT_BUILT: &str = "this build was not made with the SeedSigner frontend (feature `seedsigner`)";
+
+pub const KRUX_NOT_BUILT: &str = "this build was not made with the Krux frontend (feature `krux`)";
 
 impl App {
     pub fn frontend(&self) -> Frontend {
@@ -84,6 +106,8 @@ impl App {
             App::Specter(_) => Frontend::Specter,
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => Frontend::SeedSigner,
+            #[cfg(feature = "krux")]
+            App::Krux(_) => Frontend::Krux,
         }
     }
 
@@ -94,6 +118,8 @@ impl App {
             App::Specter(model) => model,
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => panic!("the SeedSigner frontend has no Specter model"),
+            #[cfg(feature = "krux")]
+            App::Krux(_) => panic!("the SeedSigner frontend has no Specter model"),
         }
     }
 
@@ -102,6 +128,8 @@ impl App {
             App::Specter(model) => model,
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => panic!("the SeedSigner frontend has no Specter model"),
+            #[cfg(feature = "krux")]
+            App::Krux(_) => panic!("the SeedSigner frontend has no Specter model"),
         }
     }
 
@@ -110,6 +138,8 @@ impl App {
             App::Specter(model) => model.now_ns(),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(ui) => ui.borrow().now_ns(),
+            #[cfg(feature = "krux")]
+            App::Krux(ui) => ui.borrow().now_ns(),
         }
     }
 
@@ -118,6 +148,8 @@ impl App {
             App::Specter(model) => model.snapshot(),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(ui) => ui.borrow().snapshot(),
+            #[cfg(feature = "krux")]
+            App::Krux(ui) => ui.borrow().snapshot(),
         }
     }
 
@@ -128,6 +160,8 @@ impl App {
             App::Specter(model) => snapshot_widgets(&model.spec, model, snap),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(ui) => ui.borrow().widgets(),
+            #[cfg(feature = "krux")]
+            App::Krux(ui) => ui.borrow().widgets(),
         }
     }
 
@@ -136,6 +170,8 @@ impl App {
             App::Specter(model) => &model.state,
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(ui) => ui.borrow().view().state(),
+            #[cfg(feature = "krux")]
+            App::Krux(ui) => ui.borrow().view().state(),
         }
     }
 
@@ -145,6 +181,8 @@ impl App {
             App::Specter(model) => model.trace.len(),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => 0,
+            #[cfg(feature = "krux")]
+            App::Krux(_) => 0,
         }
     }
 
@@ -156,6 +194,8 @@ impl App {
             }
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => {}
+            #[cfg(feature = "krux")]
+            App::Krux(_) => {}
         }
     }
 
@@ -165,6 +205,8 @@ impl App {
             App::Specter(model) => model.trace[before..].to_vec(),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => Vec::new(),
+            #[cfg(feature = "krux")]
+            App::Krux(_) => Vec::new(),
         }
     }
 
@@ -173,6 +215,8 @@ impl App {
             App::Specter(model) => model.scroll(rows),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => false,
+            #[cfg(feature = "krux")]
+            App::Krux(_) => false,
         }
     }
 
@@ -181,6 +225,8 @@ impl App {
             App::Specter(model) => model.typed(),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => String::new(),
+            #[cfg(feature = "krux")]
+            App::Krux(_) => String::new(),
         }
     }
 
@@ -189,6 +235,8 @@ impl App {
             App::Specter(model) => model.in_host_request(),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => false,
+            #[cfg(feature = "krux")]
+            App::Krux(_) => false,
         }
     }
 
@@ -197,6 +245,8 @@ impl App {
             App::Specter(model) => model.host_cmd(),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => "",
+            #[cfg(feature = "krux")]
+            App::Krux(_) => "",
         }
     }
 
@@ -207,6 +257,8 @@ impl App {
             App::Specter(model) => model.take_busy_answer().map(String::from),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => None,
+            #[cfg(feature = "krux")]
+            App::Krux(_) => None,
         }
     }
 
@@ -215,6 +267,8 @@ impl App {
             App::Specter(model) => model.host_result.clone(),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => None,
+            #[cfg(feature = "krux")]
+            App::Krux(_) => None,
         }
     }
 
@@ -226,6 +280,8 @@ impl App {
             App::Specter(model) => model.host(request, confirm),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => Err("the SeedSigner frontend takes no request of a host".to_string()),
+            #[cfg(feature = "krux")]
+            App::Krux(_) => Err("the SeedSigner frontend takes no request of a host".to_string()),
         }
     }
 
@@ -236,6 +292,8 @@ impl App {
             App::Specter(_) => true,
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => false,
+            #[cfg(feature = "krux")]
+            App::Krux(_) => false,
         }
     }
 
@@ -244,6 +302,8 @@ impl App {
             App::Specter(model) => model.host_begin(request),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => None,
+            #[cfg(feature = "krux")]
+            App::Krux(_) => None,
         }
     }
 
@@ -252,6 +312,8 @@ impl App {
             App::Specter(model) => model.close_host_popup(),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(ui) => ui.borrow().snapshot(),
+            #[cfg(feature = "krux")]
+            App::Krux(ui) => ui.borrow().snapshot(),
         }
     }
 
@@ -263,6 +325,8 @@ impl App {
             App::Specter(model) => model.wipe_keystore().map_err(|e| e.to_string()),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => Ok(()),
+            #[cfg(feature = "krux")]
+            App::Krux(_) => Ok(()),
         }
     }
 
@@ -274,6 +338,8 @@ impl App {
             App::Specter(model) => model.scan_progress(),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(ui) => ui.borrow().scan_open().then_some((0, 1)),
+            #[cfg(feature = "krux")]
+            App::Krux(ui) => ui.borrow().scan_open().then_some((0, 1)),
         }
     }
 
@@ -290,6 +356,14 @@ impl App {
                     specte_seedsigner::ui::Scanned::NoScan => Err("no scan is open".to_string()),
                 }
             }
+            #[cfg(feature = "krux")]
+            App::Krux(ui) => {
+                let scanned = ui.borrow_mut().scan(frame);
+                match scanned {
+                    specte_krux::ui::Scanned::Taken => Ok(ui.borrow().snapshot()),
+                    specte_krux::ui::Scanned::NoScan => Err("no scan is open".to_string()),
+                }
+            }
         }
     }
 
@@ -298,6 +372,8 @@ impl App {
             App::Specter(model) => model.scan_refused(),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => None,
+            #[cfg(feature = "krux")]
+            App::Krux(_) => None,
         }
     }
 
@@ -306,6 +382,8 @@ impl App {
             App::Specter(model) => model.signed_psbt_frame_index(),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => None,
+            #[cfg(feature = "krux")]
+            App::Krux(_) => None,
         }
     }
 
@@ -314,6 +392,8 @@ impl App {
             App::Specter(model) => model.signed_psbt_next_frame_after(shown),
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(_) => None,
+            #[cfg(feature = "krux")]
+            App::Krux(_) => None,
         }
     }
 
@@ -358,6 +438,40 @@ impl App {
                     Action::Host { .. } => Err("the SeedSigner frontend takes no request of a host".to_string()),
                 }
             }
+            #[cfg(feature = "krux")]
+            App::Krux(ui) => {
+                let mut ui = ui.borrow_mut();
+                match action {
+                    Action::Click(text) => {
+                        let snap = ui.snapshot();
+                        let at = snap.buttons.iter().position(|b| b.text == *text);
+                        match at {
+                            Some(i) if ui.tap(specte_krux::ui::Tap::Choose(i)) => Ok(ui.snapshot()),
+                            _ => Err(format!("no button `{text}` on this screen")),
+                        }
+                    }
+                    Action::Key(name) => match Key::from_name(name) {
+                        Some(key) if ui.key(key) => Ok(ui.snapshot()),
+                        Some(_) => Err("the frontend could not take the press".to_string()),
+                        None => Err(format!("`{name}` is no button of the device")),
+                    },
+                    Action::Scan(frame) => {
+                        let scanned = ui.scan(frame);
+                        match scanned {
+                            specte_krux::ui::Scanned::Taken => Ok(ui.snapshot()),
+                            specte_krux::ui::Scanned::NoScan => Err("no scan is open".to_string()),
+                        }
+                    }
+                    Action::Mnemonic(words) => match ui.load_words(words) {
+                        Ok(()) => Ok(ui.snapshot()),
+                        Err(e) => Err(e),
+                    },
+                    Action::Pin(_) | Action::Text(_) | Action::Digits(_) => {
+                        Err("the Krux frontend takes no typed text by the console".to_string())
+                    }
+                    Action::Host { .. } => Err("the Krux frontend takes no request of a host".to_string()),
+                }
+            }
         }
     }
 
@@ -372,6 +486,8 @@ impl App {
             }
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(ui) => ui.borrow_mut().key(key),
+            #[cfg(feature = "krux")]
+            App::Krux(ui) => ui.borrow_mut().key(key),
         }
     }
 
@@ -390,6 +506,12 @@ impl App {
                 let tap = ui.tap_of_button(at)?;
                 ui.tap(tap).then(|| ui.snapshot())
             }
+            #[cfg(feature = "krux")]
+            App::Krux(ui) => {
+                let mut ui = ui.borrow_mut();
+                let tap = ui.tap_of_button(at)?;
+                ui.tap(tap).then(|| ui.snapshot())
+            }
         }
     }
 
@@ -401,6 +523,12 @@ impl App {
             }
             #[cfg(feature = "seedsigner")]
             App::SeedSigner(ui) => {
+                let mut ui = ui.borrow_mut();
+                let tap = ui.tap_of_key(at)?;
+                ui.tap(tap).then(|| ui.snapshot())
+            }
+            #[cfg(feature = "krux")]
+            App::Krux(ui) => {
                 let mut ui = ui.borrow_mut();
                 let tap = ui.tap_of_key(at)?;
                 ui.tap(tap).then(|| ui.snapshot())
