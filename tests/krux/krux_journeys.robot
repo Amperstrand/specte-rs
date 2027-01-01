@@ -6,7 +6,7 @@ Documentation     The journeys of the Krux frontend over the loopback, with the 
 ...               key and the addresses on mainnet are those of the test vector of BIP-84; on
 ...               the testnet, those embit derives (the library of the upstream), the same
 ...               words at m/84h/1h/0h.
-Library           KruxLoopback.py    artifacts=${ARTIFIRS}
+Library           KruxLoopback.py    artifacts=${ARTIFACTS}
 Suite Setup       Start Krux Device
 Suite Teardown    Stop Krux Device
 
@@ -19,8 +19,8 @@ ${FIRST_CHANGE}   0. bc1q8c6fshw2
 ${TPUB}           tpubDC8msFGeGuwnKG9Upg7DM2b4DaRqg3CUZa5g8v2SRQ6K4NSkxUgd7HsL2XVWbVm39yBA4LAxysQAm397zwQSQoQgewGiYZqrA9DsP4zbQ1M
 ${VPUB}           vpub5Y6cjg78GGuNLsaPhmYsiw4gYX3HoQiRBiSwDaBXKUafCt9bNwWQiitDk5VZ5BVxYnQdwoTyXSs2JHRPAgjAvtbBrf8ZhDYe2jWAqvZVnsc
 ${TFIRST}         0. tb1q6rz28mcf
-${TFIRST_CHANGE} 0. tb1q9u62588s
-${ARTIFIRS}       ${OUTPUT DIR}${/}screens
+${TFIRST_CHANGE}  0. tb1q9u62588s
+${ARTIFACTS}       ${OUTPUT DIR}${/}screens
 
 *** Test Cases ***
 The Device Boots Into The Disclaimer Of The Krux Frontend

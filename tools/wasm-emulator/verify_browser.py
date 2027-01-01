@@ -590,11 +590,12 @@ async def krux(pw, errors) -> None:
     opened = await page.evaluate("window.specte.device.lastScreen.buttons.map(b => b.text)")
     assert opened[0] == 'Default Wallet' and len(opened) == 9, f'a tap on Settings opened {opened}'
     await page.screenshot(path=str(SHOTS / 'emu-14-krux-settings.png'))
-    # lines of the console press KEY1 eight times (PAGE, down: over the seven namespaces and
-    # Factory Settings): the focus lands on "< Back", the ninth item; the press of the page
-    # takes it: the message of the card, then the Login menu once it is over
+    # lines of the console press KEY1 nine times (PAGE, down: over the seven namespaces and
+    # Factory Settings): the first press only wakes the buttons, asleep since the touch; the
+    # focus lands on "< Back", the ninth item; the press of the page takes it: the message of
+    # the card, then the Login menu once it is over
     await page.click('#btn-console')
-    for _ in range(8):
+    for _ in range(9):
         await page.fill('#console-input', '{"cmd":"button","value":"KEY1"}')
         await page.click('#console-send')
     await asyncio.sleep(0.2)

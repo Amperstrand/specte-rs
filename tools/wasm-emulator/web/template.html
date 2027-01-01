@@ -178,7 +178,10 @@
   /* the Amigo of the Krux frontend has three keys — ENTER, PAGE and PAGE_PREV — and no
      joystick: beside its panel the page shows PRESS, KEY1 and KEY2 alone, in a row of two;
      the arrows and KEY3 are not keys of that device (it refuses them) and are not shown */
-  body.frontend-krux #joystick > button,
+  body.frontend-krux #joystick [data-key="UP"],
+  body.frontend-krux #joystick [data-key="DOWN"],
+  body.frontend-krux #joystick [data-key="LEFT"],
+  body.frontend-krux #joystick [data-key="RIGHT"],
   body.frontend-krux #joystick [data-key="KEY3"] { display: none; }
   body.frontend-krux #joystick .joy-keys { grid-template-columns: repeat(2, 1fr); }
   /* a narrow page (a phone): the joystick goes under the panel, and the panel takes the width
