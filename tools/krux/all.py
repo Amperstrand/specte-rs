@@ -7,6 +7,8 @@ stories share, and two at once contaminate each other).
 
     <krux>/.venv/bin/python tools/krux/all.py --krux <checkout> [--out <dir>] [--jobs 4] [--only <story> ...]
 
+The recordings go under `build/krux/comparison` (reference, frontend, summary.json, report.md).
+
 The frontend's recordings are made by the story runner
 (`SPECTE_KRUX_OUT=<out>/frontend cargo test -p specte-device --features krux --test
 krux_stories`); with `--skip-frontend` they are taken as they are. `DISPLAY` must be a
@@ -28,7 +30,8 @@ ROOT = os.path.join(HERE, "..", "..")
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--krux", required=True)
-    parser.add_argument("--out", default="/tmp/kruxcmp")
+    # under build/, which the tree ignores: the recordings are the evidence and outlive a /tmp
+    parser.add_argument("--out", default=os.path.join(ROOT, "build", "krux", "comparison"))
     parser.add_argument("--jobs", type=int, default=1, help="one at a time: the stories share the folders of the card and the flash")
     parser.add_argument("--only", nargs="*", default=None)
     parser.add_argument("--skip-frontend", action="store_true")

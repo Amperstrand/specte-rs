@@ -162,6 +162,11 @@ def valid_words_to_wallet():
     return to_words() + type_mnemonic(TEST_12) + A() + A()
 
 
+def home():
+    """The test mnemonic typed and "Load Wallet": "Loading…" is over and the Home menu is up."""
+    return valid_words_to_wallet() + A()
+
+
 def settings(acknowledged=True):
     """From the start to the Settings menu."""
     return A() + B(2) + A() if acknowledged else A() + A() + B(2) + A()
@@ -208,6 +213,18 @@ def journeys():
     # twenty-four words (abandon ... about ... art): Done? answered No at twelve, the editor
     # with two columns, Go, the wallet's information
     out.append(("p1", "p1_words_24", True, to_words() + type_mnemonic(TEST_24[:12]) + B() + A() + type_mnemonic(TEST_24[12:]) + A() + B(3)))
+    # the wallet loaded: the Home menu round, and the menus under it
+    out.append(("p1", "p1_home_round", True, home() + B(5) + C(5) + B(2) + A() + B(5) + C(5) + C() + A() + B(3) + A() + C() + A()))
+    # the account key as text and as QR, in both versions, and the way back (`PubkeyView.public_key`)
+    out.append(("p1", "p1_xpub_text_qr", True, home() + B() + A() + A() + B() + A() + B() + A() + A() + A() + B(2) + A() + B() + A() + B(3) + A() + A() + A()))
+    # the addresses of both branches, a page of each, one address as QR (`Addresses.list_address_type`)
+    out.append(("p1", "p1_addresses", True, home() + B(3) + A() + B() + A() + A() + B(2) + A() + A() + A() + B(9) + A() + B() + A() + B() + A() + A() + A() + C(9) + A() + C() + A() + C() + A()))
+    # the mnemonic as a plain QR (`MnemonicsView.mnemonic`, `qr_code_backup`)
+    out.append(("p1", "p1_backup_qr", True, home() + A() + A() + A() + A() + A() + B(2) + A() + C() + A()))
+    # a passphrase typed for the loaded wallet (`Home.passphrase` asks, then
+    # `PassphraseEditor`): the wallet is made anew with it, and the status bar says its
+    # fingerprint
+    out.append(("p1", "p1_wallet_passphrase", True, home() + B(2) + A() + B() + A() + A() + A() + type_passphrase(DUMMY_PASSPHRASE) + A() + A() + C() + A()))
     return out
 
 

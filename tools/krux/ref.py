@@ -36,10 +36,12 @@ through pygame.
 """
 
 import argparse
+import importlib
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -234,24 +236,32 @@ def main():
     the_lcd.clear = clear
     the_lcd.draw_line = line("draw_line")
 
-    # the data a QR code encodes: `to_qr_codes` receives it before the code is drawn
-    # (`Page.display_qr_codes`, `QRCodeView`); the record keeps its hash, as the frontend
-    # keeps the hash of what it encodes. The module count is each encoder's.
-    import krux.qr as krux_qr
+    # the data a QR code encodes: every code comes through `qrcode.encode` (`to_qr_codes`
+    # for `Page.display_qr_codes`, `SeedQRView.__init__` for the code of a key, of an
+    # address or of a SeedQR); the record keeps its hash, as the frontend keeps the hash
+    # of what it encodes. The module count is each encoder's. The hash stays until the
+    # next encoding: a code drawn again without a new encoding is the same code.
+    qrcode_lib = sys.modules["qrcode"]
+    encode = qrcode_lib.encode
 
-    to_qr_codes = krux_qr.to_qr_codes
-
-    def data_of(data, *args, **kwargs):
+    def encode_of(data, *args, **kwargs):
         QR["d"] = fnv(data if isinstance(data, (bytes, bytearray)) else str(data).encode())
-        return to_qr_codes(data, *args, **kwargs)
+        return encode(data, *args, **kwargs)
 
-    krux_qr.to_qr_codes = data_of
-    import krux.pages as pages_module
-    import krux.pages.qr_view as qr_view_module
+    qrcode_lib.encode = encode_of
 
-    for module in (pages_module, qr_view_module):
-        if hasattr(module, "to_qr_codes"):
-            module.to_qr_codes = data_of
+    # the card: the device of this frontend has none in its slot, as the Amigo this build
+    # is for. The simulator mounts its `sd` folder as a card, and the upstream would enable
+    # what it saves to one; the handler fails as it does without a card, after the settings
+    # were read at their import.
+    # (by `importlib`, so that the name of the checkout stays the path it is)
+    importlib.import_module("krux.krux_settings")
+    from krux.sd_card import SDHandler
+
+    def no_card(self):
+        raise OSError("no card in the slot")
+
+    SDHandler.__enter__ = no_card
 
     # the input: the events of the story, one at a time
     from krux import input as krux_input
@@ -375,7 +385,12 @@ def main():
 
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, story["name"] + ".json"), "w", encoding="utf-8") as f:
-        json.dump({"story": story["name"], "device": device, "upstream": story.get("upstream", ""), "steps": out}, f, indent=1)
+        # the revision the checkout is at, read from its git: the pin, with every recording
+        def git(*flags):
+            return subprocess.run(["git", "-C", krux, *flags], capture_output=True, text=True).stdout.strip()
+
+        revision = git("describe", "--tags", "--exact-match") + " " + git("rev-parse", "HEAD")
+        json.dump({"story": story["name"], "device": device, "upstream": revision, "steps": out}, f, indent=1)
     print("recorded", story["name"], len(out), "steps, ended:", live["over"])
 
 
