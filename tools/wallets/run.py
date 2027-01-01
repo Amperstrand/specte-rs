@@ -239,7 +239,7 @@ def cmd_explore(args) -> int:
 
 
 def cmd_report(args) -> int:
-    text = report.build()
+    text = report.build(at=args.at)
     path = Path(args.out) if args.out else BUILD / "report.md"
     report.write(path, text)
     print(f"wrote {path}")
@@ -286,6 +286,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("report")
     p.add_argument("--out")
     p.add_argument("--date-stamped", action="store_true", help="also write the dated copy under docs/research/experiments/")
+    p.add_argument("--at", default="HEAD", help="the commit the page names (default: HEAD)")
     p.set_defaults(fn=cmd_report)
     args = ap.parse_args(argv)
     return args.fn(args)
