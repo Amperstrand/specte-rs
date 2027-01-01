@@ -1,0 +1,5617 @@
+{
+ "upstream": "selfcustody/krux v26.11.0 (659df8d38f2a1f92ca1f96180a818659a2e90240)",
+ "device": "maixpy_amigo",
+ "steps": "BUTTON_A/B/C are the three buttons (ENTER, PAGE, PAGE_PREV); LONG_A/B/C a press held for a second (SWIPE_LEFT, FAST_FORWARD, FAST_BACKWARD); the first press on the Amigo only wakes the buttons, as the upstream's sequence executor knows",
+ "stories": [
+  {
+   "name": "p2_walks_b_00",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_01",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_02",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_03",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_04",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_05",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_06",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_07",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_08",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_09",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_10",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_11",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_12",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_13",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_14",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_15",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_16",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_17",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_18",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_19",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_20",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_21",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_22",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_23",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_24",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_25",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "LONG_C"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_26",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_27",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_28",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    }
+   ]
+  },
+  {
+   "name": "p2_walks_b_29",
+   "acknowledged": true,
+   "seed": "0x52414e44",
+   "steps": [
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "LONG_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "LONG_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "LONG_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    }
+   ]
+  }
+ ]
+}

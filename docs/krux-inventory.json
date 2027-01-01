@@ -6,7 +6,7 @@
   "menus": 21,
   "built": 62,
   "items": 95,
-  "taken": 59,
+  "taken": 68,
   "not_built": 30,
   "disabled": 3
  },
@@ -56,7 +56,39 @@
       "p2_walk_25",
       "p2_walk_27",
       "p2_walk_28",
-      "p2_walk_29"
+      "p2_walk_29",
+      "p2_walks_b_00",
+      "p2_walks_b_01",
+      "p2_walks_b_04",
+      "p2_walks_b_05",
+      "p2_walks_b_06",
+      "p2_walks_b_07",
+      "p2_walks_b_08",
+      "p2_walks_b_09",
+      "p2_walks_b_12",
+      "p2_walks_b_20",
+      "p2_walks_b_21",
+      "p2_walks_b_24",
+      "p2_walks_b_26",
+      "p2_walks_b_29",
+      "p2_walks_c_00",
+      "p2_walks_c_02",
+      "p2_walks_c_04",
+      "p2_walks_c_05",
+      "p2_walks_c_06",
+      "p2_walks_c_07",
+      "p2_walks_c_09",
+      "p2_walks_c_10",
+      "p2_walks_c_13",
+      "p2_walks_c_15",
+      "p2_walks_c_16",
+      "p2_walks_c_17",
+      "p2_walks_c_22",
+      "p2_walks_c_25",
+      "p2_walks_c_26",
+      "p2_walks_c_27",
+      "p2_walks_c_28",
+      "p2_walks_c_29"
      ]
     },
     {
@@ -74,7 +106,28 @@
       "p2_walk_19",
       "p2_walk_20",
       "p2_walk_22",
-      "p2_walk_29"
+      "p2_walk_29",
+      "p2_walks_b_00",
+      "p2_walks_b_02",
+      "p2_walks_b_03",
+      "p2_walks_b_04",
+      "p2_walks_b_05",
+      "p2_walks_b_06",
+      "p2_walks_b_10",
+      "p2_walks_b_11",
+      "p2_walks_b_14",
+      "p2_walks_b_18",
+      "p2_walks_b_24",
+      "p2_walks_b_25",
+      "p2_walks_b_28",
+      "p2_walks_c_00",
+      "p2_walks_c_12",
+      "p2_walks_c_13",
+      "p2_walks_c_15",
+      "p2_walks_c_17",
+      "p2_walks_c_20",
+      "p2_walks_c_24",
+      "p2_walks_c_26"
      ]
     },
     {
@@ -97,7 +150,24 @@
       "p2_walk_20",
       "p2_walk_22",
       "p2_walk_24",
-      "p2_walk_26"
+      "p2_walk_26",
+      "p2_walks_b_04",
+      "p2_walks_b_07",
+      "p2_walks_b_13",
+      "p2_walks_b_15",
+      "p2_walks_b_16",
+      "p2_walks_b_17",
+      "p2_walks_b_19",
+      "p2_walks_b_23",
+      "p2_walks_b_25",
+      "p2_walks_b_27",
+      "p2_walks_c_00",
+      "p2_walks_c_01",
+      "p2_walks_c_03",
+      "p2_walks_c_08",
+      "p2_walks_c_10",
+      "p2_walks_c_14",
+      "p2_walks_c_21"
      ]
     },
     {
@@ -109,7 +179,21 @@
       "p0_tools",
       "p2_walk_01",
       "p2_walk_03",
-      "p2_walk_13"
+      "p2_walk_13",
+      "p2_walks_b_03",
+      "p2_walks_b_22",
+      "p2_walks_b_24",
+      "p2_walks_b_25",
+      "p2_walks_b_28",
+      "p2_walks_c_01",
+      "p2_walks_c_03",
+      "p2_walks_c_06",
+      "p2_walks_c_07",
+      "p2_walks_c_11",
+      "p2_walks_c_18",
+      "p2_walks_c_19",
+      "p2_walks_c_23",
+      "p2_walks_c_28"
      ]
     },
     {
@@ -131,7 +215,23 @@
       "p2_walk_16",
       "p2_walk_19",
       "p2_walk_23",
-      "p2_walk_29"
+      "p2_walk_29",
+      "p2_walks_b_02",
+      "p2_walks_b_03",
+      "p2_walks_b_13",
+      "p2_walks_b_19",
+      "p2_walks_b_25",
+      "p2_walks_c_01",
+      "p2_walks_c_04",
+      "p2_walks_c_05",
+      "p2_walks_c_10",
+      "p2_walks_c_11",
+      "p2_walks_c_14",
+      "p2_walks_c_19",
+      "p2_walks_c_23",
+      "p2_walks_c_26",
+      "p2_walks_c_27",
+      "p2_walks_c_28"
      ]
     }
    ],
@@ -193,7 +293,67 @@
     "p2_walk_26",
     "p2_walk_27",
     "p2_walk_28",
-    "p2_walk_29"
+    "p2_walk_29",
+    "p2_walks_b_00",
+    "p2_walks_b_01",
+    "p2_walks_b_02",
+    "p2_walks_b_03",
+    "p2_walks_b_04",
+    "p2_walks_b_05",
+    "p2_walks_b_06",
+    "p2_walks_b_07",
+    "p2_walks_b_08",
+    "p2_walks_b_09",
+    "p2_walks_b_10",
+    "p2_walks_b_11",
+    "p2_walks_b_12",
+    "p2_walks_b_13",
+    "p2_walks_b_14",
+    "p2_walks_b_15",
+    "p2_walks_b_16",
+    "p2_walks_b_17",
+    "p2_walks_b_18",
+    "p2_walks_b_19",
+    "p2_walks_b_20",
+    "p2_walks_b_21",
+    "p2_walks_b_22",
+    "p2_walks_b_23",
+    "p2_walks_b_24",
+    "p2_walks_b_25",
+    "p2_walks_b_26",
+    "p2_walks_b_27",
+    "p2_walks_b_28",
+    "p2_walks_b_29",
+    "p2_walks_c_00",
+    "p2_walks_c_01",
+    "p2_walks_c_02",
+    "p2_walks_c_03",
+    "p2_walks_c_04",
+    "p2_walks_c_05",
+    "p2_walks_c_06",
+    "p2_walks_c_07",
+    "p2_walks_c_08",
+    "p2_walks_c_09",
+    "p2_walks_c_10",
+    "p2_walks_c_11",
+    "p2_walks_c_12",
+    "p2_walks_c_13",
+    "p2_walks_c_14",
+    "p2_walks_c_15",
+    "p2_walks_c_16",
+    "p2_walks_c_17",
+    "p2_walks_c_18",
+    "p2_walks_c_19",
+    "p2_walks_c_20",
+    "p2_walks_c_21",
+    "p2_walks_c_22",
+    "p2_walks_c_23",
+    "p2_walks_c_24",
+    "p2_walks_c_25",
+    "p2_walks_c_26",
+    "p2_walks_c_27",
+    "p2_walks_c_28",
+    "p2_walks_c_29"
    ]
   },
   {
@@ -217,7 +377,33 @@
       "p2_walk_25",
       "p2_walk_27",
       "p2_walk_28",
-      "p2_walk_29"
+      "p2_walk_29",
+      "p2_walks_b_00",
+      "p2_walks_b_01",
+      "p2_walks_b_05",
+      "p2_walks_b_06",
+      "p2_walks_b_07",
+      "p2_walks_b_09",
+      "p2_walks_b_12",
+      "p2_walks_b_21",
+      "p2_walks_b_24",
+      "p2_walks_b_26",
+      "p2_walks_b_29",
+      "p2_walks_c_00",
+      "p2_walks_c_02",
+      "p2_walks_c_04",
+      "p2_walks_c_05",
+      "p2_walks_c_06",
+      "p2_walks_c_07",
+      "p2_walks_c_09",
+      "p2_walks_c_10",
+      "p2_walks_c_13",
+      "p2_walks_c_15",
+      "p2_walks_c_17",
+      "p2_walks_c_22",
+      "p2_walks_c_25",
+      "p2_walks_c_26",
+      "p2_walks_c_27"
      ]
     },
     {
@@ -252,7 +438,24 @@
       "p2_walk_23",
       "p2_walk_25",
       "p2_walk_27",
-      "p2_walk_28"
+      "p2_walk_28",
+      "p2_walks_b_08",
+      "p2_walks_b_09",
+      "p2_walks_b_12",
+      "p2_walks_b_21",
+      "p2_walks_b_26",
+      "p2_walks_b_29",
+      "p2_walks_c_00",
+      "p2_walks_c_02",
+      "p2_walks_c_05",
+      "p2_walks_c_06",
+      "p2_walks_c_09",
+      "p2_walks_c_13",
+      "p2_walks_c_15",
+      "p2_walks_c_16",
+      "p2_walks_c_17",
+      "p2_walks_c_25",
+      "p2_walks_c_29"
      ]
     },
     {
@@ -265,7 +468,18 @@
       "p1_editor_esc",
       "p1_words_proceed_no",
       "p2_walk_06",
-      "p2_walk_28"
+      "p2_walk_28",
+      "p2_walks_b_04",
+      "p2_walks_b_06",
+      "p2_walks_b_12",
+      "p2_walks_b_21",
+      "p2_walks_b_29",
+      "p2_walks_c_00",
+      "p2_walks_c_05",
+      "p2_walks_c_06",
+      "p2_walks_c_16",
+      "p2_walks_c_17",
+      "p2_walks_c_28"
      ]
     },
     {
@@ -278,7 +492,16 @@
       "p2_walk_06",
       "p2_walk_21",
       "p2_walk_25",
-      "p2_walk_28"
+      "p2_walk_28",
+      "p2_walks_b_00",
+      "p2_walks_b_01",
+      "p2_walks_b_06",
+      "p2_walks_b_20",
+      "p2_walks_c_04",
+      "p2_walks_c_17",
+      "p2_walks_c_22",
+      "p2_walks_c_25",
+      "p2_walks_c_26"
      ]
     },
     {
@@ -296,7 +519,23 @@
       "p2_walk_15",
       "p2_walk_20",
       "p2_walk_23",
-      "p2_walk_29"
+      "p2_walk_29",
+      "p2_walks_b_04",
+      "p2_walks_b_05",
+      "p2_walks_b_06",
+      "p2_walks_b_07",
+      "p2_walks_b_24",
+      "p2_walks_c_00",
+      "p2_walks_c_04",
+      "p2_walks_c_05",
+      "p2_walks_c_06",
+      "p2_walks_c_07",
+      "p2_walks_c_10",
+      "p2_walks_c_15",
+      "p2_walks_c_25",
+      "p2_walks_c_26",
+      "p2_walks_c_27",
+      "p2_walks_c_28"
      ]
     }
    ],
@@ -338,7 +577,39 @@
     "p2_walk_25",
     "p2_walk_27",
     "p2_walk_28",
-    "p2_walk_29"
+    "p2_walk_29",
+    "p2_walks_b_00",
+    "p2_walks_b_01",
+    "p2_walks_b_04",
+    "p2_walks_b_05",
+    "p2_walks_b_06",
+    "p2_walks_b_07",
+    "p2_walks_b_08",
+    "p2_walks_b_09",
+    "p2_walks_b_12",
+    "p2_walks_b_20",
+    "p2_walks_b_21",
+    "p2_walks_b_24",
+    "p2_walks_b_26",
+    "p2_walks_b_29",
+    "p2_walks_c_00",
+    "p2_walks_c_02",
+    "p2_walks_c_04",
+    "p2_walks_c_05",
+    "p2_walks_c_06",
+    "p2_walks_c_07",
+    "p2_walks_c_09",
+    "p2_walks_c_10",
+    "p2_walks_c_13",
+    "p2_walks_c_15",
+    "p2_walks_c_16",
+    "p2_walks_c_17",
+    "p2_walks_c_22",
+    "p2_walks_c_25",
+    "p2_walks_c_26",
+    "p2_walks_c_27",
+    "p2_walks_c_28",
+    "p2_walks_c_29"
    ]
   },
   {
@@ -350,7 +621,13 @@
      "status": "not_built",
      "taken_in": [
       "p2_walk_21",
-      "p2_walk_25"
+      "p2_walk_25",
+      "p2_walks_b_01",
+      "p2_walks_b_20",
+      "p2_walks_c_04",
+      "p2_walks_c_17",
+      "p2_walks_c_22",
+      "p2_walks_c_25"
      ]
     },
     {
@@ -358,7 +635,11 @@
      "label": "Binary Grid (manual)",
      "status": "not_built",
      "taken_in": [
-      "p2_walk_21"
+      "p2_walk_21",
+      "p2_walks_b_06",
+      "p2_walks_b_20",
+      "p2_walks_c_04",
+      "p2_walks_c_22"
      ]
     },
     {
@@ -367,7 +648,8 @@
      "status": "not_built",
      "taken_in": [
       "p2_walk_21",
-      "p2_walk_28"
+      "p2_walk_28",
+      "p2_walks_b_00"
      ]
     },
     {
@@ -375,7 +657,8 @@
      "label": "Binary Grid (scan)",
      "status": "not_built",
      "taken_in": [
-      "p2_walk_28"
+      "p2_walk_28",
+      "p2_walks_b_06"
      ]
     },
     {
@@ -383,7 +666,10 @@
      "label": "Word Numbers",
      "status": "built",
      "way": "word_numbers",
-     "taken_in": []
+     "taken_in": [
+      "p2_walks_b_00",
+      "p2_walks_b_06"
+     ]
     },
     {
      "id": "menu.other_formats.5",
@@ -393,7 +679,11 @@
      "taken_in": [
       "p2_walk_06",
       "p2_walk_21",
-      "p2_walk_25"
+      "p2_walk_25",
+      "p2_walks_b_01",
+      "p2_walks_b_20",
+      "p2_walks_c_04",
+      "p2_walks_c_22"
      ]
     },
     {
@@ -403,7 +693,12 @@
      "way": "back",
      "taken_in": [
       "p2_walk_21",
-      "p2_walk_25"
+      "p2_walk_25",
+      "p2_walks_b_20",
+      "p2_walks_c_04",
+      "p2_walks_c_17",
+      "p2_walks_c_25",
+      "p2_walks_c_26"
      ]
     }
    ],
@@ -413,7 +708,16 @@
     "p2_walk_06",
     "p2_walk_21",
     "p2_walk_25",
-    "p2_walk_28"
+    "p2_walk_28",
+    "p2_walks_b_00",
+    "p2_walks_b_01",
+    "p2_walks_b_06",
+    "p2_walks_b_20",
+    "p2_walks_c_04",
+    "p2_walks_c_17",
+    "p2_walks_c_22",
+    "p2_walks_c_25",
+    "p2_walks_c_26"
    ]
   },
   {
@@ -429,7 +733,22 @@
       "p2_walk_14",
       "p2_walk_17",
       "p2_walk_20",
-      "p2_walk_29"
+      "p2_walk_29",
+      "p2_walks_b_00",
+      "p2_walks_b_02",
+      "p2_walks_b_05",
+      "p2_walks_b_06",
+      "p2_walks_b_10",
+      "p2_walks_b_14",
+      "p2_walks_b_18",
+      "p2_walks_b_25",
+      "p2_walks_b_28",
+      "p2_walks_c_00",
+      "p2_walks_c_12",
+      "p2_walks_c_17",
+      "p2_walks_c_20",
+      "p2_walks_c_24",
+      "p2_walks_c_26"
      ]
     },
     {
@@ -440,7 +759,20 @@
       "p2_walk_09",
       "p2_walk_17",
       "p2_walk_22",
-      "p2_walk_29"
+      "p2_walk_29",
+      "p2_walks_b_00",
+      "p2_walks_b_02",
+      "p2_walks_b_04",
+      "p2_walks_b_05",
+      "p2_walks_b_10",
+      "p2_walks_b_11",
+      "p2_walks_b_18",
+      "p2_walks_b_28",
+      "p2_walks_c_13",
+      "p2_walks_c_15",
+      "p2_walks_c_17",
+      "p2_walks_c_20",
+      "p2_walks_c_24"
      ]
     },
     {
@@ -451,7 +783,16 @@
       "p2_walk_09",
       "p2_walk_12",
       "p2_walk_20",
-      "p2_walk_29"
+      "p2_walk_29",
+      "p2_walks_b_02",
+      "p2_walks_b_04",
+      "p2_walks_b_10",
+      "p2_walks_b_11",
+      "p2_walks_b_28",
+      "p2_walks_c_00",
+      "p2_walks_c_12",
+      "p2_walks_c_20",
+      "p2_walks_c_24"
      ]
     },
     {
@@ -462,7 +803,15 @@
       "p2_walk_11",
       "p2_walk_12",
       "p2_walk_14",
-      "p2_walk_17"
+      "p2_walk_17",
+      "p2_walks_b_04",
+      "p2_walks_b_11",
+      "p2_walks_b_14",
+      "p2_walks_b_18",
+      "p2_walks_b_24",
+      "p2_walks_b_28",
+      "p2_walks_c_12",
+      "p2_walks_c_24"
      ]
     },
     {
@@ -477,7 +826,21 @@
       "p2_walk_14",
       "p2_walk_19",
       "p2_walk_20",
-      "p2_walk_22"
+      "p2_walk_22",
+      "p2_walks_b_00",
+      "p2_walks_b_04",
+      "p2_walks_b_05",
+      "p2_walks_b_06",
+      "p2_walks_b_14",
+      "p2_walks_b_18",
+      "p2_walks_b_24",
+      "p2_walks_b_25",
+      "p2_walks_c_00",
+      "p2_walks_c_12",
+      "p2_walks_c_13",
+      "p2_walks_c_17",
+      "p2_walks_c_20",
+      "p2_walks_c_24"
      ]
     }
    ],
@@ -492,7 +855,28 @@
     "p2_walk_19",
     "p2_walk_20",
     "p2_walk_22",
-    "p2_walk_29"
+    "p2_walk_29",
+    "p2_walks_b_00",
+    "p2_walks_b_02",
+    "p2_walks_b_03",
+    "p2_walks_b_04",
+    "p2_walks_b_05",
+    "p2_walks_b_06",
+    "p2_walks_b_10",
+    "p2_walks_b_11",
+    "p2_walks_b_14",
+    "p2_walks_b_18",
+    "p2_walks_b_24",
+    "p2_walks_b_25",
+    "p2_walks_b_28",
+    "p2_walks_c_00",
+    "p2_walks_c_12",
+    "p2_walks_c_13",
+    "p2_walks_c_15",
+    "p2_walks_c_17",
+    "p2_walks_c_20",
+    "p2_walks_c_24",
+    "p2_walks_c_26"
    ]
   },
   {
@@ -502,30 +886,42 @@
      "id": "menu.word_numbers.0",
      "label": "Decimal",
      "status": "not_built",
-     "taken_in": []
+     "taken_in": [
+      "p2_walks_b_00",
+      "p2_walks_b_06"
+     ]
     },
     {
      "id": "menu.word_numbers.1",
      "label": "Hexadecimal",
      "status": "not_built",
-     "taken_in": []
+     "taken_in": [
+      "p2_walks_b_00"
+     ]
     },
     {
      "id": "menu.word_numbers.2",
      "label": "Octal",
      "status": "not_built",
-     "taken_in": []
+     "taken_in": [
+      "p2_walks_b_06"
+     ]
     },
     {
      "id": "menu.word_numbers.3",
      "label": "< Back",
      "status": "built",
      "way": "back",
-     "taken_in": []
+     "taken_in": [
+      "p2_walks_b_06"
+     ]
     }
    ],
    "source": "src/krux/pages/mnemonic_loader.py:111-127",
-   "reached_in": []
+   "reached_in": [
+    "p2_walks_b_00",
+    "p2_walks_b_06"
+   ]
   },
   {
    "id": "menu.stackbit",
@@ -536,7 +932,10 @@
      "status": "not_built",
      "taken_in": [
       "p2_walk_06",
-      "p2_walk_25"
+      "p2_walk_25",
+      "p2_walks_b_01",
+      "p2_walks_b_20",
+      "p2_walks_c_22"
      ]
     },
     {
@@ -544,7 +943,8 @@
      "label": "Vertical",
      "status": "not_built",
      "taken_in": [
-      "p2_walk_25"
+      "p2_walk_25",
+      "p2_walks_b_20"
      ]
     },
     {
@@ -553,7 +953,10 @@
      "status": "built",
      "way": "back",
      "taken_in": [
-      "p2_walk_25"
+      "p2_walk_25",
+      "p2_walks_b_01",
+      "p2_walks_b_20",
+      "p2_walks_c_22"
      ]
     }
    ],
@@ -561,7 +964,11 @@
    "reached_in": [
     "p2_walk_06",
     "p2_walk_21",
-    "p2_walk_25"
+    "p2_walk_25",
+    "p2_walks_b_01",
+    "p2_walks_b_20",
+    "p2_walks_c_04",
+    "p2_walks_c_22"
    ]
   },
   {
@@ -574,7 +981,18 @@
      "way": "back",
      "taken_in": [
       "p2_walk_06",
-      "p2_walk_28"
+      "p2_walk_28",
+      "p2_walks_b_04",
+      "p2_walks_b_06",
+      "p2_walks_b_12",
+      "p2_walks_b_21",
+      "p2_walks_b_29",
+      "p2_walks_c_00",
+      "p2_walks_c_05",
+      "p2_walks_c_06",
+      "p2_walks_c_16",
+      "p2_walks_c_17",
+      "p2_walks_c_28"
      ]
     }
    ],
@@ -584,7 +1002,18 @@
     "p1_editor_esc",
     "p1_words_proceed_no",
     "p2_walk_06",
-    "p2_walk_28"
+    "p2_walk_28",
+    "p2_walks_b_04",
+    "p2_walks_b_06",
+    "p2_walks_b_12",
+    "p2_walks_b_21",
+    "p2_walks_b_29",
+    "p2_walks_c_00",
+    "p2_walks_c_05",
+    "p2_walks_c_06",
+    "p2_walks_c_16",
+    "p2_walks_c_17",
+    "p2_walks_c_28"
    ]
   },
   {
@@ -596,7 +1025,19 @@
      "status": "not_built",
      "taken_in": [
       "p2_walk_01",
-      "p2_walk_13"
+      "p2_walk_13",
+      "p2_walks_b_03",
+      "p2_walks_b_22",
+      "p2_walks_b_24",
+      "p2_walks_c_01",
+      "p2_walks_c_03",
+      "p2_walks_c_06",
+      "p2_walks_c_07",
+      "p2_walks_c_11",
+      "p2_walks_c_18",
+      "p2_walks_c_19",
+      "p2_walks_c_23",
+      "p2_walks_c_28"
      ]
     },
     {
@@ -604,21 +1045,36 @@
      "label": "Device Tests",
      "status": "not_built",
      "taken_in": [
-      "p2_walk_13"
+      "p2_walk_13",
+      "p2_walks_b_03",
+      "p2_walks_c_06",
+      "p2_walks_c_07",
+      "p2_walks_c_11",
+      "p2_walks_c_18",
+      "p2_walks_c_19",
+      "p2_walks_c_28"
      ]
     },
     {
      "id": "menu.tools.2",
      "label": "Descriptor Addresses",
      "status": "not_built",
-     "taken_in": []
+     "taken_in": [
+      "p2_walks_b_22",
+      "p2_walks_c_19",
+      "p2_walks_c_23",
+      "p2_walks_c_28"
+     ]
     },
     {
      "id": "menu.tools.3",
      "label": "Flash Tools",
      "status": "not_built",
      "taken_in": [
-      "p2_walk_13"
+      "p2_walk_13",
+      "p2_walks_c_11",
+      "p2_walks_c_18",
+      "p2_walks_c_19"
      ]
     },
     {
@@ -626,7 +1082,11 @@
      "label": "Remove Mnemonic",
      "status": "not_built",
      "taken_in": [
-      "p2_walk_13"
+      "p2_walk_13",
+      "p2_walks_b_22",
+      "p2_walks_c_11",
+      "p2_walks_c_18",
+      "p2_walks_c_23"
      ]
     },
     {
@@ -636,7 +1096,15 @@
      "way": "back",
      "taken_in": [
       "p2_walk_01",
-      "p2_walk_03"
+      "p2_walk_03",
+      "p2_walks_b_03",
+      "p2_walks_b_22",
+      "p2_walks_b_24",
+      "p2_walks_b_28",
+      "p2_walks_c_01",
+      "p2_walks_c_11",
+      "p2_walks_c_18",
+      "p2_walks_c_23"
      ]
     }
    ],
@@ -645,7 +1113,21 @@
     "p0_tools",
     "p2_walk_01",
     "p2_walk_03",
-    "p2_walk_13"
+    "p2_walk_13",
+    "p2_walks_b_03",
+    "p2_walks_b_22",
+    "p2_walks_b_24",
+    "p2_walks_b_25",
+    "p2_walks_b_28",
+    "p2_walks_c_01",
+    "p2_walks_c_03",
+    "p2_walks_c_06",
+    "p2_walks_c_07",
+    "p2_walks_c_11",
+    "p2_walks_c_18",
+    "p2_walks_c_19",
+    "p2_walks_c_23",
+    "p2_walks_c_28"
    ]
   },
   {
@@ -667,7 +1149,22 @@
       "p2_walk_20",
       "p2_walk_22",
       "p2_walk_24",
-      "p2_walk_26"
+      "p2_walk_26",
+      "p2_walks_b_04",
+      "p2_walks_b_07",
+      "p2_walks_b_13",
+      "p2_walks_b_15",
+      "p2_walks_b_16",
+      "p2_walks_b_17",
+      "p2_walks_b_19",
+      "p2_walks_b_23",
+      "p2_walks_b_25",
+      "p2_walks_b_27",
+      "p2_walks_c_03",
+      "p2_walks_c_08",
+      "p2_walks_c_10",
+      "p2_walks_c_14",
+      "p2_walks_c_21"
      ]
     },
     {
@@ -679,7 +1176,14 @@
       "p2_walk_03",
       "p2_walk_20",
       "p2_walk_24",
-      "p2_walk_26"
+      "p2_walk_26",
+      "p2_walks_b_07",
+      "p2_walks_b_13",
+      "p2_walks_b_15",
+      "p2_walks_b_19",
+      "p2_walks_b_25",
+      "p2_walks_c_03",
+      "p2_walks_c_10"
      ]
     },
     {
@@ -688,7 +1192,11 @@
      "status": "built",
      "way": "ns",
      "taken_in": [
-      "p2_walk_24"
+      "p2_walk_24",
+      "p2_walks_b_15",
+      "p2_walks_b_23",
+      "p2_walks_c_00",
+      "p2_walks_c_03"
      ]
     },
     {
@@ -696,21 +1204,33 @@
      "label": "Language",
      "status": "built",
      "way": "ns",
-     "taken_in": []
+     "taken_in": [
+      "p2_walks_b_15",
+      "p2_walks_b_23",
+      "p2_walks_c_00",
+      "p2_walks_c_08"
+     ]
     },
     {
      "id": "menu.settings.4",
      "label": "Persist",
      "status": "built",
      "way": "ns",
-     "taken_in": []
+     "taken_in": [
+      "p2_walks_b_15",
+      "p2_walks_b_23",
+      "p2_walks_c_08"
+     ]
     },
     {
      "id": "menu.settings.5",
      "label": "Security",
      "status": "built",
      "way": "ns",
-     "taken_in": []
+     "taken_in": [
+      "p2_walks_b_15",
+      "p2_walks_c_08"
+     ]
     },
     {
      "id": "menu.settings.6",
@@ -718,7 +1238,8 @@
      "status": "built",
      "way": "ns",
      "taken_in": [
-      "p2_walk_26"
+      "p2_walk_26",
+      "p2_walks_c_14"
      ]
     },
     {
@@ -729,7 +1250,9 @@
      "taken_in": [
       "p0_settings_factory",
       "p2_walk_16",
-      "p2_walk_26"
+      "p2_walk_26",
+      "p2_walks_b_17",
+      "p2_walks_c_01"
      ]
     },
     {
@@ -739,7 +1262,12 @@
      "way": "settings_back",
      "taken_in": [
       "p0_settings_back",
-      "p2_walk_24"
+      "p2_walk_24",
+      "p2_walks_b_13",
+      "p2_walks_b_19",
+      "p2_walks_b_25",
+      "p2_walks_b_27",
+      "p2_walks_c_03"
      ]
     }
    ],
@@ -759,7 +1287,24 @@
     "p2_walk_20",
     "p2_walk_22",
     "p2_walk_24",
-    "p2_walk_26"
+    "p2_walk_26",
+    "p2_walks_b_04",
+    "p2_walks_b_07",
+    "p2_walks_b_13",
+    "p2_walks_b_15",
+    "p2_walks_b_16",
+    "p2_walks_b_17",
+    "p2_walks_b_19",
+    "p2_walks_b_23",
+    "p2_walks_b_25",
+    "p2_walks_b_27",
+    "p2_walks_c_00",
+    "p2_walks_c_01",
+    "p2_walks_c_03",
+    "p2_walks_c_08",
+    "p2_walks_c_10",
+    "p2_walks_c_14",
+    "p2_walks_c_21"
    ]
   },
   {
@@ -778,7 +1323,16 @@
       "p2_walk_04",
       "p2_walk_05",
       "p2_walk_22",
-      "p2_walk_24"
+      "p2_walk_24",
+      "p2_walks_b_07",
+      "p2_walks_b_13",
+      "p2_walks_b_17",
+      "p2_walks_b_19",
+      "p2_walks_b_23",
+      "p2_walks_b_27",
+      "p2_walks_c_10",
+      "p2_walks_c_14",
+      "p2_walks_c_21"
      ]
     },
     {
@@ -790,7 +1344,16 @@
       "p2_walk_00",
       "p2_walk_04",
       "p2_walk_05",
-      "p2_walk_26"
+      "p2_walk_26",
+      "p2_walks_b_04",
+      "p2_walks_b_07",
+      "p2_walks_b_17",
+      "p2_walks_b_23",
+      "p2_walks_b_27",
+      "p2_walks_c_08",
+      "p2_walks_c_10",
+      "p2_walks_c_14",
+      "p2_walks_c_21"
      ]
     },
     {
@@ -802,7 +1365,14 @@
       "p0_settings_default_wallet",
       "p2_walk_03",
       "p2_walk_04",
-      "p2_walk_05"
+      "p2_walk_05",
+      "p2_walks_b_13",
+      "p2_walks_b_16",
+      "p2_walks_b_17",
+      "p2_walks_b_19",
+      "p2_walks_b_23",
+      "p2_walks_c_10",
+      "p2_walks_c_21"
      ]
     },
     {
@@ -814,7 +1384,18 @@
       "p2_walk_00",
       "p2_walk_20",
       "p2_walk_24",
-      "p2_walk_26"
+      "p2_walk_26",
+      "p2_walks_b_07",
+      "p2_walks_b_13",
+      "p2_walks_b_15",
+      "p2_walks_b_16",
+      "p2_walks_b_17",
+      "p2_walks_b_19",
+      "p2_walks_b_25",
+      "p2_walks_b_27",
+      "p2_walks_c_03",
+      "p2_walks_c_08",
+      "p2_walks_c_10"
      ]
     }
    ],
@@ -830,7 +1411,22 @@
     "p2_walk_20",
     "p2_walk_22",
     "p2_walk_24",
-    "p2_walk_26"
+    "p2_walk_26",
+    "p2_walks_b_04",
+    "p2_walks_b_07",
+    "p2_walks_b_13",
+    "p2_walks_b_15",
+    "p2_walks_b_16",
+    "p2_walks_b_17",
+    "p2_walks_b_19",
+    "p2_walks_b_23",
+    "p2_walks_b_25",
+    "p2_walks_b_27",
+    "p2_walks_c_03",
+    "p2_walks_c_08",
+    "p2_walks_c_10",
+    "p2_walks_c_14",
+    "p2_walks_c_21"
    ]
   },
   {
@@ -1317,9 +1913,20 @@
     "p2_walk_10",
     "p2_walk_18",
     "p2_walk_25",
-    "p2_walk_27"
+    "p2_walk_27",
+    "p2_walks_b_08",
+    "p2_walks_b_09",
+    "p2_walks_b_12",
+    "p2_walks_b_21",
+    "p2_walks_b_26",
+    "p2_walks_c_02",
+    "p2_walks_c_09",
+    "p2_walks_c_13",
+    "p2_walks_c_15",
+    "p2_walks_c_16",
+    "p2_walks_c_29"
    ],
-   "steps": 960
+   "steps": 1301
   },
   {
    "state": "menu.login",
@@ -1381,9 +1988,107 @@
     "p2_walk_26",
     "p2_walk_27",
     "p2_walk_28",
-    "p2_walk_29"
+    "p2_walk_29",
+    "p2_walks_b_00",
+    "p2_walks_b_01",
+    "p2_walks_b_02",
+    "p2_walks_b_03",
+    "p2_walks_b_04",
+    "p2_walks_b_05",
+    "p2_walks_b_06",
+    "p2_walks_b_07",
+    "p2_walks_b_08",
+    "p2_walks_b_09",
+    "p2_walks_b_10",
+    "p2_walks_b_11",
+    "p2_walks_b_12",
+    "p2_walks_b_13",
+    "p2_walks_b_14",
+    "p2_walks_b_15",
+    "p2_walks_b_16",
+    "p2_walks_b_17",
+    "p2_walks_b_18",
+    "p2_walks_b_19",
+    "p2_walks_b_20",
+    "p2_walks_b_21",
+    "p2_walks_b_22",
+    "p2_walks_b_23",
+    "p2_walks_b_24",
+    "p2_walks_b_25",
+    "p2_walks_b_26",
+    "p2_walks_b_27",
+    "p2_walks_b_28",
+    "p2_walks_b_29",
+    "p2_walks_c_00",
+    "p2_walks_c_01",
+    "p2_walks_c_02",
+    "p2_walks_c_03",
+    "p2_walks_c_04",
+    "p2_walks_c_05",
+    "p2_walks_c_06",
+    "p2_walks_c_07",
+    "p2_walks_c_08",
+    "p2_walks_c_09",
+    "p2_walks_c_10",
+    "p2_walks_c_11",
+    "p2_walks_c_12",
+    "p2_walks_c_13",
+    "p2_walks_c_14",
+    "p2_walks_c_15",
+    "p2_walks_c_16",
+    "p2_walks_c_17",
+    "p2_walks_c_18",
+    "p2_walks_c_19",
+    "p2_walks_c_20",
+    "p2_walks_c_21",
+    "p2_walks_c_22",
+    "p2_walks_c_23",
+    "p2_walks_c_24",
+    "p2_walks_c_25",
+    "p2_walks_c_26",
+    "p2_walks_c_27",
+    "p2_walks_c_28",
+    "p2_walks_c_29"
    ],
-   "steps": 341
+   "steps": 811
+  },
+  {
+   "state": "menu.new_mnemonic",
+   "screen": "Menu.run_loop",
+   "stories": [
+    "p0_new_mnemonic_menu",
+    "p2_walk_09",
+    "p2_walk_11",
+    "p2_walk_12",
+    "p2_walk_14",
+    "p2_walk_17",
+    "p2_walk_19",
+    "p2_walk_20",
+    "p2_walk_22",
+    "p2_walk_29",
+    "p2_walks_b_00",
+    "p2_walks_b_02",
+    "p2_walks_b_03",
+    "p2_walks_b_04",
+    "p2_walks_b_05",
+    "p2_walks_b_06",
+    "p2_walks_b_10",
+    "p2_walks_b_11",
+    "p2_walks_b_14",
+    "p2_walks_b_18",
+    "p2_walks_b_24",
+    "p2_walks_b_25",
+    "p2_walks_b_28",
+    "p2_walks_c_00",
+    "p2_walks_c_12",
+    "p2_walks_c_13",
+    "p2_walks_c_15",
+    "p2_walks_c_17",
+    "p2_walks_c_20",
+    "p2_walks_c_24",
+    "p2_walks_c_26"
+   ],
+   "steps": 773
   },
   {
    "state": "menu.load_mnemonic",
@@ -1425,61 +2130,41 @@
     "p2_walk_25",
     "p2_walk_27",
     "p2_walk_28",
-    "p2_walk_29"
+    "p2_walk_29",
+    "p2_walks_b_00",
+    "p2_walks_b_01",
+    "p2_walks_b_04",
+    "p2_walks_b_05",
+    "p2_walks_b_06",
+    "p2_walks_b_07",
+    "p2_walks_b_08",
+    "p2_walks_b_09",
+    "p2_walks_b_12",
+    "p2_walks_b_20",
+    "p2_walks_b_21",
+    "p2_walks_b_24",
+    "p2_walks_b_26",
+    "p2_walks_b_29",
+    "p2_walks_c_00",
+    "p2_walks_c_02",
+    "p2_walks_c_04",
+    "p2_walks_c_05",
+    "p2_walks_c_06",
+    "p2_walks_c_07",
+    "p2_walks_c_09",
+    "p2_walks_c_10",
+    "p2_walks_c_13",
+    "p2_walks_c_15",
+    "p2_walks_c_16",
+    "p2_walks_c_17",
+    "p2_walks_c_22",
+    "p2_walks_c_25",
+    "p2_walks_c_26",
+    "p2_walks_c_27",
+    "p2_walks_c_28",
+    "p2_walks_c_29"
    ],
-   "steps": 264
-  },
-  {
-   "state": "menu.new_mnemonic",
-   "screen": "Menu.run_loop",
-   "stories": [
-    "p0_new_mnemonic_menu",
-    "p2_walk_09",
-    "p2_walk_11",
-    "p2_walk_12",
-    "p2_walk_14",
-    "p2_walk_17",
-    "p2_walk_19",
-    "p2_walk_20",
-    "p2_walk_22",
-    "p2_walk_29"
-   ],
-   "steps": 242
-  },
-  {
-   "state": "load.words.confirm",
-   "screen": "Page.prompt",
-   "stories": [
-    "p1_addresses",
-    "p1_backup_qr",
-    "p1_editor_esc",
-    "p1_home_round",
-    "p1_passphrase_menu_back",
-    "p1_passphrase_typed",
-    "p1_wallet_info_back",
-    "p1_wallet_passphrase",
-    "p1_words_24",
-    "p1_words_esc",
-    "p1_words_invalid_edit",
-    "p1_words_valid_load_wallet",
-    "p1_words_valid_wallet_info",
-    "p1_xpub_text_qr",
-    "p2_walk_02",
-    "p2_walk_07",
-    "p2_walk_08",
-    "p2_walk_10"
-   ],
-   "steps": 194
-  },
-  {
-   "state": "passphrase.entry",
-   "screen": "PassphraseEditor._load_passphrase",
-   "stories": [
-    "p1_passphrase_menu_back",
-    "p1_passphrase_typed",
-    "p1_wallet_passphrase"
-   ],
-   "steps": 177
+   "steps": 756
   },
   {
    "state": "menu.settings.default_wallet",
@@ -1495,54 +2180,24 @@
     "p2_walk_20",
     "p2_walk_22",
     "p2_walk_24",
-    "p2_walk_26"
+    "p2_walk_26",
+    "p2_walks_b_04",
+    "p2_walks_b_07",
+    "p2_walks_b_13",
+    "p2_walks_b_15",
+    "p2_walks_b_16",
+    "p2_walks_b_17",
+    "p2_walks_b_19",
+    "p2_walks_b_23",
+    "p2_walks_b_25",
+    "p2_walks_b_27",
+    "p2_walks_c_03",
+    "p2_walks_c_08",
+    "p2_walks_c_10",
+    "p2_walks_c_14",
+    "p2_walks_c_21"
    ],
-   "steps": 142
-  },
-  {
-   "state": "qr",
-   "screen": "SeedQRView.display_qr",
-   "stories": [
-    "p1_addresses",
-    "p1_backup_qr",
-    "p1_xpub_text_qr",
-    "p2_walk_00",
-    "p2_walk_01",
-    "p2_walk_03",
-    "p2_walk_06",
-    "p2_walk_07",
-    "p2_walk_09",
-    "p2_walk_11",
-    "p2_walk_13",
-    "p2_walk_15",
-    "p2_walk_16",
-    "p2_walk_19",
-    "p2_walk_23",
-    "p2_walk_29"
-   ],
-   "steps": 132
-  },
-  {
-   "state": "menu.settings",
-   "screen": "Menu.run_loop",
-   "stories": [
-    "p0_disclaimer_shutdown",
-    "p0_settings_back",
-    "p0_settings_default_wallet",
-    "p0_settings_factory",
-    "p0_settings_round",
-    "p2_walk_00",
-    "p2_walk_01",
-    "p2_walk_03",
-    "p2_walk_04",
-    "p2_walk_05",
-    "p2_walk_16",
-    "p2_walk_20",
-    "p2_walk_22",
-    "p2_walk_24",
-    "p2_walk_26"
-   ],
-   "steps": 111
+   "steps": 387
   },
   {
    "state": "not_built",
@@ -1565,9 +2220,149 @@
     "p2_walk_25",
     "p2_walk_26",
     "p2_walk_28",
-    "p2_walk_29"
+    "p2_walk_29",
+    "p2_walks_b_00",
+    "p2_walks_b_01",
+    "p2_walks_b_02",
+    "p2_walks_b_03",
+    "p2_walks_b_04",
+    "p2_walks_b_05",
+    "p2_walks_b_06",
+    "p2_walks_b_07",
+    "p2_walks_b_10",
+    "p2_walks_b_11",
+    "p2_walks_b_13",
+    "p2_walks_b_14",
+    "p2_walks_b_15",
+    "p2_walks_b_18",
+    "p2_walks_b_19",
+    "p2_walks_b_20",
+    "p2_walks_b_22",
+    "p2_walks_b_23",
+    "p2_walks_b_24",
+    "p2_walks_b_25",
+    "p2_walks_b_28",
+    "p2_walks_c_00",
+    "p2_walks_c_01",
+    "p2_walks_c_03",
+    "p2_walks_c_04",
+    "p2_walks_c_06",
+    "p2_walks_c_07",
+    "p2_walks_c_08",
+    "p2_walks_c_10",
+    "p2_walks_c_11",
+    "p2_walks_c_12",
+    "p2_walks_c_13",
+    "p2_walks_c_14",
+    "p2_walks_c_15",
+    "p2_walks_c_17",
+    "p2_walks_c_18",
+    "p2_walks_c_19",
+    "p2_walks_c_20",
+    "p2_walks_c_22",
+    "p2_walks_c_23",
+    "p2_walks_c_24",
+    "p2_walks_c_25",
+    "p2_walks_c_26",
+    "p2_walks_c_28"
    ],
-   "steps": 99
+   "steps": 380
+  },
+  {
+   "state": "menu.settings",
+   "screen": "Menu.run_loop",
+   "stories": [
+    "p0_disclaimer_shutdown",
+    "p0_settings_back",
+    "p0_settings_default_wallet",
+    "p0_settings_factory",
+    "p0_settings_round",
+    "p2_walk_00",
+    "p2_walk_01",
+    "p2_walk_03",
+    "p2_walk_04",
+    "p2_walk_05",
+    "p2_walk_16",
+    "p2_walk_20",
+    "p2_walk_22",
+    "p2_walk_24",
+    "p2_walk_26",
+    "p2_walks_b_04",
+    "p2_walks_b_07",
+    "p2_walks_b_13",
+    "p2_walks_b_15",
+    "p2_walks_b_16",
+    "p2_walks_b_17",
+    "p2_walks_b_19",
+    "p2_walks_b_23",
+    "p2_walks_b_25",
+    "p2_walks_b_27",
+    "p2_walks_c_00",
+    "p2_walks_c_01",
+    "p2_walks_c_03",
+    "p2_walks_c_08",
+    "p2_walks_c_10",
+    "p2_walks_c_14",
+    "p2_walks_c_21"
+   ],
+   "steps": 366
+  },
+  {
+   "state": "menu.tools",
+   "screen": "Menu.run_loop",
+   "stories": [
+    "p0_tools",
+    "p2_walk_01",
+    "p2_walk_03",
+    "p2_walk_13",
+    "p2_walks_b_03",
+    "p2_walks_b_22",
+    "p2_walks_b_24",
+    "p2_walks_b_25",
+    "p2_walks_b_28",
+    "p2_walks_c_01",
+    "p2_walks_c_03",
+    "p2_walks_c_06",
+    "p2_walks_c_07",
+    "p2_walks_c_11",
+    "p2_walks_c_18",
+    "p2_walks_c_19",
+    "p2_walks_c_23",
+    "p2_walks_c_28"
+   ],
+   "steps": 331
+  },
+  {
+   "state": "load.words.confirm",
+   "screen": "Page.prompt",
+   "stories": [
+    "p1_addresses",
+    "p1_backup_qr",
+    "p1_editor_esc",
+    "p1_home_round",
+    "p1_passphrase_menu_back",
+    "p1_passphrase_typed",
+    "p1_wallet_info_back",
+    "p1_wallet_passphrase",
+    "p1_words_24",
+    "p1_words_esc",
+    "p1_words_invalid_edit",
+    "p1_words_valid_load_wallet",
+    "p1_words_valid_wallet_info",
+    "p1_xpub_text_qr",
+    "p2_walk_02",
+    "p2_walk_07",
+    "p2_walk_08",
+    "p2_walk_10",
+    "p2_walks_b_08",
+    "p2_walks_b_21",
+    "p2_walks_c_02",
+    "p2_walks_c_09",
+    "p2_walks_c_13",
+    "p2_walks_c_15",
+    "p2_walks_c_16"
+   ],
+   "steps": 222
   },
   {
    "state": "settings.value",
@@ -1582,9 +2377,60 @@
     "p2_walk_05",
     "p2_walk_22",
     "p2_walk_24",
-    "p2_walk_26"
+    "p2_walk_26",
+    "p2_walks_b_04",
+    "p2_walks_b_07",
+    "p2_walks_b_13",
+    "p2_walks_b_16",
+    "p2_walks_b_17",
+    "p2_walks_b_19",
+    "p2_walks_b_23",
+    "p2_walks_b_27",
+    "p2_walks_c_08",
+    "p2_walks_c_10",
+    "p2_walks_c_14",
+    "p2_walks_c_21"
    ],
-   "steps": 86
+   "steps": 217
+  },
+  {
+   "state": "qr",
+   "screen": "SeedQRView.display_qr",
+   "stories": [
+    "p1_addresses",
+    "p1_backup_qr",
+    "p1_xpub_text_qr",
+    "p2_walk_00",
+    "p2_walk_01",
+    "p2_walk_03",
+    "p2_walk_06",
+    "p2_walk_07",
+    "p2_walk_09",
+    "p2_walk_11",
+    "p2_walk_13",
+    "p2_walk_15",
+    "p2_walk_16",
+    "p2_walk_19",
+    "p2_walk_23",
+    "p2_walk_29",
+    "p2_walks_b_02",
+    "p2_walks_b_03",
+    "p2_walks_b_13",
+    "p2_walks_b_19",
+    "p2_walks_b_25",
+    "p2_walks_c_01",
+    "p2_walks_c_04",
+    "p2_walks_c_05",
+    "p2_walks_c_10",
+    "p2_walks_c_11",
+    "p2_walks_c_14",
+    "p2_walks_c_19",
+    "p2_walks_c_23",
+    "p2_walks_c_26",
+    "p2_walks_c_27",
+    "p2_walks_c_28"
+   ],
+   "steps": 212
   },
   {
    "state": "menu.other_formats",
@@ -1594,9 +2440,28 @@
     "p2_walk_06",
     "p2_walk_21",
     "p2_walk_25",
-    "p2_walk_28"
+    "p2_walk_28",
+    "p2_walks_b_00",
+    "p2_walks_b_01",
+    "p2_walks_b_06",
+    "p2_walks_b_20",
+    "p2_walks_c_04",
+    "p2_walks_c_17",
+    "p2_walks_c_22",
+    "p2_walks_c_25",
+    "p2_walks_c_26"
    ],
-   "steps": 76
+   "steps": 199
+  },
+  {
+   "state": "passphrase.entry",
+   "screen": "PassphraseEditor._load_passphrase",
+   "stories": [
+    "p1_passphrase_menu_back",
+    "p1_passphrase_typed",
+    "p1_wallet_passphrase"
+   ],
+   "steps": 177
   },
   {
    "state": "load.words.proceed",
@@ -1628,46 +2493,119 @@
     "p2_walk_23",
     "p2_walk_25",
     "p2_walk_27",
-    "p2_walk_28"
+    "p2_walk_28",
+    "p2_walks_b_08",
+    "p2_walks_b_09",
+    "p2_walks_b_12",
+    "p2_walks_b_21",
+    "p2_walks_b_26",
+    "p2_walks_b_29",
+    "p2_walks_c_00",
+    "p2_walks_c_02",
+    "p2_walks_c_05",
+    "p2_walks_c_06",
+    "p2_walks_c_09",
+    "p2_walks_c_13",
+    "p2_walks_c_15",
+    "p2_walks_c_16",
+    "p2_walks_c_17",
+    "p2_walks_c_25",
+    "p2_walks_c_29"
    ],
-   "steps": 72
+   "steps": 160
   },
   {
-   "state": "menu.tools",
+   "state": "menu.stackbit",
    "screen": "Menu.run_loop",
    "stories": [
-    "p0_tools",
-    "p2_walk_01",
+    "p2_walk_06",
+    "p2_walk_21",
+    "p2_walk_25",
+    "p2_walks_b_01",
+    "p2_walks_b_20",
+    "p2_walks_c_04",
+    "p2_walks_c_22"
+   ],
+   "steps": 81
+  },
+  {
+   "state": "qr.capture",
+   "screen": "QRCodeCapture.qr_capture_loop",
+   "stories": [
     "p2_walk_03",
-    "p2_walk_13"
+    "p2_walk_05",
+    "p2_walk_08",
+    "p2_walk_10",
+    "p2_walk_14",
+    "p2_walk_15",
+    "p2_walk_18",
+    "p2_walk_20",
+    "p2_walk_23",
+    "p2_walk_25",
+    "p2_walk_27",
+    "p2_walk_28",
+    "p2_walk_29",
+    "p2_walks_b_00",
+    "p2_walks_b_01",
+    "p2_walks_b_05",
+    "p2_walks_b_06",
+    "p2_walks_b_07",
+    "p2_walks_b_09",
+    "p2_walks_b_12",
+    "p2_walks_b_21",
+    "p2_walks_b_24",
+    "p2_walks_b_26",
+    "p2_walks_b_29",
+    "p2_walks_c_00",
+    "p2_walks_c_02",
+    "p2_walks_c_04",
+    "p2_walks_c_05",
+    "p2_walks_c_06",
+    "p2_walks_c_07",
+    "p2_walks_c_09",
+    "p2_walks_c_10",
+    "p2_walks_c_13",
+    "p2_walks_c_15",
+    "p2_walks_c_17",
+    "p2_walks_c_22",
+    "p2_walks_c_25",
+    "p2_walks_c_26",
+    "p2_walks_c_27"
    ],
-   "steps": 60
+   "steps": 77
   },
   {
-   "state": "menu.home",
+   "state": "menu.storage",
    "screen": "Menu.run_loop",
    "stories": [
-    "p1_addresses",
-    "p1_backup_qr",
-    "p1_home_round",
-    "p1_passphrase_typed",
-    "p1_wallet_info_back",
-    "p1_wallet_passphrase",
-    "p1_words_valid_load_wallet",
-    "p1_xpub_text_qr"
+    "p0_from_storage",
+    "p1_editor_esc",
+    "p1_words_proceed_no",
+    "p2_walk_06",
+    "p2_walk_28",
+    "p2_walks_b_04",
+    "p2_walks_b_06",
+    "p2_walks_b_12",
+    "p2_walks_b_21",
+    "p2_walks_b_29",
+    "p2_walks_c_00",
+    "p2_walks_c_05",
+    "p2_walks_c_06",
+    "p2_walks_c_16",
+    "p2_walks_c_17",
+    "p2_walks_c_28"
    ],
-   "steps": 39
+   "steps": 69
   },
   {
-   "state": "esc",
-   "screen": "Page.prompt",
+   "state": "power.off",
+   "screen": "Home.shutdown",
    "stories": [
-    "p1_passphrase_menu_back",
-    "p1_words_esc",
-    "p2_walk_18",
-    "p2_walk_27"
+    "p2_walk_16",
+    "p2_walks_b_17",
+    "p2_walks_c_01"
    ],
-   "steps": 32
+   "steps": 51
   },
   {
    "state": "about.text",
@@ -1686,9 +2624,54 @@
     "p2_walk_16",
     "p2_walk_19",
     "p2_walk_23",
-    "p2_walk_29"
+    "p2_walk_29",
+    "p2_walks_b_02",
+    "p2_walks_b_03",
+    "p2_walks_b_13",
+    "p2_walks_b_19",
+    "p2_walks_b_25",
+    "p2_walks_c_01",
+    "p2_walks_c_04",
+    "p2_walks_c_05",
+    "p2_walks_c_10",
+    "p2_walks_c_11",
+    "p2_walks_c_14",
+    "p2_walks_c_19",
+    "p2_walks_c_23",
+    "p2_walks_c_26",
+    "p2_walks_c_27",
+    "p2_walks_c_28"
    ],
-   "steps": 26
+   "steps": 50
+  },
+  {
+   "state": "esc",
+   "screen": "Page.prompt",
+   "stories": [
+    "p1_passphrase_menu_back",
+    "p1_words_esc",
+    "p2_walk_18",
+    "p2_walk_27",
+    "p2_walks_b_26",
+    "p2_walks_c_15",
+    "p2_walks_c_16"
+   ],
+   "steps": 48
+  },
+  {
+   "state": "menu.home",
+   "screen": "Menu.run_loop",
+   "stories": [
+    "p1_addresses",
+    "p1_backup_qr",
+    "p1_home_round",
+    "p1_passphrase_typed",
+    "p1_wallet_info_back",
+    "p1_wallet_passphrase",
+    "p1_words_valid_load_wallet",
+    "p1_xpub_text_qr"
+   ],
+   "steps": 39
   },
   {
    "state": "settings.factory",
@@ -1696,9 +2679,11 @@
    "stories": [
     "p0_settings_factory",
     "p2_walk_16",
-    "p2_walk_26"
+    "p2_walk_26",
+    "p2_walks_b_17",
+    "p2_walks_c_01"
    ],
-   "steps": 23
+   "steps": 27
   },
   {
    "state": "mnemonic.editor",
@@ -1721,41 +2706,11 @@
    "steps": 22
   },
   {
-   "state": "qr.capture",
-   "screen": "QRCodeCapture.qr_capture_loop",
-   "stories": [
-    "p2_walk_03",
-    "p2_walk_05",
-    "p2_walk_08",
-    "p2_walk_10",
-    "p2_walk_14",
-    "p2_walk_15",
-    "p2_walk_18",
-    "p2_walk_20",
-    "p2_walk_23",
-    "p2_walk_25",
-    "p2_walk_27",
-    "p2_walk_28",
-    "p2_walk_29"
-   ],
-   "steps": 22
-  },
-  {
    "state": "menu.qr_export",
    "screen": "Menu.run_loop",
    "stories": [
     "p1_addresses",
     "p1_xpub_text_qr"
-   ],
-   "steps": 21
-  },
-  {
-   "state": "menu.stackbit",
-   "screen": "Menu.run_loop",
-   "stories": [
-    "p2_walk_06",
-    "p2_walk_21",
-    "p2_walk_25"
    ],
    "steps": 21
   },
@@ -1777,24 +2732,13 @@
    "steps": 20
   },
   {
-   "state": "power.off",
-   "screen": "Home.shutdown",
-   "stories": [
-    "p2_walk_16"
-   ],
-   "steps": 18
-  },
-  {
-   "state": "menu.storage",
+   "state": "menu.word_numbers",
    "screen": "Menu.run_loop",
    "stories": [
-    "p0_from_storage",
-    "p1_editor_esc",
-    "p1_words_proceed_no",
-    "p2_walk_06",
-    "p2_walk_28"
+    "p2_walks_b_00",
+    "p2_walks_b_06"
    ],
-   "steps": 16
+   "steps": 19
   },
   {
    "state": "menu.wallet",

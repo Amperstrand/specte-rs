@@ -228,10 +228,11 @@ def journeys():
     return out
 
 
-def walks(seed=0x4B525558, count=30, length=60):
+def walks(seed=0x4B525558, count=30, length=60, prefix="p2_walk_"):
     """Deterministic random walks of the buttons from the acknowledged device: a linear
     congruential generator over the six buttons, thirty sequences of sixty presses. Long
-    presses are rarer (one in eight): the upstream takes them as swipes."""
+    presses are rarer (one in eight): the upstream takes them as swipes. The seed is in
+    every walk's record; a corpus is one seed, so that both sides walk the same."""
     state = seed
     stories = []
     for i in range(count):
@@ -243,7 +244,7 @@ def walks(seed=0x4B525558, count=30, length=60):
             if (state >> 40) % 8 == 0:
                 button = "LONG_" + button[7:]
             steps.append({"k": button})
-        stories.append({"name": f"p2_walk_{i:02d}", "acknowledged": True, "seed": f"{seed:#x}", "steps": steps})
+        stories.append({"name": f"{prefix}{i:02d}", "acknowledged": True, "seed": f"{seed:#x}", "steps": steps})
     return stories
 
 
@@ -258,11 +259,15 @@ def main():
             json.dump(out, f, indent=1)
             f.write("\n")
         print(tier, len(stories), "stories", sum(len(s["steps"]) for s in stories), "steps")
-    path = os.path.join(ROOT, "p2_walks.json")
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump({"upstream": UPSTREAM, "device": DEVICE, "steps": STEPS, "stories": walks()}, f, indent=1)
-        f.write("\n")
-    print("walks", 30, "stories", 30 * 60, "steps")
+    # three corpora of walks, a seed each: the first since the SeedSigner campaign's, the
+    # others (0x52414E44, 0x44495633) widen the paths the walks meet
+    for tier, seed in (("p2_walks", 0x4B525558), ("p2_walks_b", 0x52414E44), ("p2_walks_c", 0x44495633)):
+        path = os.path.join(ROOT, tier + ".json")
+        prefix = "p2_walk_" if tier == "p2_walks" else tier + "_"
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"upstream": UPSTREAM, "device": DEVICE, "steps": STEPS, "stories": walks(seed, prefix=prefix)}, f, indent=1)
+            f.write("\n")
+        print(tier, 30, "stories", 30 * 60, "steps")
 
 
 if __name__ == "__main__":
