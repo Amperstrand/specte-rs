@@ -22,14 +22,11 @@ MAX_INDEX = 30  # 5 by 6 over 29 keys, one dummy (keypads.KeypadLayout)
 
 
 def possible_letters(prefix):
+    """The letters a word of the list takes after `prefix` (`MnemonicEditor.possible_letters`):
+    the membership is what the keypad reads, the order does not matter."""
     if not prefix:
-        seen = []
-        for w in WORDLIST:
-            if w[0] not in seen:
-                seen.append(w[0])
-        return seen
-    return [w[len(prefix)] for i, w in enumerate(WORDLIST) if w.startswith(prefix)
-            and len(w) > len(prefix) and w[len(prefix)] not in [x[len(prefix)] for x in WORDLIST[:i] if x.startswith(prefix)]]
+        return sorted(set(w[0] for w in WORDLIST))
+    return sorted(set(w[len(prefix)] for w in WORDLIST if w.startswith(prefix) and len(w) > len(prefix)))
 
 
 def autocomplete(prefix):
@@ -79,7 +76,11 @@ class Pad:
 
 
 def plan_word(word):
-    """The presses that type `word` on the keypad, from the cursor's start."""
+    """The presses that type `word` on the keypad, from the cursor's start, and whether the
+    word completed itself: True where a prefix of the word is alone in the list and the
+    autocomplete typed the rest (the capture ends by itself), False where every letter
+    was typed and the word is still a prefix of another ("art" of "artist"): Go then ends
+    the capture."""
     presses = []
     pad = Pad()
     buffer = ""
@@ -111,14 +112,14 @@ def plan_word(word):
         buffer += letter
         auto = autocomplete(buffer)
         if auto is not None:
-            break
+            return presses, True
         pad.possible = possible_letters(buffer)
         pad.forward = True
         pad.get_valid_index()
-    return presses
+    return presses, False
 
 
 if __name__ == "__main__":
     for word in sys.argv[1:]:
-        for p in plan_word(word):
-            print(p)
+        presses, done = plan_word(word)
+        print(word, "->".join(p[-1] for p in presses), "autocompletes" if done else "then Go")

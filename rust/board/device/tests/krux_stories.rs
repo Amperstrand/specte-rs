@@ -20,15 +20,17 @@ use std::string::String;
 use std::vec::Vec;
 
 use specte_crypto::{Network, RealCrypto};
-use specte_device::{Flow, Session};
+use specte_device::Session;
+use core::sync::atomic::{AtomicU64, Ordering};
 use specte_model::Clock;
 use specte_model::input::Key;
 use specte_krux::theme;
 
-struct Still;
-impl Clock for Still {
+struct Stepping;
+impl Clock for Stepping {
     fn now_ns(&mut self) -> u64 {
-        0
+        static STEP: AtomicU64 = AtomicU64::new(0);
+        STEP.fetch_add(3_000_000_000, Ordering::Relaxed) + 3_000_000_000
     }
 }
 
@@ -46,7 +48,7 @@ fn key_of(name: &str) -> Option<Key> {
 }
 
 fn session(acknowledged: bool) -> Session {
-    let ui = specte_krux::Ui::new(Box::new(RealCrypto::new(Network::Main)), Box::new(Still), "main", theme::WIDTH, theme::HEIGHT);
+    let ui = specte_krux::Ui::new(Box::new(RealCrypto::new(Network::Main)), Box::new(Stepping), "main", theme::WIDTH, theme::HEIGHT);
     Session::with_krux(if acknowledged { ui.acknowledged() } else { ui })
 }
 
@@ -95,10 +97,13 @@ fn step(session: &mut Session, step: &serde_json::Value) -> (Vec<String>, bool) 
     }
 }
 
-/// The screen the console heard of last in `lines`, as the seedsigner stories read it.
+/// The screen the console heard of last in `lines`, as the seedsigner stories read it;
+/// nothing where the device took no step (the comparison reads the draws).
 fn screen_of(lines: &[String]) -> serde_json::Value {
-    let event = lines.iter().rev().find(|l| l.contains("\"event\":\"screen\"")).expect("a screen event");
-    serde_json::from_str(event).expect("json")
+    match lines.iter().rev().find(|l| l.contains("\"event\":\"screen\"")) {
+        Some(event) => serde_json::from_str(event).expect("json"),
+        None => serde_json::json!({}),
+    }
 }
 
 fn record(session: &Session, input: &serde_json::Value, lines: &[String]) -> serde_json::Value {
@@ -125,16 +130,22 @@ fn the_stories_of_the_krux_frontend() {
         std::fs::create_dir_all(dir).expect("the directory of the recordings");
     }
     let mut taken = 0;
+    let mut untaken: Vec<String> = Vec::new();
     for story in stories() {
         let name = story["name"].as_str().expect("a story has a name");
         let acknowledged = story["acknowledged"].as_bool().unwrap_or(true);
         let mut session = session(acknowledged);
         let _ = session.opening();
         let mut record_of = Vec::new();
-        for step_value in story["steps"].as_array().expect("steps") {
+        for (at, step_value) in story["steps"].as_array().expect("steps").iter().enumerate() {
             let (lines, was_taken) = step(&mut session, step_value);
-            assert!(was_taken, "{name}: `{step_value}` was not taken: {lines:?}");
-            taken += 1;
+            if was_taken {
+                taken += 1;
+            } else {
+                // the story goes on: a step the device did not take is reported at the end,
+                // with what it drew, so that the comparison sees every step of every story
+                untaken.push(format!("{name} {}: `{step_value}` was not taken: {lines:?}", at + 1));
+            }
             let entry = record(&session, step_value, &lines);
             // the passphrase typed on the keypad is in no recording: the keypad counts
             // its letters, and the review of a passphrase is a screen the user reads
@@ -148,4 +159,5 @@ fn the_stories_of_the_krux_frontend() {
         }
     }
     assert!(taken > 0, "no step was taken: no story?");
+    assert!(untaken.is_empty(), "{} steps were not taken:\n{}", untaken.len(), untaken.join("\n"));
 }

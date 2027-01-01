@@ -271,8 +271,38 @@ def main():
     print_header = Page._print_keypad_header
 
     def _print_keypad_header(self, title, show_swipe_hint, buffer, buffer_title="", buffer_suffix="", buffer_short_suffix=""):
-        record.masked = len(buffer) if title == "Passphrase" else 0
-        return print_header(self, title, show_swipe_hint, buffer, buffer_title, buffer_suffix, buffer_short_suffix)
+        # the masking is for the buffer the header draws alone: the letters of the keys are
+        # drawn after it, and a letter as long as the buffer is no secret
+        before = record.masked
+        if title == "Passphrase":
+            record.masked = len(buffer)
+        try:
+            return print_header(self, title, show_swipe_hint, buffer, buffer_title, buffer_suffix, buffer_short_suffix)
+        finally:
+            record.masked = before
+
+    # the passphrase typed on the keypad is drawn again on its review (`load_passphrase_menu`):
+    # from the moment the keypad ends to the end of the review, a string as long as the
+    # passphrase is masked in the record
+    from krux.pages.wallet_settings import PassphraseEditor
+
+    typed = PassphraseEditor._load_passphrase
+    load_menu = PassphraseEditor.load_passphrase_menu
+
+    def _load_passphrase(self):
+        data = typed(self)
+        if isinstance(data, str):
+            record.masked = len(data)
+        return data
+
+    def load_passphrase_menu(self, mnemonic):
+        try:
+            return load_menu(self, mnemonic)
+        finally:
+            record.masked = 0
+
+    PassphraseEditor._load_passphrase = _load_passphrase
+    PassphraseEditor.load_passphrase_menu = load_passphrase_menu
 
     Page._print_keypad_header = _print_keypad_header
 

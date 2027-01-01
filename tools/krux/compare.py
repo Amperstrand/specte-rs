@@ -9,10 +9,10 @@ selected row of a menu, the bar of a status), and the QR codes (the modules a si
 recordings are made of the same calls on both sides; the fonts and the pixels are the
 renderer's and are not judged (`docs/krux.md`).
 
-One equivalence is written here, and only one: where the upstream outlines a choice (Yes or
-No, the keys of a keypad, the Esc and Go of the editor), the frontend fills a box, because
-the renderer has no outline and the tree draws no pixels of its own; an outline and a fill
-of the same rectangle are the same selection (`outline ≡ fill`). Every other difference is
+One equivalence is written here, and only one: an outline of the upstream and a fill of the
+frontend over the same rectangle are one selection (`outline ≡ fill`), and both records are
+read from the last `clear` of the panel (the reference resets its record there; the
+frontend's log says `Clear`). Every other difference is
 reported, and each reported difference is one of the classes of `docs/krux.md` by the
 person who reads the report: an implementation bug, a simulator limitation, a hardware
 limitation, an intentional divergence, a feature not built, or a discrepancy unresolved.
@@ -33,6 +33,9 @@ from collections import Counter
 def key(call):
     """The key a draw call is compared by: its kind, its place, and what it says. The
     reference records `{op, ...}`; the frontend's log is serde's `{Text: {...}}`."""
+    if isinstance(call, str):
+        # serde writes the unit variant `Clear` as its name alone
+        return ("clear",)
     if "op" not in call:
         ((op, body),) = call.items()
         call = dict(body, op=op.lower())
@@ -49,9 +52,20 @@ def key(call):
     return (op, call["x"], call["y"], call["w"], call["h"])
 
 
+def since_clear(calls):
+    """What stands on the panel: the reference's record is what was drawn since the last
+    `clear`; the frontend's log carries its clears as `{"Clear": null}` entries and is cut
+    at the last one the same way."""
+    cut = 0
+    for i, c in enumerate(calls):
+        if c == "Clear" or key(c) == ("clear",):
+            cut = i + 1
+    return calls[cut:]
+
+
 def compare_step(ref, front):
-    ref_keys = Counter(key(c) for c in ref)
-    front_keys = Counter(key(c) for c in front)
+    ref_keys = Counter(key(c) for c in since_clear(ref))
+    front_keys = Counter(key(c) for c in since_clear(front))
     missing = list((ref_keys - front_keys).elements())
     extra = list((front_keys - ref_keys).elements())
     return missing, extra
