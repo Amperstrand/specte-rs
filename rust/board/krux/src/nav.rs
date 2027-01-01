@@ -144,7 +144,13 @@ impl MenuNav {
         }
         match key {
             Key::Press => Some(Done::Choose(self.view.index(self.selected))),
-            Key::PressLong => None,
+            // a swipe to the left (`Menu._process_swipe_up`, without a function): the first
+            // item of the page after
+            Key::PressLong => {
+                self.selected = 0;
+                self.view.forward(total);
+                None
+            }
             Key::Key1 | Key::Key1Long => {
                 self.selected = self.page(self.selected, total);
                 None

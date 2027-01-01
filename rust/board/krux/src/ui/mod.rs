@@ -573,21 +573,24 @@ impl Ui {
                     Nav::ClearTo(Ui::menu(Menu::Login))
                 }
                 Some(_) => Nav::To(View::Prompt {
-                    prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::Shutdown, toggled: false },
+                    prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::Shutdown, toggled: false, redrawn: false },
                 }),
                 None => Nav::Stay,
             },
             View::Prompt { prompt } => match key {
                 ENTER => Nav::Return(Outcome::Prompt(prompt.purpose.clone(), prompt.answer)),
-                PAGE | PAGE_PREV | crate::view::LONG_PAGE | crate::view::LONG_PAGE_PREV => {
+                PAGE | PAGE_PREV => {
                     // the answer turns, and the loop erases the area before it draws again
                     prompt.answer = !prompt.answer;
                     prompt.toggled = true;
+                    prompt.redrawn = true;
                     Nav::Stay
                 }
                 _ => {
-                    // any other button only makes the loop draw Yes and No again
+                    // any other button, a fast navigation too, only makes the loop draw Yes
+                    // and No again (`Page.prompt`)
                     prompt.toggled = false;
+                    prompt.redrawn = true;
                     Nav::Stay
                 }
             },
@@ -603,11 +606,19 @@ impl Ui {
                     Some(until) if self.now_ns() < until => Nav::Stay,
                     _ => Nav::Return(Outcome::Esc),
                 },
-                crate::view::NoticeKind::AboutText => Nav::To(self.about_qr()),
+                // the About page: its QR replaces the text, and ends at the menu (`about`)
+                crate::view::NoticeKind::AboutText => Nav::Replace(self.about_qr()),
             },
             View::NotBuilt { .. } => Nav::Return(Outcome::Esc),
-            View::QrCode { qr } => match key {
-                ENTER => Nav::Return(Outcome::Esc),
+            View::QrCode { qr } => {
+                // the loop of the code draws the code alone from its first turn on
+                qr.redrawn = true;
+                match key {
+                ENTER => {
+                    // PROCEED: the touch is active again on a device with a touch
+                    self.buttons_active = false;
+                    Nav::Return(Outcome::Esc)
+                }
                 // `toggle_brightness` (qr_view.py:518-524)
                 PAGE => {
                     qr.white = match qr.white {
@@ -617,8 +628,10 @@ impl Ui {
                     };
                     Nav::Stay
                 }
+                // a fast navigation turns nothing here: the loop draws the code again
                 _ => Nav::Stay,
-            },
+                }
+            }
             View::PowerOff { .. } => Nav::Stay,
             View::QrCapture { .. } => Nav::Return(Outcome::Esc),
             View::Editor { editor } => self.editor(editor, key),
@@ -656,7 +669,7 @@ impl Ui {
                     }),
                     Some(crate::nav::Done::Choose(2)) if !info.new => Nav::To(View::not_built("Customize", "WalletSettings")),
                     Some(crate::nav::Done::Choose(_)) => Nav::To(View::Prompt {
-                        prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::WalletInfoBack, toggled: false },
+                        prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::WalletInfoBack, toggled: false, redrawn: false },
                     }),
                     None => Nav::Stay,
                 }
@@ -671,12 +684,13 @@ impl Ui {
             },
             View::SettingValue { setting } => match key {
                 ENTER => Nav::Return(Outcome::Esc),
-                PAGE | crate::view::LONG_PAGE => {
+                // a fast navigation (a long press) turns nothing (`category_setting`)
+                PAGE => {
                     setting.index = (setting.index + 1) % setting.values.len();
                     self.apply(setting);
                     Nav::Stay
                 }
-                PAGE_PREV | crate::view::LONG_PAGE_PREV => {
+                PAGE_PREV => {
                     setting.index = (setting.index + setting.values.len() - 1) % setting.values.len();
                     self.apply(setting);
                     Nav::Stay
@@ -745,7 +759,7 @@ impl Ui {
             "ns" => Nav::To(View::not_built(label, "the settings of this namespace")),
             "ns_default_wallet" => Nav::To(Ui::menu(Menu::DefaultWallet)),
             "factory_settings" => Nav::To(View::Prompt {
-                prompt: Prompt { text: text::RESTORE.to_string(), header: None, answer: true, purpose: PromptPurpose::FactorySettings, toggled: false },
+                prompt: Prompt { text: text::RESTORE.to_string(), header: None, answer: true, purpose: PromptPurpose::FactorySettings, toggled: false, redrawn: false },
             }),
             "settings_back" => Nav::To(View::Notice {
                 notice: crate::view::Notice { text: text::CHECKING_SD.to_string(), kind: crate::view::NoticeKind::CheckingSd, until: None },
@@ -775,7 +789,7 @@ impl Ui {
             "backup_qr" => Nav::To(Ui::menu(Menu::BackupQr)),
             "backup_plaintext_qr" => {
                 let words = self.wallet.as_ref().map(|w| w.mnemonic.to_string()).unwrap_or_default();
-                let view = View::QrCode { qr: QrCode { title: String::new(), lines: Vec::new(), data: words.into_bytes(), white: None } };
+                let view = View::QrCode { qr: QrCode { title: String::new(), highlight: false, redrawn: false, data: words.into_bytes(), white: None } };
                 Nav::To(view)
             }
             "public_key" => Nav::To(Ui::menu(Menu::PublicKey)),
@@ -793,7 +807,7 @@ impl Ui {
             "addresses_change" => self.address_list(1),
             "sign" => Nav::To(Ui::menu(Menu::Sign)),
             "reboot" => Nav::To(View::Prompt {
-                prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::Reboot, toggled: false },
+                prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::Reboot, toggled: false, redrawn: false },
             }),
             "type_passphrase" => Nav::To(View::capture_passphrase()),
             "acknowledge" => {
@@ -801,7 +815,7 @@ impl Ui {
                 Nav::ClearTo(Ui::menu(Menu::Login))
             }
             "shutdown" => Nav::To(View::Prompt {
-                prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::Shutdown, toggled: false },
+                prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::Shutdown, toggled: false, redrawn: false },
             }),
             other => Nav::To(View::not_built(other, "no such way")),
         }
@@ -816,11 +830,12 @@ impl Ui {
         }
     }
 
-    /// The About page's QR (`Login.about`): the title, and the hardware and the version.
+    /// The About page's QR (`Login.about`): the code encodes the address of the project
+    /// alone; the hardware and the version are written under it.
     fn about_qr(&self) -> View {
         let title = "selfcustody.github.io/krux";
         let msg = format!("{title}\nHardware: amigo\nVersion: {}", t::VERSION);
-        View::QrCode { qr: QrCode { title: title.to_string(), lines: vec![format!("Hardware: amigo"), format!("Version: {}", t::VERSION)], data: msg.into_bytes(), white: None } }
+        View::QrCode { qr: QrCode { title: msg, highlight: true, redrawn: false, data: title.as_bytes().to_vec(), white: None } }
     }
 
     // ------------------------------------------------------------------ public keys and addresses
@@ -851,7 +866,7 @@ impl Ui {
             return Nav::To(View::not_built("Extended Public Key", "no key is loaded"));
         };
         let title = if slip132 { "ZPUB" } else { "XPUB" };
-        Nav::To(View::QrCode { qr: QrCode { title: title.to_string(), lines: Vec::new(), data: expression.into_bytes(), white: None } })
+        Nav::To(View::QrCode { qr: QrCode { title: title.to_string(), highlight: false, redrawn: false, data: expression.into_bytes(), white: None } })
     }
 
     /// The account public key of the wallet, the `xpub` of the network or its SLIP-132
@@ -926,7 +941,7 @@ impl Ui {
         }
         let Some(address) = list.addresses.get(at).cloned() else { return Nav::Stay };
         let title = format!("{}\u{2009}{}", list.first as usize + at, crate::format::format_address(&address));
-        Nav::To(View::QrCode { qr: QrCode { title, lines: Vec::new(), data: address.into_bytes(), white: None } })
+        Nav::To(View::QrCode { qr: QrCode { title, highlight: false, redrawn: false, data: address.into_bytes(), white: None } })
     }
 
     /// The words of the entry under the screen that is up, for the editor pushed by a scan.
@@ -956,7 +971,7 @@ impl Ui {
         match frame {
             View::WordsEntry { entry } => match entry.stage {
                 WordsStage::Proceed => Some(View::Prompt {
-                    prompt: Prompt { text: text::PROCEED.to_string(), header: Some(text::ENTER_WORDS.to_string()), answer: true, purpose: PromptPurpose::WordsProceed, toggled: false },
+                    prompt: Prompt { text: text::PROCEED.to_string(), header: Some(text::ENTER_WORDS.to_string()), answer: true, purpose: PromptPurpose::WordsProceed, toggled: false, redrawn: false },
                 }),
                 WordsStage::Entering | WordsStage::Editor => {
                     let n = entry.words.len();
@@ -964,7 +979,7 @@ impl Ui {
                         // after the twelfth word, "Done?" asks whether the mnemonic is whole
                         if n == 12 && !entry.asked_done {
                             return Some(View::Prompt {
-                                prompt: Prompt { text: text::DONE.to_string(), header: None, answer: true, purpose: PromptPurpose::DoneWords, toggled: false },
+                                prompt: Prompt { text: text::DONE.to_string(), header: None, answer: true, purpose: PromptPurpose::DoneWords, toggled: false, redrawn: false },
                             });
                         }
                         // twenty-four words end the entry: the editor follows (`_load_key_from_keypad`)
@@ -1035,7 +1050,7 @@ impl Ui {
             (View::Editor { editor }, Outcome::Buffer(word)) => {
                 let at = editor.button_index;
                 let text = format!("{}.\n\n{}\n\n", at + 1, word.as_str());
-                Nav::To(View::Prompt { prompt: Prompt { text, header: None, answer: true, purpose: PromptPurpose::ConfirmWord(at, word.to_string()), toggled: false } })
+                Nav::To(View::Prompt { prompt: Prompt { text, header: None, answer: true, purpose: PromptPurpose::ConfirmWord(at, word.to_string()), toggled: false, redrawn: false } })
             }
             (View::Editor { editor }, Outcome::Prompt(PromptPurpose::ConfirmWord(at, word), true)) => {
                 if let Some(slot) = editor.words.get_mut(at) {
@@ -1063,7 +1078,7 @@ impl Ui {
                 if is_word(&word) {
                     let n = entry.words.len();
                     let text = format!("{}.\n\n{}\n\n", n + 1, word.as_str());
-                    Nav::To(View::Prompt { prompt: Prompt { text, header: None, answer: true, purpose: PromptPurpose::ConfirmWord(n, word.to_string()), toggled: false } })
+                    Nav::To(View::Prompt { prompt: Prompt { text, header: None, answer: true, purpose: PromptPurpose::ConfirmWord(n, word.to_string()), toggled: false, redrawn: false } })
                 } else {
                     Nav::Stay
                 }
@@ -1228,7 +1243,7 @@ impl Ui {
         if at == capture.pad.esc_index() {
             if capture.esc_prompt {
                 return Nav::To(View::Prompt {
-                    prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::EscCapture, toggled: false },
+                    prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::EscCapture, toggled: false, redrawn: false },
                 });
             }
             return Nav::Return(Outcome::Esc);
@@ -1309,7 +1324,7 @@ impl Ui {
                     }
                 } else if editor.button_index == 24 {
                     Nav::To(View::Prompt {
-                        prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::EscEditor, toggled: false },
+                        prompt: Prompt { text: text::ARE_YOU_SURE.to_string(), header: None, answer: true, purpose: PromptPurpose::EscEditor, toggled: false, redrawn: false },
                     })
                 } else {
                     // the word under the cursor is typed anew on the keypad (`edit_word`)

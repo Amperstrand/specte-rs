@@ -50,8 +50,9 @@ pub enum Draw {
     Outline { x: i64, y: i64, w: i64, h: i64, color: u16 },
     /// a line from (x0, y0) to (x1, y1) (`draw_line`, `draw_hline`, `draw_vline`)
     Line { x0: i64, y0: i64, x1: i64, y1: i64, color: u16 },
-    /// a QR code of `n` modules a side, its card at (x, y)
-    Qr { x: i64, y: i64, n: usize },
+    /// a QR code of `n` modules a side, its card at (x, y), and a hash of the bytes
+    /// encoded: what is scanned is the data, and the module count is the encoder's
+    Qr { x: i64, y: i64, n: usize, d: u64 },
     /// the panel cleared (`Display.clear`): what was drawn before is gone
     Clear,
 }
@@ -105,6 +106,13 @@ impl Screen {
 
     fn flip_outline(&self, x: i64, w: i64) -> i64 {
         self.w - x - 1 - w
+    }
+
+    /// `Display.draw_line` on the Amigo: both ends a pixel in where they are on the
+    /// panel, then mirrored: the start is the mirrored end.
+    fn flip_line(&self, x0: i64, x1: i64) -> (i64, i64) {
+        let (a, b) = (if x0 < self.w { x0 + 1 } else { x0 }, if x1 < self.w { x1 + 1 } else { x1 });
+        (self.w - b, self.w - a)
     }
 
     /// A line of text at (x, y), in the colour and the size said.
@@ -230,8 +238,8 @@ pub fn snapshot(w: i64, h: i64, view: &View, ui: &Ui) -> Snapshot {
         }
         View::PowerOff { text } => snap.message = text.clone(),
         View::QrCode { qr } => {
-            snap.title = qr.title.clone();
-            snap.message = qr.lines.join("\n");
+            snap.title = String::new();
+            snap.message = qr.title.clone();
             snap.note = "any button: back; PAGE: brightness".to_string();
         }
         View::QrCapture { title } => {
@@ -326,7 +334,7 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<Draw
             menu_rows(&mut s, &["I understand".to_string(), "Shutdown".to_string()], nav.selected, &[true, true], menu_offset, active);
         }
         View::Prompt { prompt } => {
-            let (y, lines) = prompt_lines(&mut s, &prompt.text, prompt.header.as_deref(), !prompt.toggled);
+            let (y, lines) = prompt_lines(&mut s, &prompt.text, prompt.header.as_deref(), !prompt.toggled && !prompt.redrawn);
             // a line and a blank after the text (`Page.prompt`), the words where the loop
             // of the prompt draws them
             let rows_y = y + (lines as i64 + 1) * t::FONT_HEIGHT;
@@ -359,7 +367,7 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<Draw
             let y = s.h / 2;
             s.centered(text, y, t::FOREGROUND);
         }
-        View::QrCode { qr } => qr_widgets(&mut s, &qr.data, &qr.title, &qr.lines, qr.white),
+        View::QrCode { qr } => qr_widgets(&mut s, &qr.data, &qr.title, qr.highlight, qr.redrawn, qr.white),
         View::Menu { kind, nav } => {
             let items = ui.menu_items(*kind);
             let window: Vec<MenuItem> = items.iter().skip(nav.view.offset).take(nav.view.len(items.len())).cloned().collect();
@@ -632,10 +640,10 @@ fn menu_rows(s: &mut Screen, items: &[String], selected: usize, enabled: &[bool]
             s.log.push(Draw::Text { x: s.flip_text((s.w - line.chars().count() as i64 * t::FONT_WIDTH) / 2, line), y, text: line.clone() });
         }
         if !active && i > 0 {
-            // the dividers of the touch menu
-            let a = s.flip_fill(0, 0);
-            let b = s.flip_fill(s.w, 0);
-            s.log.push(Draw::Line { x0: a.min(b), y0: bounds[i], x1: a.max(b), y1: bounds[i], color: t::five_six(t::FRAME) });
+            // the divider of the touch menu: `draw_hline(0, y, width)` (`Display.draw_line`
+            // mirrors a line a pixel in)
+            let (x0, x1) = s.flip_line(0, s.w - 1);
+            s.log.push(Draw::Line { x0, y0: bounds[i], x1, y1: bounds[i], color: t::five_six(t::FRAME) });
         }
         // the widget: a row over the region, filled where selected, taking the tap
         let text_color = if selected_here { t::BACKGROUND } else { color };
@@ -802,47 +810,86 @@ fn keypad(s: &mut Screen, capture: &crate::view::Capture, active: bool) {
     }
 }
 
-/// A QR code, drawn as the upstream's standard mode draws it (`SeedQRView.draw_grided_qr`),
-/// with its title and lines under it.
-fn qr_widgets(s: &mut Screen, data: &[u8], title: &str, lines: &[String], white: Option<bool>) {
+/// A QR code as `Page.display_qr_codes` draws a titled, single-part code on the Amigo
+/// (pages/__init__.py:294-385): the panel cleared, the text under the code from a line
+/// past the panel's width, a line at a time, the part before a ":" of each line drawn again
+/// in the highlight colour where the page says so; the hint about the brightness centred
+/// between the text and the bottom line; the code from the corner over the panel's width.
+/// The modules are the encoder's (`specte_model::qr`); the data is what both encode.
+fn qr_widgets(s: &mut Screen, data: &[u8], title: &str, highlight: bool, redrawn: bool, white: Option<bool>) {
     let modules = qr::encode(data);
-    if !modules.is_empty() {
-        let n = modules.len() as i64;
-        let max_width = s.w - t::DEFAULT_PADDING;
-        let scale = (max_width / (n + 2)).max(1);
-        let ms = scale * (n + 2);
-        let x = (s.w - ms) / 2;
-        let y = t::DEFAULT_PADDING;
-        let card = match white {
+    if modules.is_empty() {
+        return;
+    }
+    let lines = format::lines_of(title);
+    if !redrawn {
+    s.log.push(Draw::Clear);
+    let mut y = s.w + t::MINIMAL_PADDING;
+    for line in &lines {
+        if line.is_empty() {
+            continue;
+        }
+        let x = (s.w - line.chars().count() as i64 * t::FONT_WIDTH) / 2;
+        s.log.push(Draw::Text { x: s.flip_text(x, line), y, text: line.clone() });
+        if highlight {
+            if let Some(at) = line.find(':') {
+                let prefix = &line[..at + 1];
+                s.log.push(Draw::Text { x: s.flip_text(x, prefix), y, text: prefix.to_string() });
+            }
+        }
+        y += t::FONT_HEIGHT;
+    }
+    let cursor_y = (y + (t::TOTAL_LINES - 1) * t::FONT_HEIGHT) / 2;
+    if cursor_y < (t::TOTAL_LINES - 1) * t::FONT_HEIGHT {
+        s.log.push(Draw::Text { x: s.flip_text((s.w - "PAGE to toggle brightness".chars().count() as i64 * t::FONT_WIDTH) / 2, "PAGE to toggle brightness"), y: cursor_y, text: "PAGE to toggle brightness".to_string() });
+    }
+    }
+    let n = modules.len() as i64;
+    let scale = (s.w / (n + 2)).max(1);
+    let ms = scale * (n + 2);
+    let (x, y) = ((s.w - ms) / 2, (ms - scale * n) / 2);
+    s.log.push(Draw::Qr { x: 0, y: 0, n: modules.len(), d: fnv(data) });
+    s.widgets.qrs.push(QrVm {
+        x,
+        y,
+        w: ms,
+        h: ms,
+        payload: data.to_vec(),
+        text: String::from_utf8_lossy(data).to_string(),
+        n: n as usize,
+        modules: modules.into_iter().flatten().collect(),
+        card: match white {
             Some(true) => t::WHITE.to_string(),
             Some(false) => t::DARKGREY.to_string(),
-            None => t::WHITE.to_string(),
-        };
-        s.log.push(Draw::Qr { x, y, n: modules.len() });
-        s.widgets.qrs.push(QrVm {
-            x,
-            y,
-            w: ms,
-            h: ms,
-            payload: data.to_vec(),
-            text: String::from_utf8_lossy(data).to_string(),
-            n: n as usize,
-            modules: modules.into_iter().flatten().collect(),
-            card,
-            module: t::BLACK.to_string(),
-            radius: 0,
-            zoom: scale,
-            quiet: 1,
-            mx: x,
-            my: y,
-            ms,
-            spacing: 0,
-        });
-        let y_under = s.w + t::MINIMAL_PADDING + t::DEFAULT_PADDING;
-        s.centered(title, y_under, t::FOREGROUND);
-        for (i, line) in lines.iter().enumerate() {
-            s.centered(line, y_under + (i + 1) as i64 * t::FONT_HEIGHT, t::HIGHLIGHT);
+            None => t::BLACK.to_string(),
+        },
+        module: t::BLACK.to_string(),
+        radius: 0,
+        zoom: scale,
+        quiet: 1,
+        mx: x,
+        my: y,
+        ms,
+        spacing: 0,
+    });
+    for (i, line) in lines.iter().enumerate() {
+        let y = s.w + t::MINIMAL_PADDING + i as i64 * t::FONT_HEIGHT;
+        if line.is_empty() {
+            continue;
         }
+        let unflipped = (s.w - line.chars().count() as i64 * t::FONT_WIDTH) / 2;
+        let x = s.flip_text(unflipped, line);
+        s.widgets.labels.push(Lbl { x, y, w: s.w - x, h: t::TEXT_SIZE, text: line.clone(), size: t::TEXT_SIZE, color: t::FOREGROUND.to_string(), center: false, wrap: false, opacity: 100, char_wrap: false });
     }
+}
+
+/// FNV-1a over bytes: a hash of what a QR code encodes, for the comparison of the data.
+pub fn fnv(bytes: &[u8]) -> u64 {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for b in bytes {
+        hash ^= *b as u64;
+        hash = hash.wrapping_mul(0x0000_0100_0000_01b3);
+    }
+    hash
 }
 

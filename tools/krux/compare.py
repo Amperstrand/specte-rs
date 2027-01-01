@@ -42,13 +42,19 @@ def key(call):
     op = call["op"]
     if op == "text":
         return ("text", call["x"], call["y"], call["text"])
+    if op == "draw_line":
+        return ("line", call["x"], call["y"], call["w"], call["h"])
     if op in ("fill", "outline"):
         # the equivalence of a selection: an outline of the upstream is a fill here
         return ("select", call["x"], call["y"], call["w"], call["h"], call["color"])
     if op == "qr":
-        return ("qr", call["n"])
+        # what is scanned is the data: the modules are the encoder's (`docs/krux.md`)
+        return ("qr", call.get("d", call["n"]))
     # the lines of a touch menu and of a settings pad: drawn by the upstream, not by the
-    # renderer; compared as their end points
+    # renderer; compared as their end points (the reference as x, y, w, h; the frontend's
+    # `Line` as x0, y0, x1, y1)
+    if op == "line":
+        return ("line", call["x0"], call["y0"], call["x1"], call["y1"])
     return (op, call["x"], call["y"], call["w"], call["h"])
 
 

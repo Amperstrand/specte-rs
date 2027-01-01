@@ -47,9 +47,23 @@ import traceback
 
 # The buttons of the upstream as its sequences name them (simulator/kruxsim/sequence.py).
 SHORT = {"BUTTON_A": 0, "BUTTON_B": 1, "BUTTON_C": 2}
-LONG = {"LONG_A": 4, "LONG_B": 8, "LONG_C": 9}
+# a press held for a second (`Input._map_long_press`, input.py:302-307): ENTER is a swipe
+# to the left, PAGE a fast forward, PAGE_PREV a fast backward
+LONG = {"LONG_A": 5, "LONG_B": 8, "LONG_C": 9}
 BUTTON_TOUCH = 3
 ACTIVATING_BUTTONS = 999
+
+
+# the hash of the data of the QR code being drawn
+QR = {"d": None}
+
+
+def fnv(code_bin):
+    """FNV-1a over the bytes a QR code encodes."""
+    h = 0xCBF29CE484222325
+    for b in code_bin:
+        h = ((h ^ b) * 0x100000001B3) & 0xFFFFFFFFFFFFFFFF
+    return h
 
 
 class Record:
@@ -73,8 +87,10 @@ class Record:
     def line(self, op, x0, y0, x1, y1, color):
         self.calls.append({"op": op, "x": x0, "y": y0, "w": x1, "h": y1, "color": color})
 
-    def qr(self, x, y, n):
-        self.calls.append({"op": "qr", "x": x, "y": y, "n": n})
+    def qr(self, x, y, n, data=None):
+        # the data as an FNV-1a hash, what both sides encode; the module count is the
+        # encoder's
+        self.calls.append({"op": "qr", "x": x, "y": y, "n": n, "d": data})
 
     def clear(self):
         self.calls = []
@@ -193,13 +209,11 @@ def main():
             record.outline(x, y, w, h, color)
         return original["draw_outline"](x, y, w, h, color)
 
-    def draw_qr_code_binary(code, offset_x=0, offset_y=0, width=0, light_color=None):
-        try:
-            n = int((len(code) * 8) ** 0.5)
-            record.qr(offset_x, offset_y, n)
-        except TypeError:
-            pass
-        return original["draw_qr_code_binary"](code, offset_x, offset_y, width, light_color)
+    def draw_qr_code_binary(offset_x, offset_y, code_bin, max_width, dark_color, light_color, background=0):
+        # the signature of the mock (simulator/kruxsim/mocks/lcd.py), as the display calls it
+        n = int((len(code_bin) * 8) ** 0.5)
+        record.qr(offset_x, offset_y, n, QR["d"])
+        return original["draw_qr_code_binary"](offset_x, offset_y, code_bin, max_width, dark_color, light_color, background)
 
     def clear(color):
         # a clear erases the panel: what stands is what was drawn since
@@ -219,6 +233,25 @@ def main():
     the_lcd.draw_qr_code_binary = draw_qr_code_binary
     the_lcd.clear = clear
     the_lcd.draw_line = line("draw_line")
+
+    # the data a QR code encodes: `to_qr_codes` receives it before the code is drawn
+    # (`Page.display_qr_codes`, `QRCodeView`); the record keeps its hash, as the frontend
+    # keeps the hash of what it encodes. The module count is each encoder's.
+    import krux.qr as krux_qr
+
+    to_qr_codes = krux_qr.to_qr_codes
+
+    def data_of(data, *args, **kwargs):
+        QR["d"] = fnv(data if isinstance(data, (bytes, bytearray)) else str(data).encode())
+        return to_qr_codes(data, *args, **kwargs)
+
+    krux_qr.to_qr_codes = data_of
+    import krux.pages as pages_module
+    import krux.pages.qr_view as qr_view_module
+
+    for module in (pages_module, qr_view_module):
+        if hasattr(module, "to_qr_codes"):
+            module.to_qr_codes = data_of
 
     # the input: the events of the story, one at a time
     from krux import input as krux_input

@@ -90,6 +90,9 @@ pub struct Prompt {
     /// the answer was turned at the input before the screen was drawn: the loop of the
     /// prompt erased the area of Yes and No first (`Page.prompt`)
     pub toggled: bool,
+    /// an input came to the prompt before: the loop of the prompt draws Yes and No alone
+    /// from then on, the text above staying as it was drawn
+    pub redrawn: bool,
     pub purpose: PromptPurpose,
 }
 
@@ -189,9 +192,13 @@ pub struct PassphraseReview {
 /// A QR code shown (`SeedQRView.display_qr`): its title, its payload and its brightness.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct QrCode {
+    /// the text under the code (`display_qr_codes`' title), broken in lines there
     pub title: String,
-    /// the lines under the title, as the About page writes them
-    pub lines: Vec<String>,
+    /// the prefix up to ":" of a line is drawn in the highlight colour
+    /// (`highlight_prefix` of the About page)
+    pub highlight: bool,
+    /// an input came to the code before: the loop draws the code alone from then on
+    pub redrawn: bool,
     pub data: Vec<u8>,
     /// the foreground of the code: the dark theme's `None`, white or dark grey
     pub white: Option<bool>,
