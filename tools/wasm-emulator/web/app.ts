@@ -11,7 +11,7 @@
  * the node harnesses; the device calls and the stories' expectations are the module's own.
  */
 import { jsQR } from './jsqr.ts';
-import { Device, networkOf, type Frontend, type Persist, type Wallet } from '../src/device.ts';
+import { Device, keepsNothing, networkOf, type Frontend, type Persist, type Wallet } from '../src/device.ts';
 import { isScreen, type Module, type QrCode, type WireEvent } from '../src/module.ts';
 import { runStory, setupNetwork, setupVars, stepKind, type Story, type StoryFile, type StoryResult } from '../src/runner.ts';
 
@@ -279,6 +279,7 @@ function showDevice(d: Device): void {
   PanelView.bind($<HTMLCanvasElement>('#panel'));
   // the panel takes the frontend's shape: 480 by 800, or the SeedSigner frontend's 240 by 240
   document.body.classList.toggle('frontend-seedsigner', d.frontend === 'seedsigner');
+  document.body.classList.toggle('frontend-krux', d.frontend === 'krux');
   applyFrontend(d.frontend);
   fitDevice(); // the frame of the device mode is the frontend's too
   d.ctx = PanelView.surface(d.width, d.height);
@@ -293,7 +294,9 @@ function showDevice(d: Device): void {
  *  keystore and no card (the buttons of the Storage tab are the Specter device's, and off),
  *  and the stories of `spec/stories` are the Specter frontend's. */
 function applyFrontend(frontend: Frontend): void {
-  const seedsigner = frontend === 'seedsigner';
+  // the SeedSigner and Krux frontends: the same off-limits, and the same buttons serve the Krux
+  // device (its three buttons are the press and two keys of the console)
+  const seedsigner = keepsNothing(frontend);
   const joystick = document.getElementById('joystick');
   if (joystick) joystick.hidden = !seedsigner;
   const stories = $<HTMLButtonElement>('#btn-stories');
@@ -316,7 +319,8 @@ function applyFrontend(frontend: Frontend): void {
  *  (`?frontend=seedsigner`, kept by the control of the header), else the Specter-DIY frontend,
  *  as the page always did. */
 function pageFrontend(): Frontend {
-  return new URLSearchParams(window.location.search).get('frontend') === 'seedsigner' ? 'seedsigner' : 'specter';
+  const said = new URLSearchParams(window.location.search).get('frontend');
+  return said === 'seedsigner' || said === 'krux' ? said : 'specter';
 }
 
 /** A vibration, where the device the page runs on has an actuator (the browsers of Android;
@@ -359,6 +363,19 @@ function windowKey(k: string): string | null {
     case '1': return 'KEY1';
     case '2': return 'KEY2';
     case '3': return 'KEY3';
+    default: return null;
+  }
+}
+
+/** The key of the Amigo a key of the keyboard presses: Enter, Space, Up or Down are PRESS,
+ *  Right or 1 is KEY1 (PAGE), Left or 2 is KEY2 (PAGE_PREV); `null` for any other key. The
+ *  device has three keys and no joystick, and the first press of a key wakes them, as on the
+ *  device (the panel has a touch). */
+function kruxKey(k: string): string | null {
+  switch (k) {
+    case 'ArrowUp': case 'ArrowDown': case 'Enter': case ' ': return 'PRESS';
+    case 'ArrowRight': case '1': return 'KEY1';
+    case 'ArrowLeft': case '2': return 'KEY2';
     default: return null;
   }
 }
@@ -416,7 +433,7 @@ function makeMainDevice(card: Uint8Array | null = null): Device {
   // in the SeedSigner frontend (`?frontend=seedsigner`) the device has no keystore and no card
   // and nothing is kept: the browser's flash and card stay as they are, for the Specter device
   const frontend = pageFrontend();
-  if (frontend === 'seedsigner') {
+  if (keepsNothing(frontend)) {
     return new Device(MOD, {
       name: 'my device',
       network: networkOf(settings.network),
@@ -469,6 +486,7 @@ async function bootFromStore(): Promise<Device> {
 const FRAMES: Record<Frontend, { w: number; h: number }> = {
   specter: { w: 532, h: 956 }, // 480x800 in a bezel of 26, over a strip of 104
   seedsigner: { w: 268, h: 408 }, // 240x240 in a bezel of 14, over the controls' 140
+  krux: { w: 348, h: 648 }, // the Amigo's 320x480 in a bezel of 14, over the controls' 140
 };
 
 function deviceModeOn(): boolean {
@@ -960,7 +978,7 @@ let suiteRun: { stop: boolean } | null = null; // while "play all" walks the lis
  *  Specter-DIY device: on the SeedSigner page none is played, from the list or from "play all". */
 const STORIES_OFF = "the stories are the Specter-DIY frontend's: choose Specter-DIY to play them";
 function storiesOff(): boolean {
-  return pageFrontend() === 'seedsigner';
+  return keepsNothing(pageFrontend());
 }
 
 /** Runs every story the filter leaves, one after another, on fresh devices of their own — the
@@ -1375,12 +1393,13 @@ function wireUI(): void {
   // the frontend of the page: the control of the header, and the address that keeps the choice
   $<HTMLSelectElement>('#frontend').value = pageFrontend();
   $('#frontend').addEventListener('change', (e) => {
-    const frontend: Frontend = (e.target as HTMLSelectElement).value === 'seedsigner' ? 'seedsigner' : 'specter';
+    const value = (e.target as HTMLSelectElement).value;
+    const frontend: Frontend = value === 'seedsigner' || value === 'krux' ? value : 'specter';
     // the control gives up the focus with its choice, or the arrows that follow are its own
     // (a focused select takes them) and not the joystick's
     (e.target as HTMLSelectElement).blur();
     const url = new URL(window.location.href);
-    if (frontend === 'seedsigner') url.searchParams.set('frontend', 'seedsigner');
+    if (keepsNothing(frontend)) url.searchParams.set('frontend', frontend);
     else url.searchParams.delete('frontend');
     history.replaceState(null, '', url);
     if (storyRun) storyRun.stop = true;
@@ -1590,11 +1609,12 @@ function wireUI(): void {
   $('#btn-drawer-toggle').addEventListener('click', () => showDrawer(!drawerVisible()));
   // Esc closes the drawer, / finds a story
   document.addEventListener('keydown', (e) => {
-    // the keyboard is the joystick of the SeedSigner device, as the window's is
-    if (device?.frontend === 'seedsigner' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    // the keyboard is the joystick of the SeedSigner device and the keys of the Amigo in the
+    // Krux one, as the window's is
+    if (device && keepsNothing(device.frontend) && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const el = document.activeElement;
       const typing = el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT');
-      const key = typing ? null : windowKey(e.key);
+      const key = typing ? null : device.frontend === 'krux' ? kruxKey(e.key) : windowKey(e.key);
       if (key) {
         pressButton(key);
         e.preventDefault();
@@ -1726,7 +1746,7 @@ async function main(): Promise<void> {
   // the SeedSigner frontend has no keystore and no card: its boot opens no database of the
   // browser and reads no saved device image (the card's database stays as the Specter device
   // left it, closed); the page's own settings are read as on any load
-  const d = pageFrontend() === 'seedsigner' ? makeMainDevice() : await bootFromStore();
+  const d = keepsNothing(pageFrontend()) ? makeMainDevice() : await bootFromStore();
   showMain(d, true);
   buildStoryList();
   $('#story-filter').addEventListener('input', buildStoryList);

@@ -25,6 +25,9 @@ specte-device = { path = "../device" }
 # build is made with it (tools/wasm-emulator/build.sh), the page chooses the frontend at boot,
 # and a module built without it refuses that choice with the device's own words.
 specte-seedsigner = { path = "../seedsigner", optional = true }
+# The Krux frontend of the device, behind the feature `krux`: the same rule as the SeedSigner
+# frontend's, and the page chooses it with `?frontend=krux` (D24).
+specte-krux = { path = "../krux", optional = true }
 # The reader of the expectations of a story step, shared with the story test of the device
 # crate: exported as `check_expectation`, so the JS side holds no rule of a story.
 specte-expect = { path = "../expect" }
@@ -43,6 +46,7 @@ fatfs = { workspace = true }
 [features]
 default = []
 seedsigner = ["dep:specte-seedsigner", "specte-device/seedsigner"]
+krux = ["dep:specte-krux", "specte-device/krux"]
 
 [lints]
 workspace = true

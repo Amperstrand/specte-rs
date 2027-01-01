@@ -134,6 +134,8 @@
     user-select: none;
     -webkit-touch-callout: none;
   }
+  /* the Krux frontend draws the Amigo's 320 by 480 panel, upright */
+  body.frontend-krux #panel { aspect-ratio: 2 / 3; }
   /* the SeedSigner frontend draws a 240 by 240 panel: square, as its screens are made */
   body.frontend-seedsigner #panel { aspect-ratio: 1 / 1; }
   /* beside its joystick on a wide page, a square panel is bound by neither edge of the stage,
@@ -173,6 +175,12 @@
     gap: 6px;
   }
   #joystick .joy-keys button { font-size: 12px; }
+  /* the Amigo of the Krux frontend has three keys — ENTER, PAGE and PAGE_PREV — and no
+     joystick: beside its panel the page shows PRESS, KEY1 and KEY2 alone, in a row of two;
+     the arrows and KEY3 are not keys of that device (it refuses them) and are not shown */
+  body.frontend-krux #joystick > button,
+  body.frontend-krux #joystick [data-key="KEY3"] { display: none; }
+  body.frontend-krux #joystick .joy-keys { grid-template-columns: repeat(2, 1fr); }
   /* a narrow page (a phone): the joystick goes under the panel, and the panel takes the width
      it leaves — beside it, the two would squeeze the panel to a thumbnail. The header and the
      banner take less of the screen: the one bold sentence of the warning stays (the modal of
@@ -626,9 +634,10 @@
   <h1>specte-rs <small>RESEARCH BUILD — the STM32F469I-DISCO wallet firmware, as a browser module</small></h1>
   <span class="chip" id="chip-screen">booting…</span>
   <span class="grow"></span>
-  <select id="frontend" title="the frontend the device boots into (the page keeps the choice in its address: ?frontend=seedsigner)">
+  <select id="frontend" title="the frontend the device boots into (the page keeps the choice in its address: ?frontend=seedsigner, ?frontend=krux)">
     <option value="specter">Specter-DIY</option>
     <option value="seedsigner">SeedSigner</option>
+    <option value="krux">Krux</option>
   </select>
   <button id="btn-install" hidden title="install this page as an app of this device: it opens with no bar of the browser around it">⤓ Install</button>
   <button id="btn-device" aria-pressed="false" title="the device alone on the whole screen: its glass, its frame, its buttons — the way the board is held in a hand (Esc or the strip's button leaves it)">⤢ Device</button>
@@ -745,7 +754,7 @@
     <div class="tab" id="tab-storage">
       <h3>The device</h3>
       <p class="note">The storage of this page is namespaced to its address (<code id="storage-keys"></code>): a sibling project page of this account reads and writes none of it. Two tabs of this page share it, and a tab says when another changed the saved device image.</p>
-      <p class="note" id="storage-note-seedsigner" hidden>The SeedSigner frontend has no keystore and no card: nothing of it is kept in this browser — no seed, no passphrase, nothing typed, no setting of its own. The card and flash buttons below are the Specter device's and are off while the SeedSigner frontend is up; the network and the wallet are this page's own settings, kept as the Specter page keeps them.</p>
+      <p class="note" id="storage-note-seedsigner" hidden>The SeedSigner and Krux frontends have no keystore and no card: nothing of it is kept in this browser — no seed, no passphrase, nothing typed, no setting of its own. The card and flash buttons below are the Specter device's and are off while they are up; the network and the wallet are this page's own settings, kept as the Specter page keeps them.</p>
       <div class="form-row">
         <label>network</label>
         <select id="network">
@@ -786,7 +795,7 @@
 
     <div class="tab" id="tab-help">
       <h3>What this is</h3>
-      <p class="note">The firmware of the <b>specte-rs</b> port of the Specter-DIY hardware wallet, compiled to WebAssembly and driven the way the board drives it: the panel is a framebuffer the renderer of the firmware draws — 480×800 for the Specter-DIY frontend, 240×240 for the SeedSigner one (<code>?frontend=seedsigner</code>) — a mouse or a finger is the touch controller, the card is a FAT image the browser keeps, and the keystore at rest is the internal flash of the board. The wallet behind it is the firmware's own: BIP-39 keys, BIP-32 derivations, descriptors, PSBT signing, animated QR of a signed transaction — the crate stack of the firmware, not a reimplementation.</p>
+      <p class="note">The firmware of the <b>specte-rs</b> port of the Specter-DIY hardware wallet, compiled to WebAssembly and driven the way the board drives it: the panel is a framebuffer the renderer of the firmware draws — 480×800 for the Specter-DIY frontend, 240×240 for the SeedSigner one (<code>?frontend=seedsigner</code>), 320×480 for the Krux one (<code>?frontend=krux</code>, a Specte-RS frontend and no Krux firmware) — a mouse or a finger is the touch controller, the card is a FAT image the browser keeps, and the keystore at rest is the internal flash of the board. The wallet behind it is the firmware's own: BIP-39 keys, BIP-32 derivations, descriptors, PSBT signing, animated QR of a signed transaction — the crate stack of the firmware, not a reimplementation.</p>
       <h3>Two ways to watch it run</h3>
       <p class="note"><b>Drive it.</b> The panel is live: tap it, set a PIN, make or recover a key, register a wallet, sign through the console or a code. The console tab speaks the protocol the firmware tests speak.<br><b>Play a story.</b> The Stories tab replays the acceptance suite of the firmware — the same user stories the project's gate runs against the board, the legacy MicroPython firmware and the Rust build — on a fresh device of its own, checking every screen on the way. While a story plays, the side panel steps aside and a slim line under the panel carries its progress; <b>details</b> brings the step log back.</p>
       <h3>Where things come from</h3>
