@@ -150,7 +150,11 @@ refused on the keypad (Go does nothing) and on the console; no check was weakene
 - **Native (the simulator of the device)**: the loopback and the window take `--frontend=krux`;
   the panel is 320×480, the keys are `PRESS`, `KEY1`, `KEY2` (their long presses are the
   upstream's swipes), the first press of a key wakes the buttons as on the device. The Robot
-  suite runs on the loopback (section 9).
+  suite runs on the loopback (section 9). The window was run on the virtual display with its
+  console and `--dump`: the disclaimer, the Login menu with its focus on Settings (the row
+  filled, its text dark) and the message of the card at the back of Settings are rendered by
+  `specte-render` from the frontend's widgets (`native-krux-*.png`, delivered beside the
+  bundle).
 - **Firmware**: the crate is `no_std` (`#![no_std]`, `alloc` only) and `cargo check` of `specte-krux` and of `specte-device --features krux` passes for the board's target (`thumbv7em-none-eabihf`, the default of `rust/board`).
 - **WASM**: the module is built with the features `seedsigner` and `krux` by
   `tools/wasm-emulator/build.sh`; the page takes `?frontend=krux`, its header's control boots
