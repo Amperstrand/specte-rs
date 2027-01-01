@@ -1,0 +1,15 @@
+{
+  "upstream": "selfcustody/krux v26.11.0 (659df8d38f2a1f92ca1f96180a818659a2e90240)",
+  "device": "maixpy_amigo",
+  "steps": "BUTTON_A/B/C are the three buttons (ENTER, PAGE, PAGE_PREV); LONG_A/B/C a press held for a second (SWIPE_LEFT, FAST_FORWARD, FAST_BACKWARD); the first press on the Amigo only wakes the buttons, as the upstream's sequence executor knows",
+  "stories": [
+    {"name": "p0_login_menu_round", "acknowledged": true, "steps": [
+      {"k": "BUTTON_A"}, {"k": "BUTTON_B"}, {"k": "BUTTON_B"}, {"k": "BUTTON_B"}, {"k": "BUTTON_B"}, {"k": "BUTTON_B"}]},
+    {"name": "p0_disclaimer_shutdown", "acknowledged": false, "steps": [
+      {"k": "BUTTON_A"}, {"k": "BUTTON_A"}, {"k": "BUTTON_B"}, {"k": "BUTTON_B"}, {"k": "BUTTON_A"}]},
+    {"name": "p0_load_mnemonic_menu", "acknowledged": true, "steps": [
+      {"k": "BUTTON_A"}, {"k": "BUTTON_A"}, {"k": "BUTTON_B"}, {"k": "BUTTON_B"}, {"k": "BUTTON_B"}, {"k": "BUTTON_C"}, {"k": "BUTTON_C"}, {"k": "BUTTON_C"}, {"k": "BUTTON_C"}]},
+    {"name": "p0_other_formats", "acknowledged": true, "steps": [
+      {"k": "BUTTON_A"}, {"k": "BUTTON_A"}, {"k": "BUTTON_B"}, {"k": "BUTTON_B"}, {"k": "BUTTON_B"}, {"k": "BUTTON_A"}]}
+  ]
+}

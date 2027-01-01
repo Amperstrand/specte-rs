@@ -1,0 +1,339 @@
+{
+ "upstream": "selfcustody/krux v26.11.0 (659df8d38f2a1f92ca1f96180a818659a2e90240)",
+ "device": "maixpy_amigo",
+ "stories": [
+  {
+   "name": "p1_words_to_wallet",
+   "acknowledged": true,
+   "steps": [
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    }
+   ]
+  }
+ ]
+}
