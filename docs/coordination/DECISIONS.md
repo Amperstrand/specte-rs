@@ -378,8 +378,8 @@ hardware, not the application"; "Use public test vectors, synthetic mnemonics an
 disposable regtest wallets exclusively"; "Begin immediately. Continue autonomously for the
 full eight-hour window." The mission asked that the campaign be recorded here as a bounded
 exception to D14 that weakens neither the priority of Specter-DIY nor the security and
-merge requirements. The message is kept with the report of the lane
-(`docs/krux-campaign.md`).
+merge requirements. The record of the lane (`docs/krux-campaign.md`) says what was asked and
+what was done; the message itself is not in the tree.
 
 (1) D14 keeps its direction — the Specter-DIY port first — and the exception of D23 stays
 the first; this entry is the second: the Krux frontend (the crate `specte-krux` behind the
