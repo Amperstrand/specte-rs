@@ -1,0 +1,58 @@
+{
+  "$comment": "The cards of the three upstream wallets the behavioural catalogue reads (docs/wallets.md). Hand-written: where each upstream lives, at what pin, and by which profile it is read. A pin here is checked against every other place in the tree that names it (tools/wallets/run.py check --pins). The upstreams are read and never changed.",
+  "schema": "wallet-cards/1",
+  "wallets": {
+    "specter-diy": {
+      "repository": "https://github.com/cryptoadvance/specter-diy",
+      "commit": "fa39eb7f9787c59a2a7f47e7970b2f281be606cd",
+      "tag": null,
+      "license": "MIT",
+      "language": "MicroPython",
+      "ui_toolkit": "LVGL 6",
+      "inputs": ["touch", "pin-keypad"],
+      "display": "480x800",
+      "host_links": ["usb", "sd", "qr-camera"],
+      "sources": "src",
+      "profile": "specter",
+      "pin_named_in": [
+        "spec/legacy/inventory.json:legacy_commit",
+        "tools/oracle_identity.py"
+      ]
+    },
+    "seedsigner": {
+      "repository": "https://github.com/SeedSigner/seedsigner",
+      "commit": "cffdf248151ed1b7fc1984c5ee3aa198db756e3c",
+      "tag": null,
+      "license": "MIT",
+      "language": "Python (PyQt on the desktop; Pillow on the Pi)",
+      "ui_toolkit": "own canvas drawing (PIL)",
+      "inputs": ["rotary-encoder", "joystick-push", "three-buttons"],
+      "display": "240x240",
+      "host_links": ["qr-camera", "sd", "usb-serial"],
+      "sources": "src",
+      "profile": "seedsigner",
+      "pin_named_in": [
+        "docs/seedsigner.md",
+        "rust/board/seedsigner/README.md"
+      ]
+    },
+    "krux": {
+      "repository": "https://github.com/selfcustody/krux",
+      "commit": "659df8d38f2a1f92ca1f96180a818659a2e90240",
+      "tag": "v26.11.0",
+      "license": "MIT",
+      "language": "MicroPython",
+      "ui_toolkit": "own canvas drawing (lcd)",
+      "inputs": ["three-buttons", "touch"],
+      "display": "320x480",
+      "host_links": ["qr-camera", "sd", "usb-serial"],
+      "sources": "src",
+      "profile": "krux",
+      "pin_named_in": [
+        "tools/krux/gen_stories.py:UPSTREAM",
+        "docs/krux.md",
+        "docs/krux-inventory.json:upstream"
+      ]
+    }
+  }
+}
