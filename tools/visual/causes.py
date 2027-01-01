@@ -134,7 +134,9 @@ def causes_of(cluster: dict, members: list[dict], inv: Inventories) -> list[dict
             "triage": "fix", "where": "port", "symbols": [], "obligations": set(), "parent": None}
 
     def one(kind: str, subject: str, said: str, where: str = "port", triage: str = "fix", symbols=(), obligations=(), found=screens) -> dict:
-        return {**base, "id": cause_id(kind, subject), "kind": kind, "subject": subject, "title": said, "where": where,
+        # every set is the cause's own: the causes of one cluster (one per place) must not hold one another's
+        return {**base, "clusters": set(base["clusters"]), "templates": set(base["templates"]), "classes": set(base["classes"]),
+                "id": cause_id(kind, subject), "kind": kind, "subject": subject, "title": said, "where": where,
                 "triage": triage, "symbols": list(dict.fromkeys(symbols)), "obligations": set(obligations), "screens": set(found),
                 "evidence": f"{measure}/{code}: {said}"}
 
@@ -254,12 +256,10 @@ def causes_of(cluster: dict, members: list[dict], inv: Inventories) -> list[dict
 
 
 def _merge(cause: dict, more: dict) -> None:
-    cause["clusters"] |= more["clusters"]
-    cause["screens"] |= more["screens"]
-    cause["templates"] |= more["templates"]
-    cause["classes"] |= more["classes"]
+    # a new set each, never `|=`: what the cause held may be read by another, and is not changed under it
+    for k in ("clusters", "screens", "templates", "classes", "obligations"):
+        cause[k] = cause[k] | more[k]
     cause["priority"] = min(cause["priority"], more["priority"])
-    cause["obligations"] |= more["obligations"]
     cause["symbols"] = list(dict.fromkeys(cause["symbols"] + more["symbols"]))
     cause["parent"] = cause["parent"] or more.get("parent")
 
