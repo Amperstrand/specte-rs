@@ -139,6 +139,27 @@ class SyntheticOnly(unittest.TestCase):
         self.assertEqual(entry["case"]["n"], 3)
         self.assertNotIn("zoo", json.dumps(entry))
 
+    def test_the_two_answers_are_guarded_as_the_case_is(self):
+        # review #651 F1: an answer carries the case's words as the case does, and the signature
+        # is taken from the answers — both were kept raw
+        held = corpus._mnemonic_checker
+        corpus._mnemonic_checker = lambda: (lambda words: words == OTHER_WORDS)
+        try:
+            found = row("r", "host_import_mnemonic", {"words": "keep me"}, {"words": OTHER_WORDS}, {"words": "other"})
+            identity, entry = corpus.entry_of(found, {"seed": "s"}, "run", 1.0)
+            key = row("r2", "path_parse", {"path": "m"}, {"line": "xprv9s21ZrQH143K3QTDL4LXw2F7HEK3wJUD2nW2nRkBAstjQCqLKPqBhWBTZUU"}, {"v": 2})
+            refused, why = corpus.entry_of(key, {"seed": "s"}, "run", 1.0)
+        finally:
+            corpus._mnemonic_checker = held
+        self.assertIsNotNone(identity)
+        self.assertTrue(entry["redacted"])
+        self.assertEqual(entry["port"], {"words": corpus.REDACTED})
+        self.assertEqual(entry["signature"]["divergence"]["port"], corpus.REDACTED)
+        self.assertEqual(entry["signature"]["divergence"]["legacy"], "other")
+        self.assertNotIn("zoo", json.dumps(entry))
+        self.assertIsNone(refused)
+        self.assertEqual(why, "refused: a string shaped like a private key")
+
     def test_a_redacted_entry_replays_only_when_the_generator_makes_it_again(self):
         # the run's generator, deterministic from its seed, is the only way the words come back
         try:
@@ -308,6 +329,31 @@ class Store(unittest.TestCase):
         bad.write_bytes(rebuilt.getvalue())
         with self.assertRaises(SystemExit):
             corpus.restore(self.dir / "fresh", bad)
+
+    def test_an_entry_that_still_carries_a_seed_is_refused_on_import_and_never_exported(self):
+        # a tar of a store written before the guard read the answers (review #651 F1)
+        a_run(self.rows, self.findings())
+        corpus.add(self.store, self.rows, self.summary, run="run-a")
+        kept = [e for e in corpus.load_store(self.store) if e["kind"] == "host_import_mnemonic"][0]
+        raw = json.loads(json.dumps(kept))
+        raw["port"] = {"words": OTHER_WORDS}
+        body = corpus.canonical(raw) + "\n"
+        sha = hashlib.sha256(body.encode("utf-8")).hexdigest()
+        tar_path = self.dir / "raw.tar"
+        with tarfile.open(tar_path, "w") as tar:
+            for name, text in ((corpus.FILE, body), ("SHA256SUMS", f"{sha}  {corpus.FILE}\n"), ("MANIFEST.json", json.dumps({"sha256": sha}))):
+                info = tarfile.TarInfo(name)
+                info.size, info.mtime = len(text.encode("utf-8")), 0
+                tar.addfile(info, io.BytesIO(text.encode("utf-8")))
+        said = corpus.restore(self.dir / "elsewhere", tar_path)
+        self.assertTrue(said["verified"])
+        self.assertEqual((said["brought"], said["added"], said["store"]), (1, 0, 0))
+        self.assertEqual(list(said["refused"]), [raw["id"]])
+        self.assertEqual(said["refused"][raw["id"]], ["a valid mnemonic that is not the test mnemonic"])
+        self.assertEqual(corpus.seed_shaped([raw, kept]), {raw["id"]: ["a valid mnemonic that is not the test mnemonic"]})
+        corpus.save_store(self.dir / "rawstore", [raw])
+        with self.assertRaises(SystemExit):
+            corpus.export(self.dir / "rawstore", self.dir / "raw-out.tar")
 
     def test_prune_keeps_the_confirmed_and_the_most_seen(self):
         rows = []

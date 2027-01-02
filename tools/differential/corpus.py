@@ -21,7 +21,9 @@ specte-rs#442 c8249448863; amperstrand-ops#761):
   fresh VM on another HP restores it and verifies it before it trusts a line of it.
 - it holds **synthetic material only**: a case carrying a valid mnemonic that is not the test
   mnemonic of the stories is refused ([`synthetic_only`]), and so is anything shaped like a
-  private key. Nothing here ever holds a real seed, PIN or passphrase.
+  private key. Nothing here ever holds a real seed, PIN or passphrase. The guard reads the
+  case and the two answers alike ([`entry_of`]): an answer carries the case's words as the case
+  does, and the signature that names the entry is taken from what is kept of the answers.
 
 Nothing in this module asks a model anything, and nothing here needs the oracle or the
 driver: shrinking is the orchestrator's work (it replays), and the corpus records what it
@@ -260,14 +262,16 @@ def entry_of(row: dict, provenance: dict, run: str, now: float, minimized: bool 
     if verdict in NOT_A_FINDING:
         return None, "not a finding: %s" % verdict
     kind = row.get("kind")
-    case = row.get("case")
-    if not kind or not isinstance(case, dict):
+    if not kind or not isinstance(row.get("case"), dict):
         return None, "not a finding: no kind or no case"
-    problems = synthetic_only(case)
+    # the guard reads the whole row, never the case alone: the two answers are what a side said
+    # of the case and carry its words as the case does, and the signature — what names the entry
+    # — is taken from the answers, so it is taken from what is kept of them (review #651 F1)
+    problems = synthetic_only(row)
     if any("private key" in problem for problem in problems):
         return None, "refused: " + "; ".join(sorted(set(problems)))
-    kept, redacted = redact(case) if problems else (case, False)
-    divergence = divergence_of(row.get("port"), row.get("legacy"))
+    kept, redacted = redact(row) if problems else (row, False)
+    divergence = divergence_of(kept.get("port"), kept.get("legacy"))
     signature = signature_of(kind, verdict, divergence)
     status = "harness-error" if verdict in RUN_FAILED else "new"
     entry = {
@@ -276,11 +280,11 @@ def entry_of(row: dict, provenance: dict, run: str, now: float, minimized: bool 
         "verdict": verdict,
         "kind": kind,
         "status": status,
-        "case": {"id": row.get("id"), "cmd": kind, **kept},
+        "case": {"id": row.get("id"), "cmd": kind, **kept["case"]},
         "redacted": redacted,
-        "port": row.get("port"),
-        "legacy": row.get("legacy"),
-        "known": row.get("known"),
+        "port": kept.get("port"),
+        "legacy": kept.get("legacy"),
+        "known": kept.get("known"),
         "origin": {"run": run, "run_id": row.get("id"), "seed": provenance.get("seed"), "per_kind": provenance.get("per_kind"), "kinds": provenance.get("kinds"),
                    "shrank_from": shrank_from, "minimized": bool(minimized), "tried": None},
         "provenance": provenance,
@@ -307,6 +311,18 @@ def load_store(store: Path) -> list:
 def store_digest(store: Path) -> str:
     path = Path(store) / FILE
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+
+
+def seed_shaped(entries: list) -> dict:
+    """{id: the problems} of the entries that still carry a seed-shaped string. `entry_of` guards
+    what a row brings; this guards what else reaches a store or leaves one — an entry written
+    before the guard read the answers, a hand edit, a tar of another host (review #651 F1)."""
+    found = {}
+    for entry in entries:
+        problems = synthetic_only(entry)
+        if problems:
+            found[entry["id"]] = sorted(set(problems))
+    return found
 
 
 def save_store(store: Path, entries: list) -> str:
@@ -427,9 +443,16 @@ def cases_of(entries: list, pool: list = None) -> tuple:
 
 
 def export(store: Path, out: Path, host: str = None) -> dict:
-    """The store as a tar: the entries, their sha256, and a manifest of what it holds."""
+    """The store as a tar: the entries, their sha256, and a manifest of what it holds.
+
+    Refused while an entry of the store carries a seed-shaped string: nothing of the kind leaves
+    a host in an export ([`seed_shaped`])."""
     store = Path(store)
     entries = load_store(store)
+    raw = seed_shaped(entries)
+    if raw:
+        raise SystemExit("corpus export: %d entry carries a seed-shaped string and does not leave the host in a tar: %s" % (
+            len(raw), json.dumps(raw)[:400]))
     sha = store_digest(store) or hashlib.sha256(b"").hexdigest()
     manifest = {"format": "specte-diff-corpus/v1", "entries": len(entries), "sha256": sha, "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 "host": host, "by_status": summary_of(entries)["by_status"]}
@@ -447,7 +470,10 @@ def export(store: Path, out: Path, host: str = None) -> dict:
 
 
 def restore(store: Path, tar_path: Path) -> dict:
-    """A tar made by `export` into the store: verified before it is read, merged after."""
+    """A tar made by `export` into the store: verified before it is read, merged after.
+
+    An entry of the tar that carries a seed-shaped string is refused by name, never merged
+    ([`seed_shaped`]): its words cannot be checked against a case here, so it is not kept."""
     store, tar_path = Path(store), Path(tar_path)
     with tarfile.open(tar_path) as tar:
         names = {member.name: member for member in tar.getmembers()}
@@ -461,10 +487,13 @@ def restore(store: Path, tar_path: Path) -> dict:
     if found != said or found != manifest.get("sha256"):
         raise SystemExit("corpus import: the entries are not what the manifest says (sha256 %s, said %s)" % (found, said[:16]))
     brought = [json.loads(line) for line in body.decode("utf-8").splitlines() if line.strip()]
+    refused = seed_shaped(brought)
+    brought = [entry for entry in brought if entry["id"] not in refused]
     now = time.time()
     after, added, counted = merge(load_store(store), brought, now)
     save_store(store, after)
-    return {"verified": True, "sha256": found, "brought": len(brought), "added": added, "already_there": counted, "store": len(after)}
+    return {"verified": True, "sha256": found, "brought": len(brought) + len(refused), "refused": refused,
+            "added": added, "already_there": counted, "store": len(after)}
 
 
 def verify(store: Path) -> dict:
