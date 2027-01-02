@@ -19,11 +19,12 @@ specte-rs#442 c8249448863; amperstrand-ops#761):
 - it is **deterministic**: the store is one JSONL file sorted by its ids, the same entries
   are always the same bytes, and an export is that file, its sha256 and a manifest — so a
   fresh VM on another HP restores it and verifies it before it trusts a line of it.
-- it holds **synthetic material only**: a case carrying a valid mnemonic that is not the test
-  mnemonic of the stories is refused ([`synthetic_only`]), and so is anything shaped like a
-  private key. Nothing here ever holds a real seed, PIN or passphrase. The guard reads the
-  case and the two answers alike ([`entry_of`]): an answer carries the case's words as the case
-  does, and the signature that names the entry is taken from what is kept of the answers.
+- it holds **synthetic material only**: a case or an answer carrying a valid mnemonic that is
+  not the test mnemonic of the stories is kept redacted ([`synthetic_only`], [`redact`]), and
+  anything shaped like a private key is refused. Nothing here ever holds a real seed, PIN or
+  passphrase. The guard reads the case and the two answers alike ([`entry_of`]): an answer
+  carries the case's words as the case does, and the signature that names the entry is taken
+  from what is kept of the answers.
 
 Nothing in this module asks a model anything, and nothing here needs the oracle or the
 driver: shrinking is the orchestrator's work (it replays), and the corpus records what it
@@ -144,11 +145,13 @@ def synthetic_only(case, check=None) -> list:
     """Why a case is not synthetic material, an empty list when it is.
 
     The test mnemonic of the stories is public, and so are the dummy values of the lab's PINs
-    and passphrases (the owner's word, 2026-12-16). Any other valid mnemonic is a seed: it is
-    refused. A string shaped like an extended or a WIF private key is refused whatever it
-    decodes to. Without the `mnemonic` package a mnemonic is not recognised: the guard is the
-    exact test words and the shapes of keys, `add` says which guard ran, and an ordinary
-    sentence is never refused for being twelve words long.
+    and passphrases (the owner's word, 2026-12-16). Any other valid mnemonic is a seed: a row
+    carrying one is kept redacted, never with its words ([`redact`] — the policy since
+    83c2e77). A string shaped like an extended or a WIF private key is refused whatever it
+    decodes to: the row is not kept at all. Without the `mnemonic` package a mnemonic is not
+    recognised: the guard is the exact test words and the shapes of keys, `add` says which
+    guard ran, and an ordinary sentence is never mistaken for a mnemonic for being twelve
+    words long.
     """
     problems = []
     check = check or _mnemonic_checker()
