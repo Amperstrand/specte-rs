@@ -62,6 +62,14 @@ class Shrink(unittest.TestCase):
         self.assertIsNone(touch.report_of({"shrunk": False, "why": "the case breaks nothing", "events": []})["invariants"])
 
 
+    def test_a_cross_case_invariant_says_one_case_cannot_be_shrunk_for_it(self):
+        # review #651 N1: it answered "the case does not break what it is kept for"
+        said = touch.shrink(None, {"id": "t", "mode": "pin.enter", "events": [{"t": "poll"}]}, keep="masked-area-leaks-content")
+        self.assertFalse(said["shrunk"])
+        self.assertTrue(said["why"].startswith("masked-area-leaks-content is a property of two cases together"))
+        self.assertEqual(said["events"], [{"t": "poll"}])
+
+
 class Driver(unittest.TestCase):
     def test_the_triple_of_the_driver_is_the_host_s_not_one_hard_coded_one(self):
         # review #651 F12: the driver sat under x86_64-unknown-linux-gnu on every host

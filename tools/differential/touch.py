@@ -109,6 +109,9 @@ DIGIT_SCREENS = ("PinScreen", "NumericScreen", "DerivationScreen")
 DELETE_KEYS = ("\uf053", "\uf00d", "Back", "Delete", "<")
 OUTSIDE = [(-5, -5), (10000, 10000), (0, 10000), (10000, 0)]
 SHRINK_TRIALS = 400
+# the invariants that are a property of two cases together ([`masked_leaks`]): one case is never
+# judged for them, so one case cannot be shrunk for them
+CROSS_CASE = ("masked-area-leaks-content",)
 
 
 class TouchDriver(orch.Side):
@@ -415,6 +418,8 @@ def shrink(driver: TouchDriver, case: dict, keep: str = None, trials: int = SHRI
     mode = case.get("mode")
     boot = case.get("boot")
     events = list(case.get("events", []))
+    if keep in CROSS_CASE:
+        return {"shrunk": False, "why": "%s is a property of two cases together: one case cannot be shrunk for it" % keep, "events": events}
 
     def holds(sequence):
         row = check(driver, [{"id": case["id"], "mode": mode, "boot": boot, "events": sequence}])[0]
