@@ -273,6 +273,9 @@ fn run_case(case: &J) -> J {
                     Ok(device) => device,
                     Err(why) => return json!({ "unreachable": why, "at_step": step }),
                 };
+                // the new device holds a fresh `Pointer`: no finger is down on it, whatever was
+                // down on the one it replaces
+                finger_down = false;
                 last_screen = J::Null;
                 None
             }
