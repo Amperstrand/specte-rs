@@ -36,6 +36,10 @@ was told.
     corpus.py import --store DIR --in corpus.tar                       # verified, then merged
     corpus.py verify --store DIR | summary --store DIR | prune --store DIR [--keep N]
 
+A status (`confirmed`, `accepted-deviation`, …) is hand-set today: `corpus.jsonl` is edited by
+hand, no command sets one, and `verify` then reports the store against its `SHA256SUMS` until
+the store is re-saved (`add`, `import`, a `prune` that drops).
+
 Test: .venv/bin/python tools/differential/test_corpus.py -v
 """
 
