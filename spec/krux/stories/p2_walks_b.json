@@ -59,7 +59,7 @@
   },
   {
    "name": "p2_walks_b_09",
-   "acknowledged true,
+   "acknowledged": true,
    "seed": "0x52414e44",
    "steps": "C A B A C LA B LB B C2 B LA C3 A C A3 LA B C B LC B C B C B A3 B3 C2 B2 LC3 B A C2 B A C B A C LC C A B C2"
   },
@@ -120,7 +120,7 @@
   {
    "name": "p2_walks_b_19",
    "acknowledged": true,
-   "seed": "0x52414e44",
+   "seed": "0xx52414e44",
    "steps": "A C A B A LC B C6 LC A B C A B2 A2 C LC B C LB C A LC B3 A B C A B A C B A2 B3 A B C B A C LA C A LC B A C A"
   },
   {
