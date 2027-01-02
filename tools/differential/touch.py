@@ -47,7 +47,10 @@ import argparse
 import copy
 import json
 import os
+import platform
 import random
+import re
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -56,8 +59,31 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import orchestrator as orch  # noqa: E402  (Side, wire, ROOT)
 
 # the board workspace builds for the board by default (rust/board/.cargo/config.toml): the example is
-# built for the host with --target x86_64-unknown-linux-gnu and lands under that triple
-TOUCH_DRIVER = Path(os.getenv("CARGO_TARGET_DIR") or orch.ROOT / "build" / "cargo-target") / "x86_64-unknown-linux-gnu" / "debug" / "examples" / "touch_seq"
+# built for the host with --target <the triple of the host> and lands under that triple
+MACHINES = {"x86_64": "x86_64", "aarch64": "aarch64", "armv7l": "armv7", "riscv64": "riscv64"}
+SYSTEMS = {"linux": "unknown-linux-gnu", "darwin": "apple-darwin"}
+
+
+def host_triple() -> str:
+    """The triple cargo builds the host for: what `rustc -vV` says of the host when rustc is on the
+    PATH (no cargo is called), else the machine and the system as Rust names them
+    (`x86_64-unknown-linux-gnu`); the GNU/Linux x86_64 triple, the host the tier was written on,
+    for a pair neither names. Never one host's triple for every host (review #651 F12)."""
+    try:
+        said = subprocess.run(["rustc", "-vV"], capture_output=True, text=True, timeout=30, check=True).stdout
+    except (OSError, subprocess.SubprocessError):
+        said = ""
+    found = re.search(r"^host: (\S+)$", said, re.M)
+    if found:
+        return found.group(1)
+    machine, system = platform.machine().lower(), sys.platform
+    if machine in MACHINES and system in SYSTEMS:
+        return "%s-%s" % (MACHINES[machine], SYSTEMS[system])
+    return "x86_64-unknown-linux-gnu"
+
+
+HOST_TRIPLE = host_triple()
+TOUCH_DRIVER = Path(os.getenv("CARGO_TARGET_DIR") or orch.ROOT / "build" / "cargo-target") / HOST_TRIPLE / "debug" / "examples" / "touch_seq"
 # the boot of a mode: a state of the MODEL (rust/model/spec.json names them hierarchically —
 # `input.passphrase`, not the template key `input` of spec/screens.json; a wrong id is a boot
 # the device refuses, and the probe says so), and the variables its screen is drawn with
@@ -90,7 +116,7 @@ class TouchDriver(orch.Side):
 
     def __init__(self, driver: Path = TOUCH_DRIVER):
         if not Path(driver).is_file():
-            raise SystemExit("no touch driver at %s: (cd rust/board && cargo build --target x86_64-unknown-linux-gnu -p specte-device --example touch_seq)" % driver)
+            raise SystemExit("no touch driver at %s: (cd rust/board && cargo build --target %s -p specte-device --example touch_seq)" % (driver, HOST_TRIPLE))
         super().__init__("the port's touch", [str(driver)])
         self.start()
         said = self.ask({"id": 0, "cmd": "hello"})
@@ -192,10 +218,11 @@ def _tap(rng: random.Random, down: dict, mode: str) -> list:
     return [down]
 
 
-def generate(seed: str, cases: int, modes: list) -> list:
+def generate(seed: str, cases: int, modes: list, driver_path: Path = TOUCH_DRIVER) -> list:
     """`cases` sequences over the modes, the same for the same seed — needs the driver once per
-    mode, for the geometry the sequences are drawn from."""
-    driver = TouchDriver()
+    mode, for the geometry the sequences are drawn from; `driver_path` is the driver `--driver`
+    named (review #651 F12: the default was probed whatever was given)."""
+    driver = TouchDriver(driver_path)
     try:
         geometry = {mode: probe(driver, mode) for mode in modes}
     finally:
@@ -547,7 +574,7 @@ def main(argv=None) -> int:
         if "unreachable" in said:
             raise SystemExit("touch.py probe %s: the device would not boot: %s" % (args.mode, json.dumps(said)[:400]))
     elif args.command == "generate":
-        cases = generate(args.seed, args.cases, args.modes.split(","))
+        cases = generate(args.seed, args.cases, args.modes.split(","), args.driver)
         if args.out:
             args.out.write_text("".join(json.dumps(c) + "\n" for c in cases), encoding="utf-8")
         said = {"cases": len(cases), "modes": args.modes, "seed": args.seed, "out": str(args.out) if args.out else "-"}

@@ -7,6 +7,7 @@ The port's driver (the `touch_seq` example, built by cargo) is not needed: `viol
 the answer alone, and the traces are made as a run would write them.
 """
 
+import platform
 import sys
 import unittest
 from pathlib import Path
@@ -59,6 +60,33 @@ class Shrink(unittest.TestCase):
         self.assertEqual((said["shrunk"], said["tried"]), (True, 15))
         self.assertNotIn("row", said)
         self.assertIsNone(touch.report_of({"shrunk": False, "why": "the case breaks nothing", "events": []})["invariants"])
+
+
+class Driver(unittest.TestCase):
+    def test_the_triple_of_the_driver_is_the_host_s_not_one_hard_coded_one(self):
+        # review #651 F12: the driver sat under x86_64-unknown-linux-gnu on every host
+        self.assertRegex(touch.host_triple(), r"^[a-z0-9_]+-[a-z]+-[a-z]+(-[a-z]+)?$")
+        self.assertEqual(touch.TOUCH_DRIVER.parts[-4], touch.HOST_TRIPLE)
+        held = touch.subprocess.run
+        touch.subprocess.run = lambda *args, **kwargs: type("Said", (), {"stdout": "rustc 1.2.3\nhost: aarch64-unknown-linux-gnu\n"})()
+        try:
+            self.assertEqual(touch.host_triple(), "aarch64-unknown-linux-gnu")
+        finally:
+            touch.subprocess.run = held
+
+    def test_without_rustc_the_machine_and_the_system_name_the_triple(self):
+        held = touch.subprocess.run
+        touch.subprocess.run = lambda *args, **kwargs: (_ for _ in ()).throw(OSError("no rustc"))
+        try:
+            self.assertEqual(touch.host_triple(), "%s-%s" % (touch.MACHINES.get(platform.machine().lower(), "x86_64"), touch.SYSTEMS.get(sys.platform, "unknown-linux-gnu")))
+        finally:
+            touch.subprocess.run = held
+
+    def test_generate_probes_the_driver_it_is_given(self):
+        # review #651 F12: generate built TouchDriver() with the default, whatever --driver said
+        with self.assertRaises(SystemExit) as refused:
+            touch.generate("s", 1, ["pin.enter"], Path("/no/such/touch_seq"))
+        self.assertIn("no touch driver at /no/such/touch_seq", str(refused.exception))
 
 
 if __name__ == "__main__":
