@@ -23,6 +23,10 @@ the upstream searches):
 
 Random walks (`p2_walks.json`) come from a seeded generator: thirty sequences of buttons
 from the acknowledged device, reproducible from the seed written in the file.
+
+The steps are written in the notation of `tools/krux/steps.py` (`A`, `B`, `C` the buttons,
+`LA` a press held, `A4` four presses, `T<n>` a touch on a cell, `Q(payload)` a frame), which
+both executors expand.
 """
 
 import json
@@ -31,20 +35,33 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from plan import autocomplete, plan_word  # noqa: E402
+from steps import compose  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "spec", "krux", "stories")
 
 UPSTREAM = "selfcustody/krux v26.11.0 (659df8d38f2a1f92ca1f96180a818659a2e90240)"
 DEVICE = "maixpy_amigo"
+# The inputs a story may hold, said in its file. The walks are buttons alone; a journey adds a
+# touch on a cell of the panel and a frame of the camera.
 STEPS = (
     "BUTTON_A/B/C are the three buttons (ENTER, PAGE, PAGE_PREV); LONG_A/B/C a press held for a "
     "second (SWIPE_LEFT, FAST_FORWARD, FAST_BACKWARD); the first press on the Amigo only wakes the "
     "buttons, as the upstream's sequence executor knows"
 )
+STEPS_JOURNEYS = (
+    "BUTTON_A/B/C are the three buttons (ENTER, PAGE, PAGE_PREV); LONG_A/B/C a press held for a "
+    "second (SWIPE_LEFT, FAST_FORWARD, FAST_BACKWARD); the first press on the Amigo only wakes the "
+    "buttons, as the upstream's sequence executor knows; the steps are written as A, B, C and LA, a "
+    "run counted (A4, {A4 C}11); T<n> a touch on a cell of the panel, as the upstream's touch takes "
+    "an index (a row of a menu, No then Yes on a prompt, two words a row then Esc and Go on the "
+    "editor); Q(payload) a frame of the camera, shown while a scan is open (tools/krux/steps.py)"
+)
 
 # public test vectors
 TEST_12 = ["abandon"] * 11 + ["about"]
-TEST_24 = TEST_12 + ["abandon"] * 11 + ["art"]
+TEST_24 = ["abandon"] * 23 + ["art"]
+# the same with "about" twelfth: the checksum fails (verified with embit)
+INVALID_24 = TEST_12 + ["abandon"] * 11 + ["art"]
 ALPHABET_12 = [
     "abandon", "ability", "able", "about", "above", "absent",
     "absorb", "abstract", "absurd", "abuse", "access", "accident",
@@ -76,6 +93,18 @@ def B(n=1):
 
 def C(n=1):
     return K("BUTTON_C", n)
+
+
+def QR(payload):
+    """A frame of the camera: the QR of `payload`, shown while a scan is open."""
+    return [{"qr": payload}]
+
+
+def TAP(row):
+    """A touch on the `row`-th cell of the panel, as the upstream's touch takes it (`touch.py`:
+    a row of its regions times a column): the row of a menu, No (0) then Yes (1) on a prompt,
+    and on the editor two words a row, then Esc (24) and Go (25)."""
+    return [{"tap": row}]
 
 
 class FreePad:
@@ -210,9 +239,25 @@ def journeys():
     # the passphrase typed on the keypad, reviewed, and the wallet loaded with it
     out.append(("p1", "p1_passphrase_typed", True, valid_words_to_wallet() + B() + A() + A() + type_passphrase(DUMMY_PASSPHRASE) + A() + A()))
     out.append(("p1", "p1_passphrase_menu_back", True, valid_words_to_wallet() + B() + A() + B() + C() + A() + C(2) + A() + A() + C() + A()))
-    # twenty-four words (abandon ... about ... art): Done? answered No at twelve, the editor
-    # with two columns, Go, the wallet's information
+    # twenty-four words (abandon ... art, the entropy of all zeros in 32 bytes): Done? answered
+    # No at twelve, the editor with two columns and the fingerprint, Go, the wallet's information
     out.append(("p1", "p1_words_24", True, to_words() + type_mnemonic(TEST_24[:12]) + B() + A() + type_mnemonic(TEST_24[12:]) + A() + B(3)))
+    # the same words with "about" twelfth: the checksum fails, the editor shows no fingerprint
+    # and Go does nothing, as the upstream's does
+    out.append(("p1", "p1_words_24_invalid", True, to_words() + type_mnemonic(INVALID_24[:12]) + B() + A() + type_mnemonic(INVALID_24[12:]) + A() + B(3)))
+    # the touch: the rows of the menus, tapped one after the other, and the ways back
+    # (after a touch the first press of a button only wakes the buttons, as on the device; a
+    # prompt lists No then Yes on the Amigo)
+    out.append(("p0_tap", "p0_tap_menus", True, TAP(0) + TAP(4) + TAP(1) + TAP(4) + TAP(3) + TAP(5) + TAP(4) + A() + A() + TAP(2) + TAP(0) + TAP(3) + TAP(7) + TAP(0) + TAP(8) + A() + A() + A() + A()))
+    # the touch on the editor's Go (cell 25 of the panel: the cells are two words a row, then
+    # Esc 24 and Go 25, whatever the length of the mnemonic), then on the wallet's rows; and
+    # on its Esc, answered No then Yes (the words typed end at the editor)
+    out.append(("p1_tap", "p1_tap_wallet", True, valid_words_to_wallet()[:-1] + TAP(25) + TAP(0) + TAP(1) + TAP(0) + TAP(1) + TAP(4) + TAP(2) + TAP(5) + C(4) + A()))
+    out.append(("p1_tap", "p1_tap_editor_esc", True, valid_words_to_wallet()[:-1] + TAP(24) + TAP(0) + TAP(24) + TAP(1) + A() + A() + A() + C(4) + A()))
+    # the camera: the test mnemonic as a plain QR, twelve words and twenty-four, read by the
+    # upstream's own camera (the way its `--sequence` shows one), the editor, Go, the wallet
+    out.append(("p1_camera", "p1_qr_plain_12", True, login() + A() + A() + QR(" ".join(TEST_12)) + A() + A() + B() + A() + C(2)))
+    out.append(("p1_camera", "p1_qr_plain_24", True, login() + A() + A() + QR(" ".join(TEST_24)) + A() + A() + C()))
     # the wallet loaded: the Home menu round, and the menus under it
     out.append(("p1", "p1_home_round", True, home() + B(5) + C(5) + B(2) + A() + B(5) + C(5) + C() + A() + B(3) + A() + C() + A()))
     # the account key as text and as QR, in both versions, and the way back (`PubkeyView.public_key`)
@@ -248,13 +293,18 @@ def walks(seed=0x4B525558, count=30, length=60, prefix="p2_walk_"):
     return stories
 
 
+def written(stories):
+    """The stories as their file keeps them: the steps in the notation of `tools/krux/steps.py`."""
+    return [dict(story, steps=compose(story["steps"])) for story in stories]
+
+
 def main():
     files = {}
     for tier, name, acknowledged, steps in journeys():
         files.setdefault(tier, []).append({"name": name, "acknowledged": acknowledged, "steps": steps})
     for tier, stories in files.items():
         path = os.path.join(ROOT, f"{tier}.json")
-        out = {"upstream": UPSTREAM, "device": DEVICE, "steps": STEPS, "stories": stories}
+        out = {"upstream": UPSTREAM, "device": DEVICE, "steps": STEPS_JOURNEYS, "stories": written(stories)}
         with open(path, "w", encoding="utf-8") as f:
             json.dump(out, f, indent=1)
             f.write("\n")
@@ -265,7 +315,7 @@ def main():
         path = os.path.join(ROOT, tier + ".json")
         prefix = "p2_walk_" if tier == "p2_walks" else tier + "_"
         with open(path, "w", encoding="utf-8") as f:
-            json.dump({"upstream": UPSTREAM, "device": DEVICE, "steps": STEPS, "stories": walks(seed, prefix=prefix)}, f, indent=1)
+            json.dump({"upstream": UPSTREAM, "device": DEVICE, "steps": STEPS, "stories": written(walks(seed, prefix=prefix))}, f, indent=1)
             f.write("\n")
         print(tier, 30, "stories", 30 * 60, "steps")
 
