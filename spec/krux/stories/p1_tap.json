@@ -1,0 +1,661 @@
+{
+ "upstream": "selfcustody/krux v26.11.0 (659df8d38f2a1f92ca1f96180a818659a2e90240)",
+ "device": "maixpy_amigo",
+ "steps": "BUTTON_A/B/C are the three buttons (ENTER, PAGE, PAGE_PREV); LONG_A/B/C a press held for a second (SWIPE_LEFT, FAST_FORWARD, FAST_BACKWARD); the first press on the Amigo only wakes the buttons, as the upstream's sequence executor knows; {\"tap\": <cell>} a touch on a cell of the panel, as the upstream's touch takes an index (a row of a menu, No then Yes on a prompt, two words a row then Esc and Go on the editor); {\"qr\": ...} a frame of the camera, shown while a scan is open (its payload is what the code says)",
+ "stories": [
+  {
+   "name": "p1_tap_wallet",
+   "acknowledged": true,
+   "steps": [
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "tap": 25
+    },
+    {
+     "tap": 0
+    },
+    {
+     "tap": 1
+    },
+    {
+     "tap": 0
+    },
+    {
+     "tap": 1
+    },
+    {
+     "tap": 4
+    },
+    {
+     "tap": 2
+    },
+    {
+     "tap": 5
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    }
+   ]
+  },
+  {
+   "name": "p1_tap_editor_esc",
+   "acknowledged": true,
+   "steps": [
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_B"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "tap": 24
+    },
+    {
+     "tap": 0
+    },
+    {
+     "tap": 24
+    },
+    {
+     "tap": 1
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_C"
+    },
+    {
+     "k": "BUTTON_A"
+    }
+   ]
+  }
+ ]
+}
