@@ -8,6 +8,8 @@ experience through the same UI-snapshot protocol:
   - the spec model (spec_driver.py)
   - a firmware over the console of its serial line (serial_board.py): the legacy
     firmware or the Rust port, on a board or on a loopback served as a console
+  - the Rust device application on the host (loopback.py): the loopback example
+    of rust/board behind its standard input and output, the same console lines
 
 Nothing in here knows LVGL or MicroPython: it speaks JSON lines and PNGs.
 """

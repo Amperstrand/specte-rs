@@ -11,6 +11,7 @@ A target only has to provide:
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from dataclasses import dataclass, field
@@ -20,6 +21,7 @@ from typing import Any, Callable
 from .expectations import snapshot_template
 from .images import ImageDiff, compare_images
 from .legacy_sim import LegacySim
+from .loopback import LoopbackDevice
 from .serial_board import SerialBoard
 from .spec_driver import SpecBackend
 
@@ -167,6 +169,7 @@ class DeviceSession:
         self.trace = StoryTrace()
         self.baseline_dir: Path = self.artifacts / "baselines"
         self._backend = None
+        self._reboot_marker: int | None = None
         if target == "legacy_sim":
             sim = LegacySim(legacy_root=legacy_root, network=network, fresh=fresh, screenshots=screenshots,
                             log_path=log_path or (self.artifacts / "legacy-sim.log"), code=legacy_code)
@@ -189,8 +192,20 @@ class DeviceSession:
             self._backend = board
             self.gui = board.gui
             self.usb = board.usb
+        elif target == "loopback":
+            # the Rust device application on the host: the example that is all console behind
+            # its standard input and output (no port, no board); SPECTE_LOOPBACK names the
+            # program, SPECTE_LOOPBACK_SD a card every device gets a copy of
+            dev = LoopbackDevice(binary=os.environ.get("SPECTE_LOOPBACK"), network=network, fresh=fresh,
+                                 screenshots=screenshots,
+                                 log_path=log_path or (self.artifacts / "loopback.log"),
+                                 sd=os.environ.get("SPECTE_LOOPBACK_SD"))
+            dev.start()
+            self._backend = dev
+            self.gui = dev.gui
+            self.usb = dev.usb
         else:
-            raise ValueError(f"unknown target {target!r}; implemented: spec, legacy_sim, serial")
+            raise ValueError(f"unknown target {target!r}; implemented: spec, legacy_sim, serial, loopback")
 
     # ------------------------------------------------------------------ core
     def close(self) -> None:
@@ -243,11 +258,29 @@ class DeviceSession:
         self._action_marker = None
         return self._marker() if marker is None else marker
 
+    def _marker_after_reboot(self) -> int:
+        """Where a wait resumes after the device started over: at the last screen the console saw
+        when the new device comes back under it (the loopback numbers its screens after them),
+        at nothing when a new console comes with the new device (the legacy simulator)."""
+        marker, self._reboot_marker = self._reboot_marker, None
+        return self._marker() if marker is None else marker
+
     def _rebooted(self) -> bool:
         """A reboot ends the legacy simulator process (platform.reboot is sys.exit there), so a
-        wipe looks like a dead device. Boot the same storage again, as the firmware does."""
+        wipe looks like a dead device. Boot the same storage again, as the firmware does. The
+        loopback ends on a wipe the same way and comes back under the same console: the marker
+        is taken before it does, so its first screen is never one the marker already counts."""
         sim = self._backend
-        if self.target == "legacy_sim" and sim is not None and sim.exited():
+        if sim is None:
+            return False
+        if self.target == "legacy_sim" and sim.exited():
+            sim.restart()
+            self.gui, self.usb = sim.gui, sim.usb
+            self._action_marker = None
+            self._reboot_marker = None
+            return True
+        if self.target == "loopback" and sim.exited():
+            self._reboot_marker = self._marker()
             sim.restart()
             self.gui, self.usb = sim.gui, sim.usb
             self._action_marker = None
@@ -329,7 +362,7 @@ class DeviceSession:
             ev = self.gui.wait_screen(pred, timeout=max(0.0, min(0.5, deadline - time.monotonic())),
                                       after_seq=marker)
             if ev is None and self._rebooted():
-                marker, deadline = self._marker(), time.monotonic() + timeout
+                marker, deadline = self._marker_after_reboot(), time.monotonic() + timeout
             if ev is None and time.monotonic() > deadline:
                 break
         if ev is None:
