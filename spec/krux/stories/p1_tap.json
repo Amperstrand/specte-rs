@@ -6,12 +6,12 @@
   {
    "name": "p1_tap_wallet",
    "acknowledged": true,
-   "steps": "A2 B A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 B2 A4 T25 T0 T1 T0 T1 T4 T2 T5 C4 A"
+   "steps": "A2 B A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 B2 A4 T25 T0 T1 T0 T1 T4 T2 T5 C4 A"
   },
   {
    "name": "p1_tap_editor_esc",
    "acknowledged": true,
-   "steps": "A2 B A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 B2 A4 T24 T0 T24 T1 A3 C4 A"
+   "steps": "A2 B A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 B2 A4 T24 T0 T24 T1 A3 C4 A"
   }
  ]
 }
