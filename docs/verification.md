@@ -100,6 +100,10 @@ clusters the differences by cause and lays them out for a decision. It judges no
 is not in the gate, it accepts no divergence, and its self-check
 (`tools/visual.py self-check`) runs by hand, and since the second generation the causes it
 names are held against screens whose answer is known (`tools/visual.py calibrate`, 11 cases).
+Its unit tests (`tools/visual/test_visual.py`, 58) are not in the gate — the environment
+`requirements.txt` makes has none of the three libraries of `tools/visual/requirements.txt` —
+and run on the hosted judge since 2027-01-02 (the eighth step of
+`.github/workflows/hosted-oracle-free.yml`).
 The findings of its first run are in
 `docs/research/experiments/2026-12-26-visual-parity-first-run/`, and what the second generation
 added and measured in `docs/research/experiments/2026-12-26-visual-parity-gen2/`.
@@ -291,7 +295,15 @@ run in the gate and nightly, each file alone, and every `test_*.py` of `rust/boa
   `tools/test_lanes.py` (0.8 s, the worst of three runs on 2026-12-30), in the tree since #588
   and well under the bound, whose line for the list of the gate waits for the owner's word for
   the same reason (the list is a file of D1, as for the two above); it is run by hand,
-  `.venv/bin/python tools/test_lanes.py`. `python/`
+  `.venv/bin/python tools/test_lanes.py`; `tools/visual/test_visual.py` (58 tests; 52.8 s to
+  54.1 s alone in three runs on x280 under the load of other sessions, 32.0 s in a fourth on a
+  quieter one; read at `bb48f59`, 2027-01-02), in the tree since #565: the environment
+  `requirements.txt` makes carries none of `scipy`, `scikit-image` and `pixelmatch`, which
+  `tools/visual/requirements.txt` names and the file needs (in that environment the file ends at
+  its import, saying so), and on x280 its time is over the bound of the list besides (on the
+  hosted runner the file took 5.1 s and the whole step 12 s: the run of #678, 2027-01-02); since
+  2027-01-02 it runs on the hosted judge, the eighth step of
+  `.github/workflows/hosted-oracle-free.yml`, which installs the three first. `python/`
 holds no `test_*.py`.
 
 What a file needs of the host is said after its name in the list: `loopback` is the binary step 15
