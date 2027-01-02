@@ -97,6 +97,33 @@ For a pull request whose head is `H`:
    `main` before the next merge and say which on the ledger. Post the release on #50
    and the integration evidence table on the pull request.
 
+### The second road: the gate on the HP job host
+
+Steps 2, 3 and 7 of the procedure above run on the HP job host since 2027-01-01 (the owner's
+direction; amperstrand-ops #649), from x280, with no credential on the HP and no root on ai-legion:
+`gate-pr.sh <pr> --head <headRefOid>`, in `tools/hp-qual/specte-rs-gate/` of amperstrand-ops (#838,
+merged; #860, its remainder). It makes the union of the head on `main` exactly as `tools/land.sh
+gate` does (`git merge --no-ff --no-edit -m "gate union: PR #<pr> (<head>) on <main>"`), runs
+`tools/gate.sh all` there in a disposable VM, then `tools/regen.py --check` and
+`tools/manifest.py build`, and brings the three files `tools/land.sh merge` reads back to x280
+(`gate.log`, `gate-<pr>.union`, `manifest.json`). What it prints: the gate's own line, regen's, the
+manifest's and ONE verdict, judged as `tools/land.sh gate` judges (`GATE-PR-VERDICT: PASS`); on
+PASS only, the claim and the merge lines. `--head` is the head the session means (the pull
+request's `headRefOid`): GitHub's pull ref lags a push, and a run is refused before anything is
+made when the ref reads another commit. `gate-pr.sh main <sha>` is a second confirming run of the
+tree `main` has.
+
+A session reads the diff (step 1), posts the evidence (step 5), claims and merges (step 6) and
+reads back (step 7) as written above, from its checkout on x280: `tools/land.sh merge` compares the
+tree before the squash with the tree that was gated (#525), from the union record beside the gate
+log. A non-PASS is UNVERIFIED until reproduced, and nothing is claimed on it. One job is about 11
+minutes; the host is hp-tg01 at its lease `192.168.13.237` (amperstrand-ops #707; the ssh config's
+`.146` is stale). Nothing is built on x280 for any of this (`AGENTS.md`, "Where a session builds,
+tests and gates"). The landings by this road are on #50; the first is specte-rs #672,
+2027-01-01T23:37:19Z, `7a5c45b1f625709527813313a4fc0c1bf7111cbd` (tree
+`a6ffab9f13b8d696fca49a0982a8e7ce2fe74949`, 526 s), whose tree passed a second time on
+2027-01-02 (537 s).
+
 ## The generated chain
 
 Generated files depend on each other in one canonical order (#214):

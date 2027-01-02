@@ -29,6 +29,28 @@ refuses an older compiler before it reads the code. The tools and the tests of t
 The legacy tree is read, never changed: `SPECTER_LEGACY_ROOT` names a checkout of
 specter-diy at the commit the spec names (`$HOME/src/specter-diy` on the lab host).
 
+## Where a session builds, tests and gates: the HP, not x280
+
+**This project builds, tests and gates on the HP job host, never on x280** (the owner's direction
+of 2027-01-01, restated in `AGENTS.md`; the gate has run there since specte-rs #672,
+2027-01-01T23:37Z). x280, the workstation the sessions run on, has none of what the gate needs —
+the oracle's tree, the cross-compiler, z3 — and its disk is URGENT (93 % used, 19 G free, read
+with `df -h /home` on 2027-01-02): a compile there fills the one disk every lane shares. So a
+session on x280 edits, reads and posts, and sends every build to the HP:
+
+- **The gate of a pull request**: `gate-pr.sh <pr> --head <headRefOid>`, from a checkout of
+  amperstrand-ops (`docs/coordination/README.md`, "The second road: the gate on the HP job host").
+  About 11 minutes, a disposable VM on the HP, no credential there; what stays on x280 is the
+  three files `tools/land.sh merge` reads.
+- **The one local check**: `tools/preflight.sh` (#674), before any gate — with no build and no
+  network (the paragraph under "Evidence, the ledger, and a pull request" says what it runs). It
+  takes about a minute on a host of the gate (95 s for the same files in the gate's table); on x280
+  15 to 20 minutes, in its tools tests (read at `b03f32a` and `bd88435`, 2027-01-02: 1228 s and
+  922 s); and its `cargo check` step (check 6) is skipped on x280 while the disk is URGENT — the
+  line says so. No run of it on a host of the gate is recorded yet (2027-01-02).
+
+The two sections below are what a host of the gate does: there, never on x280.
+
 ## A target directory of your own
 
 On the lab host `~/.cargo/config.toml` points every cargo build at one shared directory,
