@@ -44,7 +44,8 @@ use crate::view::{
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tap {
     /// The row at this index of the screen's rows: a menu item, Yes or No, or a word of
-    /// the editor.
+    /// the editor; the editor's Esc and Go pass 24 and 25, its own index, whatever the
+    /// length of the mnemonic.
     Choose(usize),
     /// The key of the keypad under the tap, by its index among the keys of the screen.
     Key(usize),
@@ -2017,9 +2018,6 @@ mod tests {
         }
     }
 
-    /// A plaintext mnemonic QR is read into the editor, as the upstream reads it
-    /// (`load_key_from_qr_code`, mnemonic_loader.py:59-131), with the title of the capture
-    /// where it draws it (`qr_capture_loop`); any other frame says it is not built; a frame
     /// A finger on the editor's Esc asks whether to leave it, and one on Go brings the
     /// wallet's information: the regions under the two words pass their own index, as the
     /// buttons do, wherever they stand among the rows of the panel.
@@ -2085,6 +2083,9 @@ mod tests {
         assert!(matches!(ui.view(), View::Editor { editor } if editor.valid), "{:?}", states(&ui));
     }
 
+    /// A plaintext mnemonic QR is read into the editor, as the upstream reads it
+    /// (`load_key_from_qr_code`, mnemonic_loader.py:59-131), with the title of the capture
+    /// where it draws it (`qr_capture_loop`); any other frame says it is not built; a frame
     /// with no scan open is not taken.
     #[test]
     fn a_plain_mnemonic_qr_is_read_into_the_editor_and_any_other_frame_says_it_is_not_built() {
@@ -2107,7 +2108,6 @@ mod tests {
             assert_eq!(editor.words.len(), count);
             // the fingerprint as the typed words show it
             assert!(editor.valid && editor.fingerprint.starts_with("\u{229A}\u{2009}"), "{count} words: {:?} valid {}", editor.fingerprint, editor.valid);
-            assert!(editor.valid);
         }
         let mut ui = started();
         take(&mut ui, "load_mnemonic");

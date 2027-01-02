@@ -207,10 +207,13 @@ say so on the screen — and by these lines:
 
 1. **The touch of a key on a keypad is not compared.** The upstream's Amigo display flips
    the x of what it draws (the panel is mounted the other way); the reference record flips
-   with it, and the frontend's regions answer what is drawn. For a prompt and the editor the
-   regions were checked against the upstream's (`Page.prompt`, `_map_words`); the keypad's
-   regions answer the key drawn where its cell is, and no story taps a key there (the
-   simulator delivers a tap on a key only as its index).
+   with it, and the frontend's regions answer what is drawn. For a prompt the regions were
+   checked against the upstream's (`Page.prompt`); the editor's Esc and Go lie in the
+   upstream's two cells (`_map_words`), and a row of an editor of twelve words is the half
+   where its word is drawn, where the upstream gives a word the whole width of the row: a
+   tap on the other half reaches no word. The keypad's regions answer the key drawn where
+   its cell is, and no story taps a key there (the simulator delivers a tap on a key only
+   as its index).
 2. **The QR modules differ in their count**: the encoder is the tree's (`specte_model::qr`),
    not the `qrcode` of the firmware. What a code encodes is compared by its hash and is
    equal; the modules are not compared.
@@ -227,6 +230,13 @@ say so on the screen — and by these lines:
    picture and it draws the title alone. The preview is the hardware's image, drawn by the
    simulator's own mock of the display, and is in no record on either side: the comparison
    is of what the application draws.
+7. **On the screen of the capture a finger does nothing.** The upstream's capture loop ends
+   on a touch (`qr_capture.py`, `qr_capture_loop`); the frontend's capture screen draws no
+   region and ends on a button alone.
+8. **The header of a double mnemonic carries no `*`.** The upstream adds it to the header of
+   the editor when both halves and the whole verify (`mnemonic_editor.py`,
+   `is_double_mnemonic`); the frontend draws the header without it. No story reaches it: the
+   test phrases are not double mnemonics.
 
 ## The simulator
 

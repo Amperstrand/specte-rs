@@ -760,7 +760,7 @@ fn prompt_lines(s: &mut Screen, text: &str, header: Option<&str>, draw: bool) ->
 ///
 /// The halves are what a tap chooses, each half of the width from `y` less three halves of
 /// a line: the one where Yes is drawn answers Yes, the other No (`docs/krux.md`, "Known
-/// divergences": the regions of the upstream are not mirrored on the Amigo).
+/// divergences", item 1: the frontend's regions answer what is drawn).
 fn prompt_rows(s: &mut Screen, y: i64, answer: bool, toggled: bool, active: bool) {
     let usable = s.w - 2 * t::DEFAULT_PADDING;
     if toggled {
