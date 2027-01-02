@@ -1,0 +1,165 @@
+{
+ "states": 1003,
+ "edges": 6923,
+ "by_outcome": {
+  "ok": 6909,
+  "refused": 0,
+  "ended": 14,
+  "closed": 0,
+  "timeout": 0,
+  "crash": 0,
+  "drift": 0
+ },
+ "boots": 8123,
+ "seconds": 824.5,
+ "depth_reached": 8,
+ "stopped_by": [
+  "max-states"
+ ],
+ "unexpanded": 135,
+ "terminal": 2,
+ "screens": 68,
+ "verified": 1003,
+ "drift_states": 0,
+ "hypotheses": {
+  "frames": 15,
+  "sha256": "621470519ce5ef01973b6439d899f1a66476a5b68ac02f5316eda1bfe6be3d73",
+  "ids": [
+   "F1-wpkh",
+   "F1-pkh",
+   "F2-other",
+   "F3-garbage",
+   "F5-truncated",
+   "F4-highfee",
+   "F4-unverified",
+   "F4-no-utxo",
+   "F6-policy",
+   "F7-seedqr",
+   "F7-seedqr-other",
+   "F7-compact",
+   "F8-signmessage",
+   "F9-words",
+   "F9-words-other"
+  ],
+  "edges": 70,
+  "by_frame": {
+   "F1-wpkh": {
+    "ok": 9,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F7-seedqr": {
+    "ok": 9,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F6-policy": {
+    "ok": 8,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F8-signmessage": {
+    "ok": 8,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F3-garbage": {
+    "ok": 10,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F2-other": {
+    "ok": 9,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F9-words": {
+    "ok": 6,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F9-words-other": {
+    "ok": 6,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F7-seedqr-other": {
+    "ok": 1,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F7-compact": {
+    "ok": 1,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F4-highfee": {
+    "ok": 1,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F5-truncated": {
+    "ok": 1,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F4-no-utxo": {
+    "ok": 1,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   }
+  }
+ }
+}

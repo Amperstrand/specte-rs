@@ -1,0 +1,99 @@
+{
+ "states": 891,
+ "edges": 3975,
+ "by_outcome": {
+  "ok": 3973,
+  "refused": 0,
+  "ended": 1,
+  "closed": 0,
+  "timeout": 1,
+  "crash": 0,
+  "drift": 0
+ },
+ "boots": 4867,
+ "seconds": 675.7,
+ "depth_reached": 6,
+ "stopped_by": [],
+ "unexpanded": 400,
+ "terminal": 0,
+ "screens": 140,
+ "verified": 891,
+ "drift_states": 0,
+ "hypotheses": {
+  "frames": 14,
+  "sha256": "800974cabd0245f84a0b0431a4fb5d08025b0de75d0b554145a69660c9152963",
+  "ids": [
+   "F1-wpkh",
+   "F1-pkh",
+   "F2-other",
+   "F3-garbage",
+   "F5-truncated",
+   "F4-highfee",
+   "F4-unverified",
+   "F4-no-utxo",
+   "F6-policy",
+   "F7-seedqr",
+   "F7-seedqr-other",
+   "F8-signmessage",
+   "F9-words",
+   "F9-words-other"
+  ],
+  "edges": 18,
+  "by_frame": {
+   "F9-words": {
+    "ok": 7,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F9-words-other": {
+    "ok": 7,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F7-seedqr": {
+    "ok": 1,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F7-seedqr-other": {
+    "ok": 1,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F3-garbage": {
+    "ok": 1,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   },
+   "F1-wpkh": {
+    "ok": 1,
+    "refused": 0,
+    "ended": 0,
+    "closed": 0,
+    "timeout": 0,
+    "crash": 0,
+    "drift": 0
+   }
+  }
+ }
+}

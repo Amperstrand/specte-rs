@@ -39,9 +39,11 @@ THE_MAKE = "uv pip install --python .venv/bin/python -r requirements.txt"
 
 
 def of_the_repository(name: str) -> bool:
+    # tools/wallets/oracles holds modules of this repository too: their tests, at the top of `tools/`,
+    # import them by name from there (that directory is no package: #673 makes `tools/wallets` one)
     return any(
         (place / f"{name}.py").exists() or (place / name / "__init__.py").exists()
-        for place in (ROOT / "python", ROOT / "tools", HERE)
+        for place in (ROOT / "python", ROOT / "tools", ROOT / "tools" / "wallets" / "oracles", HERE)
     )
 
 

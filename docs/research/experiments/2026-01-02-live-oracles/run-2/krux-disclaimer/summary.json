@@ -1,0 +1,21 @@
+{
+ "states": 168,
+ "edges": 1001,
+ "by_outcome": {
+  "ok": 994,
+  "refused": 0,
+  "ended": 3,
+  "closed": 0,
+  "timeout": 4,
+  "crash": 0,
+  "drift": 0
+ },
+ "boots": 1172,
+ "seconds": 228.1,
+ "depth_reached": 6,
+ "stopped_by": [],
+ "unexpanded": 61,
+ "terminal": 2,
+ "verified": 168,
+ "drift_states": 0
+}
