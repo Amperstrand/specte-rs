@@ -9,8 +9,8 @@
 //! console sends) is marked as such in the trace, so a comparison never counts a case that used
 //! one as touchscreen parity.
 //!
-//!     (cd rust/board && CARGO_TARGET_DIR=../../build/cargo-target cargo build -p specte-device --example touch_seq)
-//!     tools/differential/orchestrator.py run --kinds touch_seq --touch-driver <that binary> …
+//!     (cd rust/board && CARGO_TARGET_DIR=../../build/cargo-target cargo build --target x86_64-unknown-linux-gnu -p specte-device --example touch_seq)
+//!     tools/differential/touch.py check --driver <that binary> --cases-file cases.jsonl --out rows.jsonl
 //!
 //! The case:
 //!
