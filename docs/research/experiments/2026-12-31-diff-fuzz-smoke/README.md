@@ -7,8 +7,10 @@ stage of this branch at `3717c66`, in the image `specte-diff-fuzz` (sha256
 `494e2374…`, built 11:25:32Z on the core `86dbd82e…`). The guest held no credential,
 built `--offline --locked` from vendored crates, installed nothing, and — by the
 proxy's decision log — used no egress: 0 decisions. The receipt is `smoke-1.receipt.json`
-(sha256 `9c55838e…`), the console `smoke-1.console.log` (sha256 `5850c608…`), the job
-ended 13:40:38Z.
+(sha256 `9c55838e…`), the console `smoke-1.console.log` (11,491 bytes as committed, sha256
+`33259036…`), the job ended 13:40:38Z. The receipt names the console as 11,489 bytes with
+sha256 `5850c608…`: the two disagree, the receipt is the lane's evidence and stays as
+committed, and a verifier that reads it against the committed file fails.
 
 ## The oracle
 
@@ -60,5 +62,5 @@ same on the tree the SeedSigner frontend landed on — the tier itself still run
 - Nothing of the legacy's touch behaviour: the trace simulator's LVGL path is the next
   increment (`tools/legacy_sim/trace_sim.py` clicks by `LV_EVENT_RELEASED` on a widget).
 - Nothing of the real wallet on the loopback for touch (`boot.wallet` is `vector`).
-- The planted controls (`plants-1`) are a separate receipt, `../2026-12-31-diff-fuzz-plants/`.
+- The planted controls (`plants-1`) are a separate receipt, `../2026-12-31-diff-fuzz-controls/`.
 - No gate, no merge, nothing activated: shadow mode, as the charter says.

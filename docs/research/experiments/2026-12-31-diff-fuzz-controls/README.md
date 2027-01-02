@@ -2,7 +2,9 @@
 
 A dated snapshot of three jobs on hp-tg01 in the `specte-diff-fuzz` image, stage of this
 branch at `a47ae10` for smoke-3 and plants-1, `e0c1868` for restore-1; every guest
-credential-free, built `--offline`, **0 egress decisions** each. Consoles beside this file.
+credential-free, built `--offline`, **0 egress decisions** each of those three. The fourth job
+below, mutate-1, made **2 egress decisions** (its paragraph says which and why), and no console
+of it is committed. Consoles of the other three beside this file.
 
 ## The planted controls (plants-1, 14:07Z)
 
