@@ -1,0 +1,334 @@
+{
+ "schema": "specte-visual-exploration/1",
+ "at": "2026-12-26T16:34:17Z",
+ "run": "explore",
+ "known_run": "t1",
+ "candidates": 16,
+ "seconds": 237.9,
+ "captured_with_an_error": 20,
+ "errors": [
+  "explore-003 (storage.smartcard click Load key -> alert.card_key_loaded): step 4: AssertionError: device rejected command {'cmd': 'click', 'text': 'Load key'}: no transition for \"click\" in state \"mnemonic.new\"",
+  "explore-004 (storage.smartcard click Delete key -> prompt.card_delete): step 8: AssertionError: device rejected command {'cmd': 'click', 'text': 'Delete key'}: no transition for \"click\" in state \"storage.select_f",
+  "explore-005 (menu.main click Open SD card file -> error): step 5: AssertionError: device rejected command {'cmd': 'click', 'text': 'Open SD card file'}: no transition for \"click\" in state \"qr.scan\"",
+  "explore-006 (mnemonic.export click Save to SD card (plaintext) -> error): step 11: AssertionError: device rejected command {'cmd': 'click', 'text': 'Save to SD card (plaintext)'}: no transition for \"click\" in state",
+  "explore-008 (bip85.mnemonic click Save to SD card -> prompt.bip85_overwrite_sd): step 7: AssertionError: device rejected command {'cmd': 'click', 'text': 'Save to SD card'}: no transition for \"click\" in state \"numeric.bip",
+  "explore-010 (storage.flash click Save key -> error): step 8: AssertionError: device rejected command {'cmd': 'click', 'text': 'Save key'}: no transition for \"click\" in state \"storage.select_fil",
+  "explore-013 (xpubs.save_format click  Back -> error): step 5: AssertionError: device rejected command {'cmd': 'click', 'text': '\\uf053 Back'}: no transition for \"click\" in state \"qr.scan\"",
+  "explore-014 (xpubs.save_format click Specter-DIY (plaintext) -> error): step 8: AssertionError: device rejected command {'cmd': 'click', 'text': 'Specter-DIY (plaintext)'}: no transition for \"click\" in state \"num",
+  "explore-015 (xpubs.save_format click Cold Card (json) -> error): step 8: AssertionError: device rejected command {'cmd': 'click', 'text': 'Cold Card (json)'}: no transition for \"click\" in state \"numeric.ac",
+  "explore-016 (wallet.export click Save to SD card -> prompt.overwrite_sd): step 10: AssertionError: device rejected command {'cmd': 'click', 'text': 'Save to SD card'}: no transition for \"click\" in state \"wallet.men"
+ ],
+ "rows": [
+  {
+   "candidate": "explore-001",
+   "story": "crawl.004",
+   "step": 8,
+   "button": "Blinding key",
+   "from": "menu.main",
+   "to": "blinding.key",
+   "when": "",
+   "error": false,
+   "screen": {
+    "template": "qr_alert",
+    "screen": "QRAlert",
+    "title": "Standard SLIP-77 blinding key"
+   },
+   "new_to_the_stories": true,
+   "reached_the_state": true
+  },
+  {
+   "candidate": "explore-002",
+   "story": "wipe.cancel",
+   "step": 8,
+   "button": "Confirm",
+   "from": "prompt.card_delete",
+   "to": "alert.card_key_deleted",
+   "when": "",
+   "error": false,
+   "screen": {
+    "template": "pin",
+    "screen": "PinScreen",
+    "title": "Choose your PIN code"
+   },
+   "new_to_the_stories": false,
+   "reached_the_state": false
+  },
+  {
+   "candidate": "explore-003",
+   "story": "divergence.bip85_bytes_refused",
+   "step": 2,
+   "button": "Load key",
+   "from": "storage.smartcard",
+   "to": "alert.card_key_loaded",
+   "when": "",
+   "error": true,
+   "screen": {
+    "template": "mnemonic_new",
+    "screen": "NewMnemonicScreen",
+    "title": "Your recovery phrase:"
+   },
+   "new_to_the_stories": false,
+   "reached_the_state": false
+  },
+  {
+   "candidate": "explore-004",
+   "story": "divergence.storage_delete_cancel",
+   "step": 6,
+   "button": "Delete key",
+   "from": "storage.smartcard",
+   "to": "prompt.card_delete",
+   "when": "",
+   "error": true,
+   "screen": {
+    "template": "menu",
+    "screen": "Menu",
+    "title": "Select a file"
+   },
+   "new_to_the_stories": false,
+   "reached_the_state": false
+  },
+  {
+   "candidate": "explore-005",
+   "story": "crawl.012",
+   "step": 3,
+   "button": "Open SD card file",
+   "from": "menu.main",
+   "to": "error",
+   "when": "sd_absent",
+   "error": true,
+   "screen": {
+    "template": "progress",
+    "screen": "Progress",
+    "title": "Scanning..."
+   },
+   "new_to_the_stories": false,
+   "reached_the_state": false
+  },
+  {
+   "candidate": "explore-006",
+   "story": "qr.mnemonic_plaintext",
+   "step": 9,
+   "button": "Save to SD card (plaintext)",
+   "from": "mnemonic.export",
+   "to": "error",
+   "when": "sd_absent",
+   "error": true,
+   "screen": {
+    "template": "menu",
+    "screen": "Menu",
+    "title": "Select encoding format"
+   },
+   "new_to_the_stories": false,
+   "reached_the_state": false
+  },
+  {
+   "candidate": "explore-007",
+   "story": "onboarding.recover",
+   "step": 3,
+   "button": " Back",
+   "from": "mnemonic.recover",
+   "to": "modal.mnemonic_exit",
+   "when": "recover_text != ''",
+   "error": false,
+   "screen": {
+    "template": "menu",
+    "screen": "Menu",
+    "title": "What do you want to do?"
+   },
+   "new_to_the_stories": false,
+   "reached_the_state": false
+  },
+  {
+   "candidate": "explore-008",
+   "story": "bip85.derive_mnemonic",
+   "step": 7,
+   "button": "Save to SD card",
+   "from": "bip85.mnemonic",
+   "to": "prompt.bip85_overwrite_sd",
+   "when": "file_exists",
+   "error": true,
+   "screen": {
+    "template": "numeric_input",
+    "screen": "NumericScreen",
+    "title": "Enter derivation index"
+   },
+   "new_to_the_stories": false,
+   "reached_the_state": false
+  },
+  {
+   "candidate": "explore-009",
+   "story": "wipe.cancel",
+   "step": 8,
+   "button": "Cancel",
+   "from": "prompt.xpubs_overwrite_sd",
+   "to": "alert.xpubs_saved_all_cc",
+   "when": "xpubs.export == 'range' and format == 'ckcc'",
+   "error": false,
+   "screen": {
+    "template": "menu",
+    "screen": "Menu",
+    "title": "What do you want to do?"
+   },
+   "new_to_the_stories": false,
+   "reached_the_state": false
+  },
+  {
+   "candidate": "explore-010",
+   "story": "divergence.storage_delete_cancel",
+   "step": 6,
+   "button": "Save key",
+   "from": "storage.flash",
+   "to": "error",
+   "when": "not mnemonic_loaded",
+   "error": true,
+   "screen": {
+    "template": "menu",
+    "screen": "Menu",
+    "title": "Select a file"
+   },
+   "new_to_the_stories": false,
+   "reached_the_state": false
+  },
+  {
+   "candidate": "explore-011",
+   "story": "wallets.rename",
+   "step": 8,
+   "button": " Done",
+   "from": "storage.name",
+   "to": "prompt.file_exists",
+   "when": "file_exists",
+   "error": false,
+   "screen": {
+    "template": "menu",
+    "screen": "Menu",
+    "title": "What do you want to do?"
+   },
+   "new_to_the_stories": false,
+   "reached_the_state": false
+  },
+  {
+   "candidate": "explore-012",
+   "story": "xpubs.single_key",
+   "step": 6,
+   "button": " Save to SD",
+   "from": "xpub.show",
+   "to": "error",
+   "when": "sd_absent",
+   "error": false,
+   "screen": {
+    "template": "alert",
+    "screen": "Alert",
+    "title": "Saved!"
+   },
+   "new_to_the_stories": true,
+   "reached_the_state": true
+  },
+  {
+   "candidate": "explore-013",
+   "story": "crawl.012",
+   "step": 3,
+   "button": " Back",
+   "from": "xpubs.save_format",
+   "to": "error",
+   "when": "xpubs.export == 'range' and sd_absent",
+   "error": true,
+   "screen": {
+    "template": "progress",
+    "screen": "Progress",
+    "title": "Scanning..."
+   },
+   "new_to_the_stories": false,
+   "reached_the_state": false
+  },
+  {
+   "candidate": "explore-014",
+   "story": "xpubs.range_too_large",
+   "step": 9,
+   "button": "Specter-DIY (plaintext)",
+   "from": "xpubs.save_format",
+   "to": "error",
+   "when": "xpubs.export == 'account' and sd_absent",
+   "error": true,
+   "screen": {
+    "template": "numeric_input",
+    "screen": "NumericScreen",
+    "title": "Enter END account number"
+   },
+   "new_to_the_stories": true,
+   "reached_the_state": false
+  },
+  {
+   "candidate": "explore-015",
+   "story": "xpubs.range_too_large",
+   "step": 9,
+   "button": "Cold Card (json)",
+   "from": "xpubs.save_format",
+   "to": "error",
+   "when": "xpubs.export == 'account' and sd_absent",
+   "error": true,
+   "screen": {
+    "template": "numeric_input",
+    "screen": "NumericScreen",
+    "title": "Enter END account number"
+   },
+   "new_to_the_stories": true,
+   "reached_the_state": false
+  },
+  {
+   "candidate": "explore-016",
+   "story": "wallets.browse_default",
+   "step": 13,
+   "button": "Save to SD card",
+   "from": "wallet.export",
+   "to": "prompt.overwrite_sd",
+   "when": "not sd_absent and file_exists",
+   "error": true,
+   "screen": {
+    "template": "menu",
+    "screen": "Menu",
+    "title": "Default"
+   },
+   "new_to_the_stories": false,
+   "reached_the_state": false
+  }
+ ],
+ "states_in_spec": 114,
+ "states_not_walked_before": 32,
+ "states_not_walked_after": [
+  "alert.card_info",
+  "alert.card_key_deleted",
+  "alert.card_key_loaded",
+  "alert.card_saved",
+  "alert.card_swap",
+  "alert.key_loaded",
+  "alert.key_loaded_storage",
+  "alert.pin_attempts_warning",
+  "alert.xpubs_saved_all",
+  "alert.xpubs_saved_all_cc",
+  "menu.sd_qr_format",
+  "mnemonic.imported",
+  "modal.mnemonic_exit",
+  "progress.card_wait",
+  "prompt.already_signed",
+  "prompt.bip85_overwrite_sd",
+  "prompt.card_delete",
+  "prompt.card_encrypt",
+  "prompt.card_overwrite",
+  "prompt.card_switch",
+  "prompt.file_exists",
+  "prompt.mnemonic_overwrite_sd",
+  "prompt.overwrite_sd",
+  "prompt.sd_saved",
+  "prompt.setlabel",
+  "prompt.sighash",
+  "prompt.slip77",
+  "prompt.unknown_wallet",
+  "prompt.xpubs_overwrite_sd",
+  "storage.smartcard"
+ ],
+ "states_found": [
+  "blinding.key",
+  "error"
+ ],
+ "screens_new_to_the_stories": 4
+}

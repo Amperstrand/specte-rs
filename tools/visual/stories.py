@@ -35,14 +35,20 @@ REPRESENTATIVES: dict[str, str] = {
 }
 
 
+EXTRA = ROOT / "build" / "visual" / "stories"       # candidates of a session: a repro, an exploration; not of the spec yet
+
+
 def all_stories() -> list[dict]:
-    """Every story of every file, each with the file it is in and the digest of its fixture."""
+    """Every story of every file, each with the file it is in and the digest of its fixture;
+    and what a session left under build/visual/stories (candidates, `file` says `extra`)."""
     out = []
-    for path in sorted(STORIES.glob("*.json")):
+    files = [(p, p.name) for p in sorted(STORIES.glob("*.json"))]
+    files += [(p, f"extra:{p.name}") for p in sorted(EXTRA.glob("*.json"))] if EXTRA.is_dir() else []
+    for path, name in files:
         data = json.loads(path.read_text(encoding="utf-8"))
         for story in data.get("stories", []):
             fixture = {k: story[k] for k in ("id", "setup", "steps") if k in story}
-            out.append({**story, "file": path.name,
+            out.append({**story, "file": name,
                         "fixture_sha256": hashlib.sha256(
                             json.dumps(fixture, sort_keys=True, ensure_ascii=False).encode()).hexdigest()})
     return out

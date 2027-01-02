@@ -98,8 +98,11 @@ What the two firmwares draw is compared by `tools/visual.py`
 of the stories on both executors, measures the differences, names a class for each screen,
 clusters the differences by cause and lays them out for a decision. It judges nothing: it
 is not in the gate, it accepts no divergence, and its self-check
-(`tools/visual.py self-check`) runs by hand. The findings of its first run are in
-`docs/research/experiments/2026-12-26-visual-parity-first-run/`.
+(`tools/visual.py self-check`) runs by hand, and since the second generation the causes it
+names are held against screens whose answer is known (`tools/visual.py calibrate`, 11 cases).
+The findings of its first run are in
+`docs/research/experiments/2026-12-26-visual-parity-first-run/`, and what the second generation
+added and measured in `docs/research/experiments/2026-12-26-visual-parity-gen2/`.
 
 ## The journeys
 

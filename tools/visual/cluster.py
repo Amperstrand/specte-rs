@@ -57,6 +57,8 @@ def key_of(finding: dict, rec: dict) -> tuple:
         return ("capture", code, template)
     if measure == "legibility_both":
         return ("legibility_both", template)
+    if measure == "tree":
+        return ("tree", code, template, finding.get("role") or str(finding.get("text", ""))[:40])
     return (measure, code, template)
 
 
@@ -101,6 +103,10 @@ def title_of(key: tuple, finding: dict, rec: dict) -> str:
         return f"{template}: {key[1]}"
     if measure == "capture":
         return f"{template}: content drawn at random (left out)"
+    if measure == "tree":
+        if key[1] == "drawn_twice":
+            return f"{template}: an element drawn at two places (one hides something)"
+        return f"{template}: a text drawn by a widget on {'a' if key[1].endswith('_a') else 'b'} only, unseen of the model: {_short(str(key[3]), 50)}"
     if measure == "pixels":
         return f"{template}: pixels differ beyond the budget" + ("" if finding.get("decides") else " (reported: not what decides here)")
     return " ".join(str(k) for k in key)

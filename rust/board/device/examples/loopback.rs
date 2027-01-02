@@ -51,9 +51,68 @@ use std::thread;
 use std::time::Duration;
 
 use common::{bind_usb, build_device, say, spawn_console, DeviceArgs, Incoming};
-use specte_device::{Flow, Scanner};
+use specte_device::{Flow, Scanner, Session};
 
 const MIN_WAIT: Duration = Duration::from_millis(5);
+const WIDGETS: &str = "!widgets";
+
+/// The screen as the renderer holds it, one line of JSON: every widget with its box, in the
+/// order the renderer draws them. A command of this example alone ([`WIDGETS`]), not one of
+/// the console of the firmware: the visual tooling reads it to tell an element of the port
+/// from a pixel (tools/visual/tree.py).
+fn widgets_line(session: &Session) -> String {
+    let s = session.screen();
+    let box_ = |x: i64, y: i64, w: i64, h: i64| serde_json::json!([x, y, w, h]);
+    let mut widgets = Vec::new();
+    for v in &s.labels {
+        widgets.push(serde_json::json!({"kind": "label", "box": box_(v.x, v.y, v.w, v.h), "text": v.text, "size": v.size}));
+    }
+    for v in &s.buttons {
+        widgets.push(
+            serde_json::json!({"kind": "button", "box": box_(v.x, v.y, v.w, v.h), "text": v.text,
+                                        "enabled": v.enabled}),
+        );
+    }
+    for v in &s.switches {
+        widgets.push(serde_json::json!({"kind": "switch", "box": box_(v.x, v.y, v.w, v.h), "action": v.action, "on": v.on}));
+    }
+    for v in &s.areas {
+        widgets.push(
+            serde_json::json!({"kind": "area", "box": box_(v.x, v.y, v.w, v.h), "text": v.text,
+                                        "size": v.size, "masked": v.masked}),
+        );
+    }
+    for v in &s.keys {
+        widgets.push(serde_json::json!({"kind": "key", "box": box_(v.x, v.y, v.w, v.h), "text": v.text, "key": v.key}));
+    }
+    for v in &s.qrs {
+        widgets.push(
+            serde_json::json!({"kind": "qr", "box": box_(v.x, v.y, v.w, v.h), "text": v.text}),
+        );
+    }
+    for v in &s.arcs {
+        widgets.push(serde_json::json!({"kind": "arc", "box": box_(v.x, v.y, v.w, v.h)}));
+    }
+    for v in &s.mboxes {
+        widgets.push(
+            serde_json::json!({"kind": "mbox", "box": box_(v.x, v.y, v.w, v.h), "text": v.text}),
+        );
+    }
+    for p in &s.pages {
+        let text: Vec<&str> = p
+            .rows
+            .iter()
+            .skip(p.first)
+            .take(p.shown)
+            .map(|r| r.text.as_str())
+            .collect();
+        widgets.push(serde_json::json!({"kind": "page", "box": box_(p.x, p.y, p.w, p.h), "text": text.join("\n"),
+                                        "first": p.first, "of": p.rows.len(), "size": p.size}));
+    }
+    serde_json::json!({"event": "widgets", "template": s.template, "background": s.background,
+                       "topbar": s.topbar, "widgets": widgets})
+    .to_string()
+}
 
 fn main() {
     let raw_args: Vec<String> = std::env::args().skip(1).collect();
@@ -128,6 +187,10 @@ fn main() {
         };
         let mut asked = None;
         let flow = match next {
+            Incoming::Console(line) if line.trim_ascii_end() == WIDGETS.as_bytes() => {
+                out.push(widgets_line(&session));
+                Flow::Open
+            }
             Incoming::Console(line) => session.command(&line, &mut out, &mut panel),
             Incoming::Wire { request, reply } => {
                 asked = Some(reply);

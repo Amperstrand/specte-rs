@@ -1,0 +1,1373 @@
+{
+ "r1": {
+  "schema": "specte-visual-history/1",
+  "at": "2026-12-26T16:28:26Z",
+  "results": "results-legacy_vs_port-legacy_sim_r1-rust_renderer_r1.jsonl",
+  "runs": {
+   "a": "legacy_sim@r1",
+   "b": "rust_renderer@r1"
+  },
+  "revisions": {
+   "legacy_sim": {
+    "revision": "fa39eb7f9787",
+    "binary": "110c0373f306",
+    "capture_interface": "x11-grab-480x800x24"
+   },
+   "rust_renderer": {
+    "revision": "e943e53e0c8a",
+    "binary": "75d6b2f2fb13",
+    "capture_interface": "console-!fb-argb8888-rle"
+   }
+  },
+  "screens": 1733,
+  "stories": 170,
+  "groups": {
+   "security": 27,
+   "functional": 0,
+   "nondeterministic": 3,
+   "semantic": 623,
+   "cosmetic": 1080,
+   "same": 0,
+   "classes": {
+    "LAYOUT_DIFFERENCE": 1080,
+    "NONDETERMINISTIC_CAPTURE": 3,
+    "SECURITY_CRITICAL_DIFFERENCE": 27,
+    "SEMANTIC_DIFFERENCE": 623
+   }
+  },
+  "clusters": 170,
+  "tool": {
+   "digest": "096e21f5a5e9248b33c6ff99b91050d5d8f30e28747bc0c098c802182180d14e"
+  },
+  "causes": {
+   "K-controls-derivation-input-missing-e5c9d1": {
+    "kind": "controls",
+    "title": "derivation_input: the controls are not the same: the legacy has ['Back']",
+    "priority": 0,
+    "triage": "fix",
+    "where": "port",
+    "screens": 5,
+    "parent": null
+   },
+   "K-text-missing-wallet-address-receiving-df22ed": {
+    "kind": "text_missing",
+    "title": "wallet_address: a text the legacy shows and the port does not: 'Receiving address 0'",
+    "priority": 0,
+    "triage": "fix",
+    "where": "port",
+    "screens": 5,
+    "parent": null
+   },
+   "K-placeholder-alert-your-key-is-stored-a4a9de": {
+    "kind": "placeholder",
+    "title": "port: a value is not put into the text of alert ('Your key is stored now. Name: My key')",
+    "priority": 0,
+    "triage": "fix",
+    "where": "port",
+    "screens": 2,
+    "parent": null
+   },
+   "K-text-missing-wallet-address-bcrt1q-6r-ee7ab6": {
+    "kind": "text_missing",
+    "title": "wallet_address: a text the legacy shows and the port does not: 'bcrt1q 6rz28m cfaxtm d6v789 l9rrlr usdprr 9pz3cp pk'",
+    "priority": 0,
+    "triage": "fix",
+    "where": "port",
+    "screens": 1,
+    "parent": null
+   },
+   "K-font-all-a269c4": {
+    "kind": "font",
+    "title": "the letters of the port are another size at the same nominal size",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 1733,
+    "parent": null
+   },
+   "K-layout-a-only-ink-1-part-8ed57c": {
+    "kind": "layout",
+    "title": "a line of text on the legacy and not on the port, the middle, the right",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 726,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-a-only-ink-0-part-c940fb": {
+    "kind": "layout",
+    "title": "a line of text on the legacy and not on the port, the top, the middle",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 688,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-b-only-ink-1-part-612c44": {
+    "kind": "layout",
+    "title": "a line of text on the port and not on the legacy, the middle, the left",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 546,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-b-only-ink-0-part-f23ce8": {
+    "kind": "layout",
+    "title": "a line of text on the port and not on the legacy, the top, the left",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 457,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-moved-block-2-full-39d802": {
+    "kind": "layout",
+    "title": "a block at another place, the bottom, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 312,
+    "parent": null
+   },
+   "K-layout-moved-block-0-full-f2a311": {
+    "kind": "layout",
+    "title": "a block at another place, the top, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 310,
+    "parent": null
+   },
+   "K-layout-moved-block-1-full-8c26a7": {
+    "kind": "layout",
+    "title": "a block at another place, the middle, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 307,
+    "parent": null
+   },
+   "K-layout-a-only-ink-2-part-a046a8": {
+    "kind": "layout",
+    "title": "a line of text on the legacy and not on the port, the bottom, the middle",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 243,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-a-only-ink-2-full-57f60f": {
+    "kind": "layout",
+    "title": "a line of text on the legacy and not on the port, the bottom, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 201,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-b-only-block-1-part-419522": {
+    "kind": "layout",
+    "title": "a block on the port and not on the legacy, the middle, the right",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 180,
+    "parent": null
+   },
+   "K-layout-moved-ink-0-part-d10bba": {
+    "kind": "layout",
+    "title": "a line of text at another place, the top, the left",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 163,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-text-missing-mnemonic-new-hint-click--f412fc": {
+    "kind": "text_missing",
+    "title": "mnemonic_new: a text the legacy shows and the port does not: 'Hint: click on any word above to edit it.'",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 111,
+    "parent": null
+   },
+   "K-layout-a-only-ink-1-full-a5d23e": {
+    "kind": "layout",
+    "title": "a line of text on the legacy and not on the port, the middle, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 86,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-b-only-block-2-full-a80d91": {
+    "kind": "layout",
+    "title": "a block on the port and not on the legacy, the bottom, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 86,
+    "parent": null
+   },
+   "K-layout-moved-ink-1-part-fefc1c": {
+    "kind": "layout",
+    "title": "a line of text at another place, the middle, the left",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 76,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-a-only-block-2-part-ed728f": {
+    "kind": "layout",
+    "title": "a block on the legacy and not on the port, the bottom, the right",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 64,
+    "parent": null
+   },
+   "K-layout-moved-ink-2-part-343c4d": {
+    "kind": "layout",
+    "title": "a line of text at another place, the bottom, the left",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 64,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-a-only-block-1-part-d60574": {
+    "kind": "layout",
+    "title": "a block on the legacy and not on the port, the middle, the left",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 60,
+    "parent": null
+   },
+   "K-layout-b-only-block-2-part-ac9aac": {
+    "kind": "layout",
+    "title": "a block on the port and not on the legacy, the bottom, the right",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 57,
+    "parent": null
+   },
+   "K-layout-b-only-ink-2-part-bb2802": {
+    "kind": "layout",
+    "title": "a line of text on the port and not on the legacy, the bottom, the left",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 52,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-a-only-block-2-full-d0800e": {
+    "kind": "layout",
+    "title": "a block on the legacy and not on the port, the bottom, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 51,
+    "parent": null
+   },
+   "K-layout-moved-ink-1-full-3377ac": {
+    "kind": "layout",
+    "title": "a line of text at another place, the middle, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 25,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-moved-block-0-part-3651a2": {
+    "kind": "layout",
+    "title": "a block at another place, the top, the middle",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 24,
+    "parent": null
+   },
+   "K-layout-b-only-block-1-full-17695c": {
+    "kind": "layout",
+    "title": "a block on the port and not on the legacy, the middle, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 18,
+    "parent": null
+   },
+   "K-controls-input-missing-bcb10c": {
+    "kind": "controls",
+    "title": "input: the controls are not the same: the legacy has ['[ space ]']",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 16,
+    "parent": null
+   },
+   "K-layout-a-only-ink-0-full-8bfc59": {
+    "kind": "layout",
+    "title": "a line of text on the legacy and not on the port, the top, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 13,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-b-only-ink-1-full-16ed92": {
+    "kind": "layout",
+    "title": "a line of text on the port and not on the legacy, the middle, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 11,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-b-only-block-0-part-f575d5": {
+    "kind": "layout",
+    "title": "a block on the port and not on the legacy, the top, the middle",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 10,
+    "parent": null
+   },
+   "K-layout-moved-block-1-part-50636f": {
+    "kind": "layout",
+    "title": "a block at another place, the middle, the middle",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 9,
+    "parent": null
+   },
+   "K-layout-a-only-block-0-full-b526ab": {
+    "kind": "layout",
+    "title": "a block on the legacy and not on the port, the top, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 8,
+    "parent": null
+   },
+   "K-layout-b-only-block-0-full-5c7c49": {
+    "kind": "layout",
+    "title": "a block on the port and not on the legacy, the top, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 8,
+    "parent": null
+   },
+   "K-layout-a-only-block-1-full-ea0e44": {
+    "kind": "layout",
+    "title": "a block on the legacy and not on the port, the middle, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 7,
+    "parent": null
+   },
+   "K-layout-b-only-ink-0-full-bb8041": {
+    "kind": "layout",
+    "title": "a line of text on the port and not on the legacy, the top, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 6,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-text-missing-host-settings-enable-usb-72cebc": {
+    "kind": "text_missing",
+    "title": "host_settings: a text the legacy shows and the port does not: 'Enable USB communication'",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 4,
+    "parent": null
+   },
+   "K-text-missing-menu-sd-card-0b879e": {
+    "kind": "text_missing",
+    "title": "menu: a text the legacy shows and the port does not: 'SD CARD'",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 4,
+    "parent": null
+   },
+   "K-text-missing-host-settings-aim-light-3638e5": {
+    "kind": "text_missing",
+    "title": "host_settings: a text the legacy shows and the port does not: 'Aim light'",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 3,
+    "parent": null
+   },
+   "K-text-missing-host-settings-enable-sd--3461ce": {
+    "kind": "text_missing",
+    "title": "host_settings: a text the legacy shows and the port does not: 'Enable SD card'",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 3,
+    "parent": null
+   },
+   "K-layout-b-only-ink-2-full-535de3": {
+    "kind": "layout",
+    "title": "a line of text on the port and not on the legacy, the bottom, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 1,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-text-missing-menu-no-files-found-319b3a": {
+    "kind": "text_missing",
+    "title": "menu: a text the legacy shows and the port does not: 'NO FILES FOUND'",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 1,
+    "parent": null
+   },
+   "K-theme-color-5-165-199-d71fc8": {
+    "kind": "theme_color",
+    "title": "a colour without a counterpart: [5, 165, 199] on a (nearest the theme's `key_nums`)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 1326,
+    "parent": null
+   },
+   "K-other-capture-random-content-p-c0a45a": {
+    "kind": "other",
+    "title": "pin: content drawn at random (left out)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 373,
+    "parent": null
+   },
+   "K-theme-color-106-132-153-bb52ab": {
+    "kind": "theme_color",
+    "title": "a colour without a counterpart: [106, 132, 153] on a (nearest the theme's `section_header`)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 231,
+    "parent": null
+   },
+   "K-contrast-none-fee39b": {
+    "kind": "contrast",
+    "title": "the text of the port does not stand out from its background (its own theme)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 123,
+    "parent": null
+   },
+   "K-other-capture-random-content-x-d1aa39": {
+    "kind": "other",
+    "title": "xpub: content drawn at random (left out)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 49,
+    "parent": null
+   },
+   "K-theme-color-149-30-45-b96a60": {
+    "kind": "theme_color",
+    "title": "a colour without a counterpart: [149, 30, 45] on a (nearest the theme's `danger`)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 46,
+    "parent": null
+   },
+   "K-other-capture-random-content-w-96d0f3": {
+    "kind": "other",
+    "title": "wallet_address: content drawn at random (left out)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 30,
+    "parent": null
+   },
+   "K-theme-color-45-48-51-d9ea12": {
+    "kind": "theme_color",
+    "title": "a colour without a counterpart: [45, 48, 51] on a (nearest the theme's `background`)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 26,
+    "parent": null
+   },
+   "K-other-capture-random-content-a-06363b": {
+    "kind": "other",
+    "title": "alert: content drawn at random (left out)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 11,
+    "parent": null
+   },
+   "K-theme-color-133-142-151-62d836": {
+    "kind": "theme_color",
+    "title": "a colour without a counterpart: [133, 142, 151] on a (nearest the theme's `section_header`)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 9,
+    "parent": null
+   },
+   "K-contrast-b-14489d": {
+    "kind": "contrast",
+    "title": "the text of the port does not stand out from its background (its own theme)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 7,
+    "parent": null
+   },
+   "K-other-capture-random-content-q-c3ed10": {
+    "kind": "other",
+    "title": "qr_with_sd: content drawn at random (left out)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 5,
+    "parent": null
+   },
+   "K-text-missing-derivation-input-m-c2ed11": {
+    "kind": "text_missing",
+    "title": "derivation_input: a text the legacy shows and the port does not: 'm/'",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 5,
+    "parent": null
+   },
+   "K-other-capture-random-content-q-88d4b2": {
+    "kind": "other",
+    "title": "qr_alert: content drawn at random (left out)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 2,
+    "parent": null
+   },
+   "K-legacy-environment-firmware-version-83496e": {
+    "kind": "legacy_environment",
+    "title": "the legacy's simulator reports a commit the device does not know: its environment",
+    "priority": 0,
+    "triage": "record",
+    "where": "legacy",
+    "screens": 113,
+    "parent": null
+   },
+   "K-legacy-failure-traceback-679b7a": {
+    "kind": "legacy_failure",
+    "title": "the legacy's simulator fails: a traceback on its alert; not the port's",
+    "priority": 0,
+    "triage": "record",
+    "where": "legacy",
+    "screens": 9,
+    "parent": null
+   },
+   "K-legacy-markup-pin-subtitle-da3cf6": {
+    "kind": "legacy_markup",
+    "title": "pin: the legacy shows the colour marks of its theme as text ('using internal storage'); the port leaves them out",
+    "priority": 2,
+    "triage": "record",
+    "where": "legacy",
+    "screens": 373,
+    "parent": null
+   },
+   "K-contrast-a-35756b": {
+    "kind": "contrast",
+    "title": "the text of the legacy does not stand out from its background (its own theme)",
+    "priority": 3,
+    "triage": "record",
+    "where": "legacy",
+    "screens": 1393,
+    "parent": null
+   },
+   "K-reported-pixels-changed-05c764": {
+    "kind": "reported",
+    "title": "pixels differ beyond the budget, where the pixels do not decide",
+    "priority": 3,
+    "triage": "note",
+    "where": "tooling",
+    "screens": 1733,
+    "parent": null
+   },
+   "K-reported-semantic-wording-9611d9": {
+    "kind": "reported",
+    "title": "wallet_info: wording",
+    "priority": 3,
+    "triage": "note",
+    "where": "tooling",
+    "screens": 5,
+    "parent": null
+   }
+  },
+  "summary": {
+   "causes": 58,
+   "roots": 42,
+   "to_fix": 58,
+   "to_review": 0,
+   "p0_p1": 4,
+   "recorded": 4
+  }
+ },
+ "t1": {
+  "schema": "specte-visual-history/1",
+  "at": "2026-12-26T16:28:32Z",
+  "results": "results-legacy_vs_port-legacy_sim_t1-rust_renderer_t1.jsonl",
+  "runs": {
+   "a": "legacy_sim@t1",
+   "b": "rust_renderer@t1"
+  },
+  "revisions": {
+   "legacy_sim": {
+    "revision": "fa39eb7f9787",
+    "binary": "38c55f9d97c4",
+    "capture_interface": "x11-grab-480x800x24"
+   },
+   "rust_renderer": {
+    "revision": "2bc0398f6d04",
+    "binary": "3552f13c45ac",
+    "capture_interface": "console-!fb-argb8888-rle"
+   }
+  },
+  "screens": 1733,
+  "stories": 170,
+  "groups": {
+   "security": 547,
+   "functional": 0,
+   "nondeterministic": 3,
+   "semantic": 132,
+   "cosmetic": 1051,
+   "same": 0,
+   "classes": {
+    "LAYOUT_DIFFERENCE": 1051,
+    "NONDETERMINISTIC_CAPTURE": 3,
+    "SECURITY_CRITICAL_DIFFERENCE": 547,
+    "SEMANTIC_DIFFERENCE": 132
+   }
+  },
+  "clusters": 187,
+  "tool": {
+   "digest": "096e21f5a5e9248b33c6ff99b91050d5d8f30e28747bc0c098c802182180d14e"
+  },
+  "causes": {
+   "K-row-not-drawn-pin-words-d2b9ef": {
+    "kind": "row_not_drawn",
+    "title": "port: pin does not draw its row `words` ({{anti-phishing words}})",
+    "priority": 0,
+    "triage": "fix",
+    "where": "port",
+    "screens": 373,
+    "parent": null
+   },
+   "K-text-only-a-mnemonic-new-use-24-word-e6d40d": {
+    "kind": "text_only_a",
+    "title": "mnemonic_new: a text the legacy draws and the port does not (`Use 24 words`): 'Use 24 words'",
+    "priority": 0,
+    "triage": "fix",
+    "where": "port",
+    "screens": 111,
+    "parent": null
+   },
+   "K-row-unreached-wallet-address-message-6a45fd": {
+    "kind": "row_unreached",
+    "title": "port: wallet_address's row `message` is unreached in the port's inventory (4:label:message): nothing draws it where the stories go, and no obligation tracks it",
+    "priority": 0,
+    "triage": "fix",
+    "where": "port",
+    "screens": 30,
+    "parent": null
+   },
+   "K-row-not-drawn-host-settings-control-hi-6dac94": {
+    "kind": "row_not_drawn",
+    "title": "port: host_settings does not draw its row `control_hint` ({{hint}})",
+    "priority": 0,
+    "triage": "fix",
+    "where": "port",
+    "screens": 7,
+    "parent": null
+   },
+   "K-controls-derivation-input-missing-e5c9d1": {
+    "kind": "controls",
+    "title": "derivation_input: the controls are not the same: the legacy has ['Back']",
+    "priority": 0,
+    "triage": "fix",
+    "where": "port",
+    "screens": 5,
+    "parent": null
+   },
+   "K-text-missing-wallet-address-receiving-df22ed": {
+    "kind": "text_missing",
+    "title": "wallet_address: a text the legacy shows and the port does not: 'Receiving address 0'",
+    "priority": 0,
+    "triage": "fix",
+    "where": "port",
+    "screens": 5,
+    "parent": null
+   },
+   "K-field-transaction-amount-562e1f": {
+    "kind": "field",
+    "title": "transaction: the amount is not the same on the two screens",
+    "priority": 0,
+    "triage": "fix",
+    "where": "port",
+    "screens": 2,
+    "parent": null
+   },
+   "K-placeholder-alert-your-key-is-stored-a4a9de": {
+    "kind": "placeholder",
+    "title": "port: a value is not put into the text of alert ('Your key is stored now. Name: My key')",
+    "priority": 0,
+    "triage": "fix",
+    "where": "port",
+    "screens": 2,
+    "parent": null
+   },
+   "K-text-missing-prompt-message-096c46": {
+    "kind": "text_missing",
+    "title": "prompt: a text the legacy shows and the port does not: 'Message: __________________________________ hello specter __'",
+    "priority": 0,
+    "triage": "fix",
+    "where": "port",
+    "screens": 2,
+    "parent": null
+   },
+   "K-text-missing-wallet-address-bcrt1q-6r-ee7ab6": {
+    "kind": "text_missing",
+    "title": "wallet_address: a text the legacy shows and the port does not: 'bcrt1q 6rz28m cfaxtm d6v789 l9rrlr usdprr 9pz3cp pk'",
+    "priority": 0,
+    "triage": "fix",
+    "where": "port",
+    "screens": 1,
+    "parent": null
+   },
+   "K-font-all-a269c4": {
+    "kind": "font",
+    "title": "the letters of the port are another size at the same nominal size",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 1733,
+    "parent": null
+   },
+   "K-layout-a-only-ink-1-part-8ed57c": {
+    "kind": "layout",
+    "title": "a line of text on the legacy and not on the port, the middle, the right",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 715,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-a-only-ink-0-part-c940fb": {
+    "kind": "layout",
+    "title": "a line of text on the legacy and not on the port, the top, the middle",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 687,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-b-only-ink-1-part-612c44": {
+    "kind": "layout",
+    "title": "a line of text on the port and not on the legacy, the middle, the left",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 563,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-b-only-ink-0-part-f23ce8": {
+    "kind": "layout",
+    "title": "a line of text on the port and not on the legacy, the top, the left",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 458,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-moved-block-2-full-39d802": {
+    "kind": "layout",
+    "title": "a block at another place, the bottom, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 312,
+    "parent": null
+   },
+   "K-layout-moved-block-0-full-f2a311": {
+    "kind": "layout",
+    "title": "a block at another place, the top, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 310,
+    "parent": null
+   },
+   "K-layout-moved-block-1-full-8c26a7": {
+    "kind": "layout",
+    "title": "a block at another place, the middle, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 307,
+    "parent": null
+   },
+   "K-layout-a-only-ink-2-part-a046a8": {
+    "kind": "layout",
+    "title": "a line of text on the legacy and not on the port, the bottom, the middle",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 240,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-a-only-ink-2-full-57f60f": {
+    "kind": "layout",
+    "title": "a line of text on the legacy and not on the port, the bottom, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 201,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-b-only-block-1-part-419522": {
+    "kind": "layout",
+    "title": "a block on the port and not on the legacy, the middle, the right",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 180,
+    "parent": null
+   },
+   "K-layout-moved-ink-0-part-d10bba": {
+    "kind": "layout",
+    "title": "a line of text at another place, the top, the left",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 163,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-a-only-ink-1-full-a5d23e": {
+    "kind": "layout",
+    "title": "a line of text on the legacy and not on the port, the middle, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 86,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-b-only-block-2-full-a80d91": {
+    "kind": "layout",
+    "title": "a block on the port and not on the legacy, the bottom, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 86,
+    "parent": null
+   },
+   "K-layout-moved-ink-1-part-fefc1c": {
+    "kind": "layout",
+    "title": "a line of text at another place, the middle, the left",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 73,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-a-only-block-2-part-ed728f": {
+    "kind": "layout",
+    "title": "a block on the legacy and not on the port, the bottom, the right",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 64,
+    "parent": null
+   },
+   "K-layout-moved-ink-2-part-343c4d": {
+    "kind": "layout",
+    "title": "a line of text at another place, the bottom, the left",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 64,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-a-only-block-1-part-d60574": {
+    "kind": "layout",
+    "title": "a block on the legacy and not on the port, the middle, the left",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 60,
+    "parent": null
+   },
+   "K-layout-b-only-block-2-part-ac9aac": {
+    "kind": "layout",
+    "title": "a block on the port and not on the legacy, the bottom, the right",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 57,
+    "parent": null
+   },
+   "K-layout-a-only-block-2-full-d0800e": {
+    "kind": "layout",
+    "title": "a block on the legacy and not on the port, the bottom, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 51,
+    "parent": null
+   },
+   "K-layout-b-only-ink-2-part-bb2802": {
+    "kind": "layout",
+    "title": "a line of text on the port and not on the legacy, the bottom, the left",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 48,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-moved-block-0-part-3651a2": {
+    "kind": "layout",
+    "title": "a block at another place, the top, the middle",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 24,
+    "parent": null
+   },
+   "K-layout-b-only-block-1-full-17695c": {
+    "kind": "layout",
+    "title": "a block on the port and not on the legacy, the middle, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 18,
+    "parent": null
+   },
+   "K-controls-input-missing-bcb10c": {
+    "kind": "controls",
+    "title": "input: the controls are not the same: the legacy has ['[ space ]']",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 16,
+    "parent": null
+   },
+   "K-layout-b-only-ink-1-full-16ed92": {
+    "kind": "layout",
+    "title": "a line of text on the port and not on the legacy, the middle, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 15,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-a-only-ink-0-full-8bfc59": {
+    "kind": "layout",
+    "title": "a line of text on the legacy and not on the port, the top, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 13,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-layout-b-only-block-0-part-f575d5": {
+    "kind": "layout",
+    "title": "a block on the port and not on the legacy, the top, the middle",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 10,
+    "parent": null
+   },
+   "K-layout-moved-block-1-part-50636f": {
+    "kind": "layout",
+    "title": "a block at another place, the middle, the middle",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 9,
+    "parent": null
+   },
+   "K-layout-a-only-block-0-full-b526ab": {
+    "kind": "layout",
+    "title": "a block on the legacy and not on the port, the top, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 8,
+    "parent": null
+   },
+   "K-layout-b-only-block-0-full-5c7c49": {
+    "kind": "layout",
+    "title": "a block on the port and not on the legacy, the top, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 8,
+    "parent": null
+   },
+   "K-layout-a-only-block-1-full-ea0e44": {
+    "kind": "layout",
+    "title": "a block on the legacy and not on the port, the middle, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 7,
+    "parent": null
+   },
+   "K-layout-b-only-ink-0-full-bb8041": {
+    "kind": "layout",
+    "title": "a line of text on the port and not on the legacy, the top, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 6,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-text-only-a-menu-no-files-found-ce12b1": {
+    "kind": "text_only_a",
+    "title": "menu: a text the legacy draws and the port does not (`NO FILES FOUND`): 'NO FILES FOUND'",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 4,
+    "parent": null
+   },
+   "K-text-missing-host-settings-aim-light-3638e5": {
+    "kind": "text_missing",
+    "title": "host_settings: a text the legacy shows and the port does not: 'Aim light'",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 3,
+    "parent": null
+   },
+   "K-layout-b-only-ink-2-full-535de3": {
+    "kind": "layout",
+    "title": "a line of text on the port and not on the legacy, the bottom, the full width",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 1,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-text-missing-menu-no-files-found-319b3a": {
+    "kind": "text_missing",
+    "title": "menu: a text the legacy shows and the port does not: 'NO FILES FOUND'",
+    "priority": 2,
+    "triage": "fix",
+    "where": "port",
+    "screens": 1,
+    "parent": null
+   },
+   "K-theme-color-5-165-199-d71fc8": {
+    "kind": "theme_color",
+    "title": "a colour without a counterpart: [5, 165, 199] on a (nearest the theme's `key_nums`)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 1326,
+    "parent": null
+   },
+   "K-other-capture-random-content-p-c0a45a": {
+    "kind": "other",
+    "title": "pin: content drawn at random (left out)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 373,
+    "parent": null
+   },
+   "K-theme-color-106-132-153-bb52ab": {
+    "kind": "theme_color",
+    "title": "a colour without a counterpart: [106, 132, 153] on a (nearest the theme's `section_header`)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 231,
+    "parent": null
+   },
+   "K-contrast-none-fee39b": {
+    "kind": "contrast",
+    "title": "the text of the port does not stand out from its background (its own theme)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 123,
+    "parent": null
+   },
+   "K-text-missing-mnemonic-new-hint-click--f412fc": {
+    "kind": "text_missing",
+    "title": "mnemonic_new: a text the legacy shows and the port does not: 'Hint: click on any word above to edit it.'",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 111,
+    "parent": null
+   },
+   "K-other-capture-random-content-x-d1aa39": {
+    "kind": "other",
+    "title": "xpub: content drawn at random (left out)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 49,
+    "parent": null
+   },
+   "K-theme-color-149-30-45-b96a60": {
+    "kind": "theme_color",
+    "title": "a colour without a counterpart: [149, 30, 45] on a (nearest the theme's `danger`)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 46,
+    "parent": null
+   },
+   "K-drawn-twice-wallet-address-05c752": {
+    "kind": "drawn_twice",
+    "title": "port: wallet_address draws a control of its bar at two places (one hides something)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 31,
+    "parent": null
+   },
+   "K-other-capture-random-content-w-96d0f3": {
+    "kind": "other",
+    "title": "wallet_address: content drawn at random (left out)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 30,
+    "parent": null
+   },
+   "K-theme-color-45-48-51-d9ea12": {
+    "kind": "theme_color",
+    "title": "a colour without a counterpart: [45, 48, 51] on a (nearest the theme's `background`)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 26,
+    "parent": null
+   },
+   "K-layout-moved-ink-1-full-3377ac": {
+    "kind": "layout",
+    "title": "a line of text at another place, the middle, the full width",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 25,
+    "parent": "K-font-all-a269c4"
+   },
+   "K-other-capture-random-content-a-06363b": {
+    "kind": "other",
+    "title": "alert: content drawn at random (left out)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 11,
+    "parent": null
+   },
+   "K-theme-color-133-142-151-62d836": {
+    "kind": "theme_color",
+    "title": "a colour without a counterpart: [133, 142, 151] on a (nearest the theme's `section_header`)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 9,
+    "parent": null
+   },
+   "K-contrast-b-14489d": {
+    "kind": "contrast",
+    "title": "the text of the port does not stand out from its background (its own theme)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 7,
+    "parent": null
+   },
+   "K-other-capture-random-content-q-c3ed10": {
+    "kind": "other",
+    "title": "qr_with_sd: content drawn at random (left out)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 5,
+    "parent": null
+   },
+   "K-text-missing-derivation-input-m-c2ed11": {
+    "kind": "text_missing",
+    "title": "derivation_input: a text the legacy shows and the port does not: 'm/'",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 5,
+    "parent": null
+   },
+   "K-text-missing-host-settings-enable-usb-72cebc": {
+    "kind": "text_missing",
+    "title": "host_settings: a text the legacy shows and the port does not: 'Enable USB communication'",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 4,
+    "parent": null
+   },
+   "K-text-missing-menu-sd-card-0b879e": {
+    "kind": "text_missing",
+    "title": "menu: a text the legacy shows and the port does not: 'SD CARD'",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 4,
+    "parent": null
+   },
+   "K-text-missing-host-settings-enable-sd--3461ce": {
+    "kind": "text_missing",
+    "title": "host_settings: a text the legacy shows and the port does not: 'Enable SD card'",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 3,
+    "parent": null
+   },
+   "K-text-only-a-progress-scanning-209856": {
+    "kind": "text_only_a",
+    "title": "progress: a text the legacy draws and the port does not (`Scanning...`): 'Scanning...'",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 3,
+    "parent": null
+   },
+   "K-other-capture-random-content-q-88d4b2": {
+    "kind": "other",
+    "title": "qr_alert: content drawn at random (left out)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 2,
+    "parent": null
+   },
+   "K-other-capture-unreported-trans-b06e95": {
+    "kind": "other",
+    "title": "transaction: content drawn at random (left out)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 2,
+    "parent": null
+   },
+   "K-text-missing-transaction-0-10000000-t-994b7a": {
+    "kind": "text_missing",
+    "title": "transaction: a text the legacy shows and the port does not: '0.10000000 tBTC to'",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 2,
+    "parent": null
+   },
+   "K-other-capture-unreported-qr-wi-15afa9": {
+    "kind": "other",
+    "title": "qr_with_sd: content drawn at random (left out)",
+    "priority": 3,
+    "triage": "fix",
+    "where": "port",
+    "screens": 1,
+    "parent": null
+   },
+   "K-legacy-environment-firmware-version-83496e": {
+    "kind": "legacy_environment",
+    "title": "the legacy's simulator reports a commit the device does not know: its environment",
+    "priority": 0,
+    "triage": "record",
+    "where": "legacy",
+    "screens": 113,
+    "parent": null
+   },
+   "K-legacy-failure-traceback-679b7a": {
+    "kind": "legacy_failure",
+    "title": "the legacy's simulator fails: a traceback on its alert; not the port's",
+    "priority": 0,
+    "triage": "record",
+    "where": "legacy",
+    "screens": 9,
+    "parent": null
+   },
+   "K-contrast-a-35756b": {
+    "kind": "contrast",
+    "title": "the text of the legacy does not stand out from its background (its own theme)",
+    "priority": 3,
+    "triage": "record",
+    "where": "legacy",
+    "screens": 1393,
+    "parent": null
+   },
+   "K-legacy-markup-pin-subtitle-da3cf6": {
+    "kind": "legacy_markup",
+    "title": "pin: the legacy shows the colour marks of its theme as text ('using internal storage'); the port leaves them out",
+    "priority": 3,
+    "triage": "record",
+    "where": "legacy",
+    "screens": 373,
+    "parent": null
+   },
+   "K-reported-pixels-changed-05c764": {
+    "kind": "reported",
+    "title": "pixels differ beyond the budget, where the pixels do not decide",
+    "priority": 3,
+    "triage": "note",
+    "where": "tooling",
+    "screens": 1733,
+    "parent": null
+   },
+   "K-reported-tree-text-only-on-b-2df85f": {
+    "kind": "reported",
+    "title": "mnemonic_recover: a text drawn by a widget on b only, unseen of the model: Done",
+    "priority": 3,
+    "triage": "note",
+    "where": "tooling",
+    "screens": 121,
+    "parent": null
+   },
+   "K-reported-semantic-wording-9611d9": {
+    "kind": "reported",
+    "title": "wallet_info: wording",
+    "priority": 3,
+    "triage": "note",
+    "where": "tooling",
+    "screens": 7,
+    "parent": null
+   }
+  },
+  "summary": {
+   "causes": 70,
+   "roots": 54,
+   "to_fix": 70,
+   "to_review": 0,
+   "p0_p1": 10,
+   "recorded": 4
+  }
+ }
+}
