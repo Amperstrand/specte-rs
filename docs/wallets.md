@@ -178,9 +178,12 @@ none on x280, where it was allowed no build cache (the disk read URGENT: 92 % us
 - A verdict is never `verified` here: the evidence has `exercised`, `named` and `unreached`.
   `verified` is a comparison of two recordings, which `tools/krux/compare.py` and the SeedSigner
   comparison make; their summaries are not in the tree, and the evidence does not read them.
-- The SeedSigner reference executor (`ssref/executor.py`, `make_stories.py`, the AST inventory
-  scripts of that campaign) is not in the tree: it lives only in an evidence pack under `/tmp`
-  of another session. The SeedSigner catalogue is read by the new profile, not by that executor.
+- The SeedSigner reference executor and its tools (`ssref/executor.py`, `make_stories.py`, `compare.py`, the
+  two inventory scripts) are in the tree since 2027-01-02 at `tools/seedsigner/` (verbatim; its README says
+  what each does and what ran). On x280 RAN: the AST inventory (64 files, 25,638 lines, 342 classes at the pin)
+  and the workflow inventory without recordings; NOT_RUN, for want of `embit`, `qrcode` and `urtypes` here:
+  `make_stories.py` and the reference executor, so no recording of the reference was made in this lane. The
+  SeedSigner catalogue is read by the new profile, not by that executor.
 - The Krux and SeedSigner key-sequence stories carry no observations: counted, they join nothing.
 - Nothing ran on a board, and the full gate did not run on x280 for this change (x280 cannot run
   it to PASS: the lessons of 2026-12-31 in Amperstrand/ops). What ran: the commands above, and
@@ -193,7 +196,7 @@ none on x280, where it was allowed no build cache (the disk read URGENT: 92 % us
 
 ## Next
 
-1. Bring `ssref/` into the tree under `tools/seedsigner/`.
+1. Bring `ssref/` into the tree under `tools/seedsigner/`: done on 2027-01-02 (verbatim, with a README and its test; its recordings are not made here yet, Limits).
 2. Put a comparison summary in the tree, so that a verdict can become `verified`.
 3. Run `explore --tap process` for the three frontends where the loopback is built.
 4. Review the security candidates, and let `status` say what was reviewed.

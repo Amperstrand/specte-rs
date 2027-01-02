@@ -96,7 +96,9 @@ cannot stand in for the other's checks.
 ## The reference and the comparison
 
 The reference is the actual upstream application, run from its pinned checkout by
-`ref/ssref/executor.py` (in the evidence tree): the real `Controller`, Views and Screens
+`ref/ssref/executor.py` (in the evidence tree; since 2027-01-02 the same tools are in the tree, verbatim, under
+`tools/seedsigner/` — `ssref/executor.py`, `ssref/compare.py`, `ssref/make_stories.py` and the two inventory
+scripts of this page, with their README — WALLET-BEHAVIOR-08, amperstrand-ops #829): the real `Controller`, Views and Screens
 with a scripted joystick, a virtual clock, the hardware modules mocked as the upstream's own
 test suite mocks them, and a renderer that captures each frame and reads the live Screen
 object at that moment (the View the controller runs, the title, the buttons, the top bar,

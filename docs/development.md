@@ -143,6 +143,13 @@ exploration engine on a tap and writes its graph, journeys and hypotheses under
 `SPECTE_UPSTREAM_ROOT` points, else `~/.cache/specte-rs/upstreams/<wallet>`, each at the commit
 of its card (`spec/catalogue/wallets.json`). `tools/test_wallets.py` is the test of the tools.
 
+The SeedSigner reference tools of its campaign are in the tree under `tools/seedsigner/` (2027-01-02,
+WALLET-BEHAVIOR-08; `tools/seedsigner/README.md`): `ssref/executor.py` runs the actual upstream at its pin
+headlessly, `ssref/compare.py` compares its recordings with the frontend's key by key, `ssref/make_stories.py`
+writes `spec/seedsigner/stories`, and `scripts/inventory_seedsigner_ast.py` and `scripts/inventory_workflows.py`
+make the inventories `docs/seedsigner.md` cites. They need the upstream checkout and a Python with its
+`requirements.txt` (`embit`, `qrcode`, `urtypes`, Pillow); `tools/test_seedsigner_tools.py` is their test.
+
 ## Run the desktop window
 
 ```
