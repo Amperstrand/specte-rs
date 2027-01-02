@@ -6,6 +6,16 @@ name: "hosted: the seven oracle-free steps (not the gate)"
 # pull request, of the seven steps that need no oracle — each by calling what the gate calls,
 # never a copy of its logic (#518). Measured on 2026-12-20: 2 min 54 s with the workspaces built.
 #
+# An eighth step (2027-01-02, the review of #565, M-2) is not one of the gate's: the unit tests
+# of the visual differential testing (tools/visual/test_visual.py), which nobody ran but their
+# author. The gate's list `tools_tests` runs a file with the environment requirements.txt makes,
+# which carries none of scipy, scikit-image and pixelmatch (tools/visual/requirements.txt names
+# them). The step installs the three first and runs the file as the gate runs a file of its list:
+# 12 s on the runner, the install included (the run of #678, 2027-01-02); on x280 under load the
+# file alone takes close to a minute. The names of this workflow and of its job still say seven:
+# the merge policy of Amperstrand/amperstrand-ops reads the check by its exact name
+# (merge_policy.json, `required_tests`).
+#
 # Its result is not the gate's result, and a lane does not read it as one: D1 keeps meaning
 # what it means. What it catches is what independence catches: a page gone stale, an image
 # only half linked, a workspace that stopped building on a machine that is not the host the
@@ -106,3 +116,11 @@ jobs:
       - name: 7. rust/board, the firmware checks for its target
         run: |
           cd rust/board && cargo check -q --locked -p specte-board --target thumbv7em-none-eabihf
+      # Not one of the gate's steps (the head of this file says why): the unit tests of the
+      # visual differential testing, run as the gate runs a file of its list — alone, with the
+      # three libraries requirements.txt does not carry installed first. The step fails where
+      # unittest fails: by the exit status of the file.
+      - name: 8. tools/visual, the unit tests of the visual differential testing
+        run: |
+          .venv/bin/pip install --disable-pip-version-check -q -r tools/visual/requirements.txt
+          .venv/bin/python tools/visual/test_visual.py
