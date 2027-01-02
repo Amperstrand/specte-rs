@@ -65,7 +65,9 @@ FILE = "corpus.jsonl"
 DEFAULT_KEEP = 500
 MAX_RUNS_KEPT = 20
 
-Words = re.compile(r"[a-z]+(?: [a-z]+){11,23}")
+# a run of twelve lowercase words or more, unbounded: a mnemonic is looked for in every window
+# of a BIP 39 length of a run, so words before or after it in the same string do not hide it
+Words = re.compile(r"[a-z]+(?: [a-z]+){11,}")
 # an extended key (xprv…) of 40 characters or more, a compressed WIF (K, L: 52 characters), and an
 # uncompressed WIF (5H, 5J, 5K: 51 characters — `5H` and 49 more, never 30: that width matched nothing)
 KeyLike = re.compile(r"\b(?:xprv|tprv|dprv)[1-9A-HJ-NP-Za-km-z]{40,}|\b[LK][1-9A-HJ-NP-Za-km-z]{51}\b|\b5[HJK][1-9A-HJ-NP-Za-km-z]{49}\b")
@@ -145,6 +147,22 @@ def _mnemonic_checker():
         return None
 
 
+def _mnemonics_in(text: str, check) -> list:
+    """Every valid mnemonic of `text` that is not the test words, looked for inside a run of
+    lowercase words as well: twelve words after "type your words here now" are a mnemonic still
+    (review #651 N3 — a run was asked whole, and never matched). Each window of a BIP 39 length
+    of a run is asked."""
+    found = []
+    for run in Words.findall(text.lower()):
+        words = run.split(" ")
+        for size in (12, 15, 18, 21, 24):
+            for start in range(len(words) - size + 1):
+                piece = " ".join(words[start:start + size])
+                if piece != TEST_WORDS and check(piece):
+                    found.append(piece)
+    return found
+
+
 def synthetic_only(case, check=None) -> list:
     """Why a case is not synthetic material, an empty list when it is.
 
@@ -159,14 +177,11 @@ def synthetic_only(case, check=None) -> list:
     """
     problems = []
     check = check or _mnemonic_checker()
-    texts = list(_walk_strings(case))
-    for text in texts:
+    for text in _walk_strings(case):
         if KeyLike.search(text):
             problems.append("a string shaped like a private key")
-        for run in Words.findall(text.lower()):
-            if run == TEST_WORDS:
-                continue
-            if check is not None and check(run):
+        if check is not None:
+            for _ in _mnemonics_in(text, check):
                 problems.append("a valid mnemonic that is not the test mnemonic")
     return problems
 
@@ -193,10 +208,9 @@ def redact(case, check=None):
         nonlocal changed
         if isinstance(value, str):
             out = value
-            for run in Words.findall(value.lower()):
-                if run != TEST_WORDS and check(run):
-                    out = re.sub(re.escape(run), REDACTED, out, flags=re.IGNORECASE)
-                    changed = True
+            for piece in _mnemonics_in(value, check):
+                out = re.sub(re.escape(piece), REDACTED, out, flags=re.IGNORECASE)
+                changed = True
             return out
         if isinstance(value, dict):
             return {key: walk(item) for key, item in value.items()}

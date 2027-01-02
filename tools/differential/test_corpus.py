@@ -146,6 +146,18 @@ class SyntheticOnly(unittest.TestCase):
         self.assertEqual(entry["case"]["n"], 3)
         self.assertNotIn("zoo", json.dumps(entry))
 
+    def test_a_mnemonic_with_lowercase_words_before_or_after_it_in_one_string_is_seen(self):
+        # review #651 N3: the run of words was asked whole, and "…here now" + 12 words is no mnemonic
+        check = lambda words: words == OTHER_WORDS
+        for around in ("please type your seed words here now " + OTHER_WORDS,
+                       "please " * 20 + OTHER_WORDS, OTHER_WORDS + " write them down and keep them safe now"):
+            self.assertEqual(corpus.synthetic_only({"line": around}, check=check), ["a valid mnemonic that is not the test mnemonic"])
+            kept, changed = corpus.redact({"line": around}, check)
+            self.assertTrue(changed)
+            self.assertNotIn("zoo", kept["line"])
+            self.assertIn(corpus.REDACTED, kept["line"])
+        self.assertEqual(corpus.synthetic_only({"line": "please type your seed words here now " + TEST_WORDS}, check=check), [])
+
     def test_the_two_answers_are_guarded_as_the_case_is(self):
         # review #651 F1: an answer carries the case's words as the case does, and the signature
         # is taken from the answers — both were kept raw
