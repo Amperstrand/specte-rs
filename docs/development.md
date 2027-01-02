@@ -385,6 +385,44 @@ otherwise: with the exit code 2 and `--image or --spec is missing`, nothing was 
 board. `--image` is the other thing it compares with: the legacy bundle a legacy board has
 to run.
 
+## The live oracles
+
+The upstream wallets take the same lines: an **oracle** (`tools/wallets/oracles/`) is the real
+upstream at its pin — Krux `v26.11.0` (`659df8d`), SeedSigner `cffdf248` — run headlessly as a
+process that speaks the console above (`console.py` is the half that is not the wallet). By hand,
+one JSON command a line on its standard input; a `screen` comes first, then a `screen` and an
+`ack` with its `seq` for every command:
+
+```
+<krux venv>/bin/python tools/wallets/oracles/krux_oracle.py regtest --frontend=krux --krux <checkout>
+<seedsigner venv>/bin/python tools/wallets/oracles/seedsigner_oracle.py regtest --frontend=seedsigner --seedsigner <checkout>
+{"cmd":"button","value":"PRESS"}
+```
+
+The journey explorer `explore.py` walks an oracle by its shortest journeys, records every state
+twice (`--verify`) and writes `graph.json`, `journeys.jsonl`, `summary.json` and `report.md`
+under `--out` (never committed); with `--hypotheses` every open scan is also offered prepared
+QR frames (`frames.py`, `hypotheses.py`); `crosscheck.py` reads the graphs of a walk against the
+behavioural catalogue of leg 1 (amperstrand-ops #829, the branch `wb08/01-catalogue`:
+`spec/catalogue/<wallet>.json`, read by `tools/wallets/evidence.py` there). `hp_job.sh` runs
+several setups as one batch from a bundle with no network and no build — the shape in which the
+four batches of 2027-01-02 ran on the HP job host.
+Every command, what each oracle refuses, and the environment each needs (the upstream's
+checkout, a Python with its simulator's dependencies, `SDL_VIDEODRIVER=dummy` where there is no X)
+are in `tools/wallets/oracles/README.md`.
+
+```
+python3 tools/wallets/oracles/explore.py --out build/wallets/krux/login --jobs 2 --depth 1 --budget 40 --verify \
+    --setup 'login=[{"cmd":"button","value":"PRESS"},{"cmd":"button","value":"PRESS"}]' \
+    --cmd <krux venv>/bin/python tools/wallets/oracles/krux_oracle.py regtest --frontend=krux --krux <checkout>
+WB08_BUNDLE=<dir> WB08_OUT=<dir> tools/wallets/oracles/hp_job.sh krux seedsigner
+```
+
+What the four batches of 2027-01-02 ran on the HP job host, their recipe (the private store, the
+seed disc, the artifacts) and their evidence are in
+`docs/research/experiments/2026-01-02-live-oracles/` (its README, §7); what the two wallets
+showed is `docs/wallets-run.md`.
+
 ## The card image
 
 ```
