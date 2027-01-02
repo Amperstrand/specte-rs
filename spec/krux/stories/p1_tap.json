@@ -1,17 +1,17 @@
 {
  "upstream": "selfcustody/krux v26.11.0 (659df8d38f2a1f92ca1f96180a818659a2e90240)",
  "device": "maixpy_amigo",
- "steps": "BUTTON_A/B/C are the three buttons (ENTER, PAGE, PAGE_PREV); LONG_A/B/C a press held for a second (SWIPE_LEFT, FAST_FORWARD, FAST_BACKWARD); the first press on the Amigo only wakes the buttons, as the upstream's sequence executor knows; {\"tap\": <cell>} a touch on a cell of the panel, as the upstream's touch takes an index (a row of a menu, No then Yes on a prompt, two words a row then Esc and Go on the editor); {\"qr\": ...} a frame of the camera, shown while a scan is open (its payload is what the code says)",
+ "steps": "BUTTON_A/B/C are the three buttons (ENTER, PAGE, PAGE_PREV); LONG_A/B/C a press held for a second (SWIPE_LEFT, FAST_FORWARD, FAST_BACKWARD); the first press on the Amigo only wakes the buttons, as the upstream's sequence executor knows; the steps are written as A, B, C and LA, a run counted (A4, {A4 C}11); T<n> a touch on a cell of the panel, as the upstream's touch takes an index (a row of a menu, No then Yes on a prompt, two words a row then Esc and Go on the editor); Q(payload) a frame of the camera, shown while a scan is open (tools/krux/steps.py)",
  "stories": [
   {
    "name": "p1_tap_wallet",
    "acknowledged": true,
-   "steps": "A2 B A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 B2 A4 T25 T0 T1 T0 T1 T4 T2 T5 C4 A"
+   "steps": "A2 B {A4 C}11 A4 B2 A4 T25 T0 T1 T0 T1 T4 T2 T5 C4 A"
   },
   {
    "name": "p1_tap_editor_esc",
    "acknowledged": true,
-   "steps": "A2 B A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 C A4 B2 A4 T24 T0 T24 T1 A3 C4 A"
+   "steps": "A2 B {A4 C}11 A4 B2 A4 T24 T0 T24 T1 A3 C4 A"
   }
  ]
 }
