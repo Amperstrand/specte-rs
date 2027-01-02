@@ -25,7 +25,8 @@ even where the legacy agrees).
 - **The invariants** ([`violations`]): a PIN screen never shows its entry unmasked; a lift is
   a tap only on the screen its press was read on; a control the screen holds disabled is not
   clicked; a point in no control taps nothing; a digit moves one text area by one character at
-  most; a reset leaves the screen as it booted; and the driver never panics.
+  most, read at the lift that takes it; a reset leaves the screen as it booted; and the driver
+  never panics.
 - **A finding is shrunk** by dropping events while the violation stays ([`shrink`]).
 - **Hypothesis** drives the same events as a rule-based state machine when the package is
   installed ([`machine`]); without it the seeded generator is the whole run, and nothing here
@@ -291,6 +292,15 @@ def violations(answer: dict) -> list:
                 after = sorted(a.get("len", 0) for a in areas)
                 if len(before) == len(after) and any(b > a for a, b in zip(before, after)):
                     found.append("delete-grows")
+            # a digit moves one text area by one character at most — read at the lift, where the
+            # port takes the key (`Session::touch` acts under the pointer's `tap`, set on the
+            # phase `Up` alone): at the press both readings are the ones before the take, and a
+            # check keyed on the press never saw one (review #651 F2)
+            if key and key.isdigit() and legacy_class in DIGIT_SCREENS:
+                before = sorted(a.get("len", 0) for a in (prior.get("widgets") or {}).get("areas") or [])
+                after = sorted(a.get("len", 0) for a in areas)
+                if len(before) != len(after) or any(abs(a - b) > 1 for a, b in zip(before, after)):
+                    found.append("digit-length-jump")
             # a control held disabled is not clicked
             if button and any(b.get("text") == button and b.get("enabled") is False for b in (prior.get("widgets") or {}).get("buttons") or []) \
                     and any(a.get("cmd") == "click" and a.get("ok") for a in acks):
@@ -300,17 +310,8 @@ def violations(answer: dict) -> list:
         prior = step
     # the rest read two steps at a time
     for before, step in zip(trace, trace[1:]):
-        events, widgets, screen = step.get("event") or {}, step.get("widgets") or {}, step.get("screen") or {}
-        prior_widgets, prior_screen = before.get("widgets") or {}, before.get("screen") or {}
-        if events.get("t") == "reset" and widgets != boot_widgets:
+        if (step.get("event") or {}).get("t") == "reset" and (step.get("widgets") or {}) != boot_widgets:
             found.append("reset-kept-state")
-        if events.get("t") == "down" and events.get("unresolved") is None:
-            # a digit moves one text area by one character at most
-            if "key" in events and events["key"].isdigit() and prior_screen.get("screen") in DIGIT_SCREENS and screen.get("seq") == prior_screen.get("seq"):
-                before_lengths = sorted(a.get("len", 0) for a in prior_widgets.get("areas") or [])
-                after_lengths = sorted(a.get("len", 0) for a in widgets.get("areas") or [])
-                if len(before_lengths) != len(after_lengths) or any(abs(a - b) > 1 for a, b in zip(before_lengths, after_lengths)):
-                    found.append("digit-length-jump")
     return sorted(set(found))
 
 
