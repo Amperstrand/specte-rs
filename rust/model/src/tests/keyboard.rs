@@ -767,6 +767,36 @@ fn the_fix_button_is_offered_for_twelve_eighteen_or_twenty_four_words_with_a_wro
     assert!(fix_mnemonic(fifteen).is_some(), "though the fixer could");
 }
 
+/// The "fix" branch is the recovery screen's alone: on any other screen a click on "fix" is a
+/// click the rows of that screen take, as for any name a user gives. A key saved on the flash
+/// under the name `fix` stands on the list of the storage by that name, and the click on it
+/// chooses the file (`select_file`, src/keystore/flash.py:270-306): ungated, the branch
+/// answered "no transition" there, and such a key could not be loaded.
+#[test]
+fn a_click_on_fix_on_another_screen_is_taken_by_the_rows_of_that_screen() {
+    let (mut model, _) = vm_of("storage.select_file");
+    model.vars.insert(
+        "key files".to_string(),
+        Var::List(vec![String::from("fix")]),
+    );
+    let listed: Vec<String> = model
+        .snapshot()
+        .buttons
+        .into_iter()
+        .map(|button| button.text)
+        .collect();
+    assert_eq!(
+        listed,
+        ["fix", "Cancel"],
+        "the list names the key as it was saved"
+    );
+    let shown = model
+        .act(&Action::Click("fix".into()))
+        .expect("the row of the list takes the click on the name of the key");
+    assert_eq!(shown.state, "alert.key_loaded", "the key is loaded");
+    assert_eq!(model.vars.get("mnemonic_loaded"), Some(&Var::Bool(true)));
+}
+
 /// A deterministic walk over the keyboards of the four text screens — the pages, the case,
 /// letters, digits, symbols, spaces and the backspace, 400 keys a screen — read by the model
 /// and by a transcription of the legacy's screen side by side (`InputScreen.cb` and
