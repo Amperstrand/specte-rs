@@ -19,7 +19,7 @@ screen (`docs/parity.md`).
         |
         +--> spec          the Python interpreter of the spec      (python/specter_harness/spec.py)
         +--> legacy_sim    the real MicroPython firmware           the oracle
-        +--> loopback      the device application on a host        the real wallet, a card in each
+        +--> loopback      the device application on a host        Robot: SPECTER_TARGET=loopback; the gate: loopback_shadow.py
         +--> serial        the board                               by hand, owner-gated
 ```
 

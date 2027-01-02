@@ -5,7 +5,7 @@
 
     *** Test Cases ***
     First boot
-        Start Device    target=spec           # spec | legacy_sim | serial
+        Start Device    target=spec           # spec | legacy_sim | serial | loopback
         Enter PIN       1234
         Device Should Show    screen=pin    title=Confirm your PIN code
         Enter PIN       1234
@@ -19,7 +19,10 @@ simulator built in the legacy tree and TCP ports 8787/8789 free - see
 tools/netns-exec). `target=serial` runs a firmware on its console
 (python/specter_harness/serial_board.py): the legacy firmware on a board over
 the trace console of its serial line, or the Rust port of it on a board or on a
-loopback served as one.
+loopback served as one. `target=loopback` runs the Rust device application on
+the host (python/specter_harness/loopback.py): the example that is all console
+behind its standard input and output, the real wallet, no port and no board
+(SPECTE_LOOPBACK names the program built for the host, SPECTE_LOOPBACK_SD a card).
 """
 
 from __future__ import annotations
