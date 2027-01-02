@@ -1,0 +1,70 @@
+{
+ "upstream": "selfcustody/krux v26.11.0 (659df8d38f2a1f92ca1f96180a818659a2e90240)",
+ "device": "maixpy_amigo",
+ "steps": "BUTTON_A/B/C are the three buttons (ENTER, PAGE, PAGE_PREV); LONG_A/B/C a press held for a second (SWIPE_LEFT, FAST_FORWARD, FAST_BACKWARD); the first press on the Amigo only wakes the buttons, as the upstream's sequence executor knows; {\"tap\": <cell>} a touch on a cell of the panel, as the upstream's touch takes an index (a row of a menu, No then Yes on a prompt, two words a row then Esc and Go on the editor); {\"qr\": ...} a frame of the camera, shown while a scan is open (its payload is what the code says)",
+ "stories": [
+  {
+   "name": "p0_tap_menus",
+   "acknowledged": true,
+   "steps": [
+    {
+     "tap": 0
+    },
+    {
+     "tap": 4
+    },
+    {
+     "tap": 1
+    },
+    {
+     "tap": 4
+    },
+    {
+     "tap": 3
+    },
+    {
+     "tap": 5
+    },
+    {
+     "tap": 4
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "tap": 2
+    },
+    {
+     "tap": 0
+    },
+    {
+     "tap": 3
+    },
+    {
+     "tap": 7
+    },
+    {
+     "tap": 0
+    },
+    {
+     "tap": 8
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    },
+    {
+     "k": "BUTTON_A"
+    }
+   ]
+  }
+ ]
+}
