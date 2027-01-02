@@ -86,11 +86,13 @@ struct Device {
     out: Vec<String>,
 }
 
-fn var_of(value: &J) -> Var {
+/// The value of a variable of the boot: a bool, an integer, or the text of anything else. A
+/// number that is not an integer is refused, never read as 0 (review #651 N2).
+fn var_of(value: &J) -> Result<Var, String> {
     match value {
-        J::Bool(b) => Var::Bool(*b),
-        J::Number(n) => Var::Int(n.as_i64().unwrap_or(0)),
-        other => Var::Str(other.as_str().unwrap_or_default().to_string()),
+        J::Bool(b) => Ok(Var::Bool(*b)),
+        J::Number(n) => n.as_i64().map(Var::Int).ok_or_else(|| format!("boot.vars: {n} is not an integer")),
+        other => Ok(Var::Str(other.as_str().unwrap_or_default().to_string())),
     }
 }
 
@@ -105,7 +107,7 @@ fn boot(spec: Spec, boot: &J, clock: Arc<AtomicU64>) -> Result<Device, String> {
     let mut vars = BTreeMap::new();
     if let Some(given) = boot["vars"].as_object() {
         for (name, value) in given {
-            vars.insert(name.clone(), var_of(value));
+            vars.insert(name.clone(), var_of(value)?);
         }
     }
     let crypto = VectorCrypto::new(&spec);
@@ -120,7 +122,8 @@ fn boot(spec: Spec, boot: &J, clock: Arc<AtomicU64>) -> Result<Device, String> {
 }
 
 /// A point in a control, by `at`: the center, a corner, a corner one pixel in or out of it.
-fn point_in(rect: (i64, i64, i64, i64), at: &str) -> (i32, i32) {
+/// `Err` names an `at` that is none of these: the center is never taken for one (review #651 N2).
+fn point_in(rect: (i64, i64, i64, i64), at: &str) -> Result<(i32, i32), String> {
     let (x, y, w, h) = rect;
     let (x, y, w, h) = (x as i32, y as i32, w as i32, h as i32);
     let (dx, dy) = match at {
@@ -136,13 +139,14 @@ fn point_in(rect: (i64, i64, i64, i64), at: &str) -> (i32, i32) {
         "out-tr" => (w + 1, -1),
         "out-bl" => (-1, h + 1),
         "out-br" => (w + 1, h + 1),
-        _ => (w / 2, h / 2),
+        "center" => (w / 2, h / 2),
+        other => return Err(format!("at {other:?}")),
     };
-    (x + dx, y + dy)
+    Ok((x + dx, y + dy))
 }
 
 /// The reading an event names: a raw point, or the place of a key or a button on the screen the
-/// device holds. `Err` says a name the screen does not hold.
+/// device holds. `Err` says a name the screen does not hold, or an `at` that is no place.
 fn reading_of(device: &Device, event: &J) -> Result<Option<(i32, i32)>, String> {
     if let (Some(x), Some(y)) = (event["x"].as_i64(), event["y"].as_i64()) {
         return Ok(Some((x as i32, y as i32)));
@@ -152,15 +156,17 @@ fn reading_of(device: &Device, event: &J) -> Result<Option<(i32, i32)>, String> 
     let index = event["index"].as_u64().unwrap_or(0) as usize;
     if let Some(name) = event["key"].as_str() {
         let found = screen.keys.iter().filter(|k| k.key == name).nth(index);
-        return found
-            .map(|k| Some(point_in((k.x, k.y, k.w, k.h), at)))
-            .ok_or_else(|| format!("key {name:?}"));
+        return match found {
+            Some(k) => point_in((k.x, k.y, k.w, k.h), at).map(Some),
+            None => Err(format!("key {name:?}")),
+        };
     }
     if let Some(name) = event["button"].as_str() {
         let found = screen.buttons.iter().filter(|b| b.text == name).nth(index);
-        return found
-            .map(|b| Some(point_in((b.x, b.y, b.w, b.h), at)))
-            .ok_or_else(|| format!("button {name:?}"));
+        return match found {
+            Some(b) => point_in((b.x, b.y, b.w, b.h), at).map(Some),
+            None => Err(format!("button {name:?}")),
+        };
     }
     Ok(None)
 }
@@ -329,7 +335,15 @@ fn main() {
     let stdin = io::stdin();
     let mut out = io::BufWriter::new(io::stdout().lock());
     for line in stdin.lock().lines() {
-        let line = line.unwrap_or_default();
+        // a read that failed is said and ends the run: an empty line in its place would spin
+        // (review #651 N2)
+        let line = match line {
+            Ok(line) => line,
+            Err(why) => {
+                let _ = writeln!(out, "{}", json!({ "id": J::Null, "answer": { "unreachable": format!("stdin: {why}") } }));
+                break;
+            }
+        };
         if line.trim().is_empty() {
             continue;
         }
