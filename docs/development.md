@@ -405,6 +405,27 @@ tool takes `--port`, `--booted` and `--image`, and the board is the owner's to r
   (`tools/land.sh`); the merge is behind the claim of the integration point (#50) and behind
   the comparison of the tree it will give with the tree that was gated (#525).
 
+Before any gate, `tools/preflight.sh` costs about a minute and saves the eight of a gate
+(2027-01-01, #669: two gates were spent on a ledger left not regenerated and a tools test left on
+stale literals). With no build and no network it runs `tools/regen.py --check`, `cargo metadata
+--locked --offline` in `rust/` and `rust/board`, the Python and the shell the branch adds or
+changes, the files of the gate's `tools_tests` that need the tree and the interpreter only, and
+gitleaks over the commits the branch adds; it judges nothing the gate does not. One line says
+`ok`, `FAILED`, or `skipped, because` with what the host lacks, and the last line is one to paste
+on the pull request. On a host that cannot run the gate it still catches what a minute catches:
+`SPECTER_LEGACY_ROOT` gives it the tree of Specter-DIY (without it, the checks of the chain that
+replay a host request are skipped), and the two `cargo check` of `rust/board` run only where the
+disk is not URGENT and `PREFLIGHT_SCRATCH` names a directory of the session for the target
+directory. Measured on x280 (2027-01-01 and 2027-01-02, at rest): 20 minutes, 1228 s at `b03f32a` and 922 s at
+`bd88435` (the chain alone 105 s to 217 s; the same files take 95 s at rest in the table of the
+gate on a host of the gate), and a file that a bound of its own ends there is skipped with the
+reason.
+Six files of the list were red on x280 by the host alone, not by the tree: four read at
+`b03f32a` (`tools/test_gate_end_to_end.sh`, `tools/test_gate_legacy_map_step.sh`,
+`tools/test_gate_obligations_step.sh`, `tools/test_gate_tools_step.sh`) and two more at `bd88435`
+(`tools/test_robot_shards.py`, `tools/test_serial_board.py`; 2027-01-01): `PREFLIGHT_SKIP_TESTS`
+takes them out by name, and each is then a line that says so.
+
 ## Traps
 
 - A build that takes minutes and fills a directory you did not choose: `CARGO_TARGET_DIR` is
