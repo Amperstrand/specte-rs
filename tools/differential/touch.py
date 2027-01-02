@@ -129,6 +129,10 @@ class TouchDriver(orch.Side):
         return answer if isinstance(answer, dict) else {"unreachable": "the touch driver answered %r" % (answer,)}
 
     def run(self, mode: str, events: list, boot: dict = None) -> dict:
+        if mode not in MODES:
+            # a case of a mode this file has no boot for is not run: said as such, never a
+            # `KeyError` out of the driver (review #651 N8)
+            return {"unreachable": "touch.py: no boot is known for the mode %r" % mode}
         case = {"id": 0, "cmd": "touch_seq", "v": 1, "boot": {**MODES[mode], **(boot or {})}, "events": events}
         return self.ask(case)
 

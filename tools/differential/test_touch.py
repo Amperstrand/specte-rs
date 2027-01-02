@@ -82,6 +82,12 @@ class Driver(unittest.TestCase):
         finally:
             touch.subprocess.run = held
 
+    def test_a_mode_this_file_has_no_boot_for_is_a_named_unreachable(self):
+        # review #651 N8: MODES[mode] raised a KeyError out of the driver on a corpus case
+        bare = touch.TouchDriver.__new__(touch.TouchDriver)
+        self.assertEqual(bare.run("no-such-mode", []), {"unreachable": "touch.py: no boot is known for the mode 'no-such-mode'"})
+        self.assertEqual(touch.verdict_of(bare.run("no-such-mode", [])), ("driver-gap", []))
+
     def test_generate_probes_the_driver_it_is_given(self):
         # review #651 F12: generate built TouchDriver() with the default, whatever --driver said
         with self.assertRaises(SystemExit) as refused:
