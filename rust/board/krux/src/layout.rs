@@ -367,9 +367,15 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<Draw
                 s.text((s.w - line.chars().count() as i64 * t::FONT_WIDTH) / 2, y + i as i64 * t::FONT_HEIGHT, line, t::ERROR, t::TEXT_SIZE);
             }
         }
-        View::PowerOff { text } | View::QrCapture { title: text } => {
+        View::PowerOff { text } => {
             let y = s.h / 2;
             s.centered(text, y, t::FOREGROUND);
+        }
+        View::QrCapture { title } => {
+            // the title of the capture, a line over the last two, under the preview
+            // (`qr_capture_loop`, qr_capture.py:143-150: `BOTTOM_LINE - FONT_HEIGHT * 2` on the
+            // Amigo)
+            s.centered(title, t::BOTTOM_LINE - 2 * t::FONT_HEIGHT, t::FOREGROUND);
         }
         View::QrCode { qr } => qr_widgets(&mut s, &qr),
         View::Menu { kind, nav } => {
@@ -531,11 +537,13 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<Draw
                 s.taps.push((Thing::Row(s.widgets.buttons.len() - 1), Tap::Choose(i)));
             }
             if !active {
-                // the lines between the rows, where the touch is
+                // the lines between the rows, where the touch is: `draw_hline(MINIMAL_PADDING,
+                // y, width - 2 * MINIMAL_PADDING)` (`_map_words`), mirrored a pixel in
                 let lines = if two { 12 } else { n };
+                let (x0, x1) = s.flip_line(t::MINIMAL_PADDING, s.w - t::MINIMAL_PADDING);
                 for i in 0..=lines {
                     let y = header_offset + i as i64 * pad;
-                    s.log.push(Draw::Line { x0: s.w - (t::MINIMAL_PADDING + 1) - s.w, y0: y, x1: s.w - (s.w - 2 * t::MINIMAL_PADDING + t::MINIMAL_PADDING + 1), y1: y, color: t::five_six(t::FRAME) });
+                    s.log.push(Draw::Line { x0, y0: y, x1, y1: y, color: t::five_six(t::FRAME) });
                 }
                 if two {
                     let x = s.w - (s.w / 2 + 1);
@@ -564,6 +572,12 @@ pub fn widgets(w: i64, h: i64, view: &View, ui: &Ui) -> (ScreenWidgets, Vec<Draw
                     enabled: true,
                 });
                 s.taps.push((Thing::Row(s.widgets.buttons.len() - 1), Tap::Choose(index)));
+            }
+            if !active {
+                // and where the touch is, a line down the middle between the two, a line of
+                // text high (`draw_proceed_menu`: `draw_vline(width // 2, y, FONT_HEIGHT)`)
+                let x = s.w - (s.w / 2 + 1);
+                s.log.push(Draw::Line { x0: x, y0: go_esc_y, x1: x, y1: go_esc_y + t::FONT_HEIGHT, color: t::five_six(t::FRAME) });
             }
         }
         View::Capture { capture } => {

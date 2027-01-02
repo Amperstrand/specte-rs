@@ -39,7 +39,10 @@ What runs today, verified against the actual upstream:
   typed on its keypad (its keysets changed by the More key), reviewed and kept.
 - **P1**: the account key as text (XPUB, ZPUB, the path and the key in lines, the box) and
   as QR; the addresses of both branches (the page of six, its next page) and an address as
-  QR with its number; the mnemonic as a plain QR and as a SeedQR; the QR screens ending in
+  QR with its number; the mnemonic as a plain QR and as a SeedQR; a mnemonic read from a
+  plaintext QR by the camera into the editor, twelve or twenty-four words ("Load Mnemonic",
+  "QR Code"; every other QR — SeedQR, Compact SeedQR, a KEF, a UR — says it is not built);
+  the QR screens ending in
   the upstream's menu (Return to QR Viewer, Toggle Brightness, Save QR Image to SD Card
   disabled, Print as QR disabled, Back to Menu); a passphrase changed for a loaded wallet
   ("Add or change wallet passphrase?"); the About page; Reboot and Shutdown with their
@@ -55,7 +58,7 @@ Amigo of this build has no card); **Sign PSBT and Sign Message**; the transcript
 of the QR view (the grids a SeedQR is read from); Compact SeedQR and every encrypted QR.
 `docs/krux-inventory.json` lists every menu, every item, whether it is built, says it is
 not, or is disabled, and the stories that reach and take each: 68 of the 95 items are taken
-by a story, and 42 screens are reached.
+by a story, and 42 screens are reached (`tools/krux/inventory.py`, 2027-01-01, `6bb4562`).
 
 ## Selection
 
@@ -111,33 +114,47 @@ a fill of the frontend over the same rectangle are one selection.
 
 The stories are `spec/krux/stories/*.json`, composed deterministically by
 `tools/krux/gen_stories.py` on the upstream's own keypad rules (`tools/krux/plan.py`):
-`p0.json` and `p1.json` are the journeys by priority; `p2_walks.json`, `p2_walks_b.json`
-and `p2_walks_c.json` are thirty random walks of sixty presses each, from the seeds
-`0x4B525558`, `0x52414E44` and `0x44495633`, the same on both sides. Every story
-states its start: the disclaimer acknowledged or not, the settings of the upstream, a
-device with no stored mnemonic.
+`p0.json` and `p1.json` are the journeys by priority, `p1_camera.json` the two journeys
+that pass a frame to the camera (`{"qr": <what the code says>}`, shown while a scan is
+open), `p0_tap.json` and `p1_tap.json` the three journeys of the touch
+(`{"tap": <cell>}`, a cell of the panel as the upstream's touch takes an index: a row of a
+menu, No then Yes on a prompt, two words a row and then Esc and Go on the editor);
+`p2_walks.json`, `p2_walks_b.json` and `p2_walks_c.json` are thirty random walks
+of sixty presses each, from the seeds `0x4B525558`, `0x52414E44` and `0x44495633`, the
+same on both sides. The steps are written in the notation of `tools/krux/steps.py` — `A`, `B`,
+`C` a press, `LA` a press held, a number after either repeats it (`A4`), `{A4 C}11` a run of
+steps repeated, `T<n>` a touch on a cell, `Q(payload)` a frame — which both executors expand
+into the objects above (the Rust story runner carries the other half of `expand`, with the
+answers of the Python as the vectors of its test): the eight files are 27,240 bytes together,
+where the same 123 stories as arrays of objects were 261,307 (`git ls-tree -l`, 2027-01-02,
+the files of #685 against those of `4cdc4dc`). Every story states its start: the disclaimer acknowledged or not, the
+settings of the upstream, a device with no stored mnemonic and no card.
 
-| what was compared (2027-01-01, the tree of commit `fef35a4`) | |
+| what was compared (2027-01-01, the tree of commit `6bb4562`) | |
 |---|---|
-| stories | 117 (27 journeys, 90 random walks in three corpora) |
-| steps compared (one per input) | 6834 |
-| steps equal | 4444 (65.0%; 1482 of the journeys' 1484, 2962 of the walks' 5350) |
-| steps divergent, by their cause (`tools/krux/compare.py` names each) | 2390: 2206 of a feature not built, 182 of the simulator's camera, 2 of the simulator ending at a reboot, **0 unresolved** |
-| steps not compared | 50 (a walk goes on after the upstream's simulator ended the application at a reboot) |
-| journeys equal at every step | 26 of 27 |
+| stories | 123 (33 journeys — 12 of P0 and one of its touch, 18 of P1, two by the camera and two by the touch — and 90 random walks in three corpora) |
+| steps compared (one per input) | 7180 |
+| steps equal | 4793 (66.8%; 1831 of the journeys' 1833, 2962 of the walks' 5347) |
+| steps divergent, by their cause (`tools/krux/compare.py` names each) | 2387: 2204 of a feature not built, 180 of a scan opened by a walk with no camera in the simulator, 3 of the simulator ending at a reboot, **0 unresolved** |
+| steps not compared | 53 (a walk goes on after the upstream's simulator ended the application at a reboot) |
+| journeys equal at every step | 32 of 33 |
 | random walks equal at every step | 11 of 90 |
 
-Twenty-six of the twenty-seven journeys are equal at every step — 1482 of the journeys'
-1484 steps — including the ones that read the wallet: the account key in both its versions,
-the key expression of the QR, and the first addresses of both branches are the same on both
-sides, embit on the upstream's and `specte-wallet` on this side. The twenty-seventh
-(`p1_backup_qr`) is equal for 78 of its 80 steps and ends where it takes, on purpose, the
-two items of the Backup menu that say they are not built. A divergent step in a walk is one
+Thirty-two of the thirty-three journeys are equal at every step — 1831 of the journeys' 1833
+steps — including the three of the touch (the rows of the menus and the ways back, the
+editor's Go and Esc asked and answered; 19, 81 and 80 steps) and the ones that read the wallet: the account key in both its versions, the
+key expression of the QR, and the first addresses of both branches are the same on both
+sides, embit on the upstream's and `specte-wallet` on this side; the twenty-four words that
+verify are typed (`p1_words_24`) and read from a QR (`p1_qr_plain_24`) on both sides, and
+the same words with "about" twelfth do not verify and the editor says so
+(`p1_words_24_invalid`). The one that is not (`p1_backup_qr`) is equal for 78 of its 80 steps
+and ends where it takes, on purpose, the two items of the Backup menu that say they are not
+built. A divergent step in a walk is one
 of the causes above: the frontend drew its screen saying a feature is not built where the
-upstream went on with it (2206 steps, in the walks mostly: the camera, the dice, the formats),
+upstream went on with it (2204 steps, in the walks mostly: the camera, the dice, the formats),
 the upstream's simulator failed its camera where the frontend waits for a frame on its
-virtual one (182 steps), or the simulator ended the application where the frontend reboots
-(two steps, `p2_walk_16` and `p2_walks_b_17`). Eleven walks of ninety are equal at every step; the others step
+virtual one (180 steps), or the simulator ended the application where the frontend reboots
+(three steps: `p2_walk_01`, `p2_walk_16` and `p2_walks_b_17`). Eleven walks of ninety are equal at every step; the others step
 into what is not built, and say so on the screen at the same input as the upstream leaves
 the built path. The comparison stops with exit code 2 while any divergence is unresolved.
 
@@ -162,6 +179,25 @@ the built path. The comparison stops with exit code 2 while any divergence is un
   does not fit; its QR has that prefix for title, the words of the title one in two drawn in
   the highlight colour.
 - `Home.passphrase` asks "Add or change wallet passphrase?" before its editor opens.
+- The capture of a QR draws one line, "Press PAGE to toggle mode", a line over the last two
+  of the panel (`BOTTOM_LINE - FONT_HEIGHT * 2` on the Amigo), over the camera's preview; a
+  plaintext mnemonic QR of twelve or twenty-four words goes to the editor, with the
+  fingerprint as the typed words show it. Any other QR opens the upstream's format
+  guessers (grids of blocks), which are not built here and say so.
+- A twenty-four word phrase does not verify by its words alone: `abandon` ×23 and `art`
+  verifies (the entropy of all zeros in 32 bytes); the same with "about" twelfth does not,
+  on the upstream as here (checked with embit).
+- The touch takes the index of a cell of the panel (`touch.py`: the row of its regions
+  times the column), not a thing the screen lists: on the editor the cells are two words a
+  row and then Esc (24) and Go (25), whatever the length of the mnemonic, and a tap on a
+  word opens the keypad on that word; on the keypad the index is the key's, taken only when
+  the key is among the possible ones; No is 0 and Yes 1 on a prompt. The journeys of the
+  touch found four defects that the buttons never reach: a finger on the editor's Esc hit
+  Go, the prompt's regions were bound the wrong way round, the panel's tap went through the
+  Specter frontend's click-by-text, and under a finger the editor drew its row lines
+  elsewhere and not the line down the middle. Each is fixed with a test (`rust/board/krux`,
+  `a_finger_on…`), and the first press of a button after a touch only wakes the buttons, on
+  both sides.
 
 ### Known divergences
 
@@ -169,10 +205,12 @@ None is approved: no intentional divergence is recorded for the Krux frontend. T
 differences that stand are all named by the comparison's causes — features not built, which
 say so on the screen — and by these lines:
 
-1. **The touch regions of a prompt and of the keypad are not mirrored x for x.** The
-   upstream's Amigo display flips the x of what it draws (the panel is mounted the other
-   way); the reference record flips with it, and the frontend answers what is drawn, not
-   where the device's touch panel would report it.
+1. **The touch of a key on a keypad is not compared.** The upstream's Amigo display flips
+   the x of what it draws (the panel is mounted the other way); the reference record flips
+   with it, and the frontend's regions answer what is drawn. For a prompt and the editor the
+   regions were checked against the upstream's (`Page.prompt`, `_map_words`); the keypad's
+   regions answer the key drawn where its cell is, and no story taps a key there (the
+   simulator delivers a tap on a key only as its index).
 2. **The QR modules differ in their count**: the encoder is the tree's (`specte_model::qr`),
    not the `qrcode` of the firmware. What a code encodes is compared by its hash and is
    equal; the modules are not compared.
@@ -184,6 +222,11 @@ say so on the screen — and by these lines:
    the grids.
 5. **Networks**: the upstream knows mainnet and testnet; the simulator's `regtest` is the
    Krux testnet.
+6. **The camera's preview is not drawn.** While a scan is open, the device shows the
+   camera's picture on the panel under the title; the frontend's virtual camera has no
+   picture and it draws the title alone. The preview is the hardware's image, drawn by the
+   simulator's own mock of the display, and is in no record on either side: the comparison
+   is of what the application draws.
 
 ## The simulator
 
@@ -191,10 +234,20 @@ The upstream's simulator (`simulator/` of the pinned checkout, run under Xvfb as
 `tools/wasm-emulator` runs the window) is what the reference executor drives; nothing of it
 is re-implemented here. Its limits, as the walks met them:
 
-- **No camera**: the mock of `sensor` has no frame, so every scan ends on the upstream's
-  "Error:" screen with OpenCV's assertion (`cvtColor` over an empty image). The frontend's
-  simulator has a virtual camera (`{"cmd":"qr","frame":...}`); from the first scan on, the two
-  sides are not comparable. No story passes a frame on purpose.
+- **The camera** is the simulator's own: its mock of `sensor` has no webcam, and a scan
+  opened by a story that passes no frame ends on the upstream's "Error:" screen with
+  OpenCV's assertion (`cvtColor` over an empty image) — as 182 inputs of the walks did,
+  where the frontend waits for a frame on its virtual camera (`{"cmd":"qr","frame":...}`).
+  A story that passes a frame gives the camera a picture by the simulator's own mechanism,
+  the one its `--sequence` runs use (`SequenceExecutor.camera_image`, read by the mock of
+  the sensor and decoded by its pyzbar): the QR of the payload, drawn by the real `qrcode`
+  package. Only those stories get a camera; the others keep the simulator's behaviour
+  without one.
+- **A scan waits for ever** where no frame comes and no button is heard: the capture loop
+  reads its buttons from the hardware, not through the input the executor scripts, and a
+  press inside an open scan is not delivered — the executor has not made the Amigo's heard.
+  No story presses one; a story that opened a scan and neither passed a frame nor left it
+  would end at the executor's sixty seconds, and its recording would say so.
 - **Reboot and shutdown end the application**: `machine.reset` raises the simulator's QUIT,
   so a story that reboots ends there on the upstream's side (`p2_walk_16`); the frontend's
   reboots start over.
@@ -207,7 +260,8 @@ is re-implemented here. Its limits, as the walks met them:
 ## Security
 
 - Synthetic material only: the mnemonic of the stories (`abandon ... about`, the entropy of
-  all zeros), its twenty-four words (`... art`), the alphabetical twelve that do not verify,
+  all zeros), the twenty-four words that verify (`abandon` ×23 and `art`), the same with
+  "about" twelfth, which does not, the alphabetical twelve that do not verify,
   and the passphrase `hunter2`; nothing real is typed, recorded or committed. The
   recordings of the passphrase's entry and of its review are masked on both sides, and the
   story runner asserts that no recording of any step contains the passphrase.

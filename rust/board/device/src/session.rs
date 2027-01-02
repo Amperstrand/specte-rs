@@ -219,6 +219,16 @@ impl Session {
         }
     }
 
+    /// The widgets of the screen the Krux frontend draws (`Ui::widgets`), for the stories
+    /// that tap a row; `None` where another frontend is up.
+    #[cfg(feature = "krux")]
+    pub fn krux_widgets(&self) -> Option<specte_model::ScreenWidgets> {
+        match &self.app {
+            App::Krux(ui) => Some(ui.borrow().widgets()),
+            _ => None,
+        }
+    }
+
     /// The name of the screen the Krux frontend is on (`View::state`), for the recordings
     /// the inventory reads; `None` where another frontend is up.
     #[cfg(feature = "krux")]

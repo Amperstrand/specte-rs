@@ -7,7 +7,11 @@
 //! passphrase typed on the keypad reaches no recording.
 //!
 //! The stories are `spec/krux/stories/*.json`: the buttons a person presses on the upstream
-//! Krux (BUTTON_A, BUTTON_B, BUTTON_C, LONG_A...), a tap, or a frame of the camera. They are
+//! Krux (BUTTON_A, BUTTON_B, BUTTON_C, LONG_A...), a tap, or a frame of the camera. Their
+//! steps are written in the notation of `tools/krux/steps.py` (`A`, `B`, `C` a press, `LA`
+//! a press held, `A4` a run counted, `{A4 C}11` a run of steps repeated, `T<n>` a touch on
+//! a cell, `Q(payload)` a frame), which this runner and the reference executor expand alike
+//! ([`expand`]). They are
 //! not the stories of the Specter frontend (`spec/stories/`, which the compiler of the spec
 //! reads) nor those of the SeedSigner frontend.
 //!
@@ -70,13 +74,80 @@ fn stories() -> Vec<serde_json::Value> {
     all
 }
 
+/// The name of a button and the count written after it, of a word that is a whole step
+/// (`(L?[ABC]|T)(\d*)`, the `TOKEN` of `tools/krux/steps.py`); anything else is no step.
+fn token(word: &str) -> (&str, &str) {
+    let b = word.as_bytes();
+    let name_len = if b.len() > 1 && b[0] == b'L' && (b'A'..=b'C').contains(&b[1]) {
+        2
+    } else if !b.is_empty() && ((b'A'..=b'C').contains(&b[0]) || b[0] == b'T') {
+        1
+    } else {
+        panic!("`{word}` is no step of a story")
+    };
+    let (name, digits) = word.split_at(name_len);
+    assert!(digits.bytes().all(|d| d.is_ascii_digit()), "`{word}` is no step of a story");
+    (name, digits)
+}
+
+/// The steps of a story from the notation of its file, as the device takes them and as the
+/// reference records them: the Rust half of `expand` in `tools/krux/steps.py`, followed
+/// statement for statement (the vectors of its test are that function's answers).
+fn expand(text: &str) -> Vec<serde_json::Value> {
+    let mut out = Vec::new();
+    let mut rest = text;
+    while !rest.is_empty() {
+        if let Some(after) = rest.strip_prefix(' ') {
+            rest = after;
+        } else if let Some(after) = rest.strip_prefix("Q(") {
+            let end = after.find(')').unwrap_or_else(|| panic!("`{rest}` is no step of a story"));
+            out.push(serde_json::json!({ "qr": &after[..end] }));
+            rest = &after[end + 1..];
+        } else if let Some(after) = rest.strip_prefix('{') {
+            let end = after.find('}').unwrap_or_else(|| panic!("`{rest}` is no step of a story"));
+            let digits = after[end + 1..].chars().take_while(char::is_ascii_digit).count();
+            let times: usize = after[end + 1..end + 1 + digits]
+                .parse()
+                .unwrap_or_else(|_| panic!("`{rest}` is no step of a story"));
+            assert!((1..=100).contains(&times), "`{}` repeats a run too many times", &rest[..end + 2 + digits]);
+            let run = expand(&after[..end]);
+            for _ in 0..times {
+                out.extend(run.iter().cloned());
+            }
+            rest = &after[end + 1 + digits..];
+        } else {
+            let end = rest.find(' ').unwrap_or(rest.len());
+            let (name, digits) = token(&rest[..end]);
+            let count: usize = if digits.is_empty() { 1 } else { digits.parse().unwrap() };
+            if name == "T" {
+                out.push(serde_json::json!({ "tap": count }));
+            } else {
+                assert!((1..=100).contains(&count), "`{}` repeats a button too many times", &rest[..end]);
+                let key = if name.starts_with('L') { format!("LONG_{}", &name[1..]) } else { format!("BUTTON_{name}") };
+                out.extend((0..count).map(|_| serde_json::json!({ "k": key })));
+            }
+            rest = &rest[end..];
+        }
+    }
+    out
+}
+
 /// One step of a story on the session: a button, a tap, or a frame; the lines the console
 /// said, and whether the device took it.
 fn step(session: &mut Session, step: &serde_json::Value) -> (Vec<String>, bool) {
     let mut out = Vec::new();
-    if let Some(tap) = step.get("tap").and_then(|t| t.as_array()) {
-        let x = tap[0].as_i64().unwrap_or(0);
-        let y = tap[1].as_i64().unwrap_or(0);
+    if let Some(row) = step.get("tap").and_then(|t| t.as_u64()) {
+        // A tap on the `row`-th thing the panel lists: the middle of its widget. The
+        // reference gives the upstream's touch the index of a cell of the panel (`touch.py`,
+        // a row of its regions times a column): on the editor the cells are two words a row,
+        // then Esc (24) and Go (25) whatever the length of the mnemonic (`MnemonicEditor.edit`),
+        // so a twelve-word editor's fourteen things are addressed as cells 0, 2, .., 22 and
+        // 24, 25; on a menu or a prompt the index is the row. A screen that is not built
+        // lists nothing: the tap is a step the device did not take, reported with the others.
+        let widgets = session.krux_widgets().expect("the Krux frontend");
+        let row = if widgets.buttons.len() == 14 { match row { 24 => 12, 25 => 13, other => other / 2 } } else { row } as usize;
+        let Some(button) = widgets.buttons.get(row) else { return (Vec::new(), false) };
+        let (x, y) = (button.x + button.w / 2, button.y + button.h / 2);
         session.tap(x, y, &mut out);
         let taken = out.iter().any(|l| l.contains("\"event\":\"screen\""));
         (out, taken)
@@ -140,16 +211,21 @@ fn the_stories_of_the_krux_frontend() {
         let mut session = session(acknowledged);
         let _ = session.opening();
         let mut record_of = Vec::new();
-        for (at, step_value) in story["steps"].as_array().expect("steps").iter().enumerate() {
+        let steps = expand(story["steps"].as_str().expect("the steps of a story, in the notation of tools/krux/steps.py"));
+        for (at, step_value) in steps.iter().enumerate() {
             let (lines, was_taken) = step(&mut session, step_value);
             if was_taken {
                 taken += 1;
             } else {
                 // the story goes on: a step the device did not take is reported at the end,
                 // with what it drew, so that the comparison sees every step of every story
-                untaken.push(format!("{name} {}: `{step_value}` was not taken: {lines:?}", at + 1));
+                untaken.push(format!("{name} {}: `{step_value}` was not taken: {} {lines:?}", at + 1, session.krux_state().unwrap_or("?")));
             }
             let entry = record(&session, step_value, &lines);
+            if std::env::var_os("SPECTE_KRUX_TRACE").is_some() {
+                // the story as the device takes it, step by step (for exploring a journey)
+                eprintln!("{name} {}: {:?} -> {} {}", at + 1, step_value, entry["snapshot"]["screen"].as_str().unwrap_or("?"), entry["snapshot"]["note"].as_str().unwrap_or("?"));
+            }
             // the passphrase typed on the keypad is in no recording: the keypad counts
             // its letters, and the review of a passphrase is a screen the user reads
             let text = entry.to_string();
@@ -163,4 +239,56 @@ fn the_stories_of_the_krux_frontend() {
     }
     assert!(taken > 0, "no step was taken: no story?");
     assert!(untaken.is_empty(), "{} steps were not taken:\n{}", untaken.len(), untaken.join("\n"));
+}
+
+fn notation(text: &str) -> String {
+    serde_json::to_string(&expand(text)).expect("the steps as json")
+}
+
+#[test]
+fn the_notation_of_the_steps_expands_as_the_python_does() {
+    // the answers of `expand` in `tools/krux/steps.py` on the same text (2027-01-02, python3)
+    let keys = |key: &str, n: usize| vec![format!("{{\"k\":\"{key}\"}}"); n].join(",");
+    assert_eq!(notation("A B5"), format!("{},{}", keys("BUTTON_A", 1), keys("BUTTON_B", 5)));
+    assert_eq!(notation("A2 B2 A"), format!("{},{},{}", keys("BUTTON_A", 2), keys("BUTTON_B", 2), keys("BUTTON_A", 1)));
+    let word = format!("{},{}", keys("BUTTON_A", 4), keys("BUTTON_C", 1));
+    assert_eq!(notation("{A4 C}11"), vec![word; 11].join(","));
+    assert_eq!(
+        notation("LA LC2 T3 T24 T Q(ab cd) C4"),
+        format!(
+            "{},{},{{\"tap\":3}},{{\"tap\":24}},{{\"tap\":1}},{{\"qr\":\"ab cd\"}},{}",
+            keys("LONG_A", 1),
+            keys("LONG_C", 2),
+            keys("BUTTON_C", 4)
+        )
+    );
+    let half = format!("{},{}", keys("LONG_A", 1), keys("BUTTON_B", 2));
+    assert_eq!(notation("{LA B2}3 A100 T0"), format!("{},{},{{\"tap\":0}}", vec![half; 3].join(","), keys("BUTTON_A", 100)));
+    assert_eq!(notation("Q(army wolf)"), "{\"qr\":\"army wolf\"}");
+    assert_eq!(notation("T A"), format!("{{\"tap\":1}},{}", keys("BUTTON_A", 1)));
+    assert_eq!(notation(""), "[]");
+}
+
+#[test]
+#[should_panic(expected = "is no step of a story")]
+fn what_is_no_step_is_refused() {
+    for text in ["X", "LA L", "D"] {
+        expand(text);
+    }
+}
+
+#[test]
+#[should_panic(expected = "repeats a button too many times")]
+fn a_button_repeated_too_much_is_refused() {
+    for text in ["A0", "A101"] {
+        expand(text);
+    }
+}
+
+#[test]
+#[should_panic(expected = "repeats a run too many times")]
+fn a_run_repeated_too_much_is_refused() {
+    for text in ["{A4 C}0", "{A4 C}101"] {
+        expand(text);
+    }
 }

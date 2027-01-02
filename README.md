@@ -339,10 +339,12 @@ A third frontend over the same application: the crate `specte-krux` behind the f
 and in the browser page with `?frontend=krux` — the 320×480 panel of the Amigo, the touch
 and its three buttons, nothing kept in the browser. It mirrors the screens, the keypad and
 the menus of selfcustody/krux at `v26.11.0` (`659df8d8`), compared call by call with the
-actual upstream run from its pinned checkout: 117 stories (27 journeys and 90 random walks),
-6834 steps compared, 4444 equal (65.0%; 1482 of the journeys' 1484), 26 of the 27 journeys
-at every step, no divergence unresolved (`docs/krux.md` has the numbers, the named causes of every other step, and the
-inventory of what is built, what says it is not, and what is missing). The Specter
+actual upstream run from its pinned checkout (`6bb4562`, 2027-01-01): 123 stories (33
+journeys — two by the simulator's camera, three by the touch — and 90 random walks), 7180
+steps compared, 4793 equal (66.8%; 1831 of the journeys' 1833), 32 of the 33 journeys at
+every step, no divergence unresolved (`docs/krux.md` has the numbers, the named causes of
+every other step, and the inventory of what is built, what says it is not, and what is
+missing). The Specter
 frontend's suites are unchanged and pass without the feature. Nothing of a transaction is
 signed in this mode yet.
 
