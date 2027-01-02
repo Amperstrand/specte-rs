@@ -179,6 +179,7 @@ impl Screen {
             size: t::TEXT_SIZE,
             color: t::BACKGROUND.to_string(),
             text_color: if possible { color.to_string() } else { t::DISABLED.to_string() },
+            enabled: possible,
         });
         if let Some(tap) = tap.filter(|_| possible) {
             self.taps.push((Thing::Key(index), tap));
