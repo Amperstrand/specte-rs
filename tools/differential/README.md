@@ -14,7 +14,13 @@ is asked again by `replay <rows.jsonl>`. Two files hold the tests of the tool:
 `.venv/bin/python tools/differential/test_orchestrator.py -v`, the verdicts, the ledger, the
 tags and the cases on answers made in the test; and
 `.venv/bin/python tools/differential/test_orchestrator_run.py -v`, the driver and the oracle on
-real cases, skipped where either binary is missing. The gate runs both (the list `tools_tests`
+real cases, skipped where either binary is missing. `touch.py machine` (the touch tier's
+rule-based run) needs the `hypothesis` package, which is optional and is not in
+`requirements.txt`: without it the seeded generator is the whole run. Three more need the tree
+and the interpreter only, and are in no list of the gate yet:
+`.venv/bin/python tools/differential/test_corpus.py -v` (the corpus), `…/test_touch.py -v` (the
+touch tier's invariants, read from traces made in the test) and `…/test_plants.py -v` (the
+planted defects, applied to a file made in the test). The gate runs both (the list `tools_tests`
 of `tools/gate.sh`), and its `cargo test` leaves the driver built: every landing asks a fixed
 handful of cases of every kind of the port and of the device.
 
