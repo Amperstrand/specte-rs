@@ -1,0 +1,23 @@
+{
+  "name": "specte-wasm-emulator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "What drives the browser module of the board (specte-wasm) in TypeScript: the typed device wrapper, the story runner, the node harnesses and the page's bundle",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "check": "tsc --noEmit -p tsconfig.json",
+    "build:web": "esbuild web/app.ts --bundle --format=iife --platform=browser --target=es2020 --minify --outfile=../../build/wasm-emulator/web/app.bundle.js"
+  },
+  "dependencies": {
+    "jsqr": "1.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
+}

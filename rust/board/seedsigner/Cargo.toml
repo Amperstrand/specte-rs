@@ -1,0 +1,28 @@
+[package]
+name = "specte-seedsigner"
+description = "The SeedSigner frontend of the device: its views, its joystick navigation and its screens, drawn by specte-render and run by specte-device::Session"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# The frontend speaks the device's vocabulary (snapshots and widgets) and the wallet's seam
+# (`Crypto`), and keeps nothing of its own where the model has it: the text entry, the word
+# list, the buttons of the device. All `no_std`, as the firmware links it.
+specte-model = { workspace = true }
+serde_json = { workspace = true }
+zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
+
+[dev-dependencies]
+specte-render = { path = "../render", features = ["png"] }
+embedded-graphics = { workspace = true }
+# The journeys run on the real wallet, as the loopback does: without default features, as
+# the firmware links it.
+specte-crypto = { path = "../../crypto", default-features = false }
+serde_json = { workspace = true }

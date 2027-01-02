@@ -15,6 +15,8 @@ still judges the image and its flash size.
 | `specte-render` | board, tested on the host | draws one screen of the view model into pixels the caller owns, with embedded-graphics |
 | `specte-card` | board, tested on the host | the card behind the `Storage` seam of the model: a FAT volume (`fatfs`) over a block device, an image in a file on the host and the slot of the board in the firmware |
 | `specte-board` | board | the firmware: the spec, the model, the session and the renderer, wired to the panel, the touch controller, the slot of the card, the scanner and the console |
+| `specte-expect` | host (`no_std`), never the board | what a step of a story is held to on the wire: the reader of the twelve keys of an expectation, for the story test of the device crate and for the browser module's `check_expectation`; `expect/README.md` |
+| `specte-wasm` | `wasm32-unknown-unknown`, in a browser or under node | the same session on the seams of the web: a framebuffer, a pointer, a card of bytes, an internal flash of bytes, a frame from the page; `wasm/README.md` |
 
 ## Build and test
 
@@ -477,7 +479,11 @@ not turn on.
   real photo those corners are not found under the wrap's glare (that experiment, "What it does
   not show"). The blocks of the hold follow this rule; they were checked in frames made to
   these numbers, not in a photo of a board
-  (`docs/research/experiments/2026-12-21-hold-blocks-for-the-camera/`).
+  (`docs/research/experiments/2026-12-21-hold-blocks-for-the-camera/`). The board package's
+  camera tools on the same photo (2026-12-26, no board touched): by its light the panel is not
+  found; laid on the framebuffer by hand it agrees with `menu-frame.png` (0.88), and with the
+  same in a mirror (0.86), so the first screen cannot say "nothing mirrored" as it is
+  (`docs/research/experiments/2026-12-26-the-photo-of-2026-12-09-through-the-camera-bench.md`).
 - Time: `time-driver-any` lands on TIM12 on this chip. `embassy-stm32` generates the
   interrupt handler of the time driver only with its `rt` feature, which is on by
   default: keep the default features, or the board hangs shortly after start.
@@ -887,7 +893,7 @@ needs the bench.
   and ai-legion-small as a user without privileges, in the container; the ELF was the same
   everywhere (`1453d80a…`, 13,251,644 bytes). Four things were learnt on the way. (1) The
   home of cargo of the record's box was reached through two links, and rustc names the
-  directory it runs in by the path behind a link: its ELF carried `/root/.cargo/registry/…`
+  directory it runs in by the path behind a link: its ELF carried `$HOME/.cargo/registry/…`
   in 34 places (`DW_AT_comp_dir`), so it was the same on one host only; the tool binds it.
   (2) The sources of the standard library (`rust-src`) are an input of the image: with them
   the panic locations of code of the standard library name the files on disk, without them

@@ -276,6 +276,7 @@ impl Model {
             answer_signed: None,
             wallet_under: None,
             typed_on: BTreeSet::new(),
+            keyboard: crate::keyboard::Editor::default(),
             host_closed: Model::waits_for_pin(start),
             kept: kept::Kept::default(),
             signed_psbt: None,

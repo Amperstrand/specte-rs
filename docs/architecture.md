@@ -36,9 +36,14 @@ Two cargo workspaces, because they build for two targets:
 - `rust/` is built for the host: `model`, `wallet`, `wallet-vectors`, `crypto`,
   `qr-encode`, `smartcard`, `satochip` (`sim` was deleted in #381, D16).
 - `rust/board/` is built for `thumbv7em-none-eabihf` by default: `card`, `device`,
-  `render`, `firmware`. The crates that touch no hardware also build for the host, where
-  their tests run (`cargo host-test`). Its toolchain is pinned (`rust-toolchain.toml`,
-  1.100.1); `rust/board/.cargo/config.toml` defines the aliases `host-test` and `host-run`.
+  `expect` (the reader of the expectations of a story step, `no_std`, for the tests and the
+  module alone), `render`, `firmware`, and `wasm`, which is built for `wasm32-unknown-unknown` (the device
+  application as a browser module; a crate of its own on the lib of the device crate, with
+  the real wallet — the entropy is the browser's, or a pool a host seeds where there is no
+  browser). The crates that touch no hardware also build for the host, where their tests run
+  (`cargo host-test`). Its toolchain
+  is pinned (`rust-toolchain.toml`, 1.100.1); `rust/board/.cargo/config.toml` defines the
+  aliases `host-test` and `host-run`.
 
 ## The spec is the source
 
@@ -114,6 +119,32 @@ A stand-in says so: a loopback on the recorded answers has `"crypto": "recorded"
   a mock of the applet, and the tool of a host. On the loopback it is reached through a
   socket, with the tool as the relay to a reader or a simulator.
 
+## Three frontends, one session
+
+Since 2026-12-31 the session engine runs more than one frontend. `App`
+(`session/app.rs`) is the one behind `Session`: `App::Specter(Model)`, the spec
+interpreter, `App::SeedSigner(RefCell<Ui>)`, the SeedSigner frontend
+(`rust/board/seedsigner`, behind the feature `seedsigner`), and, since 2027-01-01,
+`App::Krux(RefCell<Ui>)`, the Krux frontend (`rust/board/krux`, behind the feature
+`krux`). All are asked the same things — the snapshot of the screen, the widgets to
+draw, what a key, a tap, a scan or a console line does — and all answer with the same
+`Snapshot` and `ScreenWidgets`, so the renderer, the hit-testing, the screen event of the
+console and `specte-expect` are each written once. The frontend is chosen by the build (the
+feature) and by the simulator (`--frontend`); `Frontend` names it and `display_of` says
+which panel it is made for (240×240, 480×800 or 320×480).
+
+Each frontend keeps its own what and borrows the how: its views and
+navigation rules are its own (`view.rs`, `nav.rs`), its colours and metrics are
+its own (`theme.rs`), and its secrets, derivations and word list are the
+model's (`TextEntry`, `wordlist`, the `Crypto` seam) — there is one text entry,
+one BIP-39 matcher, one signing and deriving code, under all the faces. Each face
+refuses what the other takes: the Specter session refuses the joystick's keys by
+name, the SeedSigner session refuses a PIN, text and every request of a host, and so does
+the Krux session, which takes no card either.
+`docs/seedsigner.md` and `docs/krux.md` say what each frontend mirrors and how it is
+compared; a fourth frontend is written the same way, over the same engine (KRUX-MODE-08,
+`docs/krux-campaign.md`).
+
 ## One session engine
 
 `specte-device` (`rust/board/device`) is what the devices share. `Session`
@@ -179,6 +210,7 @@ Three devices are built on it, and none keeps a rule of its own:
 | the firmware | `rust/board/firmware` (`specte-board`) | the panel, the touch controller, the slot of the card, the GM65 scanner, the generator of the chip, the CRC unit | the console of the ST-LINK serial port (USART3) |
 | the desktop window | `rust/board/device/examples/window.rs` | a window of minifb, 480 by 800, the mouse for a finger | the keyboard and the mouse; `--dump` writes the frames |
 | the loopback | `rust/board/device/examples/loopback.rs` | none: entropy from `/dev/urandom`, the wall clock or one a line steps, a card that is an image in a file (`--sd`), an internal flash image (`--flash`), a scanner socket (`--scanner`), and a USB wire socket (`--usb`) | its standard input and output, a line at a time |
+| the browser module | `rust/board/wasm` (`specte-wasm`), a cdylib for `wasm32-unknown-unknown` | none of the board's: a framebuffer the page blits into a canvas, the pointer of the page as a reading (x, y, down), a card of bytes in IndexedDB and an internal flash of bytes in localStorage (NOR semantics: an erase fills `0xFF`, a program only clears bits), frames from a webcam or a paste for the scanner, `crypto.getRandomValues` for the entropy and `Date.now()` for the clock | the calls of the page (`tools/wasm-emulator/web/`): a console line, a touch, a frame, a poll; the node harnesses (`tools/wasm-emulator/harness/`) drive the same module |
 
 The loopback and the window have the real wallet by default (`--wallet=recorded` for the
 stand-in). **The firmware too, since 2026-12-13** (the owner's decision, #50 `7680190870`):

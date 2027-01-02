@@ -14,7 +14,7 @@ use crate::smartcard::Asked;
 use crate::snapshot::{Action, Snapshot};
 use crate::storage::StorageError;
 use crate::text::plain;
-use crate::{hostlines, qrhost, sdhost, Model};
+use crate::{hostlines, keyboard, qrhost, sdhost, Model};
 
 impl Model {
     pub fn act(&mut self, action: &Action) -> Result<Snapshot, String> {
@@ -31,6 +31,22 @@ impl Model {
             return self.scan_frame(frame);
         }
         if let Action::Digits(d) = action {
+            // a digit of the keyboard of a text screen is a key of the keyboard, as its other
+            // keys are (the device sends the digit of a keypad as `digits`): it is typed where
+            // the text of the screen goes (`keyboard`); where the page shown has no digit the
+            // rows say it as they say any key
+            if self.text_keyboard() {
+                // ([`Model::keyboard_key`] says whether the page shown has that digit); a
+                // numeric screen has a `text` row too and no keyboard: its rows take the digit
+                if let Some(None) = self.keyboard_key(d) {
+                    return Ok(self.emit());
+                }
+                return Err(format!(
+                    "no transition for {:?} in state {:?}",
+                    action.kind(),
+                    self.state
+                ));
+            }
             let buf = self.input_buffer(&self.state);
             let cur = self.str_var(&buf);
             self.set(&buf, Var::Str(cur + d));
@@ -55,9 +71,39 @@ impl Model {
             if k == "Back" && self.template_of(&self.state) == Some("derivation_input") {
                 return self.act(&Action::Click("Back".into()));
             }
+            // a key of the keyboard of a text screen types into the text of the screen, changes
+            // its page or its case, or stands for Done or Back, which the rows decide
+            // (`keyboard`, as `InputScreen.cb` acts before any flow)
+            let stood_for = if self.text_keyboard() {
+                self.keyboard_key(k)
+            } else {
+                self.recover_key(k)
+            };
+            if let Some(stood_for) = stood_for {
+                return match stood_for {
+                    Some(click) => self.act(&click),
+                    None => Ok(self.emit()),
+                };
+            }
             if self.key_taken(k) {
                 return Ok(self.emit());
             }
+        }
+        // the "fix" button of the recovery screen: the phrase with the checksum of its entropy,
+        // where the screen offers the button (`keyboard`; no row of the tables names it). The
+        // recovery screen's alone: a click on "fix" on any other screen is a click its rows
+        // take, as a name a user gives — a key saved under "fix" is chosen on the list of the
+        // storage by that click (`select_file`, src/keystore/flash.py:294-306)
+        if self.state == keyboard::RECOVERING
+            && matches!(action, Action::Click(label) if plain(label) == "fix")
+        {
+            return self.recover_fix().ok_or_else(|| {
+                format!(
+                    "no transition for {:?} in state {:?}",
+                    action.kind(),
+                    self.state
+                )
+            });
         }
         // The prompt of the card host for a file that is there already: its Cancel leaves
         // the file and shows nothing more, its Confirm writes over it (`send_data`,
@@ -232,6 +278,8 @@ impl Model {
             flags.insert("$text".into(), Val::Str(v.clone()));
         }
         if let Action::Click(l) = action {
+            // `$label` is the text as sent, the glyph a tap drew included: no row a glyph can
+            // take reads it, as the row of a click is chosen by its symbol (`find_transition`)
             flags.insert("$label".into(), Val::Str(l.clone()));
         }
         self.wallet_before(&t, value.as_ref())?;
@@ -492,6 +540,8 @@ impl Model {
         if matches!(action, Action::Text(_)) {
             self.typed_on.insert(self.state.clone());
         }
+        // the warning of a text screen leaves with the screen (`keyboard`)
+        self.keyboard_left(&prev_state);
         if prev_state == "pin.setup.confirm" && self.state != "alert.pin_mismatch" {
             if let Action::Pin(p) = action {
                 if card_pin_changed || !self.keystore.keeps_nothing() {

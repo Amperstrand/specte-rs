@@ -25,17 +25,20 @@ use specte_crypto::{Entropy, Network, RealCrypto, RemoteKey};
 use specte_device::frame::{Frame, Geometry};
 use specte_device::lines::LineReader;
 use specte_device::timed::{Stats, TimedCrypto};
-use specte_device::{Board, ScannerTold, Session, WalletMode};
+use specte_device::{display_of, Board, Frontend, ScannerTold, Session, WalletMode};
 use specte_model::{
     AbsentKeyStore, Clock, FlashKeyStore, KeyStore, Model, RandomBytes, Spec, Storage, Var,
 };
 use specte_render::{draw as draw_screen, png, Canvas};
 
-pub const WIDTH: usize = 480;
-pub const HEIGHT: usize = 800;
+/// The panel's size is the frontend's (`specte_device::display_of`): 480 by 800 for the
+/// Specter frontend, 240 by 240 for the SeedSigner frontend.
 
 pub struct Panel {
     board: &'static str,
+    /// the panel's size: the Specter frontend's 480 by 800, or the SeedSigner frontend's
+    width: usize,
+    height: usize,
     pixels: Vec<u8>,
     started: Instant,
     spec: String,
@@ -49,6 +52,8 @@ pub struct Panel {
     /// the sectors of the image of the flash (`--flash=`), where the device has one: counted
     /// for a test, and named in the identity
     flash: Option<FlashImage>,
+    /// which frontend the device boots into (`--frontend=`)
+    frontend: Frontend,
 }
 
 impl Panel {
@@ -59,10 +64,15 @@ impl Panel {
         card: &'static str,
         smartcard: &'static str,
         stepped: Option<Stepped>,
+        width: usize,
+        height: usize,
+        frontend: Frontend,
     ) -> Panel {
         Panel {
             board,
-            pixels: vec![0; WIDTH * HEIGHT * 4],
+            width,
+            height,
+            pixels: vec![0; width * height * 4],
             started: Instant::now(),
             spec,
             wallet,
@@ -71,6 +81,7 @@ impl Panel {
             stepped,
             scanner: None,
             flash: None,
+            frontend,
         }
     }
 
@@ -97,8 +108,8 @@ impl Panel {
     }
 
     pub fn show(&mut self, session: &Session) {
-        let mut drawn = vec![Rgb888::BLACK; WIDTH * HEIGHT];
-        let size = Size::new(WIDTH as u32, HEIGHT as u32);
+        let mut drawn = vec![Rgb888::BLACK; self.width * self.height];
+        let size = Size::new(self.width as u32, self.height as u32);
         if let Some(mut canvas) = Canvas::new(&mut drawn, size) {
             draw_screen(&mut canvas, session.screen());
         }
@@ -115,12 +126,12 @@ impl Panel {
 
     #[allow(dead_code)]
     pub fn encode_png(&self) -> Result<Vec<u8>, String> {
-        let mut drawn = Vec::with_capacity(WIDTH * HEIGHT);
+        let mut drawn = Vec::with_capacity(self.width * self.height);
         let (pixels, _) = self.pixels.as_chunks::<4>();
         for &[b, g, r, _] in pixels {
             drawn.push(Rgb888::new(r, g, b));
         }
-        let size = Size::new(WIDTH as u32, HEIGHT as u32);
+        let size = Size::new(self.width as u32, self.height as u32);
         let canvas =
             Canvas::new(&mut drawn, size).ok_or_else(|| "canvas size mismatch".to_string())?;
         png::encode(&canvas).map_err(|e| e.to_string())
@@ -143,6 +154,7 @@ impl Board for Panel {
     fn identity(&mut self) -> J {
         let mut event = json!({
             "board": self.board,
+            "frontend": self.frontend.name(),
             "version": env!("CARGO_PKG_VERSION"),
             "spec": self.spec,
             "wallet": self.wallet.is_some(),
@@ -166,9 +178,9 @@ impl Board for Panel {
         Ok(Frame {
             geometry: Geometry {
                 base: 0,
-                width: WIDTH as u32,
-                lines: HEIGHT as u32,
-                pitch: (WIDTH * 4) as u32,
+                width: self.width as u32,
+                lines: self.height as u32,
+                pitch: (self.width * 4) as u32,
                 pixel_format: 0,
                 background: 0,
             },
@@ -326,6 +338,9 @@ pub fn console(incoming: mpsc::Sender<Incoming>) {
 
 pub struct DeviceArgs {
     pub network: String,
+    /// the frontend the device boots into (`--frontend=specter|seedsigner|krux`; the Specter
+    /// frontend unless said)
+    pub frontend: Frontend,
     /// the wallet behind the seam: the real one unless `--wallet=recorded` was given
     pub wallet: WalletMode,
     pub stepped: bool,
@@ -356,6 +371,41 @@ impl DeviceArgs {
             eprintln!("{why}");
             std::process::exit(2);
         });
+        let frontend = match args.iter().find(|arg| arg.starts_with("--frontend=")) {
+            None => Frontend::Specter,
+            Some(arg) => {
+                let name = &arg["--frontend=".len()..];
+                // `Frontend::from_name` gives `None` for a frontend the build was not made with:
+                // the frontend named is then refused with the device's own words
+                match Frontend::from_name(name) {
+                    Some(frontend) if frontend.built() => frontend,
+                    Some(Frontend::SeedSigner) => {
+                        eprintln!("--frontend={name}: {}", specte_device::SEEDSIGNER_NOT_BUILT);
+                        std::process::exit(2);
+                    }
+                    Some(Frontend::Krux) => {
+                        eprintln!("--frontend={name}: {}", specte_device::KRUX_NOT_BUILT);
+                        std::process::exit(2);
+                    }
+                    Some(_) => {
+                        eprintln!("--frontend={name}: not built");
+                        std::process::exit(2);
+                    }
+                    None if name.trim().eq_ignore_ascii_case("seedsigner") => {
+                        eprintln!("--frontend={name}: {}", specte_device::SEEDSIGNER_NOT_BUILT);
+                        std::process::exit(2);
+                    }
+                    None if name.trim().eq_ignore_ascii_case("krux") => {
+                        eprintln!("--frontend={name}: {}", specte_device::KRUX_NOT_BUILT);
+                        std::process::exit(2);
+                    }
+                    None => {
+                        eprintln!("--frontend={name}: expected `specter`, `seedsigner` or `krux` (the default is specter)");
+                        std::process::exit(2);
+                    }
+                }
+            }
+        };
         let stepped = args.iter().any(|arg| arg == "--clock=step");
         let image = args
             .iter()
@@ -402,6 +452,7 @@ impl DeviceArgs {
             });
         Self {
             network,
+            frontend,
             wallet,
             stepped,
             image,
@@ -520,6 +571,7 @@ pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) 
     let real = args.wallet.is_real();
     let stats: Option<&'static Stats> = real.then(|| &*Box::leak(Box::default()));
     let stepped = args.stepped.then(Stepped::default);
+    let (width, height) = display_of(args.frontend);
     let mut panel = Panel::new(
         board,
         spec.legacy_commit.clone(),
@@ -527,6 +579,9 @@ pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) 
         storage,
         slot,
         stepped.clone(),
+        width as usize,
+        height as usize,
+        args.frontend,
     );
     // the keystore is the keystore's where the device has an image of the flash, and the one
     // that keeps nothing where it has none: the device of before this flag
@@ -560,10 +615,85 @@ pub fn build_device(board: &'static str, args: &DeviceArgs) -> (Panel, Session) 
         Some(clock) => Box::new(clock),
         None => Box::new(Wallclock),
     };
-    let session = Session::new(Model::with_keystore(
-        spec, "boot", vars, clock, wallet, card, keystore,
-    ));
+    let session = match args.frontend {
+        Frontend::Specter => Session::new(Model::with_keystore(
+            spec, "boot", vars, clock, wallet, card, keystore,
+        )),
+        Frontend::SeedSigner => seedsigner_session(args, wallet, clock, spec, vars, card, keystore),
+        Frontend::Krux => krux_session(args, wallet, clock, spec, vars, card, keystore),
+    };
     (panel, session)
+}
+
+/// The Krux frontend on the wallet the loopback was built with: it keeps its key in its
+/// memory alone (no keystore, no card) and persists nothing; its panel is the 320 by 480
+/// of the Amigo it is made for.
+#[cfg(feature = "krux")]
+fn krux_session(
+    args: &DeviceArgs,
+    wallet: Box<dyn specte_model::Crypto>,
+    clock: Box<dyn Clock>,
+    _spec: Spec,
+    _vars: BTreeMap<String, Var>,
+    _card: Box<dyn Storage>,
+    _keystore: Box<dyn KeyStore>,
+) -> Session {
+    Session::with_krux(specte_krux::Ui::new(
+        wallet,
+        clock,
+        &args.network,
+        specte_krux::theme::WIDTH,
+        specte_krux::theme::HEIGHT,
+    ))
+}
+
+#[cfg(not(feature = "krux"))]
+fn krux_session(
+    _args: &DeviceArgs,
+    _wallet: Box<dyn specte_model::Crypto>,
+    _clock: Box<dyn Clock>,
+    _spec: Spec,
+    _vars: BTreeMap<String, Var>,
+    _card: Box<dyn Storage>,
+    _keystore: Box<dyn KeyStore>,
+) -> Session {
+    eprintln!("{}", specte_device::KRUX_NOT_BUILT);
+    std::process::exit(2)
+}
+
+/// The SeedSigner frontend on the wallet the loopback was built with: its seeds live in its
+/// memory alone (no keystore, no card), and its panel is the 240 by 240 of its screens.
+#[cfg(feature = "seedsigner")]
+fn seedsigner_session(
+    args: &DeviceArgs,
+    wallet: Box<dyn specte_model::Crypto>,
+    clock: Box<dyn Clock>,
+    _spec: Spec,
+    _vars: BTreeMap<String, Var>,
+    _card: Box<dyn Storage>,
+    _keystore: Box<dyn KeyStore>,
+) -> Session {
+    Session::with_seedsigner(specte_seedsigner::Ui::new(
+        wallet,
+        clock,
+        &args.network,
+        specte_seedsigner::theme::WIDTH,
+        specte_seedsigner::theme::HEIGHT,
+    ))
+}
+
+#[cfg(not(feature = "seedsigner"))]
+fn seedsigner_session(
+    _args: &DeviceArgs,
+    _wallet: Box<dyn specte_model::Crypto>,
+    _clock: Box<dyn Clock>,
+    _spec: Spec,
+    _vars: BTreeMap<String, Var>,
+    _card: Box<dyn Storage>,
+    _keystore: Box<dyn KeyStore>,
+) -> Session {
+    eprintln!("{}", specte_device::SEEDSIGNER_NOT_BUILT);
+    std::process::exit(2)
 }
 
 pub fn say(stdout: &mut std::io::StdoutLock<'_>, text: &str) {

@@ -19,6 +19,8 @@ mod gesture;
 #[cfg(test)]
 mod host_requests;
 #[cfg(test)]
+mod keyboard;
+#[cfg(test)]
 mod one_request;
 
 #[cfg(test)]

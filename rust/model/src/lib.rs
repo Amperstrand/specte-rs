@@ -58,9 +58,13 @@ mod crypto;
 #[cfg(test)]
 mod device_spec;
 mod hex_codec;
+pub mod entry;
+pub mod wordlist;
 mod host;
 mod host_answer;
 mod hostlines;
+pub mod input;
+pub mod keyboard;
 mod kept;
 mod keypad;
 pub mod keystore;
@@ -238,6 +242,10 @@ pub struct Model {
     /// src/gui/screens/input.py:109-135), which the passphrase screen has none of (`get_input`,
     /// src/gui/async_gui.py:85-97)
     typed_on: BTreeSet<String>,
+    /// where the keyboard of a text screen stands: its page and the case of its letters
+    /// (`keyboard::Editor`). The text typed is the variable of the screen; the editor holds no
+    /// copy of it
+    keyboard: keyboard::Editor,
     /// True while the device is closed to its host: from its start until the PIN is set
     /// or entered, from "Lock device" until the PIN is entered again, and for as long as
     /// the way to the export of the key asks for it. The legacy enables its hosts from its
@@ -496,6 +504,10 @@ impl Model {
     /// screen is secret by design ("shuffled digits: the order is secret by design, only the
     /// keys are known", :496-498). Nothing where the screen has no keypad.
     pub(crate) fn keypad_keys(&self, state: &str) -> Vec<String> {
+        // the keyboard of a text screen says its keys as it stands, row by row (`keyboard`)
+        if let Some(keys) = self.keyboard_keys(state) {
+            return keys;
+        }
         let keys: Vec<String> = self
             .theme_keys(state)
             .into_iter()
@@ -716,6 +728,11 @@ pub struct KeyVm {
     pub size: i64,
     pub color: String,
     pub text_color: String,
+    /// a key a finger can press. One the screen shows inactive (lv.btnm `CTRL.INACTIVE`, the
+    /// Next word and Done of the recovery keyboard until the phrase allows them) is drawn
+    /// faded, takes the tap that lands on it and does nothing with it: nothing under it is
+    /// reached, and no action that names it is taken
+    pub enabled: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -1047,6 +1064,39 @@ fn widgets_of(
         let pitch = jint(layout, "button_row_pitch", 85);
         let width = jint(&theme["display"], "width", 480) - 2 * pad;
         let mut y = jint(layout, "menu_first_y", 60);
+        // The rows stand in the page of the menu, and the page cuts what runs past it, as the
+        // legacy's `lv.page` does: the page ends a padding above the bottom of the screen
+        // (`h = 800 - y - 20`, src/gui/screens/menu.py:19), and a padding above a Back button
+        // that is pinned (`set_height(h - 100)`, menu.py:54; the button at 700,
+        // src/gui/common.py:140). A row is drawn inside the page alone: cut at its bottom, and
+        // not at all below it, where the legacy reaches it by scrolling the page (specte-rs
+        // #608: the last row of a long menu was drawn whole under the Back button). The boxes
+        // are the template's (`page` and `back` of `menu`, spec/screens.json).
+        let menu_widgets = spec
+            .templates
+            .get("menu")
+            .and_then(|t| t["widgets"].as_array())
+            .cloned()
+            .unwrap_or_default();
+        let box_of = |role: &str, default: [i64; 4]| -> [i64; 4] {
+            let found: Vec<i64> = menu_widgets
+                .iter()
+                .find(|w| w["role"].as_str() == Some(role))
+                .and_then(|w| w["box"].as_array())
+                .map(|b| b.iter().filter_map(|v| v.as_i64()).collect())
+                .unwrap_or_default();
+            match found.try_into() {
+                Ok(b) => b,
+                Err(_) => default,
+            }
+        };
+        let back_box = box_of("back", [pad, 700, width, bh]);
+        let page_bottom = if menu.back.is_some() {
+            back_box[1] - pad
+        } else {
+            let page = box_of("page", [0, y, 480, 720]);
+            page[1] + page[3]
+        };
         if !snap.title.is_empty() {
             trace_entry(trace, usize::MAX, "label", "title", true, true);
             push_label(
@@ -1088,17 +1138,21 @@ fn widgets_of(
                     y += jint(layout, "section_title_pitch", 45);
                 }
                 MenuRow::Button(button) => {
-                    trace_entry(trace, usize::MAX, "btn", "item", true, true);
-                    out.buttons.push(BtnVm {
-                        x: pad,
-                        y,
-                        w: width,
-                        h: bh,
-                        text: plain(&button.text),
-                        color: button_color.clone(),
-                        text_color: text_button.clone(),
-                        enabled: true,
-                    });
+                    // the part of the row inside the page; a row below the page draws nothing
+                    let h = bh.min(page_bottom - y);
+                    if h > 0 {
+                        trace_entry(trace, usize::MAX, "btn", "item", true, true);
+                        out.buttons.push(BtnVm {
+                            x: pad,
+                            y,
+                            w: width,
+                            h,
+                            text: plain(&button.text),
+                            color: button_color.clone(),
+                            text_color: text_button.clone(),
+                            enabled: true,
+                        });
+                    }
                     y += pitch;
                 }
                 MenuRow::Spacer => {
@@ -1115,11 +1169,12 @@ fn widgets_of(
                     .unwrap_or("\u{F053} Back"),
             );
             trace_entry(trace, usize::MAX, "btn", "back", true, true);
+            let [x, y, w, h] = back_box;
             out.buttons.push(BtnVm {
-                x: pad,
-                y: 700,
-                w: width,
-                h: bh,
+                x,
+                y,
+                w,
+                h,
                 text,
                 color: button_color,
                 text_color: text_button,
@@ -1229,8 +1284,104 @@ fn widgets_of(
             )
         })
         .collect();
+    // The rows a text takes at a font size of the theme, in a width: its lines one under
+    // the other (a label of the legacy breaks its line at a newline), a long one broken as
+    // a page breaks its lines.
+    let rows_of = |text: &str, size: i64, width: i64| {
+        page_rows(
+            &text.split('\n').map(String::from).collect::<Vec<_>>(),
+            (width / char_px(size)).max(1) as usize,
+        )
+        .len() as i64
+    };
     let switch_on = s(colors, "success");
     let knob = s(colors, "text");
+    // the label and the hint of a control are the ones the state lists for it
+    // (`add_label(control["label"])`, `add_label(control.get("hint", ""), ...)`,
+    // src/gui/screens/settings.py:17-23); the argument of the toggle stands in only
+    // where the state lists no control at this rank
+    let control_text = |field: &str, i: usize, argued: &str| {
+        spec.states
+            .get(&snap.state)
+            .and_then(|st| st.controls.get(i))
+            .map(|control| {
+                control
+                    .get(field)
+                    .and_then(J::as_str)
+                    .map(|text| template(text, &model.vars, spec))
+                    .unwrap_or_default()
+            })
+            .unwrap_or_else(|| argued.to_string())
+    };
+    // The controls one under the other, as the legacy places them (settings.py:17-31):
+    // the label of the first where the template puts the row of the labels; the hint of
+    // a control 30 px under its label, wrapped in the width of the row and as high as the
+    // lines it takes (a label of the legacy breaks its line at the width and grows with
+    // it, common.py:132-133), with 2 px between two lines and one line without a text;
+    // the switch 10 px under the hint, as tall as the hint is;
+    // and the next control 80 px under the top of the label "OFF ... ON" the legacy
+    // centres on the switch, which stands 3 px under the top of the switch with the
+    // fonts of the theme (24 in a switch of 30 in the port; the legacy's switch is 33
+    // high and its label 4 px under its top). The template keeps no pitch: neither does
+    // the legacy. Where the column starts is the template's: the legacy's screen starts
+    // it at 91, under a page that begins at the bottom of the title, and lowers it by the
+    // height of a note: `DIV.page-of-a-prompt-nine-px-lower`
+    // and `DIV.a-note-does-not-move-the-controls`.
+    // (For each control: where its label stands from the first, and the height of its
+    // hint.)
+    let control_row = |role: &str| {
+        widgets
+            .iter()
+            .find(|w| w["repeat"].as_str() == Some("controls") && role_of(w) == role)
+            .map(box_of)
+    };
+    let first_label = control_row("control_label").map_or(100, |[_, y, _, _]| y);
+    let (hint_px, hint_width) = match control_row("control_hint") {
+        Some([_, _, ww, _]) => (style_of("hint").0, ww),
+        None => (style_of("hint").0, 440),
+    };
+    let hint_line = jint(
+        &theme["fonts"][theme["styles"]["hint"]["font"]
+            .as_str()
+            .unwrap_or("roboto_16")],
+        "line_height",
+        18,
+    );
+    // The height of the label of a hint is the legacy's: a line of its font, 18, and 2 px
+    // more between two lines (`text.line_space` of a label's style in the legacy; the
+    // theme of the port carries no such field, `DIV.label-lines-without-the-space-between`),
+    // and one line for a label with no text, which LVGL keeps as high as a line. Measured
+    // on the oracle (2026-12-30): an empty hint 18, one line 18, three lines 58.
+    const LINE_SPACE: i64 = 2;
+    let hint_height = |hint: &str| {
+        let rows = if hint.is_empty() {
+            1
+        } else {
+            rows_of(&plain_lines(hint), hint_px, hint_width).max(1)
+        };
+        rows * hint_line + (rows - 1) * LINE_SPACE
+    };
+    // the box of the switch, on which the label over it is centred as the legacy centres
+    // the box of the label on the box of the switch (`lbl.align(switch, lv.ALIGN.CENTER,
+    // 0, 0)`, settings.py:27): read, not 3 and 440 written again
+    let switch_box: Option<[i64; 4]> = widgets
+        .iter()
+        .find(|w| w["type"].as_str() == Some("sw") && w["repeat"].as_str() == Some("controls"))
+        .map(box_of);
+    let places: Vec<(i64, i64)> = {
+        let mut places = Vec::with_capacity(controls.len());
+        let mut at = 0;
+        for (i, (_, text)) in controls.iter().enumerate() {
+            let hint = hint_height(&control_text("hint", i, text));
+            places.push((at, hint));
+            // the 3 is the label over the switch under its top, which the label's rule reads
+            // as (sh - h) / 2: the same while the switch is 30 high, as the templates of the
+            // tree have it; with the legacy's 33 (the open row asks for it) the label would
+            // stand 4 under the top and the next control 79 under the label, not 80
+            at += 30 + hint + 10 + 3 + 80;
+        }
+        places
+    };
     for (wi, w) in widgets
         .iter()
         .enumerate()
@@ -1244,35 +1395,42 @@ fn widgets_of(
             true,
             !controls.is_empty(),
         );
-        let [x, y, ww, h] = box_of(w);
-        let pitch = w["pitch"].as_i64().unwrap_or(0);
-        // the label and the hint of a control are the ones the state lists for it
-        // (`add_label(control["label"])`, `add_label(control.get("hint", ""), ...)`,
-        // src/gui/screens/settings.py:17-23); the argument of the toggle stands in only
-        // where the state lists no control at this rank
-        let control_text = |field: &str, i: usize, argued: &str| {
-            spec.states
-                .get(&snap.state)
-                .and_then(|st| st.controls.get(i))
-                .map(|control| {
-                    control
-                        .get(field)
-                        .and_then(J::as_str)
-                        .map(|text| template(text, &model.vars, spec))
-                        .unwrap_or_default()
-                })
-                .unwrap_or_else(|| argued.to_string())
-        };
+        let [x, _, ww, h] = box_of(w);
         for (i, (row, text)) in controls.iter().enumerate() {
-            let y = y + i as i64 * pitch;
+            let (at, hint) = places[i];
+            let switch_top = first_label + at + 30 + hint + 10;
             match s(w, "type").as_str() {
+                // the label over the switch of the control, centred on it
+                // (`lbl.align(switch, lv.ALIGN.CENTER, 0, 0)`, settings.py:27): 24 px in a
+                // switch of 30, 3 px under its top; its text as the template writes it, the
+                // run of spaces included, which folds no label of the port: the run of
+                // spaces keeps OFF left of the switch and ON right of it
+                "label" if role_of(w) == "switch_label" => {
+                    let (size, color, _) = style_of(w["style"].as_str().unwrap_or("body"));
+                    let [sx, _, sw, sh] = switch_box.unwrap_or([x, switch_top, 100, 30]);
+                    out.labels.push(Lbl {
+                        x: sx + sw / 2 - ww / 2,
+                        y: switch_top + (sh - h) / 2,
+                        w: ww,
+                        h,
+                        text: without_markup(w["text"].as_str().unwrap_or("")),
+                        size,
+                        color,
+                        center: true,
+                        wrap: false,
+                        char_wrap: false,
+                        opacity: 100,
+                    });
+                }
                 "label" => {
-                    let field = if role_of(w) == "control_hint" {
-                        "hint"
-                    } else {
-                        "label"
-                    };
+                    let is_hint = role_of(w) == "control_hint";
+                    let field = if is_hint { "hint" } else { "label" };
                     let text = control_text(field, i, text);
+                    let (y, h) = if is_hint {
+                        (first_label + at + 30, hint)
+                    } else {
+                        (first_label + at, h)
+                    };
                     // a control without a hint makes an empty label on the legacy: nothing
                     // is drawn in the row, and the label is not repeated in it
                     if !text.is_empty() {
@@ -1284,13 +1442,13 @@ fn widgets_of(
                             h,
                             &text,
                             w["style"].as_str().unwrap_or("body"),
-                            false,
+                            is_hint,
                         )
                     }
                 }
                 "sw" => out.switches.push(SwVm {
                     x,
-                    y,
+                    y: switch_top,
                     w: ww,
                     h: h.max(30),
                     on: switch_is_on(Some(row)),
@@ -1396,16 +1554,6 @@ fn widgets_of(
     // for every box of a button, whether the screen marks it optional (see how the buttons
     // of the state take the boxes, after the loop)
     let mut optional_box: Vec<bool> = Vec::new();
-    // The rows a text takes at a font size of the theme, in a width: its lines one under
-    // the other (a label of the legacy breaks its line at a newline), a long one broken as
-    // a page breaks its lines.
-    let rows_of = |text: &str, size: i64, width: i64| {
-        page_rows(
-            &text.split('\n').map(String::from).collect::<Vec<_>>(),
-            (width / char_px(size)).max(1) as usize,
-        )
-        .len() as i64
-    };
     // A title says more lines than its box holds, and grows, as the label of the legacy
     // does (lv.label keeps its width in LONG.BREAK and grows with its text,
     // common.py:131-134). The legacy lays a screen out from its title: what the template
@@ -1473,6 +1621,17 @@ fn widgets_of(
     } else {
         0
     };
+    // A row of the template may follow the message (`follows: "message"`): it stands under
+    // the message by the height the message took, its `gap` px below it, and the message
+    // is as high as the lines its text says. The legacy aligns the warning of a wallet
+    // under its address so (`self.warning.align(self.message, lv.ALIGN.OUT_BOTTOM_MID, 0,
+    // 15)`, wallets/screens.py:44), and the label of the message is as high as its lines
+    // (add_label sets its width alone, common.py:131-134): an address of three lines
+    // moves the warning down.
+    let message_followed = widgets
+        .iter()
+        .any(|w| w["follows"].as_str() == Some("message"));
+    let mut message_bottom: Option<i64> = None;
     for (wi, w) in widgets
         .iter()
         .enumerate()
@@ -1490,6 +1649,12 @@ fn widgets_of(
             raw_y
         } else {
             lowered(raw_y) + follows_note
+        };
+        // a row that follows the message stands under it, `gap` px below the height the
+        // message took; no message drawn before it: its box
+        let y = match (w["follows"].as_str(), message_bottom) {
+            (Some("message"), Some(bottom)) => bottom + jint(w, "gap", 0),
+            _ => y,
         };
         // a page under a title that grew is shorter by the growth
         let h = if s(w, "type") == "page" {
@@ -1570,7 +1735,27 @@ fn widgets_of(
                     !text.is_empty() && !text.contains("{{"),
                 );
                 if !text.is_empty() && !text.contains("{{") {
-                    push_label(&mut out, x, y, ww, h, &text, &s(w, "style"), true)
+                    // by the lines the text says, one line each where they fit the width
+                    // (the address of a wallet: groups of six, four to a line), and the box
+                    // of the template is no floor: a label of the legacy is as high as its
+                    // lines, one line too (25 px on its simulator, the warning at 518)
+                    let style = &s(w, "style");
+                    let h = if message_followed {
+                        let (size, _, _) = style_of(style);
+                        let line_h = jint(
+                            &theme["fonts"][theme["styles"][style]["font"]
+                                .as_str()
+                                .unwrap_or("roboto_22")],
+                            "line_height",
+                            size,
+                        );
+                        let lines = plain_lines(&text).lines().count() as i64;
+                        lines * line_h
+                    } else {
+                        h
+                    };
+                    push_label(&mut out, x, y, ww, h, &text, style, true);
+                    message_bottom = Some(y + h);
                 }
             }
             ("sw", _) => {
@@ -1669,6 +1854,21 @@ fn widgets_of(
                 // (theme button_pair_x / button_pair_width) and this one takes the right half:
                 // "when with_cancel, Next shrinks to the right half" (PinScreen)
                 let mut bx = [x, y, ww, h.max(70)];
+                // the "fix" button of the recovery screen stands where the screen offers it:
+                // from the bottom middle of its table, by the offset the legacy aligns it with
+                // (`self.fix_button.align(self.table, OUT_BOTTOM_MID, x, y)`,
+                // src/gui/screens/mnemonic.py:301-307); off the screen otherwise, as its box says
+                if s(w, "role") == "fix" {
+                    // the offsets are read from the table's own box, as the legacy reads its size
+                    // (`self.table.get_width()`, `get_height()`, mnemonic.py:302-303)
+                    if let Some(table) = widgets.iter().find(|t| s(t, "type") == "table") {
+                        if let Some((dx, dy)) = model.fix_button_offset(&snap.state, box_of(&table))
+                        {
+                            let [tx, ty, tw, th] = box_of(&table);
+                            bx = [tx + tw / 2 + dx - ww / 2, ty + th + dy, ww, h.max(70)];
+                        }
+                    }
+                }
                 // the buttons a message box adds take a row under its text, side by side (lv.mbox.add_btns)
                 if let Some(row) = &mut mbox_row {
                     bx = [row[0] + row[4] * (row[2] / 2), row[1], row[2] / 2, row[3]];
@@ -1695,6 +1895,20 @@ fn widgets_of(
                     .map(plain)
                     .filter(|t| !t.is_empty())
                     .unwrap_or_default();
+                // a box the template gives an `enabled_when` can be pressed where the condition
+                // holds: the state of a button the legacy sets itself (`set_state`), as the arrow
+                // to the left of a wallet's address is inactive on the first address
+                // (src/apps/wallets/screens.py:53-54, :99-104). The condition is read with
+                // the host flags alone, fewer than the click path holds: one that names a flag
+                // the click path computes while it searches (`sd_absent`, `card_data`,
+                // `file_exists`) is for no box today; the model does not read `enabled` when
+                // it acts, and a box that is not enabled is transparent to a tap (a switch or
+                // a key under it gets it), where the inactive button of the legacy takes the
+                // press itself (specte-rs #635)
+                let enabled = w
+                    .get("enabled_when")
+                    .filter(|c| !c.is_null())
+                    .is_none_or(|c| eval(c, &model.vars, &model.host_flags));
                 out.buttons.push(BtnVm {
                     x: bx[0],
                     y: bx[1],
@@ -1703,7 +1917,7 @@ fn widgets_of(
                     text: own,
                     color: button_color.clone(),
                     text_color: text_button.clone(),
-                    enabled: true,
+                    enabled,
                 });
                 optional_box.push(w["optional"].as_bool() == Some(true));
             }
@@ -1734,6 +1948,54 @@ fn widgets_of(
             }
             ("btnm", _) => {
                 trace_entry(trace, wi, "btnm", role_of(w), true, false);
+                // the keyboard of a text screen (`keyboard`): the rows of the map as it stands,
+                // each row filling the width of the box with keys of one width and the height cut
+                // into as many rows as the map has, as lv.btnm lays a map out; the last key of a
+                // row takes what the division left. These are the keys the device's hit test
+                // reads: the geometry of a key is the same for the panel and for a finger
+                if let Some(map) = model.keyboard_rows(&snap.state, role_of(w)) {
+                    let (size, _, _) = style_of("body");
+                    let color = s(colors, "button_map_background");
+                    let glyphs = &layout["symbol_glyphs"];
+                    // the letters of the recovery keyboard draw themselves in upper case, as
+                    // its map has them (`keyboard`)
+                    let editor = if snap.state == keyboard::RECOVERING {
+                        keyboard::Editor {
+                            page: keyboard::Page::Letters,
+                            upper: true,
+                        }
+                    } else {
+                        model.keyboard
+                    };
+                    let row_h = h / map.len() as i64;
+                    for (r, row) in map.iter().enumerate() {
+                        // a row can be empty (no word of the list begins as the word being typed):
+                        // it lays out nothing, and divides by nothing
+                        let kw = ww / row.len().max(1) as i64;
+                        for (c, key) in row.iter().enumerate() {
+                            let kx = x + (c as i64) * kw;
+                            let kwd = if c + 1 == row.len() { x + ww - kx } else { kw };
+                            // a key the theme has a glyph for (the backspace) draws the glyph
+                            let text = glyphs
+                                .get(key.name.as_str())
+                                .and_then(|g| g.as_str())
+                                .map(str::to_string)
+                                .unwrap_or_else(|| editor.label(&key.name));
+                            out.keys.push(KeyVm {
+                                x: kx,
+                                y: y + (r as i64) * row_h,
+                                w: kwd,
+                                h: row_h,
+                                key: key.name.clone(),
+                                text,
+                                size,
+                                color: color.clone(),
+                                text_color: text_button.clone(),
+                                enabled: key.enabled,
+                            });
+                        }
+                    }
+                }
                 // button map: the keys and the column count of this template's keypad (theme layout),
                 // the map box split evenly like lv.btnm does: `cols` keys of one width per row
                 if let Some(kb) = layout["keypads"].get(tpl.as_str()) {
@@ -1764,6 +2026,7 @@ fn widgets_of(
                             size,
                             color: color.clone(),
                             text_color: text_button.clone(),
+                            enabled: true,
                         });
                     }
                 }
@@ -1978,20 +2241,45 @@ fn widgets_of(
         .filter(|(_, optional)| !(fewer && **optional))
         .map(|((i, b), _)| (b.y, b.x, i))
         .collect();
+    let glyphs = &layout["symbol_glyphs"];
     for (k, button) in snap.buttons.iter().enumerate() {
         if let Some(slot) = kth_place(&places, k) {
+            // a button whose whole text is an LVGL symbol (the two arrows beside the code of a
+            // wallet, src/apps/wallets/screens.py:51-52) draws the glyph the theme gives the
+            // symbol, from the table a key of a keypad reads its own (the arm of the keypad
+            // above): made plain it is nothing, and its box was left empty and dropped
+            // (specte-rs #584). A symbol the theme has no glyph for draws itself. A tap sends
+            // the glyph it drew; `find_transition` turns it back into its symbol
             let text = plain(&button.text);
+            let text = match button.text.chars().find(|c| is_symbol(*c)) {
+                Some(c) if text.is_empty() => {
+                    let mut buf = [0u8; 4];
+                    let symbol: &str = c.encode_utf8(&mut buf);
+                    glyphs
+                        .get(symbol)
+                        .and_then(|g| g.as_str())
+                        .unwrap_or(symbol)
+                        .to_string()
+                }
+                _ => text,
+            };
             if !text.is_empty() && out.buttons[slot].text.is_empty() {
                 out.buttons[slot].text = text;
             }
         }
     }
     out.buttons.retain(|b| !b.text.is_empty());
-    // state buttons without a template box: stacked from the bottom
-    let placed = out.buttons.len();
+    // state buttons without a template box: stacked from the bottom. A button of the state took
+    // a box when a box stood for its rank, filled or not: the boxes left with a text are not
+    // that count. A button the keyboard of the screen has among its keys is that key, not a
+    // button of its own: Back and Done are keys of the keyboard of a text screen
+    // (`InputScreen.CHARSET`, src/gui/screens/input.py:59-61), and a box stacked over the
+    // keyboard would take every tap meant for its last rows
+    let placed = places.len().min(snap.buttons.len());
+    let keyboard = model.keyboard_keys(&snap.state).unwrap_or_default();
     for (i, b) in snap.buttons.iter().skip(placed).enumerate() {
         let text = plain(&b.text);
-        if !text.is_empty() {
+        if !text.is_empty() && !keyboard.iter().any(|key| key == &b.text) {
             out.buttons.push(BtnVm {
                 x: pad,
                 y: 700 - (i as i64) * 85,

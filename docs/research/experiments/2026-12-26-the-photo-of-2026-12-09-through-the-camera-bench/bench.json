@@ -1,0 +1,201 @@
+{
+ "photo": "docs/research/experiments/2026-12-09-touch-on-the-panel/01-panel-before-960.jpg",
+ "read_at": {
+  "tree": "e072cd14b1ecb3e10020f00aa89f132836dea23c: main of 2026-12-26, the commit the record sits on; the photograph's folder was added by 653c63d (2026-12-09) and touched by no commit since",
+  "firmware_in_the_photo": "main at 1e76e9e (docs/research/experiments/2026-12-09-touch-on-the-panel.md)",
+  "package_tools": "tools/panel-cam of embassy-stm32f469i-disco at e0768e3abcbb4adb96e614a83f4572ed5efdaa17 of panel-cam/optical-hil (its #85), the head when the record was committed; panelmeasure.py and opticalhil.py are the same at da234ce86aa2bc609dc55d669c574055e9c78281, the head at the re-runs",
+  "taken_again": "2027-01-01 with Python 3.12.14, numpy 2.6.0, Pillow 13.0.0, opencv-python-headless 5.1.0, scikit-image 0.26.0, scipy 1.18.1; 2026-12-28 by the review (comment 8159969350) with the package's own .venv, Python 3.12.3: the same numbers"
+ },
+ "quad_TL_TR_BR_BL": [
+  [
+   108,
+   500
+  ],
+  [
+   33,
+   150
+  ],
+  [
+   635,
+   -25
+  ],
+  [
+   710,
+   400
+  ]
+ ],
+ "note": "the panel's rims read on a grid by eye, in the order panelmeasure.rectify takes them (panelmeasure.py:266-267); the corner at (635, -25), the framebuffer's bottom right, lies outside the photograph",
+ "agreement_reach1": {
+  "right": 0.879,
+  "mirrored": 0.862,
+  "upside_down": 0.22,
+  "same": {
+   "right": true,
+   "mirrored": true,
+   "upside_down": false
+  },
+  "note": "opticalhil.agrees (opticalhil.py:572-591): the correlation of the photograph and the render as coarse pictures of 6 px cells (opticalhil.py:559), over the panel's middle, the photograph allowed one cell either way; same at AGREE = 0.8 (opticalhil.py:569)"
+ },
+ "agreement_reach0": {
+  "right": 0.629,
+  "mirrored": 0.614,
+  "upside_down": 0.193,
+  "same": {
+   "right": false,
+   "mirrored": false,
+   "upside_down": false
+  },
+  "note": "opticalhil.agrees with reach 0, the photograph allowed no cell either way; not quoted in the report. upside_down stood at 0.196 as first written: both re-runs print 0.193"
+ },
+ "shift_render_on_photo": [
+  2,
+  9,
+  4.23
+ ],
+ "shift_mirrored_on_photo": [
+  9,
+  8,
+  1.95
+ ],
+ "shift_note": "panelmeasure.shift (panelmeasure.py:315-330): the (dx, dy) by which the render must move to lie on the photograph, integer px of the rectified 480 by 800 picture, positive right and down; the third number is the peak, the correlation's maximum over the mean of its next twenty ranks, a ratio without unit",
+ "channel_order": {
+  "order": "RGB",
+  "corr": 0.5918,
+  "runner_up": "RBG",
+  "runner_up_corr": 0.591,
+  "margin": 0.0008,
+  "note": "panelmeasure.channel_order (panelmeasure.py:333-350): the order, its correlation and its margin over the next; the CLI prints channel_margin to three places (panelmeasure.py:416), 0.001 here, and that is all it says of the margin"
+ },
+ "after_tap": {
+  "04-panel-after-tap-960.jpg": {
+   "agreement": 0.05,
+   "same": false
+  },
+  "05-panel-final-960.jpg": {
+   "agreement": 0.097,
+   "same": false
+  },
+  "note": "rectified with the same quad, against menu-frame.png at reach 1"
+ },
+ "scale_of_the_quad": {
+  "top_edge": 0.7457,
+  "right_edge": 0.7837,
+  "note": "photo px per px of the framebuffer along the quad's TL-TR edge (480) and its TR-BR edge (800)"
+ },
+ "lit_region_finder": {
+  "note": "panelmeasure.find_panel (panelmeasure.py:75-89). The threshold is a level on the brightest channel of a pixel, 0 to 255, and the CLI's --threshold takes it so (panelmeasure.py:374); the default is 0.92 of the frame's top brightness, the 99.9th percentile of that channel (panelmeasure.py:82-84). The fraction is of the frame's pixels; the corners as panelmeasure.corners gives them (panelmeasure.py:64-73)",
+  "default, 0.92 of the top (234.6)": {
+   "corners": [
+    [
+     596,
+     0
+    ],
+    [
+     670,
+     0
+    ],
+    [
+     683,
+     56
+    ],
+    [
+     600,
+     70
+    ]
+   ],
+   "fraction_of_frame": 0.00735,
+   "corners_span_px": [
+    87,
+    70
+   ],
+   "blob_box_px": [
+    108,
+    84
+   ]
+  },
+  "0.9 of the top (229.5)": {
+   "corners": [
+    [
+     589,
+     2
+    ],
+    [
+     683,
+     0
+    ],
+    [
+     683,
+     57
+    ],
+    [
+     600,
+     71
+    ]
+   ],
+   "fraction_of_frame": 0.009
+  },
+  "0.8 of the top (204.0)": {
+   "corners": [
+    [
+     552,
+     12
+    ],
+    [
+     695,
+     0
+    ],
+    [
+     659,
+     119
+    ],
+    [
+     624,
+     131
+    ]
+   ],
+   "fraction_of_frame": 0.016
+  },
+  "the level 0.9": {
+   "corners": [
+    [
+     0,
+     0
+    ],
+    [
+     959,
+     0
+    ],
+    [
+     959,
+     719
+    ],
+    [
+     0,
+     719
+    ]
+   ],
+   "fraction_of_frame": 1.0
+  },
+  "the level 0.8": {
+   "corners": [
+    [
+     0,
+     0
+    ],
+    [
+     959,
+     0
+    ],
+    [
+     959,
+     719
+    ],
+    [
+     0,
+     719
+    ]
+   ],
+   "fraction_of_frame": 1.0
+  }
+ }
+}

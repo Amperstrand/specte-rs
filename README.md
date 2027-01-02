@@ -6,7 +6,8 @@ same screens, same texts, same flows, same host protocol. specter-diy is the fir
 to prototype a general method (see `docs/framework.md`): extract an existing firmware's UX
 into a machine-readable spec, then build the replacement against that spec with the same
 tests on both sides. Krux and SeedSigner are deferred until the Specter-DIY port is complete
-(`docs/coordination/DECISIONS.md`, D14).
+(`docs/coordination/DECISIONS.md`, D14) — but for the two frontends the owner made its
+exceptions (D23, D24: `docs/seedsigner.md`, `docs/krux.md`).
 
 It runs today, with the real wallet behind it: as the firmware of the STM32F469I-DISCO
 board, and as the same device application on a computer, in a desktop window and as a
@@ -19,8 +20,24 @@ Pixel identity is not a goal. Same text and same UX with a different rendering t
 target (`docs/parity.md`). Since 2026-12-12 (`docs/coordination/DECISIONS.md`, D11) the one
 renderer is `embedded-graphics` (`specte-render`); Slint is deferred to a later pass.
 
-Private while it is a research project. The behaviour mirrors specter-diy (MIT); the spec and
-screen frames are derived from it and would be published under the same license.
+> **⚠ Research project — never for real funds.** specte-rs is an experiment in porting and
+> auditing a wallet firmware, not a wallet product. **No build of it is production ready, and
+> none is safe for a key of value**: not the firmware for the board, not the desktop window, not
+> the loopback, and not the browser module below. Treat every key it shows as a test key, on
+> every network, mainnet included. Nothing here has been audited. Do not use it to hold, move
+> or sign for real funds.
+
+It runs in a browser as well, since 2026-12-30: the same device application compiled to
+WebAssembly, at **https://amperstrand.github.io/specte-rs/** — a research emulator for testing
+and exploration only (`rust/board/wasm/README.md`). The page says so on every load: it is
+absolutely not production ready, and its storage lives in the browser that shows it. On a phone
+it has a device mode (since 2026-12-31): the device alone on the screen, the panel in the glass
+and the board of an STM32F469I-DISCO, the page installable as an app (`docs/development.md`,
+"Build the browser module").
+
+Public since 2026-12-30, as a research project (it was private until then). The behaviour
+mirrors specter-diy (MIT); the spec and screen frames are derived from it and are published
+under the same license.
 
 Two documents say where the work is going: `docs/playbook/README.md` is the programme (eleven
 parts, what each owns, what done means, and a status log); `docs/research/mission.md` is the
@@ -38,9 +55,12 @@ upstream project moves.
   carried into this tree. What is mirrored is the user's experience of the original: the screens,
   the texts, the flows and the host protocol, as closely as the Rust stack allows. Pixel identity
   is not a goal.
-- **One backend, several faces.** The intent is that a feature flag chooses which wallet a build
-  mirrors (`specter-diy` first and alone until its port is complete; `krux` and `seedsigner`
-  only afterward, D14), so that a build boots into the one it was made for.
+- **One backend, several faces.** A feature flag chooses which wallet a build mirrors, so
+  that a build boots into the one it was made for: `specter-diy` by default, `seedsigner`
+  behind the feature `seedsigner` since 2026-12-31 (an implementation spike authorized by the
+  owner for SEEDSIGNER-MODE-06; `docs/seedsigner.md`) and `krux` behind the feature `krux`
+  since 2027-01-01 (authorized by the owner for KRUX-MODE-08; `docs/krux.md`). D14 keeps its
+  direction — the Specter-DIY port first — and these two are its exceptions (D23, D24).
 - **Nothing of our own where the ecosystem has it.** Crypto and primitives come from the crates the
   Rust wallet ecosystem uses in production;
   `docs/research/experiments/2026-12-09-rust-wallet-ecosystem.md` says who uses what. What is
@@ -56,7 +76,8 @@ upstream project moves.
   computer is shown on the device too.
 
 **This is not a wallet to use on mainnet.** It is research: no secret of value belongs on any
-build of it.
+build of it. The browser module is the least safe of them: it keeps its flash image and its
+card in the browser's own storage, and is for testing only.
 
 ## Quick start
 
@@ -116,7 +137,7 @@ story then ends as skipped before its first step that needs a card, as it does o
 map or ledger (`quick` leaves out the legacy simulator and the loopback). Its leg on the legacy
 simulator runs on up to four Robots at once, each in a netns of its own (`tools/robot_shards.py`,
 #186): one output stands for them all, and it is written only when every story of the suites ran
-exactly once. `docs/verification.md` lists the seventeen steps and the four tiers of evidence
+exactly once. `docs/verification.md` lists the eighteen steps and the four tiers of evidence
 (A: the gate; B: the simulator with the real wallet; C: the loopback; D: the board).
 `tools/status.py` prints the current numbers of each executor and each map; the counts in this
 file are dated and go stale, that tool does not. `tools/timings.py` says what the last gate run
@@ -220,7 +241,7 @@ test that is their proof, the differences from the legacy, and every row nobody 
 `tools/gate.sh` is the judge of a landing: the coordinator runs it on a pull request
 (`tools/land.sh`), a lane never runs it on its own work. The legacy simulator runs in a private
 network namespace (`tools/netns-exec`): GUI port 8787, USB port 8789. The legacy simulator
-needs the legacy tree at `/root/src/specter-diy` (unix build).
+needs the legacy tree at `$HOME/src/specter-diy` (unix build).
 
 ## Where it stands (2026-12-14)
 
@@ -264,8 +285,10 @@ firmware check PASS, 110 of 110 stories on each of `spec`, `legacy_sim` and `loo
   template of the spec is read by the test `rendered` of `specte-render` into `port/rendered.json`,
   the one place the count of templates fully drawn comes from (D20); `tools/status.py` prints it
   with the label rows no state gives their text (17 over 11 templates).
-- **The ledger.** 367 obligations are owed (359 open, 8 in course), none waived, in 139 work
-  units: among them 29 open divergences from the legacy and 6 security invariants in course.
+- **The ledger.** Read from the tree on 2026-12-30, at the head of the change for #608, on
+  `main` at `dca3eca` (after #596, #601 and #602): 376 obligations are owed (366 open, 10 in
+  course), none waived, in 152 work units: among them 37 open divergences from the legacy and
+  7 security invariants in course.
 - **Persistence.** On the loopback with a card image (`--sd`) and internal flash image
   (`--flash`), wallets from the host (#345), wallets made on the device (#374), and the device
   label survive a power cycle on the card; the PIN-protected keystore at rest (#384, S5) keeps
@@ -291,11 +314,43 @@ firmware check PASS, 110 of 110 stories on each of `spec`, `legacy_sim` and `loo
      and simulation-first verification.
   3. Milestone 3 (#56): unattended windows land green work on `main`. Milestone 4 (#57):
      the rig of the scanner.
-  4. Krux and SeedSigner as the next targets, when the port of Specter-DIY is complete (D14).
+  4. Krux and SeedSigner as the next targets, when the port of Specter-DIY is complete (D14;
+     their frontends are the owner's exceptions, D23 and D24).
+
+## SeedSigner mode (2026-12-31)
+
+A second frontend over the same application: the crate `specte-seedsigner` behind the
+feature `seedsigner` of `specte-device`, selected in the loopback and the window with
+`--frontend=seedsigner`, and in the browser page since 2026-12-31
+(https://amperstrand.github.io/specte-rs/?frontend=seedsigner: the joystick and its three
+buttons on the page — in the page's device mode, in the case of a SeedSigner under the screen — the keyboard as the joystick, nothing kept in the browser). It mirrors the screens, the joystick navigation, the entry of a
+mnemonic, the passphrase and the export of the xpub of SeedSigner/seedsigner at
+`cffdf248`, compared key by key with the actual upstream run from its pinned checkout:
+59 stories (29 journeys and 30 random walks), 2,881 steps compared, 2,863 equal
+(`docs/seedsigner.md` has the numbers, the five known divergences and the inventory of
+what is built, what says it is not, and what is missing). The Specter frontend's suites
+are unchanged and pass without the feature. Nothing of a transaction is signed in this
+mode yet.
+
+## Krux mode (2027-01-01)
+
+A third frontend over the same application: the crate `specte-krux` behind the feature
+`krux` of `specte-device`, selected in the loopback and the window with `--frontend=krux`,
+and in the browser page with `?frontend=krux` — the 320×480 panel of the Amigo, the touch
+and its three buttons, nothing kept in the browser. It mirrors the screens, the keypad and
+the menus of selfcustody/krux at `v26.11.0` (`659df8d8`), compared call by call with the
+actual upstream run from its pinned checkout: 117 stories (27 journeys and 90 random walks),
+6834 steps compared, 4444 equal (65.0%; 1482 of the journeys' 1484), 26 of the 27 journeys
+at every step, no divergence unresolved (`docs/krux.md` has the numbers, the named causes of every other step, and the
+inventory of what is built, what says it is not, and what is missing). The Specter
+frontend's suites are unchanged and pass without the feature. Nothing of a transaction is
+signed in this mode yet.
 
 ## Read next
 
 - `docs/capabilities.md`: what a user can do, and where each thing is proven.
+- `docs/seedsigner.md`: the SeedSigner frontend, its selection, its stories and its divergences.
+- `docs/krux.md`: the Krux frontend, its selection, its stories, its causes and its inventory.
 - `docs/workflows.md`: the quick start, Sparrow by the card, a signature by the camera.
 - `docs/architecture.md`: the parts and how they meet.
 - `docs/verification.md`: the gate, the four tiers, the ledger.

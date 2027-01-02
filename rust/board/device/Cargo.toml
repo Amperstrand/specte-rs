@@ -8,6 +8,15 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+[features]
+default = []
+# The SeedSigner frontend behind the session (`Session::with_seedsigner`): the simulators of
+# the host are built with it; a build of the Specter frontend alone links none of it.
+seedsigner = ["dep:specte-seedsigner"]
+# The Krux frontend behind the session (`Session::with_krux`), the same way (D24): the
+# simulators of the host are built with it; a build without it links none of it.
+krux = ["dep:specte-krux"]
+
 [lints]
 workspace = true
 
@@ -20,8 +29,16 @@ embedded-io-async = { workspace = true }
 gm65-scanner = { workspace = true }
 serde_json = { workspace = true }
 specte-model = { workspace = true }
+# The second frontend, when the build is made with it (the feature `seedsigner`).
+specte-seedsigner = { path = "../seedsigner", optional = true }
+# The third frontend, when the build is made with it (the feature `krux`).
+specte-krux = { path = "../krux", optional = true }
 
 [dev-dependencies]
+# What a step of a story is held to on the wire: the reader of the twelve keys of an
+# expectation, shared with the browser module (`specte-wasm::check_expectation`). The tests
+# alone: the firmware holds no story.
+specte-expect = { path = "../expect" }
 # The virtual GM65 module and virtual clock for testing `gm65` on the host (`sim` turns on
 # `std` and provides the `embassy-time` driver; never unified into the firmware target).
 gm65-scanner = { workspace = true, features = ["sim"] }
@@ -48,3 +65,6 @@ specte-qr-encode = { path = "../../qr-encode" }
 # The desktop framebuffer window example (`examples/window.rs`): host-only, never linked
 # into the firmware.
 minifb = "0.28"
+# The test of the SeedSigner frontend behind the session holds the words it gave as the
+# frontend does; the Krux test the same.
+zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }

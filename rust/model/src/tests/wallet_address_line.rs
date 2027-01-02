@@ -79,6 +79,143 @@ fn the_screen_of_a_wallet_shows_its_address_in_groups_of_six() {
     assert_eq!(model.snapshot().labels, [line]);
 }
 
+/// A P2WSH address, the vector of BIP-173: 62 letters, three lines on the screen.
+const A3: &str = "bc1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3qccfmv3";
+
+/// The warning the legacy shows under an address beyond the gap of its wallet
+/// (`update_address`, src/apps/wallets/screens.py:113-117).
+const GAP: &str = "This address exceeds the gap limit.\nYour watching wallet may not track balance received to it!";
+
+/// The model on the screen of a wallet that shows `address`, with the warning of a gap.
+fn on_the_wallet_beyond_the_gap(address: &str) -> Model {
+    let (mut model, _) = vm_of("wallet.address");
+    model
+        .vars
+        .insert("address".into(), Var::Str(address.into()));
+    model.vars.insert("warning".into(), Var::Str(GAP.into()));
+    model
+}
+
+/// Where the address and the warning stand: (y, height) of each.
+fn address_and_warning(vm: &ScreenWidgets, address: &str) -> ((i64, i64), (i64, i64)) {
+    let at = |text: &str| {
+        let l = vm
+            .labels
+            .iter()
+            .find(|l| l.text == text)
+            .unwrap_or_else(|| panic!("{text:?} is drawn: {:?}", vm.labels));
+        (l.y, l.h)
+    };
+    (
+        at(&format_addr(address, 6, 4)
+            .lines()
+            .map(str::trim_end)
+            .collect::<Vec<_>>()
+            .join("\n")),
+        at(GAP),
+    )
+}
+
+#[test]
+fn the_warning_stands_under_the_address_by_the_height_the_address_takes() {
+    // the legacy aligns the warning under the message by the height the label of the
+    // message takes, 15 px below it (src/apps/wallets/screens.py:44), and that label is as
+    // high as its lines (add_label sets its width alone, src/gui/common.py:131-134)
+    let model = on_the_wallet_beyond_the_gap(A0);
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    // two lines: the address fills its box of 48, the warning 15 px under it. The places
+    // are the theme's, 24 px a line; the legacy's simulator measures the warning at 545
+    // and at 572 (`DIV.label-lines-without-the-space-between`)
+    assert_eq!(address_and_warning(&vm, A0), ((478, 48), (541, 36)));
+    let model = on_the_wallet_beyond_the_gap(A3);
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    // three lines: the label grows to 72, and the warning follows it, over no line of the
+    // address; its two lines (36) end above the button of Settings (610), as on the legacy
+    assert_eq!(address_and_warning(&vm, A3), ((478, 72), (565, 36)));
+    // the legacy's side, read on its simulator by the second reader of #601: the mono font
+    // of 22 is 25 px a line and LVGL keeps 2 px between the lines of a label
+    // (`DIV.label-lines-without-the-space-between`). The rule and its numbers, side by
+    // side; a record of the simulator that a test could read is not in the tree
+    assert_eq!(
+        (478 + 2 * 25 + 2 + 15, 478 + 3 * 25 + 2 * 2 + 15),
+        (545, 572)
+    );
+    // one line: the label is as high as that line, and the warning follows it; the legacy
+    // gives a line 25 px and the warning 518. No address takes one line at 27 characters a
+    // line (the shortest are 34), and the template's box is no floor
+    const A1: &str = "bcrt1qabcdef";
+    let one = on_the_wallet_beyond_the_gap(A1);
+    let vm = snapshot_widgets(&one.spec, &one, &one.snapshot());
+    assert_eq!(address_and_warning(&vm, A1), ((478, 24), (517, 36)));
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let warning = vm
+        .labels
+        .iter()
+        .find(|l| l.text == GAP)
+        .expect("the warning");
+    assert_eq!((warning.x, warning.w), (20, 440));
+    assert!(warning.y + warning.h <= 610);
+    // as the legacy styles it: in the font of the note above the code (16 px), in the
+    // colour of a warning, centred as every label of add_label (screens.py:41-47,
+    // common.py:135); a row of no style drew it in the size of the body, in no colour
+    // named, from the left
+    assert_eq!(
+        (warning.size, warning.color.as_str(), warning.center),
+        (16, "#FF9A00", true)
+    );
+    // and the device says the address as the legacy writes it, padded, then the warning
+    assert_eq!(
+        model.snapshot().labels,
+        [format_addr(A3, 6, 4), GAP.to_string()]
+    );
+}
+
+#[test]
+fn the_warning_of_the_gap_is_cut_where_the_legacy_shows_it_whole() {
+    // the second line of the warning is 58 characters. In the legacy's font of 16, which
+    // is proportional, it is 407 px and one line (src/apps/wallets/screens.py:116-117);
+    // the port's font is a mono bitmap, 9 px a glyph (rust/board/render/src/text.rs,
+    // `font_for`), and a label of a row does not wrap: the line is 522 px in a row of 440
+    // and is cut with three dots. Pinned here until a row wraps, and on the pixels of the
+    // panel by the test of the device; the ledger says it
+    // (`DIV.label-cut-where-the-legacy-wraps`, specte-rs #623)
+    let model = on_the_wallet_beyond_the_gap(A3);
+    let vm = snapshot_widgets(&model.spec, &model, &model.snapshot());
+    let warning = vm
+        .labels
+        .iter()
+        .find(|l| l.text == GAP)
+        .expect("the warning");
+    assert!(!warning.wrap);
+    assert_eq!(
+        (
+            GAP.lines().nth(1).expect("two lines").chars().count(),
+            warning.w
+        ),
+        (58, 440)
+    );
+}
+
+#[test]
+fn a_row_follows_the_message_alone() {
+    // `follows` and `gap` are carried into the compiled spec for any label
+    // (tools/compile_spec.py), and the model knows one value: a row that follows another
+    // row, or a misspelt one, would compile and place nothing. The validator of the spec
+    // is a file of D1; the templates are read here instead
+    let (model, _) = vm_of("wallet.address");
+    for (name, tpl) in &model.spec.templates {
+        for w in tpl["widgets"].as_array().into_iter().flatten() {
+            if let Some(follows) = w.get("follows") {
+                assert_eq!(
+                    follows.as_str(),
+                    Some("message"),
+                    "{name}: a row follows {follows}"
+                );
+            }
+        }
+    }
+}
+
 #[test]
 fn without_an_address_the_screen_shows_no_line_and_says_none() {
     let model = on_the_wallet("");

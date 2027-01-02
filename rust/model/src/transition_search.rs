@@ -25,7 +25,13 @@ impl Model {
             flags.insert("$pin".into(), Val::Str(p.to_string()));
         }
         let label = match action {
-            Action::Click(l) => Some(normalize_label(&alias(l, &self.spec))),
+            // a tap sends what the panel draws, and a button whose whole text is an LVGL symbol
+            // draws the glyph the theme gives it (`widgets_of`): the glyph stands for its
+            // symbol, which is what the rows of the spec name (the arrows of wallet.address)
+            Action::Click(l) => Some(normalize_label(&alias(
+                &self.symbol_of_glyph(l),
+                &self.spec,
+            ))),
             _ => None,
         };
         // a file of a list is chosen by a click on its name: the row `select` of the screen takes
@@ -282,5 +288,19 @@ impl Model {
         };
         *value = button.value;
         true
+    }
+
+    /// The LVGL symbol a text stands for when it is a glyph of the theme
+    /// (`layout.symbol_glyphs`, read the other way); the text itself when it is none.
+    fn symbol_of_glyph(&self, text: &str) -> String {
+        self.spec.theme["layout"]["symbol_glyphs"]
+            .as_object()
+            .and_then(|glyphs| {
+                glyphs
+                    .iter()
+                    .find(|(_, glyph)| glyph.as_str() == Some(text))
+                    .map(|(symbol, _)| symbol.clone())
+            })
+            .unwrap_or_else(|| text.to_string())
     }
 }

@@ -15,7 +15,7 @@ This project runs on the STM32F469I-DISCO, and **the board's facts live once, in
 BSP** — `Amperstrand/embassy-stm32f469i-disco`, at the tag `v0.3.0` (`2ff1f2a`): its
 pins, the panels and their timing, the known issues, the clock pitfalls, the Renode
 platform, the HIL contract, the camera bench, the evidence ledger. The map of where
-each fact is: [the handbook's board page](https://github.com/Amperstrand/hackathon-tooling/blob/main/docs/handbook/board-stm32f469i-disco.md). What this project uses: `rust/board`: `DisplayCtrl::try_new` with `BoardHint::ForceNt35510`.
+each fact is: [the BSP's page of the board's facts](https://github.com/Amperstrand/embassy-stm32f469i-disco/blob/main/docs/board-facts.md). What this project uses: `rust/board`: `DisplayCtrl::try_new` with `BoardHint::ForceNt35510`.
 A fact learned about the board is filed on the BSP first and linked from here. Where
 this file still states board lore, it is this project's own experience of it — the
 canonical text is the BSP's.
@@ -97,6 +97,21 @@ developments (`docs/windows/2026-12-11-ownership.md`, section 1).
   merge, the release.
 - A lane ends when its unit is merged and the coordinator says nothing more is wanted
   (`docs/coordination/README.md`, "The end of a lane").
+
+## Where a session builds, tests and gates: the HP, not x280
+
+The owner's direction of 2027-01-01: work moves to the ephemeral HPs, project by project, this
+project first, so that x280's disk stops filling. **This project builds, tests and gates on the HP
+job host; never on x280** — which has no oracle, no cross-compiler and no z3, and whose disk is
+URGENT (93 % used on 2027-01-02). A session on x280 edits, reads and posts; every compile goes to
+the HP:
+
+- **The gate of a pull request** is `gate-pr.sh <pr> --head <headRefOid>`, from a checkout of
+  amperstrand-ops (`docs/coordination/README.md`, "The second road: the gate on the HP job host").
+- **The one local check** is `tools/preflight.sh`, before any gate (`docs/development.md`, "Where a
+  session builds, tests and gates: the HP, not x280").
+- Nothing else is built on x280: no `cargo build`, `cargo test`, `tools/gate.sh` or Robot there, in
+  a worktree or in a scratch directory.
 
 ## Rules that hold for every session
 
