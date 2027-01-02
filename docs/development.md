@@ -153,6 +153,18 @@ sides under `build/krux/comparison/` and compares them; `tools/krux/inventory.py
 `tests/krux` is the suite of Robot Framework over the loopback
 (`robot --pythonpath tests/krux tests/krux/krux_journeys.robot`).
 
+## The three wallets side by side
+
+`tools/wallets/run.py` is the cross-wallet toolkit (2027-01-01, WALLET-BEHAVIOR-08;
+`docs/wallets.md`): `inventory --all --write` writes the behavioural catalogue of the three
+upstreams from their sources at their pins (`spec/catalogue/<wallet>.json`; `--check` says what
+moved), `coverage --all --write` the evidence of what this tree reaches of it
+(`spec/catalogue/evidence/`), `explore --wallet W --tap spec|process|recording` runs the common
+exploration engine on a tap and writes its graph, journeys and hypotheses under
+`build/wallets/`, `report` the comparative page. The upstreams are read where
+`SPECTE_UPSTREAM_ROOT` points, else `~/.cache/specte-rs/upstreams/<wallet>`, each at the commit
+of its card (`spec/catalogue/wallets.json`). `tools/test_wallets.py` is the test of the tools.
+
 ## Run the desktop window
 
 ```

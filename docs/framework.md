@@ -53,3 +53,15 @@ as they are; the action vocabulary already has `key`, `digits`, `text`,
 3. Write three stories by hand and make them pass on the legacy device.
 4. If steps 2 and 3 work without changing the crawler or the schema, the method
    is a framework; whatever had to be changed becomes the next generalisation.
+
+## The second port starts here: the catalogue and the common engine
+
+Since 2027-01-01 (WALLET-BEHAVIOR-08, D25) the general part has a home of its own:
+`tools/wallets/` reads the three upstreams at their pins into one behavioural catalogue
+(`spec/catalogue/<wallet>.json`: views, controls, transitions, capabilities, settings, security
+candidates, every record with its source location and fingerprint), `spec/catalogue/evidence/`
+says what this repository reaches of it, and one exploration engine (`tools/wallets/engine.py`)
+walks any executor behind a tap, with a card per wallet (`tools/wallets/taps.py`). What the
+spike above asked — a tap per project and the crawl run unchanged — is the engine's `--tap
+process` (the loopback of the device) and `--tap recording` (the corpus in the tree).
+`docs/wallets.md` says what runs, what was run, and what was not.

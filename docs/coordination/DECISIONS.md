@@ -410,3 +410,48 @@ it while nothing enables the feature, which its manifest does not
 
 Done by the pull request of the lane that carries this entry (its first pull request, of the
 frontend's foundation).
+
+## D25. One behavioural catalogue and one exploration engine for the three wallets (2027-01-01)
+
+Given by the owner on 2027-01-01 as the brief of the mission WALLET-BEHAVIOR-08 (an opencode
+session on x280, Amperstrand/amperstrand-ops #829), which asked for eight hours of autonomous
+work on this repository, in these words:
+
+> Establish a reusable, predominantly zero-token behavioral discovery, differential testing and
+> generative porting framework covering Specter-DIY, SeedSigner and Krux.
+>
+> The objective is both to achieve full functional support for the three frontend modes over
+> time and to produce independently verified comparative research on their workflows and
+> security behavior.
+
+The brief asked to extend what exists (the parity methodology of #442, the DRY inventory of
+#228, `tools/extract_inventory.py`, `tools/crawl_legacy.py`, `tools/specgen`,
+`tools/rewrite-harness`, `tools/krux`, the SeedSigner executors and inventory scripts, the
+Robot suites and the story runners), then to establish a versioned machine-readable catalogue
+(capabilities and user stories, source symbols and fingerprints, preconditions, configurations
+and state transitions, wallet-specific action sequences, observable results, security decisions
+and authorization, evidence and coverage, intentional and unexplained divergences), to inventory
+the three pinned upstreams mechanically and independently of the Rust implementation, and to
+build a common coverage-guided exploration engine with a wallet adapter each. **The brief as this
+session received it ends in the middle of a sentence** ("Hypothesis-based and seeded explorat"):
+whatever it said after that is not known here and is not recorded here.
+
+(1) The framework is this repository's work like any other: the catalogue (`spec/catalogue/`),
+its profiles and its engine (`tools/wallets/`, `docs/wallets.md`) land under D1, each pull
+request on its own evidence. (2) D14 keeps its direction and D23 and D24 keep their two
+exceptions. This entry opens no feature of a frontend: "full functional support for the three
+frontend modes over time" is the objective the framework serves, and the work D23 (5) and D24
+(5) hold for the owner's word (the PSBT flow, the address verification, the Tools, the persistent
+settings, the signing) waits for it as they say, until the owner gives it. (3) The three upstreams
+are read and never changed: a tree is fetched once per host at the pin of its card and read by
+AST; no source file of an upstream is copied into this tree, and nothing of it is imported or
+run. What the catalogue carries is what the AST reads: the names of its symbols, their
+fingerprints, the literals a user reads, the first line of a docstring. (4) A count of the catalogue is not a proof:
+a security record is a candidate a rule found; a verdict of the evidence is exercised, named or
+unreached, and becomes "verified" only by a comparison of two recordings. (5) Nothing of this
+entry is a qualification of hardware, of a firmware, or of production security.
+
+D1, D9, D10, D12, D21, D22, D23 and D24 hold unchanged. A different word reverts any change made
+under this entry with one revert of the pull requests that made it.
+
+Done by the pull request of the lane WALLET-BEHAVIOR-08 that carries this entry.
