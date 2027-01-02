@@ -6,356 +6,62 @@
   {
    "name": "p0_login_menu_round",
    "acknowledged": true,
-   "steps": [
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    }
-   ]
+   "steps": "A B5"
   },
   {
    "name": "p0_disclaimer_shutdown",
    "acknowledged": false,
-   "steps": [
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_A"
-    }
-   ]
+   "steps": "A2 B2 A"
   },
   {
    "name": "p0_load_mnemonic_menu",
    "acknowledged": true,
-   "steps": [
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_C"
-    },
-    {
-     "k": "BUTTON_C"
-    },
-    {
-     "k": "BUTTON_C"
-    },
-    {
-     "k": "BUTTON_C"
-    }
-   ]
+   "steps": "A2 B3 C4"
   },
   {
    "name": "p0_other_formats",
    "acknowledged": true,
-   "steps": [
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_A"
-    }
-   ]
+   "steps": "A2 B3 A"
   },
   {
    "name": "p0_from_storage",
    "acknowledged": true,
-   "steps": [
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_A"
-    }
-   ]
+   "steps": "A2 B2 A"
   },
   {
    "name": "p0_new_mnemonic_menu",
    "acknowledged": true,
-   "steps": [
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_A"
-    }
-   ]
+   "steps": "A B A"
   },
   {
    "name": "p0_tools",
    "acknowledged": true,
-   "steps": [
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_A"
-    }
-   ]
+   "steps": "A B3 A"
   },
   {
    "name": "p0_about",
    "acknowledged": true,
-   "steps": [
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_A"
-    }
-   ]
+   "steps": "A B4 A"
   },
   {
    "name": "p0_settings_round",
    "acknowledged": true,
-   "steps": [
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    }
-   ]
+   "steps": "A B2 A B8"
   },
   {
    "name": "p0_settings_default_wallet",
    "acknowledged": true,
-   "steps": [
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_C"
-    },
-    {
-     "k": "BUTTON_C"
-    },
-    {
-     "k": "BUTTON_A"
-    }
-   ]
+   "steps": "A B2 A2 B2 A B A C2 A"
   },
   {
    "name": "p0_settings_back",
    "acknowledged": true,
-   "steps": [
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_C"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_A"
-    }
-   ]
+   "steps": "A B2 A C A4"
   },
   {
    "name": "p0_settings_factory",
    "acknowledged": true,
-   "steps": [
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_A"
-    }
-   ]
+   "steps": "A B2 A B7 A B A2"
   }
  ]
 }
