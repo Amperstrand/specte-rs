@@ -448,6 +448,13 @@ def report_of(made: dict) -> dict:
     return said
 
 
+class PortBroke(Exception):
+    """The machine's invariant found the port breaking one of its properties: raised so that
+    Hypothesis shrinks the sequence that led to it. Not an `AssertionError` — that is also how
+    Hypothesis's own failed assertions arrive, and those are not the port breaking
+    (review #651 N6)."""
+
+
 def machine(driver_path: Path, mode: str, max_examples: int = 100, seed: int = 1, steps: int = 12) -> "dict | None":
     """Hypothesis drives the events as a rule-based machine over the port and shrinks the
     sequence of a broken invariant itself: the smallest sequence it found is returned with the
@@ -513,14 +520,14 @@ def machine(driver_path: Path, mode: str, max_examples: int = 100, seed: int = 1
             if row["invariants"]:
                 # recorded before the raise: the last write is the smallest sequence Hypothesis found
                 last["events"], last["invariants"] = list(self.events), row["invariants"]
-                raise AssertionError("the port broke %s" % row["invariants"])
+                raise PortBroke("the port broke %s" % row["invariants"])
 
     try:
         run_state_machine_as_test(Keyboard, settings=settings(
             max_examples=max_examples, deadline=None, database=None, stateful_step_count=steps, derandomize=False,
             suppress_health_check=[HealthCheck.too_slow, HealthCheck.data_too_large, HealthCheck.filter_too_much, HealthCheck.large_base_example]))
         broke = False
-    except AssertionError:
+    except PortBroke:
         broke = True
     finally:
         driver.stop()

@@ -88,6 +88,12 @@ class Driver(unittest.TestCase):
         self.assertEqual(bare.run("no-such-mode", []), {"unreachable": "touch.py: no boot is known for the mode 'no-such-mode'"})
         self.assertEqual(touch.verdict_of(bare.run("no-such-mode", [])), ("driver-gap", []))
 
+    def test_what_the_machine_raises_for_a_broken_port_is_no_assertion_error(self):
+        # review #651 N6: any AssertionError — Hypothesis's own too — read as "the port broke";
+        # the machine itself is not run here (it needs the hypothesis package and the driver)
+        self.assertTrue(issubclass(touch.PortBroke, Exception))
+        self.assertFalse(issubclass(touch.PortBroke, AssertionError))
+
     def test_generate_probes_the_driver_it_is_given(self):
         # review #651 F12: generate built TouchDriver() with the default, whatever --driver said
         with self.assertRaises(SystemExit) as refused:
