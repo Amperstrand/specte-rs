@@ -249,23 +249,23 @@ fn notation(text: &str) -> String {
 fn the_notation_of_the_steps_expands_as_the_python_does() {
     // the answers of `expand` in `tools/krux/steps.py` on the same text (2027-01-02, python3)
     let keys = |key: &str, n: usize| vec![format!("{{\"k\":\"{key}\"}}"); n].join(",");
-    assert_eq!(notation("A B5"), format!("{},{}", keys("BUTTON_A", 1), keys("BUTTON_B", 5)));
-    assert_eq!(notation("A2 B2 A"), format!("{},{},{}", keys("BUTTON_A", 2), keys("BUTTON_B", 2), keys("BUTTON_A", 1)));
+    assert_eq!(notation("A B5"), format!("[{},{}]", keys("BUTTON_A", 1), keys("BUTTON_B", 5)));
+    assert_eq!(notation("A2 B2 A"), format!("[{},{},{}]", keys("BUTTON_A", 2), keys("BUTTON_B", 2), keys("BUTTON_A", 1)));
     let word = format!("{},{}", keys("BUTTON_A", 4), keys("BUTTON_C", 1));
-    assert_eq!(notation("{A4 C}11"), vec![word; 11].join(","));
+    assert_eq!(notation("{A4 C}11"), format!("[{}]", vec![word; 11].join(",")));
     assert_eq!(
         notation("LA LC2 T3 T24 T Q(ab cd) C4"),
         format!(
-            "{},{},{{\"tap\":3}},{{\"tap\":24}},{{\"tap\":1}},{{\"qr\":\"ab cd\"}},{}",
+            "[{},{},{{\"tap\":3}},{{\"tap\":24}},{{\"tap\":1}},{{\"qr\":\"ab cd\"}},{}]",
             keys("LONG_A", 1),
             keys("LONG_C", 2),
             keys("BUTTON_C", 4)
         )
     );
     let half = format!("{},{}", keys("LONG_A", 1), keys("BUTTON_B", 2));
-    assert_eq!(notation("{LA B2}3 A100 T0"), format!("{},{},{{\"tap\":0}}", vec![half; 3].join(","), keys("BUTTON_A", 100)));
-    assert_eq!(notation("Q(army wolf)"), "{\"qr\":\"army wolf\"}");
-    assert_eq!(notation("T A"), format!("{{\"tap\":1}},{}", keys("BUTTON_A", 1)));
+    assert_eq!(notation("{LA B2}3 A100 T0"), format!("[{},{},{{\"tap\":0}}]", vec![half; 3].join(","), keys("BUTTON_A", 100)));
+    assert_eq!(notation("Q(army wolf)"), "[{\"qr\":\"army wolf\"}]");
+    assert_eq!(notation("T A"), format!("[{{\"tap\":1}},{}]", keys("BUTTON_A", 1)));
     assert_eq!(notation(""), "[]");
 }
 
