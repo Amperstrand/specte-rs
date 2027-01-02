@@ -22,9 +22,11 @@ fn within(x: i64, y: i64, w: i64, h: i64, px: i64, py: i64) -> bool {
 /// the one on top (the renderer draws a kind in the order the list has them, so a later one
 /// lies over an earlier one where their boxes overlap).
 ///
-/// Three things take no tap: a button that cannot be pressed, a blank cell of a keypad, and a
-/// switch whose row has no toggle to send. The box of a widget runs from its corner up to, not
-/// including, the far edge.
+/// Two things take no tap here: a blank cell of a keypad, and a switch whose row has no toggle
+/// to send. A button that cannot be pressed is passed over — what is under it is reached — but
+/// a key the screen shows inactive is found like any key: the device takes the tap and does
+/// nothing with it, and nothing under the key is reached (`Session::tap`; #635). The box of a
+/// widget runs from its corner up to, not including, the far edge.
 pub fn hit<'a>(screen: &'a ScreenWidgets, x: i64, y: i64) -> Option<Tap<'a>> {
     screen
         .buttons
@@ -91,6 +93,7 @@ mod tests {
             size: 28,
             color: String::new(),
             text_color: String::new(),
+            enabled: true,
         }
     }
 

@@ -728,6 +728,11 @@ pub struct KeyVm {
     pub size: i64,
     pub color: String,
     pub text_color: String,
+    /// a key a finger can press. One the screen shows inactive (lv.btnm `CTRL.INACTIVE`, the
+    /// Next word and Done of the recovery keyboard until the phrase allows them) is drawn
+    /// faded, takes the tap that lands on it and does nothing with it: nothing under it is
+    /// reached, and no action that names it is taken
+    pub enabled: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -1849,6 +1854,21 @@ fn widgets_of(
                 // (theme button_pair_x / button_pair_width) and this one takes the right half:
                 // "when with_cancel, Next shrinks to the right half" (PinScreen)
                 let mut bx = [x, y, ww, h.max(70)];
+                // the "fix" button of the recovery screen stands where the screen offers it:
+                // from the bottom middle of its table, by the offset the legacy aligns it with
+                // (`self.fix_button.align(self.table, OUT_BOTTOM_MID, x, y)`,
+                // src/gui/screens/mnemonic.py:301-307); off the screen otherwise, as its box says
+                if s(w, "role") == "fix" {
+                    // the offsets are read from the table's own box, as the legacy reads its size
+                    // (`self.table.get_width()`, `get_height()`, mnemonic.py:302-303)
+                    if let Some(table) = widgets.iter().find(|t| s(t, "type") == "table") {
+                        if let Some((dx, dy)) = model.fix_button_offset(&snap.state, box_of(&table))
+                        {
+                            let [tx, ty, tw, th] = box_of(&table);
+                            bx = [tx + tw / 2 + dx - ww / 2, ty + th + dy, ww, h.max(70)];
+                        }
+                    }
+                }
                 // the buttons a message box adds take a row under its text, side by side (lv.mbox.add_btns)
                 if let Some(row) = &mut mbox_row {
                     bx = [row[0] + row[4] * (row[2] / 2), row[1], row[2] / 2, row[3]];
@@ -1933,32 +1953,45 @@ fn widgets_of(
                 // into as many rows as the map has, as lv.btnm lays a map out; the last key of a
                 // row takes what the division left. These are the keys the device's hit test
                 // reads: the geometry of a key is the same for the panel and for a finger
-                if let Some(map) = model.keyboard_map(&snap.state) {
+                if let Some(map) = model.keyboard_rows(&snap.state, role_of(w)) {
                     let (size, _, _) = style_of("body");
                     let color = s(colors, "button_map_background");
                     let glyphs = &layout["symbol_glyphs"];
+                    // the letters of the recovery keyboard draw themselves in upper case, as
+                    // its map has them (`keyboard`)
+                    let editor = if snap.state == keyboard::RECOVERING {
+                        keyboard::Editor {
+                            page: keyboard::Page::Letters,
+                            upper: true,
+                        }
+                    } else {
+                        model.keyboard
+                    };
                     let row_h = h / map.len() as i64;
                     for (r, row) in map.iter().enumerate() {
-                        let kw = ww / row.len() as i64;
+                        // a row can be empty (no word of the list begins as the word being typed):
+                        // it lays out nothing, and divides by nothing
+                        let kw = ww / row.len().max(1) as i64;
                         for (c, key) in row.iter().enumerate() {
                             let kx = x + (c as i64) * kw;
                             let kwd = if c + 1 == row.len() { x + ww - kx } else { kw };
                             // a key the theme has a glyph for (the backspace) draws the glyph
                             let text = glyphs
-                                .get(*key)
+                                .get(key.name.as_str())
                                 .and_then(|g| g.as_str())
                                 .map(str::to_string)
-                                .unwrap_or_else(|| model.keyboard.label(key));
+                                .unwrap_or_else(|| editor.label(&key.name));
                             out.keys.push(KeyVm {
                                 x: kx,
                                 y: y + (r as i64) * row_h,
                                 w: kwd,
                                 h: row_h,
-                                key: (*key).to_string(),
+                                key: key.name.clone(),
                                 text,
                                 size,
                                 color: color.clone(),
                                 text_color: text_button.clone(),
+                                enabled: key.enabled,
                             });
                         }
                     }
@@ -1993,6 +2026,7 @@ fn widgets_of(
                             size,
                             color: color.clone(),
                             text_color: text_button.clone(),
+                            enabled: true,
                         });
                     }
                 }

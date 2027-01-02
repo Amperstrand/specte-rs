@@ -309,10 +309,18 @@ fn area<C: TrueColor>(canvas: &mut Canvas<'_, C>, t: &TaVm) {
 
 /// A key of a keypad: its box, and what it sends drawn in the middle.
 fn key<C: TrueColor>(canvas: &mut Canvas<'_, C>, k: &KeyVm) {
-    canvas.fill(rect(k.x, k.y, k.w, k.h), parse_color(&k.color).into());
+    let rect = rect(k.x, k.y, k.w, k.h);
+    let color = parse_color(&k.color);
+    // a key the screen shows inactive (lv.btnm CTRL.INACTIVE) draws faded, as a button that
+    // cannot be pressed does; it still takes the tap that lands on it (`specte_device::Session::tap`)
+    if k.enabled {
+        canvas.fill(rect, color.into());
+    } else {
+        panel(&mut canvas.tinted(color, 127), rect, 0, color);
+    }
     draw_text(
         canvas,
-        rect(k.x, k.y, k.w, k.h),
+        rect,
         TextStyle {
             text: &k.text,
             size: k.size as i32,
@@ -321,7 +329,7 @@ fn key<C: TrueColor>(canvas: &mut Canvas<'_, C>, k: &KeyVm) {
             valign: VAlign::Middle,
             wrap: Wrap::None,
             spacing: 0,
-            alpha: u8::MAX,
+            alpha: if k.enabled { u8::MAX } else { 127 },
         },
     );
 }
@@ -736,6 +744,39 @@ mod tests {
             panel_pixels[760 * 480 + 300],
             Rgb888::MAGENTA,
             "the button is not handed over"
+        );
+    }
+
+    #[test]
+    fn a_key_the_screen_shows_inactive_draws_faded_and_nowhere_else() {
+        // the Next word of the recovery keyboard, in its row of suggestions' shape
+        let key = |enabled| KeyVm {
+            x: 0,
+            y: 480,
+            w: 96,
+            h: 50,
+            key: String::from("Next word"),
+            text: String::from("Next word"),
+            size: 22,
+            color: String::from("#191919"),
+            text_color: String::from("#ffffff"),
+            enabled,
+        };
+        let mut on = screen_with(None);
+        on.keys = vec![key(true)];
+        let mut off = screen_with(None);
+        off.keys = vec![key(false)];
+        let differ = changed(&pixels(&on), &pixels(&off));
+        assert!(
+            !differ.is_empty(),
+            "an inactive key is drawn otherwise than an active one"
+        );
+        assert!(
+            differ
+                .iter()
+                .all(|&(x, y)| (0..96).contains(&x) && (480..530).contains(&y)),
+            "and nowhere but on the key: {:?}",
+            &differ[..differ.len().min(8)]
         );
     }
 

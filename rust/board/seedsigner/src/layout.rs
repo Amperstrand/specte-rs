@@ -116,6 +116,7 @@ impl Screen {
             h,
             key: if active { sends.to_string() } else { String::new() },
             text: text.to_string(),
+            enabled: active,
             size: t::KEY_SIZE,
             color: hex(if selected {
                 t::ACCENT

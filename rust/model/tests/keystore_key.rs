@@ -470,7 +470,12 @@ fn no_word_of_the_key(model: &Model) {
             }
         }
     }
-    for shown in std::iter::once(model.snapshot()).chain(model.trace.iter().cloned()) {
+    for mut shown in std::iter::once(model.snapshot()).chain(model.trace.iter().cloned()) {
+        // the row of suggestions of the recovery screen names the first four words of the list
+        // for nothing typed (`lookup("", 4)`, src/gui/screens/mnemonic.py:248) — "abandon" among
+        // them — and no word of the key: those keys are left out of what is read here
+        let suggested = specte_model::keyboard::suggestions("");
+        shown.keys.retain(|key| !suggested.contains(&key.as_str()));
         texts.push((String::from("a screen"), format!("{shown:?}")));
     }
     for line in model.fallbacks() {

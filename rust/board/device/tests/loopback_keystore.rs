@@ -2275,6 +2275,117 @@ fn no_byte_of_the_keystore_leaves_by_the_console_or_stays_in_the_memory() {
     }
 }
 
+/// A line of the console as the device said it, without the row of suggestions the recovery
+/// screen shows for nothing typed. The row names the first four words of the BIP-39 list
+/// (`lookup("", 4)`, src/gui/screens/mnemonic.py:248) — words of the list and not of the key,
+/// and "abandon" is the first of them; the device lists each as a key (`"key": true`). Exactly
+/// those keys are left out of a screen event of the recovery screen (its template is
+/// `mnemonic_recover`), wherever they stand in it. Any other key of that screen, the same
+/// words on any other screen, anything that is no key, and any line that is no such event are
+/// read as they were said: a word of the key is still found wherever the device says it
+/// outside that row.
+fn without_the_suggestions(said: &str) -> String {
+    let Ok(mut line) = serde_json::from_str::<serde_json::Value>(said) else {
+        return said.to_string();
+    };
+    let is_the_recovery_screen = line.get("event").and_then(serde_json::Value::as_str)
+        == Some("screen")
+        && line.get("template").and_then(serde_json::Value::as_str) == Some("mnemonic_recover");
+    let Some(buttons) = line
+        .get_mut("buttons")
+        .and_then(serde_json::Value::as_array_mut)
+    else {
+        return said.to_string();
+    };
+    if !is_the_recovery_screen {
+        return said.to_string();
+    }
+    let suggested = specte_model::keyboard::suggestions("");
+    buttons.retain(|b| {
+        !(b.get("key").and_then(serde_json::Value::as_bool) == Some(true)
+            && b.get("text")
+                .and_then(serde_json::Value::as_str)
+                .is_some_and(|text| suggested.contains(&text)))
+    });
+    line.to_string()
+}
+
+/// What `a_key_at_rest_is_loaded_at_the_next_start_with_no_word_typed` leaves out, and no more:
+/// the row of suggestions of the recovery screen. For nothing typed the row shows the first
+/// four words of the BIP-39 list, and the device lists each as a key; those keys go, wherever
+/// they stand in that screen's event. Every other key of that screen stays, the same words on
+/// another screen stay, what is no key stays, and a line that is no screen event is given back
+/// as it was.
+#[test]
+fn the_leak_test_leaves_out_the_row_of_suggestions_of_the_recovery_screen_alone() {
+    use specte_model::keyboard::{suggestions, DONE};
+
+    assert_eq!(suggestions(""), ["abandon", "ability", "able", "about"]);
+    let key = |text: &str| serde_json::json!({"text": text, "value": null, "key": true});
+    let button = |text: &str| serde_json::json!({"text": text, "value": "fix"});
+    let screen = |template: &str, buttons: serde_json::Value| {
+        serde_json::json!({
+            "event": "screen",
+            "seq": 3,
+            "template": template,
+            "title": "Enter your recovery phrase",
+            "buttons": buttons,
+        })
+        .to_string()
+    };
+    let texts = |line: &str| -> Vec<String> {
+        serde_json::from_str::<serde_json::Value>(line).expect("a line of the console")["buttons"]
+            .as_array()
+            .expect("the buttons")
+            .iter()
+            .map(|b| b["text"].as_str().unwrap_or("").to_string())
+            .collect()
+    };
+    // the row as the device lists it for nothing typed: the four words as keys
+    let said = screen(
+        "mnemonic_recover",
+        serde_json::json!([
+            key("Q"),
+            key(DONE),
+            key("abandon"),
+            key("ability"),
+            key("able"),
+            key("about")
+        ]),
+    );
+    assert_eq!(texts(&without_the_suggestions(&said)), ["Q", DONE]);
+    // wherever they stand: a suggestion before Done goes; a key that is no suggestion after
+    // Done stays
+    let said = screen(
+        "mnemonic_recover",
+        serde_json::json!([key("about"), key(DONE), key("letter"), button("fix")]),
+    );
+    assert_eq!(
+        texts(&without_the_suggestions(&said)),
+        [DONE, "letter", "fix"]
+    );
+    // on another screen the same words are read: a word of the key there is still found
+    let said = screen("menu_main", serde_json::json!([key(DONE), key("abandon")]));
+    assert_eq!(without_the_suggestions(&said), said);
+    // what is no key on the recovery screen stays
+    let said = screen(
+        "mnemonic_recover",
+        serde_json::json!([button("abandon"), key("letter")]),
+    );
+    assert_eq!(
+        texts(&without_the_suggestions(&said)),
+        ["abandon", "letter"]
+    );
+    // and a line that is no screen event is given back as it was
+    for said in [
+        r#"{"event":"ack","cmd":"mnemonic","ok":true,"error":null,"seq":4,"buttons":[{"text":"abandon","value":null,"key":true}]}"#
+            .to_string(),
+        "abandon".to_string(),
+    ] {
+        assert_eq!(without_the_suggestions(&said), said);
+    }
+}
+
 /// Q and Q7 at the level of the device: a key saved to the flash from the screens is on
 /// the image under its name, beside the secrets, and no word of it is in clear there or on
 /// the console. The start after opens by the PIN with no key in the wallet, and `Load key`
@@ -2294,7 +2405,10 @@ fn a_key_at_rest_is_loaded_at_the_next_start_with_no_word_typed() {
     save_the_key(&mut device);
     let said = device.said.clone();
     drop(device);
-    for line in &said {
+    for said in &said {
+        // the row of suggestions of the recovery screen names the first four words of the
+        // list — "abandon" among them — and no word of the key: the row is left out here
+        let line = without_the_suggestions(said);
         assert!(
             !line.contains("abandon"),
             "a word of the key on the console: {line}"
