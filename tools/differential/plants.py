@@ -104,14 +104,23 @@ def apply(root: Path, name: str) -> dict:
 
 
 def revert(root: Path) -> list:
-    """Every planted file back from its backup, by the registry alone; nothing else is touched."""
+    """Every planted file back from its backup, by the registry alone; nothing else is touched.
+
+    Two entries may name one backup — two plants in one file: the file is copied back from it
+    and the backup unlinked once, the first time it is named, and the registry goes whatever the
+    entries held (review #651 F10: the second entry raised on the unlinked backup, and the
+    registry stayed behind)."""
     registry = Path(root) / REGISTRY
     back = []
     if registry.exists():
+        done = set()
         for held in json.loads(registry.read_text()):
-            original = Path(root) / held["file"]
-            shutil.copyfile(Path(root) / held["backup"], original)
-            (Path(root) / held["backup"]).unlink()
+            backup = Path(root) / held["backup"]
+            if str(backup) in done:
+                continue
+            done.add(str(backup))
+            shutil.copyfile(backup, Path(root) / held["file"])
+            backup.unlink()
             back.append(held["file"])
         registry.unlink()
     return back
