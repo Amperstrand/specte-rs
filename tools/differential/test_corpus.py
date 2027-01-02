@@ -185,13 +185,40 @@ class SyntheticOnly(unittest.TestCase):
         case, kept = picked
         entry = {"id": "c-x", "kind": "mnemonic_is_valid", "case": {"id": case["id"], "cmd": "mnemonic_is_valid", **kept}, "redacted": True,
                  "origin": {"seed": "2026-12-31", "per_kind": 6, "kinds": ["mnemonic_is_valid"]}}
-        rows, left_out = corpus.cases_of([entry], corpus.regenerate(entry["origin"]))
+        pool, errors = corpus.regenerate(entry["origin"])
+        self.assertEqual(errors, [])
+        rows, left_out = corpus.cases_of([entry], pool, errors)
         self.assertEqual(left_out, [])
         self.assertEqual(rows[0]["case"]["words"], case["words"])
         self.assertNotEqual(rows[0]["case"]["words"], corpus.REDACTED)
         rows, left_out = corpus.cases_of([entry], [{"id": 1, "cmd": "mnemonic_is_valid", "words": TEST_WORDS}])
         self.assertEqual(rows, [])
         self.assertTrue(left_out[0]["why"].startswith("unreproducible"))
+
+
+    def test_a_generator_that_raises_is_said_in_the_reason_never_made_an_empty_pool(self):
+        # review #651 F8: the error became an empty pool, and the entry read "not made again"
+        try:
+            import orchestrator
+        except Exception:
+            self.skipTest("orchestrator.py does not import here")
+        held = orchestrator.generate
+
+        def raises(*args, **kwargs):
+            raise ValueError("seed of the wrong kind")
+
+        orchestrator.generate = raises
+        try:
+            pool, errors = corpus.regenerate({"seed": "s", "per_kind": 6, "kinds": ["path_parse"]})
+        finally:
+            orchestrator.generate = held
+        self.assertEqual((pool, errors), ([], ["ValueError: seed of the wrong kind"]))
+        entry = {"id": "c-x", "kind": "path_parse", "case": {"id": "x", "cmd": "path_parse", "words": corpus.REDACTED}, "redacted": True}
+        rows, left_out = corpus.cases_of([entry], pool, errors)
+        self.assertEqual(rows, [])
+        self.assertEqual(left_out, [{"id": "c-x", "why": "unreproducible: the generator of this run does not make this case again — "
+                                                          "the generator raised: ValueError: seed of the wrong kind"}])
+        self.assertEqual(corpus.cases_of([entry], [], [])[1][0]["why"], "unreproducible: the generator of this run does not make this case again")
 
 
 class Store(unittest.TestCase):

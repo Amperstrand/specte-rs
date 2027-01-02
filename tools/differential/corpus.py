@@ -204,9 +204,12 @@ def redact(case, check=None):
 
 
 def regenerate(origin: dict):
-    """The cases of the run an entry came from, made again by the orchestrator's generator — or
-    None where it cannot (no orchestrator, no seed). The order of the kinds is the run's; when
-    the summary's order was lost to sorted keys, the kinds' own order is tried as well."""
+    """(cases, errors): the cases of the run an entry came from, made again by the orchestrator's
+    generator — or None where it cannot (no orchestrator, no seed). `errors` names, for each
+    order of the kinds whose generator raised, the class and the message of what it raised: a
+    generator that fails is said, never made into an empty pool (review #651 F8). The order of the
+    kinds is the run's; when the summary's order was lost to sorted keys, the kinds' own order is
+    tried as well."""
     try:
         import orchestrator
     except Exception:
@@ -216,15 +219,16 @@ def regenerate(origin: dict):
     kinds = origin.get("kinds") or []
     if not seed or not per_kind or not kinds:
         return None
-    made = {}
+    made, errors, tried = {}, [], set()
     for order in (list(kinds), [kind for kind in orchestrator.KINDS if kind in kinds]):
-        if not order or tuple(order) in made:
+        if not order or tuple(order) in tried:
             continue
+        tried.add(tuple(order))
         try:
             made[tuple(order)] = orchestrator.generate(seed, per_kind, order)
-        except Exception:
-            made[tuple(order)] = []
-    return [case for cases in made.values() for case in cases]
+        except Exception as error:
+            errors.append("%s: %s" % (type(error).__name__, error))
+    return [case for cases in made.values() for case in cases], errors
 
 
 def guard_mode() -> str:
@@ -414,9 +418,11 @@ def add(store: Path, rows_path: Path, summary_path: Path = None, run: str = None
             "not_a_finding": skipped, "refused": refused, "store": len(after), "sha256": store_digest(store), "guard": guard_mode()}
 
 
-def whole_case(entry: dict, pool: list) -> tuple:
+def whole_case(entry: dict, pool: list, errors: list = None) -> tuple:
     """(case, why): the entry's case with its words back, found in the regenerated pool and
-    checked against the redacted copy; never a case that is merely similar."""
+    checked against the redacted copy; never a case that is merely similar. `errors` is what
+    `regenerate` said of a generator that raised: it is in the reason, not hidden as a pool
+    without the case."""
     if not entry.get("redacted"):
         return entry["case"], None
     if pool is None:
@@ -429,16 +435,19 @@ def whole_case(entry: dict, pool: list) -> tuple:
         again, _ = redact(stripped, check)
         if again == {k: v for k, v in entry["case"].items() if k != "id"}:
             return {"id": entry["case"]["id"], **stripped}, None
-    return None, "unreproducible: the generator of this run does not make this case again"
+    why = "unreproducible: the generator of this run does not make this case again"
+    if errors:
+        why += " — the generator raised: " + "; ".join(errors)
+    return None, why
 
 
-def cases_of(entries: list, pool: list = None) -> tuple:
+def cases_of(entries: list, pool: list = None, errors: list = None) -> tuple:
     """(rows, left_out): the cases of entries as rows the orchestrator replays (`read_cases`
     reads `kind` and `case`). A redacted entry needs `pool` — the regenerated cases of its
     run (`regenerate`) — and is left out, named, when its words cannot be brought back."""
     rows, left_out = [], []
     for entry in entries:
-        case, why = whole_case(entry, pool)
+        case, why = whole_case(entry, pool, errors)
         if case is None:
             left_out.append({"id": entry["id"], "why": why})
             continue
@@ -584,8 +593,12 @@ def main(argv=None) -> int:
         if args.status:
             wanted = set(args.status.split(","))
             entries = [e for e in entries if e["status"] in wanted]
-        pool = regenerate({"seed": None, **next((e["origin"] for e in entries if e.get("redacted")), {})}) if any(e.get("redacted") for e in entries) else None
-        rows, left_out = cases_of(entries, pool)
+        pool, errors = None, None
+        if any(e.get("redacted") for e in entries):
+            made = regenerate({"seed": None, **next((e["origin"] for e in entries if e.get("redacted")), {})})
+            if made is not None:
+                pool, errors = made
+        rows, left_out = cases_of(entries, pool, errors)
         body = "".join(json.dumps(row) + "\n" for row in rows)
         if args.out:
             args.out.write_text(body, encoding="utf-8")
