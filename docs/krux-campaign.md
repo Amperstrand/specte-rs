@@ -62,15 +62,24 @@ without the owner's word.
 The inventory is written by the machine from two sources (`tools/krux/inventory.py`): the
 menus of the crate as the `inventory` example prints them (each item citing the upstream line
 that builds it), and the recordings of the stories (which menu each story reached, which item
-it took). `docs/krux-inventory.json` (2027-01-01, the tree of commit `fef35a4`):
+it took). `docs/krux-inventory.json` (2027-01-01, the tree of commit `6bb4562`):
 **21 menus, 95 items: 62 built, 30 that say they are not built, 3 disabled; 68 taken by a
 story; 42 screens reached.**
 
 The stories (`spec/krux/stories/`) are composed deterministically by `tools/krux/gen_stories.py`
-on the upstream's own keypad rules: `p0.json` (12 journeys), `p1.json` (15 journeys) and three corpora of walks
+on the upstream's own keypad rules: `p0.json` (12 journeys), `p1.json` (16 journeys),
+`p1_camera.json` (2 journeys that pass a frame to the simulator's camera), `p0_tap.json` (1)
+and `p1_tap.json` (2) by the touch, and three corpora of walks
 (`p2_walks.json`, `p2_walks_b.json`, `p2_walks_c.json`: 30 random walks of 60 presses each,
-from the seeds `0x4B525558`, `0x52414E44` and `0x44495633`), 117 stories, 6884 inputs. Each states its start: the disclaimer acknowledged or not, the settings of the
-upstream, a device with no stored mnemonic.
+from the seeds `0x4B525558`, `0x52414E44` and `0x44495633`), **123 stories, 33 journeys and
+90 walks, 7233 inputs**. Each states its start: the disclaimer acknowledged or not, the settings of the
+upstream, a device with no stored mnemonic and no card. A journey has three kinds of
+input: a button of the Amigo, a tap (`{"tap": <cell>}`, a cell of the panel as the upstream's
+touch takes an index: a row of a menu, No then Yes on a prompt, two words a row and then Esc
+(24) and Go (25) on the editor), and a frame of the camera (`{"qr": <what the code says>}`). In their files the steps are written
+in the notation of `tools/krux/steps.py` (`A`, `B`, `C`, a run counted `A4`, `{A4 C}11`, `T<n>`,
+`Q(payload)`), which both executors expand: the eight files went from 261,307 bytes to 27,240
+(2027-01-02, `git ls-tree -l`), the 123 stories and their 7,233 inputs unchanged.
 
 ## 4. The differential comparison
 
@@ -82,12 +91,12 @@ clock, a record of every call its panel's `lcd` receives), the same stories repl
 Visual metrics are kept apart from the functional comparison: the pixels are never judged, the
 strings, their places, the filled rectangles and the QR data are.
 
-| what was compared (2027-01-01, the tree of commit `fef35a4`) | |
+| what was compared (2027-01-01, the tree of commit `6bb4562`) | |
 |---|---|
-| stories | 117 (27 journeys, 90 random walks in three corpora); 6834 inputs compared, 50 not compared |
-| inputs equal | 4444 (65.0%; the journeys 1482 of 1484) |
-| divergent, all named | 2390: 2206 of a feature not built (the frontend says so where the upstream went on), 182 of the simulator's camera, 2 of the simulator ending at a reboot, **0 unresolved** |
-| journeys equal at every step | 26 of 27 (the 27th ends on the two not-built items it takes on purpose) |
+| stories | 123 (33 journeys — two by the camera, three by the touch — and 90 random walks in three corpora); 7180 inputs compared, 53 not compared |
+| inputs equal | 4793 (66.8%; the journeys 1831 of 1833, the walks 2962 of 5347) |
+| divergent, all named | 2387: 2204 of a feature not built (the frontend says so where the upstream went on), 180 of the simulator's camera, 3 of the simulator ending at a reboot, **0 unresolved** |
+| journeys equal at every step | 32 of 33 (the 33rd ends on the two not-built items it takes on purpose) |
 | random walks equal at every step | 11 of 90 |
 
 **What the comparison found, and the frontend now mirrors** (`docs/krux.md`, "What the
@@ -100,9 +109,30 @@ the menu a blank line lower, at 240; the fingerprint is written `⊚` and a thin
 address is listed `0.` and a thin space; `Home.passphrase` asks before its editor opens; on the
 public key's screen a press redraws the menu's area alone, never the box above it.
 
+**The camera.** The reference executor gives the simulator's camera a frame the way its own
+`--sequence` does (`kruxsim/sequence.py`: its `SequenceExecutor.camera_image`, read by the
+mock of `sensor.snapshot` and cleared when a code is found): two journeys show the test
+mnemonic as a plain QR, of twelve and of twenty-four words, and the editor opens with the
+fingerprint as the typed words show it; an invalid phrase, a QR of another format and a frame
+with no scan open are refused (the Robot journey says each). The capture of a QR draws one
+line over the last two of the panel, a line over the camera's preview.
+
+**The touch.** A tap on the panel is delivered by the device's hit test, as the upstream's
+`Menu.run_loop` delivers a cell: three journeys walk the rows of the Login, Load Mnemonic,
+Settings and Home menus and the ways back, the editor's Go then the wallet's rows, and its Esc
+asked and answered No then Yes. They found four defects that the buttons never reach, each
+fixed with its test: a finger on the editor's Esc hit Go (the regions of Esc and Go pass their
+own index, 24 and 25, and the selection took it for a row); the prompt's regions were bound
+the wrong way round under the Amigo's mirrored x (No is drawn on the left at x=62 and Yes at
+x=228: a finger on No answered Yes and the other way); the panel's tap went through the Specter
+frontend's click-by-text; and under a finger the editor drew its row lines at wrong places and
+not the line down the middle between Esc and Go. On the first press of a button after a touch
+both sides only wake the buttons. The keypad's keys are not tapped by a story: the simulator
+delivers a tap on a key only as its index.
+
 Every discrepancy is classified by the comparison: implementation bug (fixed, each with its
 test), simulator limitation (camera, reboot), hardware limitation (none met), intentional
-divergence (none approved), unimplemented (2206 inputs, each on a screen that says so),
+divergence (none approved), unimplemented (2204 inputs, each on a screen that says so),
 unresolved (none stands). No security-related difference was normalized away: the recordings
 of a passphrase entry and of its review are masked on both sides and the story runner
 asserts that no recording of any step contains the passphrase.
@@ -169,18 +199,23 @@ refused on the keypad (Go does nothing) and on the console; no check was weakene
 ## 8. Divergences and unsupported features
 
 No intentional divergence is approved for the Krux frontend. The differences that stand are
-the five lines of `docs/krux.md`, "Known divergences" (the touch regions of a prompt and of
-the keypad under the Amigo's mirrored x; the QR module counts; a message of a moment that
-stays until the next input where the window has no tick; the grid modes of the QR view not
-built; mainnet and testnet, the simulator's `regtest` being the Krux testnet), and the list
-of what is not built (section 2).
+the six lines of `docs/krux.md`, "Known divergences" (the touch of a key on a keypad not
+compared, the regions of the frontend answering what is drawn under the Amigo's mirrored x;
+the QR module counts; a message of a moment that stays until the next input where the window
+has no tick; the grid modes of the QR view not built; mainnet and testnet, the simulator's
+`regtest` being the Krux testnet; the camera's preview not drawn, being the hardware's image
+and in no record on either side), and the list of what is not built (section 2).
 
-The simulator's limits, recorded as the walks met them (`docs/krux.md`, "The simulator"): no
-camera (every scan ends on the upstream's OpenCV error where the frontend waits for a frame on
-its virtual one); Reboot and Shutdown end the application (`machine.reset`); the card and the
-flash are folders the stories share, so the reference is recorded one story at a time; the
-power manager claims a battery the Amigo does not have, and the executor says the device has
-none.
+The simulator's limits, recorded as the walks met them (`docs/krux.md`, "The simulator"): its
+camera is a mock without a webcam — a frame reaches it only by the simulator's own way (a
+`SequenceExecutor.camera_image`, shown while a scan is open and cleared when a code is found),
+and a scan opened by a story that passes no frame ends on the upstream's OpenCV error where
+the frontend waits for a frame on its virtual one; a scan waits for ever, and a press made
+while a scan is open is not delivered by the executor (the capture loop reads the buttons from
+the hardware, not through `wait_for_button`); Reboot and Shutdown end the application
+(`machine.reset`); the card and the flash are folders the stories share, so the reference is
+recorded one story at a time; the power manager claims a battery the Amigo does not have, and
+the executor says the device has none.
 
 ## 9. Regression results (the tree of the lane's last commit)
 
@@ -252,7 +287,7 @@ in the tree and was used as it stands:
 
 ## 13. State of the tree, and how to resume
 
-- Branch `lane/krux-frontend-01`, from `main` `53fa0f2`: `20cb7b0` (the seams of the model a frontend of a device with three keys needs), `41af442` (the frontend's screens, menus, keypads and flows, behind the feature `krux`; Refs D24), `73c2c06` (the screens as the upstream draws them on the Amigo), `7249351` (the reference executor, the story runner and the comparison), `3872227` (the screens of a key, the messages of a moment, the back of Settings), `5dbaf99` (the stories composed, thirty walks), `a8758ee` (the QR screens, the long presses, the About page), `6d47193` (a doc of the seam), `8fdb55a` (the key's wallet registered, the QR screens, the passphrase asked first, the account key and the addresses at the upstream's path), `d7c4118` (the comparison's causes, the reference's hashes and its missing card, five journeys, the inventory), `6a7a7c1` (the Robot journeys), `7fef007` (the wasm page), `aaf17ca` (the fix of the Robot suite, of the page and of its leg), `fef35a4` (two more seeds of walks, the random-walk test, the inventory), then the pages, and this page — the last commit of the branch. A pull request split, in that order: shared seams (`20cb7b0`), frontend foundation (`41af442`, `73c2c06`, `3872227`), core journeys and the key (`5dbaf99`, `a8758ee`, `8fdb55a`, `6a7a7c1`), differential testing and reference adapter (`7249351`, `d7c4118`), wasm (`7fef007` and its fix), docs and qualification (the pages).
+- Branch `lane/krux-frontend-01`, from `main` `53fa0f2`: `20cb7b0` (the seams of the model a frontend of a device with three keys needs), `41af442` (the frontend's screens, menus, keypads and flows, behind the feature `krux`; Refs D24), `73c2c06` (the screens as the upstream draws them on the Amigo), `7249351` (the reference executor, the story runner and the comparison), `3872227` (the screens of a key, the messages of a moment, the back of Settings), `5dbaf99` (the stories composed, thirty walks), `a8758ee` (the QR screens, the long presses, the About page), `6d47193` (a doc of the seam), `8fdb55a` (the key's wallet registered, the QR screens, the passphrase asked first, the account key and the addresses at the upstream's path), `d7c4118` (the comparison's causes, the reference's hashes and its missing card, five journeys, the inventory), `6a7a7c1` (the Robot journeys), `7fef007` (the wasm page), `aaf17ca` (the fix of the Robot suite, of the page and of its leg), `fef35a4` (two more seeds of walks, the random-walk test, the inventory), `8e216d5` and `a6f52d5` (the pages), `b91e733`, `20dc937` (the reference executor gives the camera a frame by the simulator's own way; a twenty-four word phrase that verifies), `5eeebc6` (the capture's title, the fingerprint of a mnemonic read by QR), `4c3865e` (the Robot journey of a plaintext mnemonic QR), `78cc844` (a tap on the panel reaches the frontend; the touch found four bugs), `6bb4562` (the journeys of the touch), then this page — the last commit of the branch. A pull request split, in that order: shared seams (`20cb7b0`), frontend foundation (`41af442`, `73c2c06`, `3872227`), core journeys and the key (`5dbaf99`, `a8758ee`, `8fdb55a`, `6a7a7c1`), differential testing and reference adapter (`7249351`, `d7c4118`), wasm (`7fef007` and its fix), docs and qualification (the pages).
 - Nothing is merged; the exact tree to qualify is the head of the branch.
 - **Resuming without repeating the discovery**: the pinned checkout and its `.venv` under
   `work/krux`; a display (`Xvfb :99 -screen 0 1280x1024x24`); then

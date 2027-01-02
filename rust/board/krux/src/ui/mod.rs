@@ -44,7 +44,8 @@ use crate::view::{
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Tap {
     /// The row at this index of the screen's rows: a menu item, Yes or No, or a word of
-    /// the editor.
+    /// the editor; the editor's Esc and Go pass 24 and 25, its own index, whatever the
+    /// length of the mnemonic.
     Choose(usize),
     /// The key of the keypad under the tap, by its index among the keys of the screen.
     Key(usize),
@@ -878,7 +879,8 @@ impl Ui {
             "words" => Nav::To(View::WordsEntry {
                 entry: WordsEntry { words: Vec::new(), stage: WordsStage::Proceed, asked_done: false, passphrase: None, mnemonic: None },
             }),
-            "qr_code" => Nav::To(View::QrCapture { title: "Scan a QR code".to_string() }),
+            // the title of the upstream's capture (`QRCodeCapture.qr_capture_loop`)
+            "qr_code" => Nav::To(View::QrCapture { title: "Press PAGE to toggle mode".to_string() }),
             "about" => Nav::To(View::Notice {
                 notice: crate::view::Notice { text: crate::format::about_text(), kind: crate::view::NoticeKind::AboutText, until: None },
             }),
@@ -1624,7 +1626,8 @@ impl Ui {
             self.stack.push(View::WordsEntry {
                 entry: WordsEntry { words, stage: WordsStage::WalletInfo, asked_done: true, passphrase: None, mnemonic: Some(joined) },
             });
-            self.stack.push(View::editor(&self.stack_words(), &fingerprint));
+            // the fingerprint as the typed words show it: `⊚`, a thin space and the hex
+            self.stack.push(View::editor(&self.stack_words(), &crate::format::pretty_fingerprint(&fingerprint)));
             return Scanned::Taken;
         }
         self.stack.pop();
@@ -2013,5 +2016,142 @@ mod tests {
             ui.stack.pop();
             ui.stack.pop();
         }
+    }
+
+    /// A finger on the editor's Esc asks whether to leave it, and one on Go brings the
+    /// wallet's information: the regions under the two words pass their own index, as the
+    /// buttons do, wherever they stand among the rows of the panel.
+    #[test]
+    fn a_finger_on_the_editors_esc_asks_and_one_on_go_brings_the_wallet() {
+        let to_editor = |ui: &mut Ui| {
+            take(ui, "load_mnemonic");
+            take(ui, "qr_code");
+            assert_eq!(ui.scan("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"), Scanned::Taken);
+            let View::Editor { editor } = ui.view() else { panic!("{:?}", states(&ui)) };
+            assert!(editor.valid);
+        };
+        let mut ui = started();
+        to_editor(&mut ui);
+        let _ = ui.widgets();
+        assert_eq!(ui.tap_of_button(12), Some(Tap::Choose(24)), "the row after the twelve words is Esc");
+        assert_eq!(ui.tap_of_button(13), Some(Tap::Choose(25)), "and the last row is Go");
+        ui.tap(Tap::Choose(24));
+        let View::Prompt { prompt } = ui.view() else { panic!("{:?}", states(&ui)) };
+        assert_eq!(prompt.purpose, PromptPurpose::EscEditor);
+        // No keeps the editor up, Yes leaves it
+        ui.tap(Tap::Choose(0));
+        assert!(matches!(ui.view(), View::Editor { editor } if editor.valid), "{:?}", states(&ui));
+        ui.tap(Tap::Choose(24));
+        ui.tap(Tap::Choose(1));
+        assert!(!matches!(ui.view(), View::Editor { .. }), "{:?}", states(&ui));
+        let mut ui = started();
+        to_editor(&mut ui);
+        ui.tap(Tap::Choose(25));
+        assert_eq!(states(&ui), ["menu.login", "menu.load_mnemonic", "load.words", "login.wallet_info"], "{:?}", states(&ui));
+    }
+
+    /// Under a finger the editor draws the lines between its rows and the one down the
+    /// middle under Esc and Go, where the panel's display mirrors a line a pixel in.
+    #[test]
+    fn the_editor_under_a_finger_draws_its_rows_and_the_middle_line_as_the_upstream_does() {
+        let mut ui = started();
+        take(&mut ui, "load_mnemonic");
+        take(&mut ui, "qr_code");
+        assert_eq!(ui.scan("abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"), Scanned::Taken);
+        let lines = |ui: &Ui| -> Vec<(i64, i64, i64, i64)> {
+            crate::layout::draws(t::WIDTH, t::HEIGHT, ui.view(), ui)
+                .iter()
+                .filter_map(|d| match d {
+                    crate::layout::Draw::Line { x0, y0, x1, y1, .. } => Some((*x0, *y0, *x1, *y1)),
+                    _ => None,
+                })
+                .collect()
+        };
+        // no button was pressed since the start: the buttons are asleep and the lines are up
+        // thirteen from the header (58) a row (30) apart, from 5 to 315 mirrored a pixel
+        // in, and the one down the middle, a line of text high under the words
+        let rows: Vec<(i64, i64, i64, i64)> = (0..=12).map(|i| (4, 58 + 30 * i, 314, 58 + 30 * i)).collect();
+        let expected = [rows, vec![(159, 436, 159, 460)]].concat();
+        assert_eq!(lines(&ui), expected, "{:?}", crate::layout::draws(t::WIDTH, t::HEIGHT, ui.view(), &ui));
+        ui.tap(Tap::Choose(24));
+        ui.tap(Tap::Choose(0));
+        assert_eq!(lines(&ui), expected, "{:?}", crate::layout::draws(t::WIDTH, t::HEIGHT, ui.view(), &ui));
+        // the first press wakes the buttons and is no key of the screen: the lines of the
+        // touch are gone, and the editor is still up
+        assert!(ui.key(Key::Key1));
+        assert!(lines(&ui).is_empty(), "{:?}", crate::layout::draws(t::WIDTH, t::HEIGHT, ui.view(), &ui));
+        assert!(matches!(ui.view(), View::Editor { editor } if editor.valid), "{:?}", states(&ui));
+    }
+
+    /// A plaintext mnemonic QR is read into the editor, as the upstream reads it
+    /// (`load_key_from_qr_code`, mnemonic_loader.py:59-131), with the title of the capture
+    /// where it draws it (`qr_capture_loop`); any other frame says it is not built; a frame
+    /// with no scan open is not taken.
+    #[test]
+    fn a_plain_mnemonic_qr_is_read_into_the_editor_and_any_other_frame_says_it_is_not_built() {
+        let twelve = "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about";
+        // the twenty-four words of the stories: the entropy of all zeros in 32 bytes (`abandon` ×23, `art`)
+        for (words, count) in [(twelve.to_string(), 12), ( format!("{} art", vec!["abandon"; 23].join(" ")), 24)] {
+            let mut ui = started();
+            take(&mut ui, "load_mnemonic");
+            take(&mut ui, "qr_code");
+            assert!(ui.scan_open());
+            let drawn = crate::layout::draws(t::WIDTH, t::HEIGHT, ui.view(), &ui);
+            let title = drawn.iter().find_map(|d| match d {
+                crate::layout::Draw::Text { x, y, text } => Some((*x, *y, text.clone())),
+                _ => None,
+            });
+            // "Press PAGE to toggle mode", centred a line over the last two of the panel
+            assert_eq!(title, Some((10, t::BOTTOM_LINE - 2 * t::FONT_HEIGHT, "Press PAGE to toggle mode".to_string())), "{count} words: {drawn:?}");
+            assert_eq!(ui.scan(&words), Scanned::Taken);
+            let View::Editor { editor } = ui.view() else { panic!("{count} words: {:?}", states(&ui)) };
+            assert_eq!(editor.words.len(), count);
+            // the fingerprint as the typed words show it
+            assert!(editor.valid && editor.fingerprint.starts_with("\u{229A}\u{2009}"), "{count} words: {:?} valid {}", editor.fingerprint, editor.valid);
+        }
+        let mut ui = started();
+        take(&mut ui, "load_mnemonic");
+        take(&mut ui, "qr_code");
+        assert_eq!(ui.scan("hello world, not a mnemonic"), Scanned::Taken);
+        assert_eq!(ui.view().state(), "not_built");
+        // no scan is open: a frame is not taken
+        assert_eq!(ui.scan(twelve), Scanned::NoScan);
+    }
+
+    /// A finger on "No" answers No: the touch regions of a prompt are bound as the panel
+    /// shows its words, mirrored — No on the right of the panel, Yes on its left — as the
+    /// upstream takes its index (`Page.prompt`: 0 is No, 1 is Yes).
+    #[test]
+    fn a_finger_on_no_of_a_prompt_answers_no() {
+        // the Factory Settings prompt, over the Settings menu
+        let to_prompt = |ui: &mut Ui| {
+            take(ui, "settings");
+            take(ui, "factory_settings");
+            let View::Prompt { prompt } = ui.view() else { panic!("{:?}", states(&ui)) };
+            assert_eq!(prompt.purpose, PromptPurpose::FactorySettings);
+        };
+        let mut ui = started();
+        to_prompt(&mut ui);
+        // the words as the panel shows them: No on the right, Yes on the left, and each
+        // region under its word (the bindings are those of the widgets last laid out)
+        let widgets = ui.widgets();
+        assert_eq!(ui.tap_of_button(0), Some(Tap::Choose(0)), "the first row of the panel is No");
+        assert_eq!(ui.tap_of_button(1), Some(Tap::Choose(1)), "the second row is Yes");
+        let (no_x0, no_w, yes_x0, yes_w) = (widgets.buttons[0].x, widgets.buttons[0].w, widgets.buttons[1].x, widgets.buttons[1].w);
+        assert!(no_x0 > yes_x0, "No at {no_x0}, Yes at {yes_x0}");
+        let drawn = crate::layout::draws(t::WIDTH, t::HEIGHT, ui.view(), &ui);
+        let place = |word: &str| drawn.iter().find_map(|d| match d {
+            crate::layout::Draw::Text { x, text, .. } if text == word => Some(*x),
+            _ => None,
+        });
+        let (no_x, yes_x) = (place("No").expect("No is drawn"), place("Yes").expect("Yes is drawn"));
+        assert!(no_x >= no_x0 && yes_x >= yes_x0 && yes_x < yes_x0 + yes_w, "No drawn at {no_x} (region {no_x0}..{}), Yes at {yes_x} (region {yes_x0}..{})", no_x0 + no_w, yes_x0 + yes_w);
+        ui.tap(Tap::Choose(0));
+        assert_eq!(states(&ui), ["menu.login", "menu.settings"], "No left the Settings menu up: {:?}", states(&ui));
+        // Yes reboots the device, as the upstream's factory reset does
+        let mut ui = started();
+        to_prompt(&mut ui);
+        ui.tap(Tap::Choose(1));
+        assert_eq!(states(&ui), ["menu.login", "power.off"], "Yes did not reboot: {:?}", states(&ui));
     }
 }

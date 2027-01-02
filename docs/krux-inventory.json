@@ -29,9 +29,14 @@
       "p1_home_round",
       "p1_passphrase_menu_back",
       "p1_passphrase_typed",
+      "p1_qr_plain_12",
+      "p1_qr_plain_24",
+      "p1_tap_editor_esc",
+      "p1_tap_wallet",
       "p1_wallet_info_back",
       "p1_wallet_passphrase",
       "p1_words_24",
+      "p1_words_24_invalid",
       "p1_words_esc",
       "p1_words_invalid_edit",
       "p1_words_proceed_no",
@@ -141,6 +146,7 @@
       "p0_settings_default_wallet",
       "p0_settings_factory",
       "p0_settings_round",
+      "p0_tap_menus",
       "p2_walk_00",
       "p2_walk_01",
       "p2_walk_03",
@@ -203,6 +209,7 @@
      "way": "about",
      "taken_in": [
       "p0_about",
+      "p0_tap_menus",
       "p2_walk_00",
       "p2_walk_01",
       "p2_walk_03",
@@ -248,6 +255,7 @@
     "p0_settings_default_wallet",
     "p0_settings_factory",
     "p0_settings_round",
+    "p0_tap_menus",
     "p0_tools",
     "p1_addresses",
     "p1_backup_qr",
@@ -255,9 +263,14 @@
     "p1_home_round",
     "p1_passphrase_menu_back",
     "p1_passphrase_typed",
+    "p1_qr_plain_12",
+    "p1_qr_plain_24",
+    "p1_tap_editor_esc",
+    "p1_tap_wallet",
     "p1_wallet_info_back",
     "p1_wallet_passphrase",
     "p1_words_24",
+    "p1_words_24_invalid",
     "p1_words_esc",
     "p1_words_invalid_edit",
     "p1_words_proceed_no",
@@ -365,6 +378,8 @@
      "status": "built",
      "way": "qr_code",
      "taken_in": [
+      "p1_qr_plain_12",
+      "p1_qr_plain_24",
       "p2_walk_03",
       "p2_walk_05",
       "p2_walk_08",
@@ -418,9 +433,12 @@
       "p1_home_round",
       "p1_passphrase_menu_back",
       "p1_passphrase_typed",
+      "p1_tap_editor_esc",
+      "p1_tap_wallet",
       "p1_wallet_info_back",
       "p1_wallet_passphrase",
       "p1_words_24",
+      "p1_words_24_invalid",
       "p1_words_esc",
       "p1_words_invalid_edit",
       "p1_words_proceed_no",
@@ -544,15 +562,21 @@
     "p0_from_storage",
     "p0_load_mnemonic_menu",
     "p0_other_formats",
+    "p0_tap_menus",
     "p1_addresses",
     "p1_backup_qr",
     "p1_editor_esc",
     "p1_home_round",
     "p1_passphrase_menu_back",
     "p1_passphrase_typed",
+    "p1_qr_plain_12",
+    "p1_qr_plain_24",
+    "p1_tap_editor_esc",
+    "p1_tap_wallet",
     "p1_wallet_info_back",
     "p1_wallet_passphrase",
     "p1_words_24",
+    "p1_words_24_invalid",
     "p1_words_esc",
     "p1_words_invalid_edit",
     "p1_words_proceed_no",
@@ -847,6 +871,7 @@
    "source": "src/krux/pages/login.py:61-73",
    "reached_in": [
     "p0_new_mnemonic_menu",
+    "p0_tap_menus",
     "p2_walk_09",
     "p2_walk_11",
     "p2_walk_12",
@@ -1110,6 +1135,7 @@
    ],
    "source": "src/krux/pages/tools.py:20-33",
    "reached_in": [
+    "p0_tap_menus",
     "p0_tools",
     "p2_walk_01",
     "p2_walk_03",
@@ -1141,6 +1167,7 @@
      "taken_in": [
       "p0_settings_back",
       "p0_settings_default_wallet",
+      "p0_tap_menus",
       "p2_walk_00",
       "p2_walk_01",
       "p2_walk_03",
@@ -1278,6 +1305,7 @@
     "p0_settings_default_wallet",
     "p0_settings_factory",
     "p0_settings_round",
+    "p0_tap_menus",
     "p2_walk_00",
     "p2_walk_01",
     "p2_walk_03",
@@ -1318,6 +1346,7 @@
      "taken_in": [
       "p0_settings_back",
       "p0_settings_default_wallet",
+      "p0_tap_menus",
       "p2_walk_00",
       "p2_walk_01",
       "p2_walk_04",
@@ -1403,6 +1432,7 @@
    "reached_in": [
     "p0_settings_back",
     "p0_settings_default_wallet",
+    "p0_tap_menus",
     "p2_walk_00",
     "p2_walk_01",
     "p2_walk_03",
@@ -1447,6 +1477,7 @@
      "status": "built",
      "way": "public_key",
      "taken_in": [
+      "p1_qr_plain_12",
       "p1_xpub_text_qr"
      ]
     },
@@ -1482,7 +1513,8 @@
      "status": "built",
      "way": "reboot",
      "taken_in": [
-      "p1_home_round"
+      "p1_home_round",
+      "p1_tap_wallet"
      ]
     }
    ],
@@ -1492,6 +1524,9 @@
     "p1_backup_qr",
     "p1_home_round",
     "p1_passphrase_typed",
+    "p1_qr_plain_12",
+    "p1_qr_plain_24",
+    "p1_tap_wallet",
     "p1_wallet_info_back",
     "p1_wallet_passphrase",
     "p1_words_valid_load_wallet",
@@ -1626,6 +1661,8 @@
    ],
    "source": "src/krux/pages/home_pages/pub_key_view.py:112-128",
    "reached_in": [
+    "p1_qr_plain_12",
+    "p1_tap_wallet",
     "p1_xpub_text_qr"
    ]
   },
@@ -1678,6 +1715,7 @@
    "source": "src/krux/pages/home_pages/home.py:142-158",
    "reached_in": [
     "p1_home_round",
+    "p1_tap_wallet",
     "p1_wallet_passphrase"
    ]
   },
@@ -1899,9 +1937,12 @@
     "p1_home_round",
     "p1_passphrase_menu_back",
     "p1_passphrase_typed",
+    "p1_tap_editor_esc",
+    "p1_tap_wallet",
     "p1_wallet_info_back",
     "p1_wallet_passphrase",
     "p1_words_24",
+    "p1_words_24_invalid",
     "p1_words_esc",
     "p1_words_invalid_edit",
     "p1_words_valid_load_wallet",
@@ -1926,7 +1967,7 @@
     "p2_walks_c_16",
     "p2_walks_c_29"
    ],
-   "steps": 1301
+   "steps": 1524
   },
   {
    "state": "menu.login",
@@ -1943,6 +1984,7 @@
     "p0_settings_default_wallet",
     "p0_settings_factory",
     "p0_settings_round",
+    "p0_tap_menus",
     "p0_tools",
     "p1_addresses",
     "p1_backup_qr",
@@ -1950,9 +1992,14 @@
     "p1_home_round",
     "p1_passphrase_menu_back",
     "p1_passphrase_typed",
+    "p1_qr_plain_12",
+    "p1_qr_plain_24",
+    "p1_tap_editor_esc",
+    "p1_tap_wallet",
     "p1_wallet_info_back",
     "p1_wallet_passphrase",
     "p1_words_24",
+    "p1_words_24_invalid",
     "p1_words_esc",
     "p1_words_invalid_edit",
     "p1_words_proceed_no",
@@ -2050,13 +2097,14 @@
     "p2_walks_c_28",
     "p2_walks_c_29"
    ],
-   "steps": 811
+   "steps": 822
   },
   {
    "state": "menu.new_mnemonic",
    "screen": "Menu.run_loop",
    "stories": [
     "p0_new_mnemonic_menu",
+    "p0_tap_menus",
     "p2_walk_09",
     "p2_walk_11",
     "p2_walk_12",
@@ -2088,7 +2136,7 @@
     "p2_walks_c_24",
     "p2_walks_c_26"
    ],
-   "steps": 773
+   "steps": 774
   },
   {
    "state": "menu.load_mnemonic",
@@ -2097,15 +2145,21 @@
     "p0_from_storage",
     "p0_load_mnemonic_menu",
     "p0_other_formats",
+    "p0_tap_menus",
     "p1_addresses",
     "p1_backup_qr",
     "p1_editor_esc",
     "p1_home_round",
     "p1_passphrase_menu_back",
     "p1_passphrase_typed",
+    "p1_qr_plain_12",
+    "p1_qr_plain_24",
+    "p1_tap_editor_esc",
+    "p1_tap_wallet",
     "p1_wallet_info_back",
     "p1_wallet_passphrase",
     "p1_words_24",
+    "p1_words_24_invalid",
     "p1_words_esc",
     "p1_words_invalid_edit",
     "p1_words_proceed_no",
@@ -2164,7 +2218,7 @@
     "p2_walks_c_28",
     "p2_walks_c_29"
    ],
-   "steps": 756
+   "steps": 767
   },
   {
    "state": "menu.settings.default_wallet",
@@ -2172,6 +2226,7 @@
    "stories": [
     "p0_settings_back",
     "p0_settings_default_wallet",
+    "p0_tap_menus",
     "p2_walk_00",
     "p2_walk_01",
     "p2_walk_03",
@@ -2197,7 +2252,7 @@
     "p2_walks_c_14",
     "p2_walks_c_21"
    ],
-   "steps": 387
+   "steps": 389
   },
   {
    "state": "not_built",
@@ -2277,6 +2332,7 @@
     "p0_settings_default_wallet",
     "p0_settings_factory",
     "p0_settings_round",
+    "p0_tap_menus",
     "p2_walk_00",
     "p2_walk_01",
     "p2_walk_03",
@@ -2305,12 +2361,13 @@
     "p2_walks_c_14",
     "p2_walks_c_21"
    ],
-   "steps": 366
+   "steps": 370
   },
   {
    "state": "menu.tools",
    "screen": "Menu.run_loop",
    "stories": [
+    "p0_tap_menus",
     "p0_tools",
     "p2_walk_01",
     "p2_walk_03",
@@ -2330,7 +2387,7 @@
     "p2_walks_c_23",
     "p2_walks_c_28"
    ],
-   "steps": 331
+   "steps": 332
   },
   {
    "state": "load.words.confirm",
@@ -2342,9 +2399,12 @@
     "p1_home_round",
     "p1_passphrase_menu_back",
     "p1_passphrase_typed",
+    "p1_tap_editor_esc",
+    "p1_tap_wallet",
     "p1_wallet_info_back",
     "p1_wallet_passphrase",
     "p1_words_24",
+    "p1_words_24_invalid",
     "p1_words_esc",
     "p1_words_invalid_edit",
     "p1_words_valid_load_wallet",
@@ -2362,7 +2422,7 @@
     "p2_walks_c_15",
     "p2_walks_c_16"
    ],
-   "steps": 222
+   "steps": 270
   },
   {
    "state": "settings.value",
@@ -2370,6 +2430,7 @@
    "stories": [
     "p0_settings_back",
     "p0_settings_default_wallet",
+    "p0_tap_menus",
     "p2_walk_00",
     "p2_walk_01",
     "p2_walk_03",
@@ -2391,12 +2452,13 @@
     "p2_walks_c_14",
     "p2_walks_c_21"
    ],
-   "steps": 217
+   "steps": 218
   },
   {
    "state": "qr",
    "screen": "SeedQRView.display_qr",
    "stories": [
+    "p0_tap_menus",
     "p1_addresses",
     "p1_backup_qr",
     "p1_xpub_text_qr",
@@ -2430,7 +2492,7 @@
     "p2_walks_c_27",
     "p2_walks_c_28"
    ],
-   "steps": 212
+   "steps": 213
   },
   {
    "state": "menu.other_formats",
@@ -2473,9 +2535,12 @@
     "p1_home_round",
     "p1_passphrase_menu_back",
     "p1_passphrase_typed",
+    "p1_tap_editor_esc",
+    "p1_tap_wallet",
     "p1_wallet_info_back",
     "p1_wallet_passphrase",
     "p1_words_24",
+    "p1_words_24_invalid",
     "p1_words_esc",
     "p1_words_invalid_edit",
     "p1_words_proceed_no",
@@ -2512,7 +2577,7 @@
     "p2_walks_c_25",
     "p2_walks_c_29"
    ],
-   "steps": 160
+   "steps": 164
   },
   {
    "state": "menu.stackbit",
@@ -2532,6 +2597,8 @@
    "state": "qr.capture",
    "screen": "QRCodeCapture.qr_capture_loop",
    "stories": [
+    "p1_qr_plain_12",
+    "p1_qr_plain_24",
     "p2_walk_03",
     "p2_walk_05",
     "p2_walk_08",
@@ -2572,7 +2639,7 @@
     "p2_walks_c_26",
     "p2_walks_c_27"
    ],
-   "steps": 77
+   "steps": 79
   },
   {
    "state": "menu.storage",
@@ -2598,20 +2665,11 @@
    "steps": 69
   },
   {
-   "state": "power.off",
-   "screen": "Home.shutdown",
-   "stories": [
-    "p2_walk_16",
-    "p2_walks_b_17",
-    "p2_walks_c_01"
-   ],
-   "steps": 51
-  },
-  {
    "state": "about.text",
    "screen": "Disclaimer.show",
    "stories": [
     "p0_about",
+    "p0_tap_menus",
     "p2_walk_00",
     "p2_walk_01",
     "p2_walk_03",
@@ -2642,6 +2700,34 @@
     "p2_walks_c_27",
     "p2_walks_c_28"
    ],
+   "steps": 51
+  },
+  {
+   "state": "power.off",
+   "screen": "Home.shutdown",
+   "stories": [
+    "p2_walk_16",
+    "p2_walks_b_17",
+    "p2_walks_c_01"
+   ],
+   "steps": 51
+  },
+  {
+   "state": "menu.home",
+   "screen": "Menu.run_loop",
+   "stories": [
+    "p1_addresses",
+    "p1_backup_qr",
+    "p1_home_round",
+    "p1_passphrase_typed",
+    "p1_qr_plain_12",
+    "p1_qr_plain_24",
+    "p1_tap_wallet",
+    "p1_wallet_info_back",
+    "p1_wallet_passphrase",
+    "p1_words_valid_load_wallet",
+    "p1_xpub_text_qr"
+   ],
    "steps": 50
   },
   {
@@ -2659,33 +2745,6 @@
    "steps": 48
   },
   {
-   "state": "menu.home",
-   "screen": "Menu.run_loop",
-   "stories": [
-    "p1_addresses",
-    "p1_backup_qr",
-    "p1_home_round",
-    "p1_passphrase_typed",
-    "p1_wallet_info_back",
-    "p1_wallet_passphrase",
-    "p1_words_valid_load_wallet",
-    "p1_xpub_text_qr"
-   ],
-   "steps": 39
-  },
-  {
-   "state": "settings.factory",
-   "screen": "Page.prompt",
-   "stories": [
-    "p0_settings_factory",
-    "p2_walk_16",
-    "p2_walk_26",
-    "p2_walks_b_17",
-    "p2_walks_c_01"
-   ],
-   "steps": 27
-  },
-  {
    "state": "mnemonic.editor",
    "screen": "MnemonicEditor.edit",
    "stories": [
@@ -2695,15 +2754,53 @@
     "p1_home_round",
     "p1_passphrase_menu_back",
     "p1_passphrase_typed",
+    "p1_qr_plain_12",
+    "p1_qr_plain_24",
+    "p1_tap_editor_esc",
+    "p1_tap_wallet",
     "p1_wallet_info_back",
     "p1_wallet_passphrase",
     "p1_words_24",
+    "p1_words_24_invalid",
     "p1_words_invalid_edit",
     "p1_words_valid_load_wallet",
     "p1_words_valid_wallet_info",
     "p1_xpub_text_qr"
    ],
-   "steps": 22
+   "steps": 32
+  },
+  {
+   "state": "settings.factory",
+   "screen": "Page.prompt",
+   "stories": [
+    "p0_settings_factory",
+    "p0_tap_menus",
+    "p2_walk_16",
+    "p2_walk_26",
+    "p2_walks_b_17",
+    "p2_walks_c_01"
+   ],
+   "steps": 28
+  },
+  {
+   "state": "login.wallet_info",
+   "screen": "Login._wallet_info_menu",
+   "stories": [
+    "p1_addresses",
+    "p1_backup_qr",
+    "p1_home_round",
+    "p1_passphrase_menu_back",
+    "p1_passphrase_typed",
+    "p1_qr_plain_12",
+    "p1_qr_plain_24",
+    "p1_tap_wallet",
+    "p1_wallet_info_back",
+    "p1_wallet_passphrase",
+    "p1_words_valid_load_wallet",
+    "p1_words_valid_wallet_info",
+    "p1_xpub_text_qr"
+   ],
+   "steps": 23
   },
   {
    "state": "menu.qr_export",
@@ -2715,23 +2812,6 @@
    "steps": 21
   },
   {
-   "state": "login.wallet_info",
-   "screen": "Login._wallet_info_menu",
-   "stories": [
-    "p1_addresses",
-    "p1_backup_qr",
-    "p1_home_round",
-    "p1_passphrase_menu_back",
-    "p1_passphrase_typed",
-    "p1_wallet_info_back",
-    "p1_wallet_passphrase",
-    "p1_words_valid_load_wallet",
-    "p1_words_valid_wallet_info",
-    "p1_xpub_text_qr"
-   ],
-   "steps": 20
-  },
-  {
    "state": "menu.word_numbers",
    "screen": "Menu.run_loop",
    "stories": [
@@ -2739,15 +2819,6 @@
     "p2_walks_b_06"
    ],
    "steps": 19
-  },
-  {
-   "state": "menu.wallet",
-   "screen": "Menu.run_loop",
-   "stories": [
-    "p1_home_round",
-    "p1_wallet_passphrase"
-   ],
-   "steps": 16
   },
   {
    "state": "load.words.done",
@@ -2759,15 +2830,38 @@
     "p1_home_round",
     "p1_passphrase_menu_back",
     "p1_passphrase_typed",
+    "p1_tap_editor_esc",
+    "p1_tap_wallet",
     "p1_wallet_info_back",
     "p1_wallet_passphrase",
     "p1_words_24",
+    "p1_words_24_invalid",
     "p1_words_invalid_edit",
     "p1_words_valid_load_wallet",
     "p1_words_valid_wallet_info",
     "p1_xpub_text_qr"
    ],
-   "steps": 14
+   "steps": 18
+  },
+  {
+   "state": "menu.wallet",
+   "screen": "Menu.run_loop",
+   "stories": [
+    "p1_home_round",
+    "p1_tap_wallet",
+    "p1_wallet_passphrase"
+   ],
+   "steps": 17
+  },
+  {
+   "state": "menu.public_key",
+   "screen": "Menu.run_loop",
+   "stories": [
+    "p1_qr_plain_12",
+    "p1_tap_wallet",
+    "p1_xpub_text_qr"
+   ],
+   "steps": 8
   },
   {
    "state": "menu.backup_qr",
@@ -2788,12 +2882,30 @@
    "steps": 5
   },
   {
+   "state": "mnemonic.editor.esc",
+   "screen": "Page.prompt",
+   "stories": [
+    "p1_editor_esc",
+    "p1_tap_editor_esc"
+   ],
+   "steps": 5
+  },
+  {
    "state": "addresses.list",
    "screen": "Addresses.list_address_type",
    "stories": [
     "p1_addresses"
    ],
    "steps": 4
+  },
+  {
+   "state": "home.reboot",
+   "screen": "Page.prompt",
+   "stories": [
+    "p1_home_round",
+    "p1_tap_wallet"
+   ],
+   "steps": 3
   },
   {
    "state": "login.wallet_info.back",
@@ -2805,18 +2917,11 @@
    "steps": 3
   },
   {
-   "state": "menu.public_key",
-   "screen": "Menu.run_loop",
+   "state": "pubkey.text",
+   "screen": "PubkeyView._pub_key_text",
    "stories": [
+    "p1_tap_wallet",
     "p1_xpub_text_qr"
-   ],
-   "steps": 3
-  },
-  {
-   "state": "mnemonic.editor.esc",
-   "screen": "Page.prompt",
-   "stories": [
-    "p1_editor_esc"
    ],
    "steps": 3
   },
@@ -2827,14 +2932,6 @@
     "p1_wallet_passphrase"
    ],
    "steps": 3
-  },
-  {
-   "state": "home.reboot",
-   "screen": "Page.prompt",
-   "stories": [
-    "p1_home_round"
-   ],
-   "steps": 2
   },
   {
    "state": "menu.address",
@@ -2850,14 +2947,6 @@
    "stories": [
     "p1_passphrase_typed",
     "p1_wallet_passphrase"
-   ],
-   "steps": 2
-  },
-  {
-   "state": "pubkey.text",
-   "screen": "PubkeyView._pub_key_text",
-   "stories": [
-    "p1_xpub_text_qr"
    ],
    "steps": 2
   },

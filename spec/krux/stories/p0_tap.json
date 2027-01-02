@@ -1,0 +1,12 @@
+{
+ "upstream": "selfcustody/krux v26.11.0 (659df8d38f2a1f92ca1f96180a818659a2e90240)",
+ "device": "maixpy_amigo",
+ "steps": "BUTTON_A/B/C are the three buttons (ENTER, PAGE, PAGE_PREV); LONG_A/B/C a press held for a second (SWIPE_LEFT, FAST_FORWARD, FAST_BACKWARD); the first press on the Amigo only wakes the buttons, as the upstream's sequence executor knows; the steps are written as A, B, C and LA, a run counted (A4, {A4 C}11); T<n> a touch on a cell of the panel, as the upstream's touch takes an index (a row of a menu, No then Yes on a prompt, two words a row then Esc and Go on the editor); Q(payload) a frame of the camera, shown while a scan is open (tools/krux/steps.py)",
+ "stories": [
+  {
+   "name": "p0_tap_menus",
+   "acknowledged": true,
+   "steps": "T0 T4 T1 T4 T3 T5 T4 A2 T2 T0 T3 T7 T0 T8 A4"
+  }
+ ]
+}

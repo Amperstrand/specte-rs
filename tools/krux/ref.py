@@ -11,7 +11,9 @@ run not repeatable:
 - the input: `Input.wait_for_button` and `wait_for_fastnav_button` take the events of the
   story one at a time, in order, instead of the keyboard and the mouse, with the rule of the
   upstream for the first press on a device with a touch (`ACTIVATING_BUTTONS`); a tap
-  sets the touch's index as the touch driver would;
+  sets the touch's index as the touch driver would; the steps are written in the notation
+  of `tools/krux/steps.py` (`A`, `B`, `C`, `A4`, `{A4 C}11`, `T<n>`, `Q(payload)`), which
+  this executor and the Rust one expand alike;
 - the clock: `time.ticks_ms` is a counter the `sleep_ms` of the app moves, so that a
   debounce or a wait of `wait_duration` ends where the upstream's would, without sleeping;
 - the storage: the SD card and the flash are made empty and new before the story, with the
@@ -46,6 +48,9 @@ import sys
 import threading
 import time
 import traceback
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from steps import expand  # noqa: E402
 
 # The buttons of the upstream as its sequences name them (simulator/kruxsim/sequence.py).
 SHORT = {"BUTTON_A": 0, "BUTTON_B": 1, "BUTTON_C": 2}
@@ -127,6 +132,14 @@ def main():
 
     device = "maixpy_amigo"
     board.register_device(device)
+    # the QR encoder of the frames the stories pass is the real package `qrcode`, imported
+    # whole here and kept under another name: the simulator's mock installs itself in
+    # `sys.modules` under the name `qrcode` only where nothing is there (its line 61), so the
+    # real package steps out of `sys.modules` once it is loaded, and stays in hand
+    for name in ("qrcode.main", "qrcode.base", "qrcode.util", "qrcode.constants", "qrcode.image", "qrcode.image.pil"):
+        importlib.import_module(name)
+    real_qrcode = sys.modules.pop("qrcode")
+
     # the mocks, in the order the upstream's simulator imports them (simulator.py)
     # the paths of the card and the flash are mapped to the folders of the simulator, as
     # the simulator does with --sd; the card itself is not emulated: the device of this
@@ -163,6 +176,9 @@ def main():
 
     stories = json.load(open(args.story, encoding="utf-8"))["stories"]
     story = next(s for s in stories if s["name"] == args.name)
+    # the steps as the device takes them, from the notation of the file (`tools/krux/steps.py`),
+    # which the Rust story runner expands the same way
+    story = dict(story, steps=expand(story["steps"]))
 
     # the clock: a counter the sleeps move
     clock = [0]
@@ -263,10 +279,86 @@ def main():
 
     SDHandler.__enter__ = no_card
 
+    # the camera: the simulator's own way of feeding a frame (`SequenceExecutor`, by which its
+    # `--sequence` runs show a QR: `kruxsim/sequence.py`), with no frame until a story passes
+    # one; the mock of the sensor then never opens a webcam and never fails on an empty image
+    from kruxsim.mocks import sensor
+
+    class Camera:
+        camera_image = None
+
+    # only a story that passes a frame gets a camera: any other keeps the simulator's own
+    # behaviour without one (its mock fails on an empty image, and the upstream's "Error:"
+    # screen is what the story records), as the walks that open a scan do
+    if any("qr" in step for step in story["steps"]):
+        sensor.sequence_executor = Camera()
+    scanning = [False]
+    # the application takes a frame through the mock the simulator installs in `sys.modules`
+    # (the module's own functions are bound there at its import): a snapshot is a scan open
+    the_sensor = sys.modules["sensor"]
+    snapshot = the_sensor.snapshot
+
+    snaps = [0]
+
+    def snapshotting(*args, **kwargs):
+        scanning[0] = True
+        img = snapshot(*args, **kwargs)
+        if os.environ.get("KRUX_REF_DEBUG") and snaps[0] < 5:
+            snaps[0] += 1
+            print("snapshot", snaps[0], "codes", img.find_qrcodes(), file=sys.stderr, flush=True)
+        return img
+
+    the_sensor.snapshot = snapshotting
+
+    # a button pressed while a scan is open goes through the same way (`SequenceExecutor.key`
+    # by the mock of the buttons): the capture loop reads its buttons from the hardware
+    from kruxsim.mocks import buttons as buttons_mock
+
+    class Presser:
+        key = None
+
+    presser = Presser()
+    buttons_mock.register_sequence_executor(presser)
+
+    steps = list(story["steps"])
+    steps_lock = threading.Lock()
+    # whether the application is polling its buttons with no frame given since it last asked
+    # for one: only then is a press a step the capture loop can take (after a frame the loop
+    # ends and the application asks for the next button itself)
+    polling = [False]
+
+    def frame():
+        """A step that passes a frame: the QR of its payload is what the camera sees, and the
+        application goes on by itself until it asks for the next button (nothing drawn by
+        the panel's camera preview is a call of the application's: `render_image` ends in
+        the mock's `display`, which the record does not keep). The capture loop reads its
+        buttons from the hardware, not through `wait_for_button`: no step can be handed to
+        it, so the frame is given from the executor's own thread."""
+        with steps_lock:
+            if not steps or "qr" not in steps[0]:
+                return False
+            step = steps.pop(0)
+        # what the application drew from the input that opened the scan up to the frame
+        # ("Loading Camera…", the title of the capture) belongs to that input's entry
+        if live["entry"] is not None:
+            live["entry"]["draws"] = record.screen()
+        record.clear()
+        entry = {"input": step, "draws": []}
+        out.append(entry)
+        live["entry"] = entry
+        import numpy
+
+        code = real_qrcode.make(step["qr"]).convert("RGB")
+        code = numpy.array(code)[:, :, ::-1].copy()  # BGR, as the webcam gives it
+        Camera.camera_image = code
+        polling[0] = False
+        if os.environ.get("KRUX_REF_DEBUG"):
+            print("frame given", code.shape, file=sys.stderr, flush=True)
+        return True
+
     # the input: the events of the story, one at a time
     from krux import input as krux_input
 
-    steps = list(story["steps"])
     out = []
     live = {"entry": None, "touch": None}
 
@@ -274,13 +366,27 @@ def main():
         """The story is over: the app thread unwinds. Not an `Exception`: the upstream's
         menus catch those and draw them as their own error screen."""
 
-    def take(self):
+    def take(self, block=True, wait_duration=krux_input.QR_ANIM_PERIOD):
+        # (the capture loop never asks here: it reads its buttons from the hardware; a frame
+        # and, in its loop, nothing else, is the executor's feed thread's)
+        # the application asks for a button: the scan, if any, is over, a press that was
+        # not heard is not left to be heard later, and a frame may be given at the next scan
+        scanning[0] = False
+        polling[0] = True
+        presser.key = None
         if live["entry"] is not None:
             live["entry"]["draws"] = record.screen()
         record.clear()
         if not steps:
             raise End()
         step = steps.pop(0)
+        if "qr" in step:
+            # no scan is open: the camera sees nothing (the story is wrong, and the
+            # comparison says so)
+            entry = {"input": step, "draws": [], "unseen": True}
+            out.append(entry)
+            live["entry"] = entry
+            return ACTIVATING_BUTTONS
         entry = {"input": step, "draws": []}
         out.append(entry)
         live["entry"] = entry
@@ -300,7 +406,7 @@ def main():
         return LONG[key] if mapped is None else mapped
 
     def wait_for_button(self, block=True, wait_duration=krux_input.QR_ANIM_PERIOD):
-        return take(self)
+        return take(self, block, wait_duration)
 
     def wait_for_release(self):
         return None
@@ -372,11 +478,51 @@ def main():
                     event.dict["f"]()
             time.sleep(0.002)
 
+    def press():
+        """A step that presses a button while a scan is open: the capture loop reads it from
+        the hardware, as the upstream's sequence executor gives it."""
+        with steps_lock:
+            if not steps or "k" not in steps[0]:
+                return False
+            step = steps.pop(0)
+            if live["entry"] is not None:
+                live["entry"]["draws"] = record.screen()
+            record.clear()
+            entry = {"input": step, "draws": []}
+            out.append(entry)
+            live["entry"] = entry
+            polling[0] = False
+            presser.key = {"BUTTON_A": pg.K_RETURN, "BUTTON_B": pg.K_DOWN, "BUTTON_C": pg.K_UP}[step["k"]]
+            return True
+
+    pressed = [False]
+
+    def feed():
+        # while a scan is open, the frame a story passes is what the camera sees, and a
+        # button a story presses is what the hardware says
+        while not stop.is_set():
+            if scanning[0] and polling[0] and steps and not live["over"]:
+                if "qr" in steps[0]:
+                    frame()
+                elif steps[0].get("k") in ("BUTTON_A", "BUTTON_B", "BUTTON_C"):
+                    press()
+                    pressed[0] = True
+            if pressed[0] and presser.key is None:
+                # the mock clears the key when the application took the press: the loop goes
+                # on polling, and the next press may come
+                pressed[0] = False
+                polling[0] = True
+            time.sleep(0.002)
+
     thread = threading.Thread(target=run_app, daemon=True)
     pump_thread = threading.Thread(target=pump, daemon=True)
+    feed_thread = threading.Thread(target=feed, daemon=True)
     pump_thread.start()
+    feed_thread.start()
     thread.start()
-    thread.join(timeout=900)
+    # a scan no story passes a frame to never ends: the recording is what was drawn until
+    # then, and says it did not end
+    thread.join(timeout=60)
     stop.set()
     pg.quit()
     # the screen the story ended on: what was drawn after the last input

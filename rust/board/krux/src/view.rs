@@ -547,7 +547,10 @@ impl View {
             }
             View::WalletInfo { info } => info.nav.selected = at.min(if info.new { 2 } else { 3 }),
             View::PubKeyText { info } => info.nav.selected = at.min(1),
-            View::Editor { editor } => editor.button_index = at.min(25),
+            // a row of the panel: the words, then Esc and Go wherever they stand among the words
+            // of a twelve word mnemonic; the regions of Esc and Go pass their own index (24, 25),
+            // as the buttons do
+            View::Editor { editor } => editor.button_index = if at >= 24 || at < editor.words.len() { at } else if at == editor.words.len() { 24 } else { 25 },
             View::Prompt { prompt } => prompt.answer = at == 1,
             View::PassphraseReview { review } => review.answer = at == 1,
             _ => {}

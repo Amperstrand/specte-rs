@@ -12,6 +12,7 @@ Suite Teardown    Stop Krux Device
 
 *** Variables ***
 ${TWELVE}         abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about
+${TWENTYFOUR}    abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art
 ${XPUB}           xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V
 ${ZPUB}           zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs
 ${FIRST}          0. bc1qcr8te4kr
@@ -208,3 +209,42 @@ The Lines Of Other Frontends Are Refused, Never Answered
     Line Should Be Refused    {"cmd":"pin","value":"1234"}    takes no typed text
     Line Should Be Refused    {"cmd":"qr","frame":"ur:crypto-psbt/1-2/lbbox"}    no scan is open
     Line Should Be Refused    {"cmd":"mnemonic","value":"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon zoo"}    Checksum failure
+
+A Plaintext Mnemonic QR Is Read Into The Editor, Twelve Words And Twenty-Four That Verify
+    Start Krux Device    network=main
+    # a fresh boot: the disclaimer; the first press wakes the buttons, the second acknowledges
+    Press Button    PRESS
+    Press Button    PRESS
+    Press Button    PRESS
+    Press Button    PRESS
+    Device Should Show Screen    QRCodeCapture.qr_capture_loop    title=Press PAGE to toggle mode
+    Scan Frame    ${TWELVE}
+    Device Should Show Screen    MnemonicEditor.edit    note=focus=25 checksum=true
+    Tap Button    Go
+    Device Should Show Screen    Login._wallet_info_menu    buttons=['Load Wallet', 'Passphrase', 'Customize', '< Back']
+    Tap Button    Load Wallet
+    Device Should Show Screen    Menu.run_loop    buttons=['Backup Mnemonic', 'Extended Public Key', 'Wallet', 'Address', 'Sign', 'Reboot']
+    # twenty-four words, the entropy of all zeros in 32 bytes
+    Start Krux Device    network=main
+    # a fresh boot: the disclaimer; the first press wakes the buttons, the second acknowledges
+    Press Button    PRESS
+    Press Button    PRESS
+    Press Button    PRESS
+    Press Button    PRESS
+    Scan Frame    ${TWENTYFOUR}
+    Device Should Show Screen    MnemonicEditor.edit    note=focus=25 checksum=true
+    Tap Button    Go
+    Device Should Show Screen    Login._wallet_info_menu    buttons=['Load Wallet', 'Passphrase', 'Customize', '< Back']
+    Tap Button    Load Wallet
+    Device Should Show Screen    Menu.run_loop    buttons=['Backup Mnemonic', 'Extended Public Key', 'Wallet', 'Address', 'Sign', 'Reboot']
+    # a frame that is no mnemonic says so, and no frame is taken where no scan is open
+    Start Krux Device    network=main
+    # a fresh boot: the disclaimer; the first press wakes the buttons, the second acknowledges
+    Press Button    PRESS
+    Press Button    PRESS
+    Press Button    PRESS
+    Press Button    PRESS
+    Line Should Be Refused    {"cmd":"mnemonic","value":"abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon zoo"}    Checksum failure
+    Scan Frame    hello world, not a mnemonic
+    Device Should Show Screen    specte-krux: not built    message=not built in this frontend
+    Line Should Be Refused    {"cmd":"qr","frame":"${TWELVE}"}    no scan is open
