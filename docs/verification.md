@@ -300,9 +300,10 @@ run in the gate and nightly, each file alone, and every `test_*.py` of `rust/boa
   quieter one; read at `bb48f59`, 2027-01-02), in the tree since #565: the environment
   `requirements.txt` makes carries none of `scipy`, `scikit-image` and `pixelmatch`, which
   `tools/visual/requirements.txt` names and the file needs (in that environment the file ends at
-  its import, saying so), and its time is over the bound of the list besides; since 2027-01-02 it
-  runs on the hosted judge, the eighth step of `.github/workflows/hosted-oracle-free.yml`, which
-  installs the three first. `python/`
+  its import, saying so), and on x280 its time is over the bound of the list besides (on the
+  hosted runner the file took 5.1 s and the whole step 12 s: the run of #678, 2027-01-02); since
+  2027-01-02 it runs on the hosted judge, the eighth step of
+  `.github/workflows/hosted-oracle-free.yml`, which installs the three first. `python/`
 holds no `test_*.py`.
 
 What a file needs of the host is said after its name in the list: `loopback` is the binary step 15

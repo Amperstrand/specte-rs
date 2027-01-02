@@ -10,10 +10,10 @@ name: "hosted: the seven oracle-free steps (not the gate)"
 # of the visual differential testing (tools/visual/test_visual.py), which nobody ran but their
 # author. The gate's list `tools_tests` runs a file with the environment requirements.txt makes,
 # which carries none of scipy, scikit-image and pixelmatch (tools/visual/requirements.txt names
-# them), and the file takes close to a minute alone on a loaded host, over the thirty seconds the
-# list asks (TOOLS_TEST_SECONDS, tools/gate.sh); the step installs the three first and runs the
-# file as the gate runs a file of its list. The names of this workflow and of its job still say
-# seven: the merge policy of Amperstrand/amperstrand-ops reads the check by its exact name
+# them). The step installs the three first and runs the file as the gate runs a file of its list:
+# 12 s on the runner, the install included (the run of #678, 2027-01-02); on x280 under load the
+# file alone takes close to a minute. The names of this workflow and of its job still say seven:
+# the merge policy of Amperstrand/amperstrand-ops reads the check by its exact name
 # (merge_policy.json, `required_tests`).
 #
 # Its result is not the gate's result, and a lane does not read it as one: D1 keeps meaning
