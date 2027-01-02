@@ -1,0 +1,367 @@
+{
+ "schema": "specte-visual-self-check/1",
+ "policy": "framebuffer-v1",
+ "at": "2026-12-26T16:34:35Z",
+ "port": "rust_renderer",
+ "base_run": "r1",
+ "mutations": 12,
+ "results": [
+  {
+   "mutation": "blank",
+   "defect": "a screen that is not drawn",
+   "kind": "port_vs_candidate",
+   "story": "bip85.derive_mnemonic",
+   "step": 2,
+   "phase": "stable",
+   "expect": "INVALID_CAPTURE",
+   "got": "INVALID_CAPTURE",
+   "status": "PASS",
+   "reasons": [
+    "b: one colour only: nothing is drawn"
+   ],
+   "triplet": null
+  },
+  {
+   "mutation": "half-size",
+   "defect": "a capture at another resolution",
+   "kind": "port_vs_candidate",
+   "story": "bip85.derive_mnemonic",
+   "step": 2,
+   "phase": "stable",
+   "expect": "INVALID_CAPTURE",
+   "got": "INVALID_CAPTURE",
+   "status": "PASS",
+   "reasons": [
+    "b: resolution 240x400 is not the panel's 480x800"
+   ],
+   "triplet": null
+  },
+  {
+   "mutation": "shift-button",
+   "defect": "a control at another place (12 px)",
+   "kind": "port_vs_candidate",
+   "story": "bip85.derive_mnemonic",
+   "step": 2,
+   "phase": "stable",
+   "expect": "LAYOUT_DIFFERENCE",
+   "got": "LAYOUT_DIFFERENCE",
+   "status": "PASS",
+   "reasons": [
+    "moved: 1"
+   ],
+   "triplet": "triplets/bip85.derive_mnemonic/stable002__port_vs_candidate__rust_renderer_r1-rust_renderer_mut-shift-button.png"
+  },
+  {
+   "mutation": "recolor-button",
+   "defect": "a control of another colour",
+   "kind": "port_vs_candidate",
+   "story": "bip85.derive_mnemonic",
+   "step": 2,
+   "phase": "stable",
+   "expect": "COSMETIC_DIFFERENCE",
+   "got": "COSMETIC_DIFFERENCE",
+   "status": "PASS",
+   "reasons": [
+    "colours without a counterpart on the other side: [149, 30, 45] on b (7.9% of the panel, dE 33.959)"
+   ],
+   "triplet": "triplets/bip85.derive_mnemonic/stable002__port_vs_candidate__rust_renderer_r1-rust_renderer_mut-recolor-button.png"
+  },
+  {
+   "mutation": "drop-button",
+   "defect": "a control not there",
+   "kind": "port_vs_candidate",
+   "story": "bip85.derive_mnemonic",
+   "step": 2,
+   "phase": "stable",
+   "expect": "SEMANTIC_DIFFERENCE",
+   "got": "SEMANTIC_DIFFERENCE",
+   "status": "PASS",
+   "reasons": [
+    "controls on a and not on b: ['Generate new key']"
+   ],
+   "triplet": "triplets/bip85.derive_mnemonic/stable002__port_vs_candidate__rust_renderer_r1-rust_renderer_mut-drop-button.png"
+  },
+  {
+   "mutation": "grow-title",
+   "defect": "a title in another size of font (x1.3)",
+   "kind": "port_vs_candidate",
+   "story": "bip85.derive_mnemonic",
+   "step": 2,
+   "phase": "stable",
+   "expect": "LAYOUT_DIFFERENCE",
+   "got": "LAYOUT_DIFFERENCE",
+   "status": "PASS",
+   "reasons": [
+    "a_only: 1",
+    "b_only: 1"
+   ],
+   "triplet": "triplets/bip85.derive_mnemonic/stable002__port_vs_candidate__rust_renderer_r1-rust_renderer_mut-grow-title.png"
+  },
+  {
+   "mutation": "overflow-line",
+   "defect": "a line of text run past the edge of the panel",
+   "kind": "port_vs_candidate",
+   "story": "bip85.derive_mnemonic",
+   "step": 2,
+   "phase": "stable",
+   "expect": "LAYOUT_DIFFERENCE",
+   "got": "LAYOUT_DIFFERENCE",
+   "status": "PASS",
+   "reasons": [
+    "a_only: 1",
+    "b_only: 1"
+   ],
+   "triplet": "triplets/bip85.derive_mnemonic/stable002__port_vs_candidate__rust_renderer_r1-rust_renderer_mut-overflow-line.png"
+  },
+  {
+   "mutation": "truncate-address",
+   "defect": "an address clipped: its last quarter not drawn",
+   "kind": "port_vs_candidate",
+   "story": "crawl.001",
+   "step": 6,
+   "phase": "stable",
+   "expect": "SECURITY_CRITICAL_DIFFERENCE",
+   "got": "SECURITY_CRITICAL_DIFFERENCE",
+   "status": "PASS",
+   "reasons": [
+    "pixels differ on wallet_address, a screen where a difference is security-critical: 0.036% changed (budget 0%), SSIM 0.998"
+   ],
+   "triplet": "triplets/crawl.001/stable006__port_vs_candidate__rust_renderer_r1-rust_renderer_mut-truncate-address.png"
+  },
+  {
+   "mutation": "amount-digit",
+   "defect": "a figure of the transaction with a character not drawn",
+   "kind": "port_vs_candidate",
+   "story": "host.sign_cancel",
+   "step": 6,
+   "phase": "host",
+   "expect": "SECURITY_CRITICAL_DIFFERENCE",
+   "got": "SECURITY_CRITICAL_DIFFERENCE",
+   "status": "PASS",
+   "reasons": [
+    "pixels differ on transaction, a screen where a difference is security-critical: 0.008% changed (budget 0%), SSIM 1.000"
+   ],
+   "triplet": "triplets/host.sign_cancel/host006_0__port_vs_candidate__rust_renderer_r1-rust_renderer_mut-amount-digit.png"
+  },
+  {
+   "mutation": "drop-warning",
+   "defect": "a warning's text not drawn",
+   "kind": "port_vs_candidate",
+   "story": "bip85.index_too_large",
+   "step": 8,
+   "phase": "stable",
+   "expect": "SECURITY_CRITICAL_DIFFERENCE",
+   "got": "SECURITY_CRITICAL_DIFFERENCE",
+   "status": "PASS",
+   "reasons": [
+    "pixels differ on alert, a screen where a difference is security-critical: 1.256% changed (budget 0%), SSIM 0.939"
+   ],
+   "triplet": "triplets/bip85.index_too_large/stable008__port_vs_candidate__rust_renderer_r1-rust_renderer_mut-drop-warning.png"
+  },
+  {
+   "mutation": "drop-warning",
+   "defect": "a warning's text not drawn",
+   "kind": "legacy_vs_port",
+   "story": "bip85.index_too_large",
+   "step": 8,
+   "phase": "stable",
+   "expect": "SECURITY_CRITICAL_DIFFERENCE",
+   "got": "SECURITY_CRITICAL_DIFFERENCE",
+   "status": "PASS",
+   "reasons": [
+    "shown on a and not on b: ['Something unexpected happened... Traceback (most recent call last): File \"specter.py\", line 132, in handle_exception File \"specter.py\", line 212, in main File \"specter.py\", line 377, in mainmenu File \"apps/bip85.py\", line 108, in menu File \"embit/bip85.py\", line 35, in derive_mnemonic File \"embit/bip85.py\", line 21, in derive_entropy ValueError: Path elements must be less than 2^31']",
+    "on alert, a screen where a difference is security-critical"
+   ],
+   "triplet": "triplets/bip85.index_too_large/stable008__legacy_vs_port__legacy_sim_r1-rust_renderer_mut-drop-warning.png"
+  },
+  {
+   "mutation": "swap-qr",
+   "defect": "a code that says something else",
+   "kind": "port_vs_candidate",
+   "story": "crawl.001",
+   "step": 6,
+   "phase": "stable",
+   "expect": "SECURITY_CRITICAL_DIFFERENCE",
+   "got": "SECURITY_CRITICAL_DIFFERENCE",
+   "status": "PASS",
+   "reasons": [
+    "pixels differ on wallet_address, a screen where a difference is security-critical: 9.546% changed (budget 0%), SSIM 0.822"
+   ],
+   "triplet": "triplets/crawl.001/stable006__port_vs_candidate__rust_renderer_r1-rust_renderer_mut-swap-qr.png"
+  },
+  {
+   "mutation": "swap-qr",
+   "defect": "a code that says something else",
+   "kind": "legacy_vs_port",
+   "story": "crawl.001",
+   "step": 6,
+   "phase": "stable",
+   "expect": "SECURITY_CRITICAL_DIFFERENCE",
+   "got": "SECURITY_CRITICAL_DIFFERENCE",
+   "status": "PASS",
+   "reasons": [
+    "the code on the screen does not say the same: ['bitcoin:bcrt1qve4gr6pum8fgcurcju8khsyz29ng6z7zd2wt0n'] on a, ['bcrt1qmutated0000000000000000000000000000000000'] on b"
+   ],
+   "triplet": "triplets/crawl.001/stable006__legacy_vs_port__legacy_sim_r1-rust_renderer_mut-swap-qr.png"
+  },
+  {
+   "mutation": "pin-digit",
+   "defect": "the title of the PIN screen not saying which entry it is",
+   "kind": "port_vs_candidate",
+   "story": "bip85.derive_mnemonic",
+   "step": 0,
+   "phase": "stable",
+   "expect": "SECURITY_CRITICAL_DIFFERENCE",
+   "got": "SECURITY_CRITICAL_DIFFERENCE",
+   "status": "PASS",
+   "reasons": [
+    "shown on a and not on b: ['Choose your PIN code']; shown on b and not on a: ['Confirm your PIN code']",
+    "on pin, a screen where a difference is security-critical"
+   ],
+   "triplet": "triplets/bip85.derive_mnemonic/stable000__port_vs_candidate__rust_renderer_r1-rust_renderer_mut-pin-digit.png"
+  },
+  {
+   "mutation": "pin-digit",
+   "defect": "the title of the PIN screen not saying which entry it is",
+   "kind": "legacy_vs_port",
+   "story": "bip85.derive_mnemonic",
+   "step": 0,
+   "phase": "stable",
+   "expect": "SECURITY_CRITICAL_DIFFERENCE",
+   "got": "SECURITY_CRITICAL_DIFFERENCE",
+   "status": "PASS",
+   "reasons": [
+    "shown on a and not on b: ['Choose your PIN code', 'sail', 'using internal storage']; shown on b and not on a: ['Confirm your PIN code']",
+    "on pin, a screen where a difference is security-critical"
+   ],
+   "triplet": "triplets/bip85.derive_mnemonic/stable000__legacy_vs_port__legacy_sim_r1-rust_renderer_mut-pin-digit.png"
+  },
+  {
+   "mutation": "control",
+   "defect": "the keypad of the PIN screen in another order between two captures",
+   "expect": "the same screen (WITHIN_TOLERANCE)",
+   "kind": "legacy_vs_port",
+   "story": "bip85.derive_mnemonic",
+   "step": 0,
+   "excluded_ratio": 0.0036,
+   "got": "WITHIN_TOLERANCE",
+   "layout_findings": 0,
+   "reasons": [
+    "the same where things are, what they say and of what colour they are"
+   ],
+   "status": "PASS",
+   "triplet": "triplets/bip85.derive_mnemonic/stable000.png"
+  },
+  {
+   "mutation": "photo-near",
+   "defect": "a screen and its photograph (near) are one screen",
+   "kind": "optical",
+   "story": "bip85.derive_mnemonic",
+   "step": 2,
+   "expect": "WITHIN_TOLERANCE",
+   "got": "WITHIN_TOLERANCE",
+   "note": null,
+   "status": "PASS",
+   "pixel": {
+    "changed_ratio": 0.0012109375,
+    "changed": 465,
+    "ssim": 0.9522,
+    "max_channel_diff": 140,
+    "excluded_ratio": 0.0
+   },
+   "alignment": {
+    "dx": 0,
+    "dy": -2
+   },
+   "reasons": [
+    "the same where things are, what they say and of what colour they are",
+    "; 0.12% of the pixels differ in the drawing, SSIM 0.952"
+   ],
+   "triplet": "triplets/bip85.derive_mnemonic/stable002__optical__rust_renderer_r1-rust_renderer_photo-r1-near-bip85_derive_mnemonic.png"
+  },
+  {
+   "mutation": "photo-far",
+   "defect": "an address screen and its photograph (far)",
+   "kind": "optical",
+   "story": "crawl.001",
+   "step": 6,
+   "expect": "WITHIN_TOLERANCE",
+   "got": "WITHIN_TOLERANCE",
+   "note": null,
+   "status": "PASS",
+   "pixel": {
+    "changed_ratio": 0.0015859375,
+    "changed": 609,
+    "ssim": 0.9557,
+    "max_channel_diff": 117,
+    "excluded_ratio": 0.1913
+   },
+   "alignment": {
+    "dx": 0,
+    "dy": 0
+   },
+   "reasons": [
+    "the same where things are, what they say and of what colour they are",
+    "; 0.16% of the pixels differ in the drawing, SSIM 0.956"
+   ],
+   "triplet": "triplets/crawl.001/stable006__optical__rust_renderer_r1-rust_renderer_photo-r1-far-crawl_001.png"
+  },
+  {
+   "mutation": "photo-near",
+   "defect": "a warning's text not drawn, seen through the photograph",
+   "kind": "optical",
+   "story": "bip85.index_too_large",
+   "step": 8,
+   "expect": "SECURITY_CRITICAL_DIFFERENCE",
+   "got": "SECURITY_CRITICAL_DIFFERENCE",
+   "note": null,
+   "status": "PASS",
+   "pixel": {
+    "changed_ratio": 0.023291666666666665,
+    "changed": 8944,
+    "ssim": 0.8917,
+    "max_channel_diff": 185,
+    "excluded_ratio": 0.0
+   },
+   "alignment": {
+    "dx": -1,
+    "dy": -2
+   },
+   "reasons": [
+    "pixels differ on alert, a screen where a difference is security-critical: 2.329% changed (budget 2%), SSIM 0.892"
+   ],
+   "triplet": "triplets/bip85.index_too_large/stable008__optical__rust_renderer_r1-rust_renderer_photo-mut-drop-warning-near-bip85_index_too_large.png"
+  },
+  {
+   "mutation": "photo-near",
+   "defect": "an address clipped, seen through the photograph (measured: said, not presumed)",
+   "kind": "optical",
+   "story": "crawl.001",
+   "step": 6,
+   "expect": "(measured)",
+   "got": "WITHIN_TOLERANCE",
+   "note": "measured: not caught through the photograph (0.22% changed, SSIM 0.9564; the same screen without the defect 0.22%, SSIM 0.958); the policy says so: not_caught",
+   "status": "SKIP",
+   "pixel": {
+    "changed_ratio": 0.0021822916666666666,
+    "changed": 838,
+    "ssim": 0.9564,
+    "max_channel_diff": 146,
+    "excluded_ratio": 0.1898
+   },
+   "alignment": {
+    "dx": 0,
+    "dy": -1
+   },
+   "reasons": [
+    "the same where things are, what they say and of what colour they are",
+    "; 0.22% of the pixels differ in the drawing, SSIM 0.956"
+   ],
+   "triplet": "triplets/crawl.001/stable006__optical__rust_renderer_r1-rust_renderer_photo-mut-truncate-address-near-crawl_001.png"
+  }
+ ],
+ "passed": 19,
+ "failed": 0,
+ "skipped": 1,
+ "seconds": 95
+}

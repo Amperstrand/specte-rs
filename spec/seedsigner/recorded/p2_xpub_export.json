@@ -1,0 +1,6286 @@
+{
+ "p2_xpub_export": {
+  "keys_played": 176,
+  "name": "p2_xpub_export",
+  "steps": [
+   {
+    "buttons": [
+     "Scan",
+     "Seeds",
+     "Tools",
+     "Settings"
+    ],
+    "key": null,
+    "keys": [],
+    "labels": [],
+    "message": "",
+    "note": "focus=0",
+    "screen": "MainMenuView",
+    "title": "Home"
+   },
+   {
+    "buttons": [
+     "Scan",
+     "Seeds",
+     "Tools",
+     "Settings"
+    ],
+    "key": "RIGHT",
+    "keys": [],
+    "labels": [],
+    "message": "",
+    "note": "focus=1",
+    "screen": "MainMenuView",
+    "title": "Home"
+   },
+   {
+    "buttons": [
+     "Scan a SeedQR",
+     "Enter 12-word seed",
+     "Enter 24-word seed",
+     "Create a seed"
+    ],
+    "key": "PRESS",
+    "keys": [],
+    "labels": [],
+    "message": "",
+    "note": "focus=0",
+    "screen": "LoadSeedView",
+    "title": "Load a Seed"
+   },
+   {
+    "buttons": [
+     "Scan a SeedQR",
+     "Enter 12-word seed",
+     "Enter 24-word seed",
+     "Create a seed"
+    ],
+    "key": "DOWN",
+    "keys": [],
+    "labels": [],
+    "message": "",
+    "note": "focus=1",
+    "screen": "LoadSeedView",
+    "title": "Load a Seed"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "l",
+     "m",
+     "n",
+     "o",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "y",
+     "z",
+     "DEL"
+    ],
+    "labels": [],
+    "message": "",
+    "note": "0 of 12 words; 1 letters; 0 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #1"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse",
+     "access",
+     "accident",
+     "account",
+     "accuse",
+     "achieve",
+     "acid",
+     "acoustic",
+     "acquire",
+     "across",
+     "act",
+     "action",
+     "actor",
+     "actress",
+     "actual",
+     "adapt",
+     "add",
+     "addict",
+     "address",
+     "adjust",
+     "admit",
+     "adult",
+     "advance",
+     "advice",
+     "aerobic",
+     "affair",
+     "afford",
+     "afraid",
+     "again",
+     "age",
+     "agent",
+     "agree",
+     "ahead",
+     "aim",
+     "air",
+     "airport",
+     "aisle",
+     "alarm",
+     "album",
+     "alcohol",
+     "alert",
+     "alien",
+     "all",
+     "alley",
+     "allow",
+     "almost",
+     "alone",
+     "alpha",
+     "already",
+     "also",
+     "alter",
+     "always",
+     "amateur",
+     "amazing",
+     "among",
+     "amount",
+     "amused",
+     "analyst",
+     "anchor",
+     "ancient",
+     "anger",
+     "angle",
+     "angry",
+     "animal",
+     "ankle",
+     "announce",
+     "annual",
+     "another",
+     "answer",
+     "antenna",
+     "antique",
+     "anxiety",
+     "any",
+     "apart",
+     "apology",
+     "appear",
+     "apple",
+     "approve",
+     "april",
+     "arch",
+     "arctic",
+     "area",
+     "arena",
+     "argue",
+     "arm",
+     "armed",
+     "armor",
+     "army",
+     "around",
+     "arrange",
+     "arrest",
+     "arrive",
+     "arrow",
+     "art",
+     "artefact",
+     "artist",
+     "artwork",
+     "ask",
+     "aspect",
+     "assault",
+     "asset",
+     "assist",
+     "assume",
+     "asthma",
+     "athlete",
+     "atom",
+     "attack",
+     "attend",
+     "attitude",
+     "attract",
+     "auction",
+     "audit",
+     "august",
+     "aunt",
+     "author",
+     "auto",
+     "autumn",
+     "average",
+     "avocado",
+     "avoid",
+     "awake",
+     "aware",
+     "away",
+     "awesome",
+     "awful",
+     "awkward",
+     "axis"
+    ],
+    "message": "",
+    "note": "0 of 12 words; 1 letters; 136 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #1"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "0 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #1"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "0 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #1"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "0 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #1"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "0 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #1"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "0 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #1"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "0 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #1"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "0 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #1"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "0 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #1"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "d",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "0 of 12 words; 4 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #1"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "o",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "0 of 12 words; 5 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #1"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "0 of 12 words; 6 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #1"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "0 of 12 words; 7 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #1"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "KEY2",
+    "keys": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "l",
+     "m",
+     "n",
+     "o",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "y",
+     "z",
+     "DEL"
+    ],
+    "labels": [],
+    "message": "",
+    "note": "1 of 12 words; 1 letters; 0 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #2"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse",
+     "access",
+     "accident",
+     "account",
+     "accuse",
+     "achieve",
+     "acid",
+     "acoustic",
+     "acquire",
+     "across",
+     "act",
+     "action",
+     "actor",
+     "actress",
+     "actual",
+     "adapt",
+     "add",
+     "addict",
+     "address",
+     "adjust",
+     "admit",
+     "adult",
+     "advance",
+     "advice",
+     "aerobic",
+     "affair",
+     "afford",
+     "afraid",
+     "again",
+     "age",
+     "agent",
+     "agree",
+     "ahead",
+     "aim",
+     "air",
+     "airport",
+     "aisle",
+     "alarm",
+     "album",
+     "alcohol",
+     "alert",
+     "alien",
+     "all",
+     "alley",
+     "allow",
+     "almost",
+     "alone",
+     "alpha",
+     "already",
+     "also",
+     "alter",
+     "always",
+     "amateur",
+     "amazing",
+     "among",
+     "amount",
+     "amused",
+     "analyst",
+     "anchor",
+     "ancient",
+     "anger",
+     "angle",
+     "angry",
+     "animal",
+     "ankle",
+     "announce",
+     "annual",
+     "another",
+     "answer",
+     "antenna",
+     "antique",
+     "anxiety",
+     "any",
+     "apart",
+     "apology",
+     "appear",
+     "apple",
+     "approve",
+     "april",
+     "arch",
+     "arctic",
+     "area",
+     "arena",
+     "argue",
+     "arm",
+     "armed",
+     "armor",
+     "army",
+     "around",
+     "arrange",
+     "arrest",
+     "arrive",
+     "arrow",
+     "art",
+     "artefact",
+     "artist",
+     "artwork",
+     "ask",
+     "aspect",
+     "assault",
+     "asset",
+     "assist",
+     "assume",
+     "asthma",
+     "athlete",
+     "atom",
+     "attack",
+     "attend",
+     "attitude",
+     "attract",
+     "auction",
+     "audit",
+     "august",
+     "aunt",
+     "author",
+     "auto",
+     "autumn",
+     "average",
+     "avocado",
+     "avoid",
+     "awake",
+     "aware",
+     "away",
+     "awesome",
+     "awful",
+     "awkward",
+     "axis"
+    ],
+    "message": "",
+    "note": "1 of 12 words; 1 letters; 136 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #2"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "1 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #2"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "1 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #2"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "1 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #2"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "1 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #2"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "1 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #2"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "1 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #2"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "1 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #2"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "1 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #2"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "d",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "1 of 12 words; 4 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #2"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "o",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "1 of 12 words; 5 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #2"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "1 of 12 words; 6 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #2"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "1 of 12 words; 7 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #2"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "KEY2",
+    "keys": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "l",
+     "m",
+     "n",
+     "o",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "y",
+     "z",
+     "DEL"
+    ],
+    "labels": [],
+    "message": "",
+    "note": "2 of 12 words; 1 letters; 0 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #3"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse",
+     "access",
+     "accident",
+     "account",
+     "accuse",
+     "achieve",
+     "acid",
+     "acoustic",
+     "acquire",
+     "across",
+     "act",
+     "action",
+     "actor",
+     "actress",
+     "actual",
+     "adapt",
+     "add",
+     "addict",
+     "address",
+     "adjust",
+     "admit",
+     "adult",
+     "advance",
+     "advice",
+     "aerobic",
+     "affair",
+     "afford",
+     "afraid",
+     "again",
+     "age",
+     "agent",
+     "agree",
+     "ahead",
+     "aim",
+     "air",
+     "airport",
+     "aisle",
+     "alarm",
+     "album",
+     "alcohol",
+     "alert",
+     "alien",
+     "all",
+     "alley",
+     "allow",
+     "almost",
+     "alone",
+     "alpha",
+     "already",
+     "also",
+     "alter",
+     "always",
+     "amateur",
+     "amazing",
+     "among",
+     "amount",
+     "amused",
+     "analyst",
+     "anchor",
+     "ancient",
+     "anger",
+     "angle",
+     "angry",
+     "animal",
+     "ankle",
+     "announce",
+     "annual",
+     "another",
+     "answer",
+     "antenna",
+     "antique",
+     "anxiety",
+     "any",
+     "apart",
+     "apology",
+     "appear",
+     "apple",
+     "approve",
+     "april",
+     "arch",
+     "arctic",
+     "area",
+     "arena",
+     "argue",
+     "arm",
+     "armed",
+     "armor",
+     "army",
+     "around",
+     "arrange",
+     "arrest",
+     "arrive",
+     "arrow",
+     "art",
+     "artefact",
+     "artist",
+     "artwork",
+     "ask",
+     "aspect",
+     "assault",
+     "asset",
+     "assist",
+     "assume",
+     "asthma",
+     "athlete",
+     "atom",
+     "attack",
+     "attend",
+     "attitude",
+     "attract",
+     "auction",
+     "audit",
+     "august",
+     "aunt",
+     "author",
+     "auto",
+     "autumn",
+     "average",
+     "avocado",
+     "avoid",
+     "awake",
+     "aware",
+     "away",
+     "awesome",
+     "awful",
+     "awkward",
+     "axis"
+    ],
+    "message": "",
+    "note": "2 of 12 words; 1 letters; 136 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #3"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "2 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #3"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "2 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #3"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "2 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #3"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "2 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #3"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "2 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #3"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "2 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #3"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "2 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #3"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "2 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #3"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "d",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "2 of 12 words; 4 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #3"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "o",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "2 of 12 words; 5 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #3"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "2 of 12 words; 6 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #3"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "2 of 12 words; 7 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #3"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "KEY2",
+    "keys": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "l",
+     "m",
+     "n",
+     "o",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "y",
+     "z",
+     "DEL"
+    ],
+    "labels": [],
+    "message": "",
+    "note": "3 of 12 words; 1 letters; 0 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #4"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse",
+     "access",
+     "accident",
+     "account",
+     "accuse",
+     "achieve",
+     "acid",
+     "acoustic",
+     "acquire",
+     "across",
+     "act",
+     "action",
+     "actor",
+     "actress",
+     "actual",
+     "adapt",
+     "add",
+     "addict",
+     "address",
+     "adjust",
+     "admit",
+     "adult",
+     "advance",
+     "advice",
+     "aerobic",
+     "affair",
+     "afford",
+     "afraid",
+     "again",
+     "age",
+     "agent",
+     "agree",
+     "ahead",
+     "aim",
+     "air",
+     "airport",
+     "aisle",
+     "alarm",
+     "album",
+     "alcohol",
+     "alert",
+     "alien",
+     "all",
+     "alley",
+     "allow",
+     "almost",
+     "alone",
+     "alpha",
+     "already",
+     "also",
+     "alter",
+     "always",
+     "amateur",
+     "amazing",
+     "among",
+     "amount",
+     "amused",
+     "analyst",
+     "anchor",
+     "ancient",
+     "anger",
+     "angle",
+     "angry",
+     "animal",
+     "ankle",
+     "announce",
+     "annual",
+     "another",
+     "answer",
+     "antenna",
+     "antique",
+     "anxiety",
+     "any",
+     "apart",
+     "apology",
+     "appear",
+     "apple",
+     "approve",
+     "april",
+     "arch",
+     "arctic",
+     "area",
+     "arena",
+     "argue",
+     "arm",
+     "armed",
+     "armor",
+     "army",
+     "around",
+     "arrange",
+     "arrest",
+     "arrive",
+     "arrow",
+     "art",
+     "artefact",
+     "artist",
+     "artwork",
+     "ask",
+     "aspect",
+     "assault",
+     "asset",
+     "assist",
+     "assume",
+     "asthma",
+     "athlete",
+     "atom",
+     "attack",
+     "attend",
+     "attitude",
+     "attract",
+     "auction",
+     "audit",
+     "august",
+     "aunt",
+     "author",
+     "auto",
+     "autumn",
+     "average",
+     "avocado",
+     "avoid",
+     "awake",
+     "aware",
+     "away",
+     "awesome",
+     "awful",
+     "awkward",
+     "axis"
+    ],
+    "message": "",
+    "note": "3 of 12 words; 1 letters; 136 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #4"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "3 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #4"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "3 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #4"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "3 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #4"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "3 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #4"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "3 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #4"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "3 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #4"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "3 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #4"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "3 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #4"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "d",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "3 of 12 words; 4 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #4"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "o",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "3 of 12 words; 5 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #4"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "3 of 12 words; 6 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #4"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "3 of 12 words; 7 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #4"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "KEY2",
+    "keys": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "l",
+     "m",
+     "n",
+     "o",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "y",
+     "z",
+     "DEL"
+    ],
+    "labels": [],
+    "message": "",
+    "note": "4 of 12 words; 1 letters; 0 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #5"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse",
+     "access",
+     "accident",
+     "account",
+     "accuse",
+     "achieve",
+     "acid",
+     "acoustic",
+     "acquire",
+     "across",
+     "act",
+     "action",
+     "actor",
+     "actress",
+     "actual",
+     "adapt",
+     "add",
+     "addict",
+     "address",
+     "adjust",
+     "admit",
+     "adult",
+     "advance",
+     "advice",
+     "aerobic",
+     "affair",
+     "afford",
+     "afraid",
+     "again",
+     "age",
+     "agent",
+     "agree",
+     "ahead",
+     "aim",
+     "air",
+     "airport",
+     "aisle",
+     "alarm",
+     "album",
+     "alcohol",
+     "alert",
+     "alien",
+     "all",
+     "alley",
+     "allow",
+     "almost",
+     "alone",
+     "alpha",
+     "already",
+     "also",
+     "alter",
+     "always",
+     "amateur",
+     "amazing",
+     "among",
+     "amount",
+     "amused",
+     "analyst",
+     "anchor",
+     "ancient",
+     "anger",
+     "angle",
+     "angry",
+     "animal",
+     "ankle",
+     "announce",
+     "annual",
+     "another",
+     "answer",
+     "antenna",
+     "antique",
+     "anxiety",
+     "any",
+     "apart",
+     "apology",
+     "appear",
+     "apple",
+     "approve",
+     "april",
+     "arch",
+     "arctic",
+     "area",
+     "arena",
+     "argue",
+     "arm",
+     "armed",
+     "armor",
+     "army",
+     "around",
+     "arrange",
+     "arrest",
+     "arrive",
+     "arrow",
+     "art",
+     "artefact",
+     "artist",
+     "artwork",
+     "ask",
+     "aspect",
+     "assault",
+     "asset",
+     "assist",
+     "assume",
+     "asthma",
+     "athlete",
+     "atom",
+     "attack",
+     "attend",
+     "attitude",
+     "attract",
+     "auction",
+     "audit",
+     "august",
+     "aunt",
+     "author",
+     "auto",
+     "autumn",
+     "average",
+     "avocado",
+     "avoid",
+     "awake",
+     "aware",
+     "away",
+     "awesome",
+     "awful",
+     "awkward",
+     "axis"
+    ],
+    "message": "",
+    "note": "4 of 12 words; 1 letters; 136 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #5"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "4 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #5"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "4 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #5"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "4 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #5"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "4 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #5"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "4 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #5"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "4 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #5"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "4 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #5"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "4 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #5"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "d",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "4 of 12 words; 4 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #5"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "o",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "4 of 12 words; 5 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #5"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "4 of 12 words; 6 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #5"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "4 of 12 words; 7 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #5"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "KEY2",
+    "keys": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "l",
+     "m",
+     "n",
+     "o",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "y",
+     "z",
+     "DEL"
+    ],
+    "labels": [],
+    "message": "",
+    "note": "5 of 12 words; 1 letters; 0 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #6"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse",
+     "access",
+     "accident",
+     "account",
+     "accuse",
+     "achieve",
+     "acid",
+     "acoustic",
+     "acquire",
+     "across",
+     "act",
+     "action",
+     "actor",
+     "actress",
+     "actual",
+     "adapt",
+     "add",
+     "addict",
+     "address",
+     "adjust",
+     "admit",
+     "adult",
+     "advance",
+     "advice",
+     "aerobic",
+     "affair",
+     "afford",
+     "afraid",
+     "again",
+     "age",
+     "agent",
+     "agree",
+     "ahead",
+     "aim",
+     "air",
+     "airport",
+     "aisle",
+     "alarm",
+     "album",
+     "alcohol",
+     "alert",
+     "alien",
+     "all",
+     "alley",
+     "allow",
+     "almost",
+     "alone",
+     "alpha",
+     "already",
+     "also",
+     "alter",
+     "always",
+     "amateur",
+     "amazing",
+     "among",
+     "amount",
+     "amused",
+     "analyst",
+     "anchor",
+     "ancient",
+     "anger",
+     "angle",
+     "angry",
+     "animal",
+     "ankle",
+     "announce",
+     "annual",
+     "another",
+     "answer",
+     "antenna",
+     "antique",
+     "anxiety",
+     "any",
+     "apart",
+     "apology",
+     "appear",
+     "apple",
+     "approve",
+     "april",
+     "arch",
+     "arctic",
+     "area",
+     "arena",
+     "argue",
+     "arm",
+     "armed",
+     "armor",
+     "army",
+     "around",
+     "arrange",
+     "arrest",
+     "arrive",
+     "arrow",
+     "art",
+     "artefact",
+     "artist",
+     "artwork",
+     "ask",
+     "aspect",
+     "assault",
+     "asset",
+     "assist",
+     "assume",
+     "asthma",
+     "athlete",
+     "atom",
+     "attack",
+     "attend",
+     "attitude",
+     "attract",
+     "auction",
+     "audit",
+     "august",
+     "aunt",
+     "author",
+     "auto",
+     "autumn",
+     "average",
+     "avocado",
+     "avoid",
+     "awake",
+     "aware",
+     "away",
+     "awesome",
+     "awful",
+     "awkward",
+     "axis"
+    ],
+    "message": "",
+    "note": "5 of 12 words; 1 letters; 136 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #6"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "5 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #6"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "5 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #6"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "5 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #6"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "5 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #6"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "5 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #6"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "5 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #6"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "5 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #6"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "5 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #6"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "d",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "5 of 12 words; 4 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #6"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "o",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "5 of 12 words; 5 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #6"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "5 of 12 words; 6 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #6"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "5 of 12 words; 7 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #6"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "KEY2",
+    "keys": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "l",
+     "m",
+     "n",
+     "o",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "y",
+     "z",
+     "DEL"
+    ],
+    "labels": [],
+    "message": "",
+    "note": "6 of 12 words; 1 letters; 0 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #7"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse",
+     "access",
+     "accident",
+     "account",
+     "accuse",
+     "achieve",
+     "acid",
+     "acoustic",
+     "acquire",
+     "across",
+     "act",
+     "action",
+     "actor",
+     "actress",
+     "actual",
+     "adapt",
+     "add",
+     "addict",
+     "address",
+     "adjust",
+     "admit",
+     "adult",
+     "advance",
+     "advice",
+     "aerobic",
+     "affair",
+     "afford",
+     "afraid",
+     "again",
+     "age",
+     "agent",
+     "agree",
+     "ahead",
+     "aim",
+     "air",
+     "airport",
+     "aisle",
+     "alarm",
+     "album",
+     "alcohol",
+     "alert",
+     "alien",
+     "all",
+     "alley",
+     "allow",
+     "almost",
+     "alone",
+     "alpha",
+     "already",
+     "also",
+     "alter",
+     "always",
+     "amateur",
+     "amazing",
+     "among",
+     "amount",
+     "amused",
+     "analyst",
+     "anchor",
+     "ancient",
+     "anger",
+     "angle",
+     "angry",
+     "animal",
+     "ankle",
+     "announce",
+     "annual",
+     "another",
+     "answer",
+     "antenna",
+     "antique",
+     "anxiety",
+     "any",
+     "apart",
+     "apology",
+     "appear",
+     "apple",
+     "approve",
+     "april",
+     "arch",
+     "arctic",
+     "area",
+     "arena",
+     "argue",
+     "arm",
+     "armed",
+     "armor",
+     "army",
+     "around",
+     "arrange",
+     "arrest",
+     "arrive",
+     "arrow",
+     "art",
+     "artefact",
+     "artist",
+     "artwork",
+     "ask",
+     "aspect",
+     "assault",
+     "asset",
+     "assist",
+     "assume",
+     "asthma",
+     "athlete",
+     "atom",
+     "attack",
+     "attend",
+     "attitude",
+     "attract",
+     "auction",
+     "audit",
+     "august",
+     "aunt",
+     "author",
+     "auto",
+     "autumn",
+     "average",
+     "avocado",
+     "avoid",
+     "awake",
+     "aware",
+     "away",
+     "awesome",
+     "awful",
+     "awkward",
+     "axis"
+    ],
+    "message": "",
+    "note": "6 of 12 words; 1 letters; 136 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #7"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "6 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #7"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "6 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #7"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "6 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #7"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "6 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #7"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "6 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #7"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "6 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #7"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "6 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #7"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "6 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #7"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "d",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "6 of 12 words; 4 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #7"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "o",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "6 of 12 words; 5 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #7"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "6 of 12 words; 6 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #7"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "6 of 12 words; 7 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #7"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "KEY2",
+    "keys": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "l",
+     "m",
+     "n",
+     "o",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "y",
+     "z",
+     "DEL"
+    ],
+    "labels": [],
+    "message": "",
+    "note": "7 of 12 words; 1 letters; 0 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #8"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse",
+     "access",
+     "accident",
+     "account",
+     "accuse",
+     "achieve",
+     "acid",
+     "acoustic",
+     "acquire",
+     "across",
+     "act",
+     "action",
+     "actor",
+     "actress",
+     "actual",
+     "adapt",
+     "add",
+     "addict",
+     "address",
+     "adjust",
+     "admit",
+     "adult",
+     "advance",
+     "advice",
+     "aerobic",
+     "affair",
+     "afford",
+     "afraid",
+     "again",
+     "age",
+     "agent",
+     "agree",
+     "ahead",
+     "aim",
+     "air",
+     "airport",
+     "aisle",
+     "alarm",
+     "album",
+     "alcohol",
+     "alert",
+     "alien",
+     "all",
+     "alley",
+     "allow",
+     "almost",
+     "alone",
+     "alpha",
+     "already",
+     "also",
+     "alter",
+     "always",
+     "amateur",
+     "amazing",
+     "among",
+     "amount",
+     "amused",
+     "analyst",
+     "anchor",
+     "ancient",
+     "anger",
+     "angle",
+     "angry",
+     "animal",
+     "ankle",
+     "announce",
+     "annual",
+     "another",
+     "answer",
+     "antenna",
+     "antique",
+     "anxiety",
+     "any",
+     "apart",
+     "apology",
+     "appear",
+     "apple",
+     "approve",
+     "april",
+     "arch",
+     "arctic",
+     "area",
+     "arena",
+     "argue",
+     "arm",
+     "armed",
+     "armor",
+     "army",
+     "around",
+     "arrange",
+     "arrest",
+     "arrive",
+     "arrow",
+     "art",
+     "artefact",
+     "artist",
+     "artwork",
+     "ask",
+     "aspect",
+     "assault",
+     "asset",
+     "assist",
+     "assume",
+     "asthma",
+     "athlete",
+     "atom",
+     "attack",
+     "attend",
+     "attitude",
+     "attract",
+     "auction",
+     "audit",
+     "august",
+     "aunt",
+     "author",
+     "auto",
+     "autumn",
+     "average",
+     "avocado",
+     "avoid",
+     "awake",
+     "aware",
+     "away",
+     "awesome",
+     "awful",
+     "awkward",
+     "axis"
+    ],
+    "message": "",
+    "note": "7 of 12 words; 1 letters; 136 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #8"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "7 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #8"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "7 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #8"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "7 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #8"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "7 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #8"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "7 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #8"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "7 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #8"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "7 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #8"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "7 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #8"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "d",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "7 of 12 words; 4 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #8"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "o",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "7 of 12 words; 5 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #8"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "7 of 12 words; 6 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #8"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "7 of 12 words; 7 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #8"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "KEY2",
+    "keys": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "l",
+     "m",
+     "n",
+     "o",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "y",
+     "z",
+     "DEL"
+    ],
+    "labels": [],
+    "message": "",
+    "note": "8 of 12 words; 1 letters; 0 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #9"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse",
+     "access",
+     "accident",
+     "account",
+     "accuse",
+     "achieve",
+     "acid",
+     "acoustic",
+     "acquire",
+     "across",
+     "act",
+     "action",
+     "actor",
+     "actress",
+     "actual",
+     "adapt",
+     "add",
+     "addict",
+     "address",
+     "adjust",
+     "admit",
+     "adult",
+     "advance",
+     "advice",
+     "aerobic",
+     "affair",
+     "afford",
+     "afraid",
+     "again",
+     "age",
+     "agent",
+     "agree",
+     "ahead",
+     "aim",
+     "air",
+     "airport",
+     "aisle",
+     "alarm",
+     "album",
+     "alcohol",
+     "alert",
+     "alien",
+     "all",
+     "alley",
+     "allow",
+     "almost",
+     "alone",
+     "alpha",
+     "already",
+     "also",
+     "alter",
+     "always",
+     "amateur",
+     "amazing",
+     "among",
+     "amount",
+     "amused",
+     "analyst",
+     "anchor",
+     "ancient",
+     "anger",
+     "angle",
+     "angry",
+     "animal",
+     "ankle",
+     "announce",
+     "annual",
+     "another",
+     "answer",
+     "antenna",
+     "antique",
+     "anxiety",
+     "any",
+     "apart",
+     "apology",
+     "appear",
+     "apple",
+     "approve",
+     "april",
+     "arch",
+     "arctic",
+     "area",
+     "arena",
+     "argue",
+     "arm",
+     "armed",
+     "armor",
+     "army",
+     "around",
+     "arrange",
+     "arrest",
+     "arrive",
+     "arrow",
+     "art",
+     "artefact",
+     "artist",
+     "artwork",
+     "ask",
+     "aspect",
+     "assault",
+     "asset",
+     "assist",
+     "assume",
+     "asthma",
+     "athlete",
+     "atom",
+     "attack",
+     "attend",
+     "attitude",
+     "attract",
+     "auction",
+     "audit",
+     "august",
+     "aunt",
+     "author",
+     "auto",
+     "autumn",
+     "average",
+     "avocado",
+     "avoid",
+     "awake",
+     "aware",
+     "away",
+     "awesome",
+     "awful",
+     "awkward",
+     "axis"
+    ],
+    "message": "",
+    "note": "8 of 12 words; 1 letters; 136 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #9"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "8 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #9"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "8 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #9"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "8 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #9"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "8 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #9"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "8 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #9"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "8 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #9"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "8 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #9"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "8 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #9"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "d",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "8 of 12 words; 4 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #9"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "o",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "8 of 12 words; 5 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #9"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "8 of 12 words; 6 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #9"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "8 of 12 words; 7 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #9"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "KEY2",
+    "keys": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "l",
+     "m",
+     "n",
+     "o",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "y",
+     "z",
+     "DEL"
+    ],
+    "labels": [],
+    "message": "",
+    "note": "9 of 12 words; 1 letters; 0 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #10"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse",
+     "access",
+     "accident",
+     "account",
+     "accuse",
+     "achieve",
+     "acid",
+     "acoustic",
+     "acquire",
+     "across",
+     "act",
+     "action",
+     "actor",
+     "actress",
+     "actual",
+     "adapt",
+     "add",
+     "addict",
+     "address",
+     "adjust",
+     "admit",
+     "adult",
+     "advance",
+     "advice",
+     "aerobic",
+     "affair",
+     "afford",
+     "afraid",
+     "again",
+     "age",
+     "agent",
+     "agree",
+     "ahead",
+     "aim",
+     "air",
+     "airport",
+     "aisle",
+     "alarm",
+     "album",
+     "alcohol",
+     "alert",
+     "alien",
+     "all",
+     "alley",
+     "allow",
+     "almost",
+     "alone",
+     "alpha",
+     "already",
+     "also",
+     "alter",
+     "always",
+     "amateur",
+     "amazing",
+     "among",
+     "amount",
+     "amused",
+     "analyst",
+     "anchor",
+     "ancient",
+     "anger",
+     "angle",
+     "angry",
+     "animal",
+     "ankle",
+     "announce",
+     "annual",
+     "another",
+     "answer",
+     "antenna",
+     "antique",
+     "anxiety",
+     "any",
+     "apart",
+     "apology",
+     "appear",
+     "apple",
+     "approve",
+     "april",
+     "arch",
+     "arctic",
+     "area",
+     "arena",
+     "argue",
+     "arm",
+     "armed",
+     "armor",
+     "army",
+     "around",
+     "arrange",
+     "arrest",
+     "arrive",
+     "arrow",
+     "art",
+     "artefact",
+     "artist",
+     "artwork",
+     "ask",
+     "aspect",
+     "assault",
+     "asset",
+     "assist",
+     "assume",
+     "asthma",
+     "athlete",
+     "atom",
+     "attack",
+     "attend",
+     "attitude",
+     "attract",
+     "auction",
+     "audit",
+     "august",
+     "aunt",
+     "author",
+     "auto",
+     "autumn",
+     "average",
+     "avocado",
+     "avoid",
+     "awake",
+     "aware",
+     "away",
+     "awesome",
+     "awful",
+     "awkward",
+     "axis"
+    ],
+    "message": "",
+    "note": "9 of 12 words; 1 letters; 136 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #10"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "9 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #10"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "9 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #10"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "9 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #10"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "9 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #10"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "9 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #10"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "9 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #10"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "9 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #10"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "9 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #10"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "d",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "9 of 12 words; 4 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #10"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "o",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "9 of 12 words; 5 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #10"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "9 of 12 words; 6 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #10"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "9 of 12 words; 7 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #10"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "KEY2",
+    "keys": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "l",
+     "m",
+     "n",
+     "o",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "y",
+     "z",
+     "DEL"
+    ],
+    "labels": [],
+    "message": "",
+    "note": "10 of 12 words; 1 letters; 0 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #11"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse",
+     "access",
+     "accident",
+     "account",
+     "accuse",
+     "achieve",
+     "acid",
+     "acoustic",
+     "acquire",
+     "across",
+     "act",
+     "action",
+     "actor",
+     "actress",
+     "actual",
+     "adapt",
+     "add",
+     "addict",
+     "address",
+     "adjust",
+     "admit",
+     "adult",
+     "advance",
+     "advice",
+     "aerobic",
+     "affair",
+     "afford",
+     "afraid",
+     "again",
+     "age",
+     "agent",
+     "agree",
+     "ahead",
+     "aim",
+     "air",
+     "airport",
+     "aisle",
+     "alarm",
+     "album",
+     "alcohol",
+     "alert",
+     "alien",
+     "all",
+     "alley",
+     "allow",
+     "almost",
+     "alone",
+     "alpha",
+     "already",
+     "also",
+     "alter",
+     "always",
+     "amateur",
+     "amazing",
+     "among",
+     "amount",
+     "amused",
+     "analyst",
+     "anchor",
+     "ancient",
+     "anger",
+     "angle",
+     "angry",
+     "animal",
+     "ankle",
+     "announce",
+     "annual",
+     "another",
+     "answer",
+     "antenna",
+     "antique",
+     "anxiety",
+     "any",
+     "apart",
+     "apology",
+     "appear",
+     "apple",
+     "approve",
+     "april",
+     "arch",
+     "arctic",
+     "area",
+     "arena",
+     "argue",
+     "arm",
+     "armed",
+     "armor",
+     "army",
+     "around",
+     "arrange",
+     "arrest",
+     "arrive",
+     "arrow",
+     "art",
+     "artefact",
+     "artist",
+     "artwork",
+     "ask",
+     "aspect",
+     "assault",
+     "asset",
+     "assist",
+     "assume",
+     "asthma",
+     "athlete",
+     "atom",
+     "attack",
+     "attend",
+     "attitude",
+     "attract",
+     "auction",
+     "audit",
+     "august",
+     "aunt",
+     "author",
+     "auto",
+     "autumn",
+     "average",
+     "avocado",
+     "avoid",
+     "awake",
+     "aware",
+     "away",
+     "awesome",
+     "awful",
+     "awkward",
+     "axis"
+    ],
+    "message": "",
+    "note": "10 of 12 words; 1 letters; 136 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #11"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "10 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #11"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "10 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #11"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "10 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #11"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "10 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #11"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "10 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #11"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "10 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #11"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "10 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #11"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "10 of 12 words; 3 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #11"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "d",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "10 of 12 words; 4 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #11"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "o",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "10 of 12 words; 5 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #11"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "n",
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "10 of 12 words; 6 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #11"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "DEL"
+    ],
+    "labels": [
+     "abandon"
+    ],
+    "message": "",
+    "note": "10 of 12 words; 7 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #11"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "KEY2",
+    "keys": [
+     "a",
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "j",
+     "k",
+     "l",
+     "m",
+     "n",
+     "o",
+     "p",
+     "q",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "y",
+     "z",
+     "DEL"
+    ],
+    "labels": [],
+    "message": "",
+    "note": "11 of 12 words; 1 letters; 0 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #12"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse",
+     "access",
+     "accident",
+     "account",
+     "accuse",
+     "achieve",
+     "acid",
+     "acoustic",
+     "acquire",
+     "across",
+     "act",
+     "action",
+     "actor",
+     "actress",
+     "actual",
+     "adapt",
+     "add",
+     "addict",
+     "address",
+     "adjust",
+     "admit",
+     "adult",
+     "advance",
+     "advice",
+     "aerobic",
+     "affair",
+     "afford",
+     "afraid",
+     "again",
+     "age",
+     "agent",
+     "agree",
+     "ahead",
+     "aim",
+     "air",
+     "airport",
+     "aisle",
+     "alarm",
+     "album",
+     "alcohol",
+     "alert",
+     "alien",
+     "all",
+     "alley",
+     "allow",
+     "almost",
+     "alone",
+     "alpha",
+     "already",
+     "also",
+     "alter",
+     "always",
+     "amateur",
+     "amazing",
+     "among",
+     "amount",
+     "amused",
+     "analyst",
+     "anchor",
+     "ancient",
+     "anger",
+     "angle",
+     "angry",
+     "animal",
+     "ankle",
+     "announce",
+     "annual",
+     "another",
+     "answer",
+     "antenna",
+     "antique",
+     "anxiety",
+     "any",
+     "apart",
+     "apology",
+     "appear",
+     "apple",
+     "approve",
+     "april",
+     "arch",
+     "arctic",
+     "area",
+     "arena",
+     "argue",
+     "arm",
+     "armed",
+     "armor",
+     "army",
+     "around",
+     "arrange",
+     "arrest",
+     "arrive",
+     "arrow",
+     "art",
+     "artefact",
+     "artist",
+     "artwork",
+     "ask",
+     "aspect",
+     "assault",
+     "asset",
+     "assist",
+     "assume",
+     "asthma",
+     "athlete",
+     "atom",
+     "attack",
+     "attend",
+     "attitude",
+     "attract",
+     "auction",
+     "audit",
+     "august",
+     "aunt",
+     "author",
+     "auto",
+     "autumn",
+     "average",
+     "avocado",
+     "avoid",
+     "awake",
+     "aware",
+     "away",
+     "awesome",
+     "awful",
+     "awkward",
+     "axis"
+    ],
+    "message": "",
+    "note": "11 of 12 words; 1 letters; 136 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #12"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "b",
+     "c",
+     "d",
+     "e",
+     "f",
+     "g",
+     "h",
+     "i",
+     "l",
+     "m",
+     "n",
+     "p",
+     "r",
+     "s",
+     "t",
+     "u",
+     "v",
+     "w",
+     "x",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "11 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #12"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "11 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #12"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "DOWN",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "11 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #12"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "DOWN",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "abandon",
+     "ability",
+     "able",
+     "about",
+     "above",
+     "absent",
+     "absorb",
+     "abstract",
+     "absurd",
+     "abuse"
+    ],
+    "message": "",
+    "note": "11 of 12 words; 2 letters; 10 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #12"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "RIGHT",
+    "keys": [
+     "a",
+     "i",
+     "l",
+     "o",
+     "s",
+     "u",
+     "DEL"
+    ],
+    "labels": [
+     "about",
+     "above"
+    ],
+    "message": "",
+    "note": "11 of 12 words; 3 letters; 2 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #12"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "u",
+     "v",
+     "DEL"
+    ],
+    "labels": [
+     "about",
+     "above"
+    ],
+    "message": "",
+    "note": "11 of 12 words; 3 letters; 2 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #12"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "DOWN",
+    "keys": [
+     "u",
+     "v",
+     "DEL"
+    ],
+    "labels": [
+     "about"
+    ],
+    "message": "",
+    "note": "11 of 12 words; 4 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #12"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "t",
+     "DEL"
+    ],
+    "labels": [
+     "about"
+    ],
+    "message": "",
+    "note": "11 of 12 words; 4 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #12"
+   },
+   {
+    "buttons": [
+     "<top>"
+    ],
+    "key": "PRESS",
+    "keys": [
+     "DEL"
+    ],
+    "labels": [
+     "about"
+    ],
+    "message": "",
+    "note": "11 of 12 words; 5 letters; 1 matches; highlight=0",
+    "screen": "SeedMnemonicEntryView",
+    "title": "Seed Word #12"
+   },
+   {
+    "buttons": [
+     "Done",
+     "BIP-39 Passphrase"
+    ],
+    "key": "KEY2",
+    "keys": [],
+    "labels": [],
+    "message": "73c5da0a",
+    "note": "focus=0",
+    "screen": "SeedFinalizeView",
+    "title": "Finalize Seed"
+   },
+   {
+    "buttons": [
+     "Scan transaction",
+     "Export xpub",
+     "Address explorer",
+     "Backup seed",
+     "Discard seed"
+    ],
+    "key": "PRESS",
+    "keys": [],
+    "labels": [],
+    "message": "",
+    "note": "focus=0",
+    "screen": "SeedOptionsView",
+    "title": "73c5da0a"
+   },
+   {
+    "buttons": [
+     "Scan transaction",
+     "Export xpub",
+     "Address explorer",
+     "Backup seed",
+     "Discard seed"
+    ],
+    "key": "DOWN",
+    "keys": [],
+    "labels": [],
+    "message": "",
+    "note": "focus=1",
+    "screen": "SeedOptionsView",
+    "title": "73c5da0a"
+   },
+   {
+    "buttons": [
+     "Single Sig",
+     "Multisig"
+    ],
+    "key": "PRESS",
+    "keys": [],
+    "labels": [],
+    "message": "",
+    "note": "focus=0",
+    "screen": "SeedExportXpubSigTypeView",
+    "title": "Export Xpub"
+   },
+   {
+    "buttons": [
+     "Native Segwit",
+     "Nested Segwit",
+     "Taproot"
+    ],
+    "key": "PRESS",
+    "keys": [],
+    "labels": [],
+    "message": "",
+    "note": "focus=0",
+    "screen": "SeedExportXpubScriptTypeView",
+    "title": "Export Xpub"
+   },
+   {
+    "buttons": [
+     "Animated (default)",
+     "Static"
+    ],
+    "key": "PRESS",
+    "keys": [],
+    "labels": [],
+    "message": "",
+    "note": "focus=0",
+    "screen": "SeedExportXpubQRFormatView",
+    "title": "Xpub QR Format"
+   },
+   {
+    "buttons": [
+     "I understand"
+    ],
+    "key": "PRESS",
+    "keys": [],
+    "labels": [],
+    "message": "Xpub can be used to view all future transactions.",
+    "note": "focus=0",
+    "screen": "SeedExportXpubWarningView",
+    "title": "Caution"
+   },
+   {
+    "buttons": [
+     "Export xpub"
+    ],
+    "key": "PRESS",
+    "keys": [],
+    "labels": [
+     "Fingerprint: 73c5da0a",
+     "Derivation: m/84h/0h/0h",
+     "Xpub: xpub6CatWdiZiodmUeTDp8LT5or8nmbKNcuyvz7WyksVFkKB4RHwCD3XyuvPEbvqAQY3rAPshWcMLoP2fMFMKHPJ4ZeZXYVUhLv1VMrjPC7PW6V"
+    ],
+    "message": "",
+    "note": "focus=0",
+    "screen": "SeedExportXpubDetailsView",
+    "title": "Xpub Details"
+   }
+  ]
+ }
+}

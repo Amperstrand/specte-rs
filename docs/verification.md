@@ -36,7 +36,7 @@ in the nightly suite (`tests/robot/nightly/`: 59 in `recorded_edges.json` and 1 
 a lane never runs it on its own work. A landing is the tree the gate ran on: `tools/land.sh
 merge` compares, before anything is merged, the tree the squash will give with the tree of
 the gated union, and refuses when `main` moved between the two (#525). In mode `all` the
-gate takes seventeen steps, in this order:
+gate takes eighteen steps, in this order:
 
 | # | step | what it holds |
 |---|---|---|
@@ -56,12 +56,13 @@ gate takes seventeen steps, in this order:
 | 14 | Robot, target `legacy_sim` | the real legacy firmware, up to four Robots at once, each in a netns of its own (`tools/robot_shards.py`); one union, written only when every story ran exactly once |
 | 15 | the loopback replays what the spec model and the legacy simulator judged | `rust/board/tools/loopback_shadow.py`: every story of the suites on four loopbacks at once, the real wallet, a fresh card in each (`--pacing events`); its build of `loopback` is judged as the build of `specte-sim` was (#166), and the step runs no stale binary |
 | 16 | the port map rows are what this gate run proves | `tools/gen_port_map.py --check` |
-| 17 | the fast tests of the tools, each alone | the list `tools_tests` in `tools/gate.sh` (since 2026-12-14, #342): the `test_*.py` of `rust/board/tools/`, of `tools/differential/`, of `tools/specgen/` and of `tools/`, and the `tools/test_*.sh`; one line per file (`ok`, `FAILED`, or `skipped, because ...`), judged by the exit status of unittest, its `Ran N tests` line and its last line, under a timeout of 120 s; what each file said is kept in `build/gate-tools-tests.log`, which no tool reads. The step runs in every mode; where the mode gives nothing of what a file needs (the loopback, built in mode `all` only; the oracle, not asked in mode `quick`) the file is skipped, and the log says why |
+| 17 | the glue of the browser module for node, where the host can build it | `tools/wasm-emulator/build.sh --nodejs` (since 2026-12-30, #607): the target `wasm32-unknown-unknown` in the pinned toolchain, a clang with an `llvm-ar`, the `wasm-bindgen` CLI the lock names; where the host has not one of them the step says which and passes, and the file of the module's tests runs on the tree; a build that fails with them there fails the gate |
+| 18 | the fast tests of the tools, each alone | the list `tools_tests` in `tools/gate.sh` (since 2026-12-14, #342): the `test_*.py` of `rust/board/tools/`, of `tools/differential/`, of `tools/specgen/` and of `tools/`, and the `tools/test_*.sh`; one line per file (`ok`, `FAILED`, or `skipped, because ...`), judged by the exit status of unittest, its `Ran N tests` line and its last line, under a timeout of 120 s; what each file said is kept in `build/gate-tools-tests.log`, which no tool reads. The step runs in every mode; where the mode gives nothing of what a file needs (the loopback, built in mode `all` only; the oracle, not asked in mode `quick`) the file is skipped, and the log says why. The glue of the browser module for node (`wasm`, since 2026-12-30, #607) is built by the step "wasm:" in mode `all` where the host has what the pin does not give (the wasm target, a clang with an `llvm-ar`, the `wasm-bindgen` CLI the lock names), and the step says why where it has not: a file that needs it runs in every mode all the same — on the module where the glue is, on the tree otherwise, its tests of the module skipping with their reason |
 
 The gate, the nightly run and the specgen ladder run no leg of `rust_sim`: the `rust_sim`
 target was removed from the harness on 2026-12-13, and its crate, `rust/sim`, is deleted (D16).
 Steps 13 and 14 are left out in mode `quick`,
-and 15 and 16 with them; step 17 runs in each mode, and skips there, saying why, the files that
+and 15 to 17 with them; step 18 runs in each mode, and skips there, saying why, the files that
 need what the mode does not give. The last full 17-step gate
 on the tree of `main` (`tools/land.sh gate 402`, merged at 11:54:54Z as `2dafb20`) passed on
 2026-12-14 (10:56:36–11:01:14Z): 2,933 cargo tests in 48 targets in `rust/`, 293 passed and
@@ -98,8 +99,15 @@ What the two firmwares draw is compared by `tools/visual.py`
 of the stories on both executors, measures the differences, names a class for each screen,
 clusters the differences by cause and lays them out for a decision. It judges nothing: it
 is not in the gate, it accepts no divergence, and its self-check
-(`tools/visual.py self-check`) runs by hand. The findings of its first run are in
-`docs/research/experiments/2026-12-26-visual-parity-first-run/`.
+(`tools/visual.py self-check`) runs by hand, and since the second generation the causes it
+names are held against screens whose answer is known (`tools/visual.py calibrate`, 11 cases).
+Its unit tests (`tools/visual/test_visual.py`, 58) are not in the gate — the environment
+`requirements.txt` makes has none of the three libraries of `tools/visual/requirements.txt` —
+and run on the hosted judge since 2027-01-02 (the eighth step of
+`.github/workflows/hosted-oracle-free.yml`).
+The findings of its first run are in
+`docs/research/experiments/2026-12-26-visual-parity-first-run/`, and what the second generation
+added and measured in `docs/research/experiments/2026-12-26-visual-parity-gen2/`.
 
 ## The journeys
 
@@ -131,15 +139,16 @@ with `--card`, fifteen of fifteen pass (including `card`, `sd-host`, and `power-
 
 What is owed is written down, and read from the tree:
 
-- `port/ledger.json` is the hand-written half: 28 security invariants with the test that is
-  their proof, 40 divergences from the legacy (29 open, 11 closed, including
+- `port/ledger.json` is the hand-written half: 29 security invariants with the test that is
+  their proof, 53 divergences from the legacy (37 open, 16 closed, including
   `DIV.qr-code-drawn-once` closed by #315 and `DIV.mnemonic-spaces` closed under D21), the
   runs of the tiers, the journeys.
 - `tools/obligations.py` makes the other half from the tree: `port/obligations.json` and
-  `docs/coordination/OBLIGATIONS.md`. At `2dafb20`: 367 owed (359 open, 8 in course), none
-  waived, in 139 work units. By kind: 97 transitions, 85 stand-ins, 46 rows of the port map,
-  40 items of the legacy, 32 states, 29 divergences, 19 renderer rows, 8 host commands,
-  6 invariants, 5 capabilities.
+  `docs/coordination/OBLIGATIONS.md`. Read from the tree on 2026-12-30, at the head of the
+  change for #608, on `main` at `dca3eca` (after #596, #601 and #602): 376 owed (366 open,
+  10 in course), none waived, in 152 work units. By kind: 97 transitions, 85 stand-ins, 46
+  rows of the port map, 45 items of the legacy, 32 states, 37 divergences, 14 renderer rows,
+  8 host commands, 7 invariants, 5 capabilities.
 
 A pull request that moves what the ledger reads writes it again
 (`tools/obligations.py --write`); the gate refuses a ledger that is not what the tree gives.
@@ -253,7 +262,7 @@ Since 2026-12-14 (#342/#382, `docs/coordination/DECISIONS.md` D17), the tests of
 run in the gate and nightly, each file alone, and every `test_*.py` of `rust/board/tools/`,
 `tools/` and `python/` is in one of three places:
 
-- the gate's, step 17: the list `tools_tests` of `tools/gate.sh`, 67 files (53 `test_*.py` of
+- the gate's, step 18: the list `tools_tests` of `tools/gate.sh`, 67 files (53 `test_*.py` of
   `rust/board/tools/`, `tools/differential/`, `tools/specgen/` and `tools/`, and 14
   `tools/test_*.sh`), 880 tests (878 passed, 2 skipped by a test) at `671252f4`, read by the
   gate of #508; the files that joined are the two of the differential tool
@@ -265,7 +274,12 @@ run in the gate and nightly, each file alone, and every `test_*.py` of `rust/boa
   decide", to the lane that reported them; the lane `reader/place-loopback`):
   `rust/board/tools/test_vsatochip_runner.py` (17 tests, 2.1 s / 2.1 s) and
   `rust/board/tools/test_trusted_reader_library.py` (2 tests, 0.1 s / 0.1 s) — the list is 69
-  files, 899 tests (897 passed, 2 skipped by a test).
+  files, 899 tests (897 passed, 2 skipped by a test). On 2026-12-30, on the owner's word for
+  #607, `rust/board/tools/test_wasm_emulator.py` joined with the token `wasm` (21 tests: 3 s on
+  the tree alone; 41 s to 95 s where the step "wasm:" built the glue, the whole story suite on
+  the module dominating; 150 s was seen on a host that carried other builds, over the limit of
+  the step for a file) and `tools/test_gate_wasm_step.sh`, the step alone (15 cases) — the list
+  is 71 files.
 - the nightly's: the list `NIGHTLY_TOOLS` of `tools/supervisor.py`, 2026-12-14:
   `rust/board/tools/test_usb_wire.py` (195 s to 200 s), `rust/board/tools/test_scanner_sign.py`
   (31 s to 36 s), `tools/research/test_mutate_model.py` (51 s to 65 s).
@@ -279,10 +293,18 @@ run in the gate and nightly, each file alone, and every `test_*.py` of `rust/boa
   (0.1 s), in the tree since #443 and #444 and both well under the bound, whose lines for the list of the
   gate wait for the owner's word: the list is a file of D1, and the window that added them does not change
   it (#426) — the word of 2026-12-19 was for the two files above, not for these two;
-  `tools/test_lanes.py` (0.1 s), in the tree since #588 and well under
-  the bound, whose line for the list of the gate waits for the owner's word for the same reason
-  (the list is a file of D1, as for the two above); it is run by hand,
-  `.venv/bin/python tools/test_lanes.py`. `python/`
+  `tools/test_lanes.py` (0.8 s, the worst of three runs on 2026-12-30), in the tree since #588
+  and well under the bound, whose line for the list of the gate waits for the owner's word for
+  the same reason (the list is a file of D1, as for the two above); it is run by hand,
+  `.venv/bin/python tools/test_lanes.py`; `tools/visual/test_visual.py` (58 tests; 52.8 s to
+  54.1 s alone in three runs on x280 under the load of other sessions, 32.0 s in a fourth on a
+  quieter one; read at `bb48f59`, 2027-01-02), in the tree since #565: the environment
+  `requirements.txt` makes carries none of `scipy`, `scikit-image` and `pixelmatch`, which
+  `tools/visual/requirements.txt` names and the file needs (in that environment the file ends at
+  its import, saying so), and on x280 its time is over the bound of the list besides (on the
+  hosted runner the file took 5.1 s and the whole step 12 s: the run of #678, 2027-01-02); since
+  2027-01-02 it runs on the hosted judge, the eighth step of
+  `.github/workflows/hosted-oracle-free.yml`, which installs the three first. `python/`
 holds no `test_*.py`.
 
 What a file needs of the host is said after its name in the list: `loopback` is the binary step 15

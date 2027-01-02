@@ -1,0 +1,180 @@
+{
+ "before": {
+  "schema": "specte-visual-scorecard/1",
+  "at": "2026-12-26T14:01:15Z",
+  "results": "results-legacy_vs_port-legacy_sim_r1-rust_renderer_r1.jsonl",
+  "screens": 1733,
+  "stories": 170,
+  "revisions": {
+   "legacy_sim": {
+    "revision": "fa39eb7f9787",
+    "binary": "110c0373f306",
+    "capture_interface": "x11-grab-480x800x24"
+   },
+   "rust_renderer": {
+    "revision": "e943e53e0c8a",
+    "binary": "75d6b2f2fb13",
+    "capture_interface": "console-!fb-argb8888-rle"
+   }
+  },
+  "classes": {
+   "LAYOUT_DIFFERENCE": 1075,
+   "NONDETERMINISTIC_CAPTURE": 3,
+   "SECURITY_CRITICAL_DIFFERENCE": 32,
+   "SEMANTIC_DIFFERENCE": 623
+  },
+  "metrics": {
+   "security": 32,
+   "functional": 0,
+   "nondeterministic": 3,
+   "semantic": 623,
+   "cosmetic": 1075,
+   "same": 0
+  },
+  "screens_to_inspect": 655,
+  "time": {
+   "capture_wall_s": 1914,
+   "capture_runs": 310,
+   "compare_s": 568,
+   "atlas_generated_at": "2026-12-26T12:57:35Z"
+  },
+  "inspection": {
+   "clusters": 170,
+   "clusters_by_priority": {
+    "0": 8,
+    "2": 66,
+    "3": 96
+   },
+   "clusters_by_status": {
+    "new": 57,
+    "recorded, open": 113
+   },
+   "clusters_to_read_p0_p2": 74,
+   "screens_p0": 32,
+   "causes": null,
+   "causes_p0_p2": null
+  },
+  "context": {
+   "packet_bytes_p0_total": 35942,
+   "packet_bytes_p0_mean": 4492,
+   "repro_packages": 0,
+   "repro_bytes_mean": null
+  },
+  "classifier": {
+   "self_check": {
+    "mutations": 12,
+    "passed": 19,
+    "failed": 0,
+    "skipped": 1,
+    "seconds": 80
+   }
+  },
+  "exploration": {
+   "states_in_spec": 114,
+   "states_exercised_by_stories": 82
+  }
+ },
+ "after": {
+  "schema": "specte-visual-scorecard/1",
+  "at": "2026-12-26T16:31:31Z",
+  "results": "results-legacy_vs_port-legacy_sim_t1-rust_renderer_t1.jsonl",
+  "screens": 1733,
+  "stories": 170,
+  "revisions": {
+   "legacy_sim": {
+    "revision": "fa39eb7f9787",
+    "binary": "38c55f9d97c4",
+    "capture_interface": "x11-grab-480x800x24"
+   },
+   "rust_renderer": {
+    "revision": "2bc0398f6d04",
+    "binary": "3552f13c45ac",
+    "capture_interface": "console-!fb-argb8888-rle"
+   }
+  },
+  "classes": {
+   "LAYOUT_DIFFERENCE": 1051,
+   "NONDETERMINISTIC_CAPTURE": 3,
+   "SECURITY_CRITICAL_DIFFERENCE": 547,
+   "SEMANTIC_DIFFERENCE": 132
+  },
+  "metrics": {
+   "security": 547,
+   "functional": 0,
+   "nondeterministic": 3,
+   "semantic": 132,
+   "cosmetic": 1051,
+   "same": 0
+  },
+  "screens_to_inspect": 679,
+  "time": {
+   "capture_wall_s": 797,
+   "capture_runs": 222,
+   "incremental_s": 5.1,
+   "compare_s": 640.0,
+   "compare_workers": 6,
+   "compare_cached": 0,
+   "compare_computed": 1733,
+   "atlas_generated_at": "2026-12-26T12:57:35Z"
+  },
+  "inspection": {
+   "clusters": 187,
+   "clusters_by_priority": {
+    "P0": 12,
+    "P2": 59,
+    "P3": 116
+   },
+   "clusters_to_read_p0_p2": 71,
+   "screens_p0": 547,
+   "causes": 70,
+   "roots": 54,
+   "causes_p0_p1": 10,
+   "screens_p0_p1": 538,
+   "causes_p0_p2": 46
+  },
+  "context": {
+   "packet_bytes_p0_total": 28945,
+   "packet_bytes_p0_mean": 2412,
+   "repro_packages": 10,
+   "repro_bytes_mean": 8636
+  },
+  "classifier": {
+   "self_check": {
+    "mutations": 12,
+    "passed": 19,
+    "failed": 0,
+    "skipped": 1,
+    "seconds": 115
+   },
+   "calibration": {
+    "expected": 11,
+    "checked": 11,
+    "agree": 11,
+    "skipped": 0,
+    "by_category": {
+     "port-defect": {
+      "passed": 6
+     },
+     "legacy-own": {
+      "passed": 2
+     },
+     "harmless": {
+      "passed": 2
+     },
+     "control": {
+      "passed": 1
+     }
+    }
+   }
+  },
+  "exploration": {
+   "states_in_spec": 114,
+   "states_exercised_by_stories": 82,
+   "states_not_walked_before": 32,
+   "states_found_anew": 2,
+   "states_not_walked_after": 30,
+   "candidates_taken": 16,
+   "exploration_s": 237.9
+  }
+ }
+}

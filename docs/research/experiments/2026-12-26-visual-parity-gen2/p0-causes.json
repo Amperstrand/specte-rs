@@ -1,0 +1,232 @@
+{
+ "schema": "specte-visual-experiment/1",
+ "of": "results-legacy_vs_port-legacy_sim_t1-rust_renderer_t1.jsonl",
+ "at": "2026-12-26T16:28:06Z",
+ "summary": {
+  "causes": 77,
+  "fix": 70,
+  "review": 0,
+  "record": 4,
+  "note": 3,
+  "roots": 54,
+  "screens_to_fix": 1733,
+  "kinds": [
+   "contrast",
+   "controls",
+   "drawn_twice",
+   "field",
+   "font",
+   "layout",
+   "legacy_environment",
+   "legacy_failure",
+   "legacy_markup",
+   "other",
+   "placeholder",
+   "reported",
+   "row_not_drawn",
+   "row_unreached",
+   "text_missing",
+   "text_only_a",
+   "theme_color"
+  ]
+ },
+ "causes_of_priority_0_and_1": [
+  {
+   "id": "K-row-not-drawn-pin-words-d2b9ef",
+   "kind": "row_not_drawn",
+   "priority": 0,
+   "triage": "fix",
+   "where": "port",
+   "title": "port: pin does not draw its row `words` ({{anti-phishing words}})",
+   "screens": 373,
+   "templates": [
+    "pin"
+   ],
+   "symbols": [
+    "rust#specte-model::widgets_of",
+    "rust/board/device/src/session/panel.rs",
+    "spec#screen.pin",
+    "spec#screen.pin.row.words"
+   ],
+   "obligations": [
+    "UI.pin.row.words"
+   ],
+   "root": null,
+   "evidence": "tree/text_only_on_a: port: pin does not draw its row `words` ({{anti-phishing words}})"
+  },
+  {
+   "id": "K-text-only-a-mnemonic-new-use-24-word-e6d40d",
+   "kind": "text_only_a",
+   "priority": 0,
+   "triage": "fix",
+   "where": "port",
+   "title": "mnemonic_new: a text the legacy draws and the port does not (`Use 24 words`): 'Use 24 words'",
+   "screens": 111,
+   "templates": [
+    "mnemonic_new"
+   ],
+   "symbols": [
+    "rust#specte-model::widgets_of",
+    "rust/board/device/src/session/panel.rs",
+    "spec#screen.mnemonic_new"
+   ],
+   "obligations": [],
+   "root": null,
+   "evidence": "tree/text_only_on_a: mnemonic_new: a text the legacy draws and the port does not (`Use 24 words`): 'Use 24 words'"
+  },
+  {
+   "id": "K-row-unreached-wallet-address-message-6a45fd",
+   "kind": "row_unreached",
+   "priority": 0,
+   "triage": "fix",
+   "where": "port",
+   "title": "port: wallet_address's row `message` is unreached in the port's inventory (4:label:message): nothing draws it where the stories go, and no obligation tracks it",
+   "screens": 30,
+   "templates": [
+    "wallet_address"
+   ],
+   "symbols": [
+    "rust#specte-model::widgets_of",
+    "rust/board/device/src/session/panel.rs",
+    "spec#screen.wallet_address",
+    "spec#screen.wallet_address.row.message"
+   ],
+   "obligations": [],
+   "root": null,
+   "evidence": "tree/text_only_on_a: port: wallet_address's row `message` is unreached in the port's inventory (4:label:message): nothing draws it where the stories go, and no obligation tracks it"
+  },
+  {
+   "id": "K-row-not-drawn-host-settings-control-hi-6dac94",
+   "kind": "row_not_drawn",
+   "priority": 0,
+   "triage": "fix",
+   "where": "port",
+   "title": "port: host_settings does not draw its row `control_hint` ({{hint}})",
+   "screens": 7,
+   "templates": [
+    "host_settings"
+   ],
+   "symbols": [
+    "rust#specte-model::widgets_of",
+    "rust/board/device/src/session/panel.rs",
+    "spec#screen.host_settings",
+    "spec#screen.host_settings.row.control_hint"
+   ],
+   "obligations": [
+    "UI.host_settings.row.control_hint"
+   ],
+   "root": null,
+   "evidence": "tree/text_only_on_a: port: host_settings does not draw its row `control_hint` ({{hint}})"
+  },
+  {
+   "id": "K-controls-derivation-input-missing-e5c9d1",
+   "kind": "controls",
+   "priority": 0,
+   "triage": "fix",
+   "where": "port",
+   "title": "derivation_input: the controls are not the same: the legacy has ['Back']",
+   "screens": 5,
+   "templates": [
+    "derivation_input"
+   ],
+   "symbols": [
+    "spec#screen.derivation_input"
+   ],
+   "obligations": [],
+   "root": null,
+   "evidence": "security/buttons: derivation_input: the controls are not the same: the legacy has ['Back']"
+  },
+  {
+   "id": "K-text-missing-wallet-address-receiving-df22ed",
+   "kind": "text_missing",
+   "priority": 0,
+   "triage": "fix",
+   "where": "port",
+   "title": "wallet_address: a text the legacy shows and the port does not: 'Receiving address 0'",
+   "screens": 5,
+   "templates": [
+    "wallet_address"
+   ],
+   "symbols": [
+    "spec#screen.wallet_address"
+   ],
+   "obligations": [],
+   "root": null,
+   "evidence": "security/texts: wallet_address: a text the legacy shows and the port does not: 'Receiving address 0'"
+  },
+  {
+   "id": "K-field-transaction-amount-562e1f",
+   "kind": "field",
+   "priority": 0,
+   "triage": "fix",
+   "where": "port",
+   "title": "transaction: the amount is not the same on the two screens",
+   "screens": 2,
+   "templates": [
+    "transaction"
+   ],
+   "symbols": [
+    "spec#screen.transaction",
+    "rust/model"
+   ],
+   "obligations": [],
+   "root": null,
+   "evidence": "security/field:amount: transaction: the amount is not the same on the two screens"
+  },
+  {
+   "id": "K-placeholder-alert-your-key-is-stored-a4a9de",
+   "kind": "placeholder",
+   "priority": 0,
+   "triage": "fix",
+   "where": "port",
+   "title": "port: a value is not put into the text of alert ('Your key is stored now. Name: My key')",
+   "screens": 2,
+   "templates": [
+    "alert"
+   ],
+   "symbols": [
+    "rust/board/device/src/session/panel.rs",
+    "spec#screen.alert"
+   ],
+   "obligations": [],
+   "root": null,
+   "evidence": "security/texts: port: a value is not put into the text of alert ('Your key is stored now. Name: My key')"
+  },
+  {
+   "id": "K-text-missing-prompt-message-096c46",
+   "kind": "text_missing",
+   "priority": 0,
+   "triage": "fix",
+   "where": "port",
+   "title": "prompt: a text the legacy shows and the port does not: 'Message: __________________________________ hello specter __'",
+   "screens": 2,
+   "templates": [
+    "prompt"
+   ],
+   "symbols": [
+    "spec#screen.prompt"
+   ],
+   "obligations": [],
+   "root": null,
+   "evidence": "security/texts: prompt: a text the legacy shows and the port does not: 'Message: __________________________________ hello specter __'"
+  },
+  {
+   "id": "K-text-missing-wallet-address-bcrt1q-6r-ee7ab6",
+   "kind": "text_missing",
+   "priority": 0,
+   "triage": "fix",
+   "where": "port",
+   "title": "wallet_address: a text the legacy shows and the port does not: 'bcrt1q 6rz28m cfaxtm d6v789 l9rrlr usdprr 9pz3cp pk'",
+   "screens": 1,
+   "templates": [
+    "wallet_address"
+   ],
+   "symbols": [
+    "spec#screen.wallet_address"
+   ],
+   "obligations": [],
+   "root": null,
+   "evidence": "security/texts: wallet_address: a text the legacy shows and the port does not: 'bcrt1q 6rz28m cfaxtm d6v789 l9rrlr usdprr 9pz3cp pk'"
+  }
+ ]
+}

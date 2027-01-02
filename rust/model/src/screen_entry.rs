@@ -173,8 +173,9 @@ impl Model {
         true
     }
 
-    /// What a screen shows the moment it is entered: a masked entry (the PIN) starts empty, and a
-    /// shuffled keypad gets a new order. Where the model has a [`RandomBytes`] source and it
+    /// What a screen shows the moment it is entered: a masked entry (the PIN) starts empty, a
+    /// shuffled keypad gets a new order, and a text screen shows its keyboard as it was made
+    /// (`keyboard`). Where the model has a [`RandomBytes`] source and it
     /// fills, the digits are drawn from its bytes with unbiased rejection sampling (the clear key
     /// and the blank keep their cells, and the tenth digit goes behind the clear key, as in
     /// `src/gui/screens/input.py:227-236`); where there is no source or it refuses, the order
@@ -185,6 +186,7 @@ impl Model {
             let buf = ta["buffer"].as_str().unwrap_or("account_input").to_string();
             self.set(&buf, Var::Str(String::new()));
         }
+        self.keyboard_entered();
         self.pad = vec![];
         let mut keys = self.theme_keys(&self.state);
         if self.keypad_shuffled(&self.state) && !keys.is_empty() {

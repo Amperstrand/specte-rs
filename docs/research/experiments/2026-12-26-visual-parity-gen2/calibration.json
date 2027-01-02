@@ -1,0 +1,158 @@
+{
+ "schema": "specte-visual-calibration-report/1",
+ "at": "2026-12-26T16:28:20Z",
+ "of": "results-legacy_vs_port-legacy_sim_t1-rust_renderer_t1.jsonl",
+ "passed": 11,
+ "failed": 0,
+ "skipped": 0,
+ "by_category": {
+  "port-defect": {
+   "passed": 6
+  },
+  "legacy-own": {
+   "passed": 2
+  },
+  "harmless": {
+   "passed": 2
+  },
+  "control": {
+   "passed": 1
+  }
+ },
+ "cases": [
+  {
+   "id": "port-control-not-there",
+   "category": "port-defect",
+   "why": "derivation_input: the legacy has a Back control the port has not (UI.derivation_input.row.prefix)",
+   "status": "passed",
+   "screens": 21,
+   "groups": {
+    "security": 5,
+    "semantic": 16
+   },
+   "cause": "derivation_input: the controls are not the same: the legacy has ['Back']",
+   "said": "security 5, semantic 16"
+  },
+  {
+   "id": "port-text-not-there",
+   "category": "port-defect",
+   "why": "wallet_address: the legacy says which receiving address it shows; the port does not",
+   "status": "passed",
+   "screens": 6,
+   "groups": {
+    "security": 6
+   },
+   "cause": "wallet_address: a text the legacy shows and the port does not: 'Receiving address 0'",
+   "said": "security 6"
+  },
+  {
+   "id": "port-value-not-put-in-text",
+   "category": "port-defect",
+   "why": "an alert of a key stored says {{name}} where the key's name is to be",
+   "status": "passed",
+   "screens": 2,
+   "groups": {
+    "security": 2
+   },
+   "cause": "port: a value is not put into the text of alert ('Your key is stored now. Name: My key')",
+   "said": "security 2"
+  },
+  {
+   "id": "legacy-own-failure",
+   "category": "legacy-own",
+   "why": "the legacy's simulator fails (a traceback on its alert): not the port's, and not laid at its door",
+   "status": "passed",
+   "screens": 9,
+   "groups": {
+    "security": 9
+   },
+   "cause": "the legacy's simulator fails: a traceback on its alert; not the port's",
+   "said": "security 9"
+  },
+  {
+   "id": "legacy-own-environment",
+   "category": "legacy-own",
+   "why": "the legacy's simulator reports a commit the device does not know: its environment",
+   "status": "passed",
+   "screens": 113,
+   "groups": {
+    "semantic": 108,
+    "security": 5
+   },
+   "cause": "the legacy's simulator reports a commit the device does not know: its environment",
+   "said": "security 5, semantic 108"
+  },
+  {
+   "id": "same-words-another-way",
+   "category": "harmless",
+   "why": "a policy on two lines and the same policy with a comma: the same words; not a difference in what is said",
+   "status": "passed",
+   "screens": 7,
+   "groups": {
+    "cosmetic": 7
+   },
+   "cause": null,
+   "said": "cosmetic 7"
+  },
+  {
+   "id": "letters-of-another-size",
+   "category": "harmless",
+   "why": "where nothing is said but the letters being of another size at the same nominal size (588 screens of t1), the class is a layout difference and never more: the floor does not decide a class it must not",
+   "status": "passed",
+   "screens": 588,
+   "groups": {
+    "cosmetic": 588
+   },
+   "cause": null,
+   "said": "cosmetic 588"
+  },
+  {
+   "id": "port-text-drawn-by-the-legacy-only",
+   "category": "port-defect",
+   "why": "the elements: the legacy draws the address under its code in groups; no element of the port does, and the port's own inventory says the row `message` is unreached, which no obligation tracks",
+   "status": "passed",
+   "screens": 30,
+   "groups": {
+    "security": 30
+   },
+   "cause": "port: wallet_address's row `message` is unreached in the port's inventory (4:label:message): nothing draws it where the ",
+   "said": "security 30"
+  },
+  {
+   "id": "port-control-drawn-twice",
+   "category": "port-defect",
+   "why": "the elements: wallet_address draws Settings and Close each at two places, one over the other",
+   "status": "passed",
+   "screens": 31,
+   "groups": {
+    "security": 31
+   },
+   "cause": "port: wallet_address draws a control of its bar at two places (one hides something)",
+   "said": "security 31"
+  },
+  {
+   "id": "port-row-not-drawn",
+   "category": "port-defect",
+   "why": "the port does not draw the words row of the PIN screen (its anti-phishing words); said with where it is to be looked at",
+   "status": "passed",
+   "screens": 373,
+   "groups": {
+    "security": 373
+   },
+   "cause": "port: pin does not draw its row `words` ({{anti-phishing words}})",
+   "said": "security 373"
+  },
+  {
+   "id": "same-implementation-twice",
+   "category": "control",
+   "why": "the port captured twice: what is found there is noise, not a defect; at most a screen in fifty is allowed to say otherwise",
+   "status": "passed",
+   "screens": 1733,
+   "groups": {
+    "nondeterministic": 591,
+    "same": 1142
+   },
+   "said": "100.0% of 1733 screens in ['same', 'nondeterministic']"
+  }
+ ]
+}

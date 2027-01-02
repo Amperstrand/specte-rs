@@ -3,7 +3,7 @@
 The owner appointed a Hermes session as coordinator on 2026-12-07. This file is the runbook
 of that role, so that any later session, and every lane, knows who decides what. Since
 2026-12-11 (10:39Z) the coordinator is the OpenCode session of the worktree
-`/root/src/worktrees/specte-rs-owner`, on the owner's word (`docs/windows/2026-12-11-ownership.md`):
+`$HOME/src/worktrees/specte-rs-owner`, on the owner's word (`docs/windows/2026-12-11-ownership.md`):
 the pane of that session was `w16:p4N`, and is `w16:p4R` since the sixth checkpoint of that day
 (18:50Z). The words the owner gave it on 2026-12-12 are in `docs/windows/2026-12-12-coordinator-word.md`.
 
@@ -63,7 +63,7 @@ For a pull request whose head is `H`:
    `CARGO_TARGET_DIR=<a directory of that worktree>`. `tools/land.sh gate` takes it as
    `--target-dir DIR` (or `SPECTE_GATE_TARGET_DIR=DIR`, or `CARGO_TARGET_DIR=DIR`) and refuses
    to run without one (#58), because without it cargo builds where `~/.cargo/config.toml`
-   sends every cargo of the host, the shared `/root/.cargo-target`, which lets one checkout's
+   sends every cargo of the host, the shared `$HOME/.cargo-target`, which lets one checkout's
    stale artifact fail another's gate (`docs/handoff/hermes.md`, decision 8). A directory
    that is cold costs about six minutes and 8 GB; one that is warm, about five minutes and
    nothing more (#58, measured 2026-12-18).
@@ -96,6 +96,33 @@ For a pull request whose head is `H`:
    merge-tree` did (not seen: four landings of 2026-12-20 were equal): run the gate on
    `main` before the next merge and say which on the ledger. Post the release on #50
    and the integration evidence table on the pull request.
+
+### The second road: the gate on the HP job host
+
+Steps 2, 3 and 7 of the procedure above run on the HP job host since 2027-01-01 (the owner's
+direction; amperstrand-ops #649), from x280, with no credential on the HP and no root on ai-legion:
+`gate-pr.sh <pr> --head <headRefOid>`, in `tools/hp-qual/specte-rs-gate/` of amperstrand-ops (#838,
+merged; #860, its remainder). It makes the union of the head on `main` exactly as `tools/land.sh
+gate` does (`git merge --no-ff --no-edit -m "gate union: PR #<pr> (<head>) on <main>"`), runs
+`tools/gate.sh all` there in a disposable VM, then `tools/regen.py --check` and
+`tools/manifest.py build`, and brings the three files `tools/land.sh merge` reads back to x280
+(`gate.log`, `gate-<pr>.union`, `manifest.json`). What it prints: the gate's own line, regen's, the
+manifest's and ONE verdict, judged as `tools/land.sh gate` judges (`GATE-PR-VERDICT: PASS`); on
+PASS only, the claim and the merge lines. `--head` is the head the session means (the pull
+request's `headRefOid`): GitHub's pull ref lags a push, and a run is refused before anything is
+made when the ref reads another commit. `gate-pr.sh main <sha>` is a second confirming run of the
+tree `main` has.
+
+A session reads the diff (step 1), posts the evidence (step 5), claims and merges (step 6) and
+reads back (step 7) as written above, from its checkout on x280: `tools/land.sh merge` compares the
+tree before the squash with the tree that was gated (#525), from the union record beside the gate
+log. A non-PASS is UNVERIFIED until reproduced, and nothing is claimed on it. One job is about 11
+minutes; the host is hp-tg01 at its lease `192.168.13.237` (amperstrand-ops #707; the ssh config's
+`.146` is stale). Nothing is built on x280 for any of this (`AGENTS.md`, "Where a session builds,
+tests and gates"). The landings by this road are on #50; the first is specte-rs #672,
+2027-01-01T23:37:19Z, `7a5c45b1f625709527813313a4fc0c1bf7111cbd` (tree
+`a6ffab9f13b8d696fca49a0982a8e7ce2fe74949`, 526 s), whose tree passed a second time on
+2027-01-02 (537 s).
 
 ## The generated chain
 
@@ -221,7 +248,7 @@ stricter: a test that was skipped is a red nightly, as it is for the Robot legs.
 
     SPECTE_LOOPBACK=<loopback binary> .venv/bin/python rust/board/tools/test_usb_wire.py -v
 
-The fast ones are the gate's: step 17, `docs/verification.md`.
+The fast ones are the gate's: step 18, `docs/verification.md`.
 
 ## Banking
 
@@ -244,8 +271,8 @@ some hours, or at the owner's word; never while the lane is running.
 For a unit that `tools/supervisor.py` does not take (it takes its own work list), the
 coordinator starts one lane, for one unit, as on 2026-12-11:
 
-1. A worktree of the unit's own, with its Python: `git -C /root/rewrite/specte-rs worktree
-   add -b <branch> /root/src/worktrees/specte-rs-<lane> origin/main`; in it, `uv venv .venv
+1. A worktree of the unit's own, with its Python: `git -C $HOME/rewrite/specte-rs worktree
+   add -b <branch> $HOME/src/worktrees/specte-rs-<lane> origin/main`; in it, `uv venv .venv
    --python /usr/bin/python3 -q && uv pip install --python .venv/bin/python -q -r
    requirements.txt`.
 2. A tab that does not take the focus: `herdr tab create --workspace w16 --cwd <worktree>
@@ -308,15 +335,15 @@ most three prompts twenty minutes apart, and it ends when the coordinator works 
 
 `docs/handoff/hermes.md` is closed (2026-12-11, on the owner's word, #228) and kept as
 historical record only; active coordination state lives in `docs/windows/` and this runbook.
-The specte-rs handoff directories under `/root/handoffs/` on this host are:
+The specte-rs handoff directories under `$HOME/handoffs/` on this host are:
 
 | Directory | Role |
 |---|---|
-| `/root/handoffs/specte-rs-next-20261210` | Mission of 2026-12-10 (`MISSION.md`, `STATE.md`, `NOW.md`): Units 1–5 and hard rules |
-| `/root/handoffs/specte-rs-virt-20261210` | Virtualisation and board runbook (`HANDOFF.md`, `RUNBOOK.md`, original `land.sh`) |
-| `/root/handoffs/specte-rs-uncommitted-2026-12-07` | Early uncommitted archive from 2026-12-07 |
-| `/root/handoffs/specte-rs-uncommitted-2026-12-12` | Bank of two worktrees no lane ran (`specte-rs-rewrite-harness`, `specte-rs-coord`), each with the proof of its archive (`MANIFEST.txt`); on the owner's word, banked and never discarded |
-| `/root/handoffs/specte-rs-hermes-20261212` | Mission of the window of 2026-12-12 of the second session `w16:p4S` (Hermes): `MISSION.md` (its runbook), `STATE.md` (the wake ledger), `START`, its briefs, logs, manifests and tools, and a `gate-<pr>` directory by pull request it gated; written while that session runs |
+| `$HOME/handoffs/specte-rs-next-20261210` | Mission of 2026-12-10 (`MISSION.md`, `STATE.md`, `NOW.md`): Units 1–5 and hard rules |
+| `$HOME/handoffs/specte-rs-virt-20261210` | Virtualisation and board runbook (`HANDOFF.md`, `RUNBOOK.md`, original `land.sh`) |
+| `$HOME/handoffs/specte-rs-uncommitted-2026-12-07` | Early uncommitted archive from 2026-12-07 |
+| `$HOME/handoffs/specte-rs-uncommitted-2026-12-12` | Bank of two worktrees no lane ran (`specte-rs-rewrite-harness`, `specte-rs-coord`), each with the proof of its archive (`MANIFEST.txt`); on the owner's word, banked and never discarded |
+| `$HOME/handoffs/specte-rs-hermes-20261212` | Mission of the window of 2026-12-12 of the second session `w16:p4S` (Hermes): `MISSION.md` (its runbook), `STATE.md` (the wake ledger), `START`, its briefs, logs, manifests and tools, and a `gate-<pr>` directory by pull request it gated; written while that session runs |
 
-A specte-rs handoff directory gets its row here when it is created; `ls -d /root/handoffs/specte-rs-*`
+A specte-rs handoff directory gets its row here when it is created; `ls -d $HOME/handoffs/specte-rs-*`
 says whether the table is complete (five on 2026-12-13).

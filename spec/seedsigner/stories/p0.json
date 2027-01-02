@@ -1,0 +1,128 @@
+{
+ "description": "SeedSigner reference stories, priority 0",
+ "stories": [
+  {
+   "name": "p0_home",
+   "keys": []
+  },
+  {
+   "name": "p0_home_grid",
+   "keys": [
+    "RIGHT",
+    "DOWN",
+    "LEFT",
+    "UP",
+    "UP",
+    "PRESS",
+    "LEFT",
+    "PRESS"
+   ]
+  },
+  {
+   "name": "p0_power_options",
+   "keys": [
+    "UP",
+    "PRESS",
+    "DOWN",
+    "LEFT",
+    "PRESS"
+   ]
+  },
+  {
+   "name": "p0_seeds_menu",
+   "keys": [
+    "RIGHT",
+    "PRESS",
+    "LEFT",
+    "PRESS",
+    "UP",
+    "PRESS"
+   ]
+  },
+  {
+   "name": "p0_load_seed",
+   "keys": [
+    "RIGHT",
+    "PRESS",
+    "LEFT",
+    "PRESS"
+   ]
+  },
+  {
+   "name": "p0_settings_menu",
+   "keys": [
+    "DOWN",
+    "RIGHT",
+    "PRESS",
+    "DOWN",
+    "DOWN",
+    "DOWN",
+    "DOWN",
+    "DOWN",
+    "DOWN",
+    "PRESS",
+    "PRESS",
+    "LEFT",
+    "PRESS"
+   ]
+  },
+  {
+   "name": "p0_settings_advanced",
+   "keys": [
+    "DOWN",
+    "RIGHT",
+    "PRESS",
+    "DOWN",
+    "DOWN",
+    "DOWN",
+    "PRESS",
+    "DOWN",
+    "PRESS",
+    "LEFT",
+    "PRESS",
+    "LEFT",
+    "PRESS"
+   ]
+  },
+  {
+   "name": "p0_tools",
+   "keys": [
+    "DOWN",
+    "PRESS",
+    "DOWN",
+    "DOWN",
+    "PRESS",
+    "LEFT",
+    "PRESS",
+    "LEFT",
+    "PRESS"
+   ]
+  },
+  {
+   "name": "p0_camera_error",
+   "keys": [
+    "PRESS",
+    "PRESS",
+    "LEFT",
+    "PRESS"
+   ]
+  },
+  {
+   "name": "p0_back_stack",
+   "keys": [
+    "RIGHT",
+    "PRESS",
+    "LEFT",
+    "PRESS",
+    "RIGHT",
+    "PRESS",
+    "DOWN",
+    "PRESS",
+    "LEFT",
+    "PRESS",
+    "LEFT",
+    "PRESS"
+   ]
+  }
+ ]
+}

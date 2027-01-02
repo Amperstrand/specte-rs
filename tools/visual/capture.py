@@ -59,6 +59,7 @@ FIRST_SECONDS = 0.6      # how long the first screen after an action is waited f
 EXPECT_SECONDS = 20.0    # how long the screen a step expects is waited for
 AT_REST_AT_MOST = 6      # how often the active screen may be read again before it gives up
 CONSOLE_PORT = 7100      # the loopback console, in the private network namespace of the capture
+WIDGETS_SECONDS = 5.0    # how long the loopback is given to say what it holds of the screen
 
 
 # ------------------------------------------------------------------ inputs
@@ -96,6 +97,50 @@ def default_loopback() -> Path | None:
     return None
 
 
+_DIGESTS: dict = {}
+
+
+def digest_file(path: Path) -> str:
+    """The digest of a file, read once while its time and size stand: a binary is asked of every story."""
+    path = Path(path)
+    stat = path.stat()
+    key = (str(path), stat.st_mtime_ns, stat.st_size)
+    if key not in _DIGESTS:
+        _DIGESTS[key] = sha256_file(path)
+    return _DIGESTS[key]
+
+
+def driver_digest() -> str:
+    """The digest of the code that makes a capture what it is: the driver, the stories, the
+    harness and the trace of the simulator. A capture is kept only while this stands."""
+    if "driver" not in _DIGESTS:
+        files = [ROOT / "tools" / "visual" / "capture.py", ROOT / "tools" / "visual" / "stories.py",
+                 ROOT / "tools" / "legacy_sim" / "trace_sim.py", ROOT / "tools" / "netns-exec",
+                 *sorted((ROOT / "python" / "specter_harness").glob("*.py"))]
+        h = hashlib.sha256()
+        for f in files:
+            h.update(f.name.encode())
+            h.update(f.read_bytes() if f.is_file() else b"missing")
+        _DIGESTS["driver"] = h.hexdigest()
+    return _DIGESTS["driver"]
+
+
+def legacy_tree(ev: dict | None) -> list[dict] | None:
+    """The widgets the legacy's screen holds, as its trace describes them (tools/legacy_sim/trace_sim.py):
+    the LVGL type of each, its box, its text and its state."""
+    widgets = (ev or {}).get("widgets")
+    if not isinstance(widgets, list):
+        return None
+    out = []
+    for w in widgets:
+        if not isinstance(w, dict) or "x" not in w:
+            continue
+        node = {"kind": w.get("t", ""), "role": w.get("role", ""), "box": [w.get("x"), w.get("y"), w.get("w"), w.get("h")]}
+        node.update({k: w[k] for k in ("text", "hidden", "font", "ina", "on", "has_value", "style") if w.get(k) not in (None, False)})
+        out.append(node)
+    return out
+
+
 def build_hint() -> str:
     return ("build it in rust/board with a build directory of its own, through heavy: "
             "CARGO_TARGET_DIR=<dir> heavy cargo build --locked --offline -p specte-device "
@@ -108,6 +153,7 @@ class LegacySim:
 
     name = "legacy_sim"
     capture_interface = "x11-grab-480x800x24"
+    tree_interface = "trace-of-the-simulator:widgets"
 
     def __init__(self, legacy_root: Path | None, network: str) -> None:
         self.legacy_root = legacy_root
@@ -123,6 +169,14 @@ class LegacySim:
     def capture(self, d: DeviceSession, path: Path) -> dict:
         d._backend.capture(path)
         return {}
+
+    def tree(self, d: DeviceSession, ev: dict) -> list[dict] | None:
+        return legacy_tree(ev)
+
+    def inputs(self, story: dict) -> dict:
+        info = (self.identity or {}).get("binary") or {}
+        return {"driver": driver_digest(), "story": story["fixture_sha256"],
+                "simulator": info.get("sha256"), "legacy_tree": canonical((self.identity or {}).get("tree"))}
 
     def provenance(self) -> dict:
         info = self.identity or {}
@@ -146,6 +200,7 @@ class RustRenderer:
 
     name = "rust_renderer"
     capture_interface = "console-!fb-argb8888-rle"
+    tree_interface = "console-!widgets"
 
     def __init__(self, loopback: Path, card: Path | None, network: str) -> None:
         self.loopback = loopback
@@ -201,6 +256,14 @@ class RustRenderer:
         board.dump = dict(ack, frame=header)
         return {"frame_sha256": hashlib.sha256(frame).hexdigest(), "frame_runs": ack.get("runs"),
                 "frame_bytes": ack.get("bytes"), "frame_ms": ack.get("ms")}
+
+    def tree(self, d: DeviceSession, ev: dict) -> list[dict] | None:
+        """`!widgets`: what the renderer holds of the screen now, every widget with its box."""
+        event = d._backend._ask("!widgets", lambda ev: ev.get("event") == "widgets", WIDGETS_SECONDS)
+        return event.get("widgets") if event else None
+
+    def inputs(self, story: dict) -> dict:
+        return {"driver": driver_digest(), "story": story["fixture_sha256"], "loopback": digest_file(Path(self.loopback))}
 
     def provenance(self) -> dict:
         ident = self.identity or {}
@@ -354,6 +417,9 @@ class Capture:
         ref = {"png": f"steps/{name}.png", "sha256_file": sha256_file(path), "pixels_sha256": digest,
                "colors": colors, **extra, "screen": screen_summary(ev), "seq": ev.get("seq") if ev else None,
                "template": (ev or {}).get("template")}
+        tree = self.ex.tree(d, ev)
+        if tree is not None:
+            ref["tree"] = tree
         if name.startswith("h") and ev:
             ref["snapshot"] = identity_of(ev)     # a popup the host asked for: what the device said of it
         return ref
@@ -549,6 +615,7 @@ def capture_story(executor, story: dict, story_file: str, out_root: Path, run: s
         "schema": SCHEMA,
         "executor": executor.name,
         "capture_interface": executor.capture_interface,
+        "tree_interface": executor.tree_interface,
         "run": run,
         "network": network,
         "panel": list(PANEL),
@@ -562,6 +629,7 @@ def capture_story(executor, story: dict, story_file: str, out_root: Path, run: s
         "captured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "seconds": timing["seconds"],
         "error": cap.error,
+        "inputs": executor.inputs(story),
         "steps": cap.steps,
     }
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1, ensure_ascii=False) + "\n")

@@ -6,8 +6,9 @@ use alloc::vec::Vec;
 
 use serde_json::json;
 
-use specte_model::{snapshot_widgets, HoldVm, Model, ScreenWidgets, Snapshot};
+use specte_model::{HoldVm, ScreenWidgets, Snapshot};
 
+use super::app::App;
 use super::Session;
 
 impl Session {
@@ -44,13 +45,13 @@ impl Session {
     /// has changed, rebuilds the screen and marks the panel fresh (so `take_screen` returns
     /// it) without sending a console event or advancing `seq`.
     pub fn refresh(&mut self) -> bool {
-        let Some(now) = animated_part(&self.model) else {
+        let Some(now) = animated_part(&self.app) else {
             return false;
         };
         if self.shown_frame == Some(now) {
             return false;
         }
-        let snap = self.model.snapshot();
+        let snap = self.app.snapshot();
         self.render_screen(&snap);
         true
     }
@@ -67,16 +68,16 @@ impl Session {
     /// already moved past the frame last drawn, so a device that waits wakes at once.
     pub fn next_frame_in_ms(&self) -> Option<u64> {
         let shown = self.shown_frame?;
-        self.model.signed_psbt_next_frame_after(shown)
+        self.app.signed_psbt_next_frame_after(shown)
     }
 
     /// True on the last alert of a sign request come over USB: the answer is the PSBT itself,
     /// so the alert is not shown, the screen under it comes back.
     pub(super) fn signing_alert_open(&self) -> bool {
         self.host_open
-            && self.model.in_host_request()
-            && self.model.host_cmd() == "sign"
-            && self.model.state == "alert.tx_signed"
+            && self.app.in_host_request()
+            && self.app.host_cmd() == "sign"
+            && self.app.state() == "alert.tx_signed"
     }
 
     /// A screen was shown: the console hears of it, and it is drawn from now on. It is another
@@ -100,15 +101,15 @@ impl Session {
     }
 
     pub(super) fn render_screen(&mut self, snap: &Snapshot) {
-        self.shown_frame = animated_part(&self.model);
-        self.screen = snapshot_widgets(&self.model.spec, &self.model, snap);
+        self.shown_frame = animated_part(&self.app);
+        self.screen = self.app.widgets(snap);
         // the words of a short tap are gone with the screen; a finger that still holds its
         // Confirm button goes on holding it only where the screen under it is the same one
         self.words = None;
         let hold = self.hold;
         self.screen.hold = hold.filter(|h| h.screen == self.screen_no).map(|h| HoldVm {
             button: h.button,
-            done: super::hold_done(self.model.now_ns().saturating_sub(h.began)),
+            done: super::hold_done(self.app.now_ns().saturating_sub(h.began)),
             words: None,
         });
         self.fresh = true;
@@ -165,8 +166,8 @@ impl Session {
     }
 }
 
-pub(super) fn animated_part(model: &Model) -> Option<(usize, usize)> {
-    model
+pub(super) fn animated_part(app: &App) -> Option<(usize, usize)> {
+    app
         .signed_psbt_frame_index()
         .filter(|&(_, total)| total > 1)
 }

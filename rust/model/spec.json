@@ -25993,7 +25993,6 @@
       440,
       24
      ],
-     "pitch": 140,
      "repeat": "controls",
      "role": "control_label",
      "text": "{{label}}",
@@ -26004,9 +26003,8 @@
       20,
       130,
       440,
-      36
+      18
      ],
-     "pitch": 140,
      "repeat": "controls",
      "role": "control_hint",
      "style": "hint",
@@ -26016,14 +26014,25 @@
     {
      "box": [
       190,
-      180,
+      158,
       100,
       30
      ],
-     "pitch": 140,
      "repeat": "controls",
      "role": "switch",
      "type": "sw"
+    },
+    {
+     "box": [
+      20,
+      161,
+      440,
+      24
+     ],
+     "repeat": "controls",
+     "role": "switch_label",
+     "text": " OFF                              ON  ",
+     "type": "label"
     },
     {
      "box": [
@@ -27129,12 +27138,15 @@
     {
      "box": [
       20,
-      526,
+      541,
       440,
       36
      ],
+     "follows": "message",
+     "gap": 15,
      "optional": true,
      "role": "warning",
+     "style": "warning_hint",
      "text": "{{gap limit / reuse warning}}",
      "type": "label"
     },
@@ -27144,6 +27156,17 @@
       253,
       70,
       70
+     ],
+     "enabled_when": [
+      ">",
+      [
+       "var",
+       "index"
+      ],
+      [
+       "lit",
+       0
+      ]
      ],
      "role": "prev",
      "style": "button",
@@ -27674,7 +27697,8 @@
    "symbol_glyphs": {
     "": "✓",
     "": "✕",
-    "": "←"
+    "": "←",
+    "": "→"
    },
    "table_col_widths": [
     40,
@@ -27738,6 +27762,12 @@
    "warning": {
     "color": "#FF9A00",
     "font": "roboto_22"
+   },
+   "warning_hint": {
+    "align": "center",
+    "color": "#FF9A00",
+    "font": "roboto_mono_16",
+    "width": 440
    }
   }
  },

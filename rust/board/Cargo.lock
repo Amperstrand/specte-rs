@@ -1802,11 +1802,38 @@ dependencies = [
  "serde_json",
  "specte-card",
  "specte-crypto",
+ "specte-expect",
+ "specte-krux",
  "specte-model",
  "specte-qr-encode",
  "specte-render",
  "specte-satochip",
+ "specte-seedsigner",
  "specte-wallet",
+ "zeroize",
+]
+
+[[package]]
+name = "specte-expect"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "bitcoin",
+ "serde_json",
+ "specte-model",
+]
+
+[[package]]
+name = "specte-krux"
+version = "0.1.0"
+dependencies = [
+ "embedded-graphics",
+ "serde",
+ "serde_json",
+ "specte-crypto",
+ "specte-model",
+ "specte-render",
+ "zeroize",
 ]
 
 [[package]]
@@ -1862,6 +1889,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "specte-seedsigner"
+version = "0.1.0"
+dependencies = [
+ "embedded-graphics",
+ "serde_json",
+ "specte-crypto",
+ "specte-model",
+ "specte-render",
+ "zeroize",
+]
+
+[[package]]
 name = "specte-smartcard"
 version = "0.1.0"
 dependencies = [
@@ -1881,6 +1920,26 @@ dependencies = [
  "bitcoin_hashes 0.14.101",
  "miniscript",
  "zeroize",
+]
+
+[[package]]
+name = "specte-wasm"
+version = "0.1.0"
+dependencies = [
+ "embedded-graphics",
+ "fatfs",
+ "js-sys",
+ "serde_json",
+ "specte-card",
+ "specte-crypto",
+ "specte-device",
+ "specte-expect",
+ "specte-krux",
+ "specte-model",
+ "specte-render",
+ "specte-seedsigner",
+ "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]

@@ -1,0 +1,31 @@
+[package]
+name = "specte-krux"
+description = "The Krux frontend of the device: its pages, its menus and keypads, drawn by specte-render and run by specte-device::Session"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# The frontend speaks the device's vocabulary (snapshots and widgets) and the wallet's seam
+# (`Crypto`), and keeps nothing of its own where the model has it: the BIP-39 word list and
+# the QR encoder. All `no_std`, as the firmware would link it.
+specte-model = { workspace = true }
+# The draw log of a screen is written as the reference executor writes the upstream's display
+# calls, for the comparison (`serde` with `derive`, `no_std`).
+serde = { version = "1", default-features = false, features = ["derive"] }
+zeroize = { version = "=1.9.2", default-features = false, features = ["alloc"] }
+
+[dev-dependencies]
+specte-render = { path = "../render", features = ["png"] }
+embedded-graphics = { workspace = true }
+# the inventory example prints the menus as JSON (`tools/krux/inventory.py` reads it)
+serde_json = { workspace = true }
+# The journeys run on the real wallet, as the loopback does: without default features, as
+# the firmware links it.
+specte-crypto = { path = "../../crypto", default-features = false }
