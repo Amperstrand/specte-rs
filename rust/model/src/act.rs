@@ -14,7 +14,7 @@ use crate::smartcard::Asked;
 use crate::snapshot::{Action, Snapshot};
 use crate::storage::StorageError;
 use crate::text::plain;
-use crate::{hostlines, qrhost, sdhost, Model};
+use crate::{hostlines, keyboard, qrhost, sdhost, Model};
 
 impl Model {
     pub fn act(&mut self, action: &Action) -> Result<Snapshot, String> {
@@ -90,17 +90,20 @@ impl Model {
             }
         }
         // the "fix" button of the recovery screen: the phrase with the checksum of its entropy,
-        // where the screen offers the button (`keyboard`; no row of the tables names it)
-        if let Action::Click(label) = action {
-            if plain(label) == "fix" {
-                return self.recover_fix().ok_or_else(|| {
-                    format!(
-                        "no transition for {:?} in state {:?}",
-                        action.kind(),
-                        self.state
-                    )
-                });
-            }
+        // where the screen offers the button (`keyboard`; no row of the tables names it). The
+        // recovery screen's alone: a click on "fix" on any other screen is a click its rows
+        // take, as a name a user gives — a key saved under "fix" is chosen on the list of the
+        // storage by that click (`select_file`, src/keystore/flash.py:294-306)
+        if self.state == keyboard::RECOVERING
+            && matches!(action, Action::Click(label) if plain(label) == "fix")
+        {
+            return self.recover_fix().ok_or_else(|| {
+                format!(
+                    "no transition for {:?} in state {:?}",
+                    action.kind(),
+                    self.state
+                )
+            });
         }
         // The prompt of the card host for a file that is there already: its Cancel leaves
         // the file and shows nothing more, its Confirm writes over it (`send_data`,
