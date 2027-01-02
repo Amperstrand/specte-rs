@@ -20,6 +20,7 @@ screen (`docs/parity.md`).
         +--> spec          the Python interpreter of the spec      (python/specter_harness/spec.py)
         +--> legacy_sim    the real MicroPython firmware           the oracle
         +--> loopback      the device application on a host        Robot: SPECTER_TARGET=loopback; the gate: loopback_shadow.py
+        +--> browser       the web simulator's browser build       Robot: SPECTER_TARGET=browser (no reboot there)
         +--> serial        the board                               by hand, owner-gated
 ```
 

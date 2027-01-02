@@ -181,10 +181,13 @@ class GuiChannel(LineChannel):
     """Parses UI-snapshot events; legacy class-name lines are kept as events too."""
 
     def __init__(self, port: int = GUI_PORT):
-        super().__init__(port)
+        # before the reader starts (LineChannel starts it): a peer that speaks at once on
+        # connecting — the browser build's bridge, which keeps the device's first lines for
+        # the channel — must find the queue, the trace and the lock already there
         self.events: queue.Queue = queue.Queue()
         self.trace: list[dict] = []
         self.lock = threading.Lock()
+        super().__init__(port)
 
     def _on_line(self, line: bytes) -> None:
         super()._on_line(line)

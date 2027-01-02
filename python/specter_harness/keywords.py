@@ -23,6 +23,11 @@ loopback served as one. `target=loopback` runs the Rust device application on
 the host (python/specter_harness/loopback.py): the example that is all console
 behind its standard input and output, the real wallet, no port and no board
 (SPECTE_LOOPBACK names the program built for the host, SPECTE_LOOPBACK_SD a card).
+`target=browser` runs the legacy firmware in the web simulator's browser build
+(python/specter_harness/browser.py): one headless Chromium page whose worker speaks
+the unix simulator's GUI and USB protocols through the web simulator's trace bridge,
+on free ports of 127.0.0.1 (SPECTER_WEB_SIMULATOR names a built checkout of
+Amperstrand/specter-diy-web-simulator; SPECTER_BROWSER_SD=absent takes the card out).
 """
 
 from __future__ import annotations

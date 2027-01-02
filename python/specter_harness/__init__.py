@@ -10,6 +10,8 @@ experience through the same UI-snapshot protocol:
     firmware or the Rust port, on a board or on a loopback served as a console
   - the Rust device application on the host (loopback.py): the loopback example
     of rust/board behind its standard input and output, the same console lines
+  - the legacy firmware in the web simulator's browser build (browser.py): a
+    headless page whose worker speaks the simulator's lines through a bridge
 
 Nothing in here knows LVGL or MicroPython: it speaks JSON lines and PNGs.
 """
