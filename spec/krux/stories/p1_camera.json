@@ -6,65 +6,12 @@
   {
    "name": "p1_qr_plain_12",
    "acknowledged": true,
-   "steps": [
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "qr": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_B"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_C"
-    },
-    {
-     "k": "BUTTON_C"
-    }
-   ]
+   "steps": "A3 Q(abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about) A2 B A C2"
   },
   {
    "name": "p1_qr_plain_24",
    "acknowledged": true,
-   "steps": [
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "qr": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_A"
-    },
-    {
-     "k": "BUTTON_C"
-    }
-   ]
+   "steps": "A3 Q(abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon art) A2 C"
   }
  ]
 }
