@@ -409,6 +409,14 @@ def shrink(driver: TouchDriver, case: dict, keep: str = None, trials: int = SHRI
     return {"shrunk": True, "tried": tried, "events": events, "row": row}
 
 
+def report_of(made: dict) -> dict:
+    """What a shrink said on a run's console: without the row, and with the invariant it kept —
+    the row is read before it is dropped (review #651 F3: `invariants` was always null)."""
+    said = {key: value for key, value in made.items() if key != "row"}
+    said["invariants"] = (made.get("row") or {}).get("invariants")
+    return said
+
+
 def machine(driver_path: Path, mode: str, max_examples: int = 100, seed: int = 1, steps: int = 12) -> "dict | None":
     """Hypothesis drives the events as a rule-based machine over the port and shrinks the
     sequence of a broken invariant itself: the smallest sequence it found is returned with the
@@ -564,11 +572,9 @@ def main(argv=None) -> int:
         case = json.loads(args.case)
         driver = TouchDriver(args.driver)
         try:
-            said = shrink(driver, case, args.keep)
+            said = report_of(shrink(driver, case, args.keep))
         finally:
             driver.stop()
-        said = {k: v for k, v in said.items() if k != "row"}
-        said["invariants"] = said.get("row", {}).get("invariants") if "row" in said else None
     else:
         said = machine(args.driver, args.mode, args.max_examples, int(args.seed), args.steps)
         if said is None:

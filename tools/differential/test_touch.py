@@ -49,5 +49,17 @@ class Invariants(unittest.TestCase):
         self.assertEqual(touch.violations(answer), [])
 
 
+class Shrink(unittest.TestCase):
+    def test_the_report_of_a_shrink_says_the_invariant_it_kept(self):
+        # review #651 F3: the row was dropped before it was read, and `invariants` was always null
+        kept = {"shrunk": True, "tried": 15, "events": [{"t": "down"}],
+                "row": {"id": "t", "invariants": ["tap-without-press"], "verdict": "invariant:tap-without-press"}}
+        said = touch.report_of(kept)
+        self.assertEqual(said["invariants"], ["tap-without-press"])
+        self.assertEqual((said["shrunk"], said["tried"]), (True, 15))
+        self.assertNotIn("row", said)
+        self.assertIsNone(touch.report_of({"shrunk": False, "why": "the case breaks nothing", "events": []})["invariants"])
+
+
 if __name__ == "__main__":
     unittest.main()
