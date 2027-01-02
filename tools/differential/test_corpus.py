@@ -117,6 +117,13 @@ class SyntheticOnly(unittest.TestCase):
         problems = corpus.synthetic_only({"line": "xprv9s21ZrQH143K3QTDL4LXw2F7HEK3wJUD2nW2nRkBAstjQCqLKPqBhWBTZUU" * 1}, check=lambda w: False)
         self.assertEqual(problems, ["a string shaped like a private key"])
 
+    def test_an_uncompressed_wif_shape_51_characters_long_is_refused_whatever_it_decodes_to(self):
+        # review #651 F6: the arm was 32 characters wide and could not match a 51-character WIF
+        wif = "5H" + "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"[:49]
+        self.assertEqual(len(wif), 51)
+        self.assertIsNotNone(corpus.KeyLike.search(wif))
+        self.assertEqual(corpus.synthetic_only({"line": "the key " + wif + " is typed"}, check=lambda w: False), ["a string shaped like a private key"])
+
     def test_without_the_package_a_sentence_is_not_a_mnemonic_and_the_guard_says_so(self):
         held = corpus._mnemonic_checker
         corpus._mnemonic_checker = lambda: None

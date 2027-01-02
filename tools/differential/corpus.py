@@ -61,7 +61,9 @@ DEFAULT_KEEP = 500
 MAX_RUNS_KEPT = 20
 
 Words = re.compile(r"[a-z]+(?: [a-z]+){11,23}")
-KeyLike = re.compile(r"\b(?:xprv|tprv|dprv)[1-9A-HJ-NP-Za-km-z]{40,}|\b[LK][1-9A-HJ-NP-Za-km-z]{51}\b|\b5[HJK][1-9A-HJ-NP-Za-km-z]{30}\b")
+# an extended key (xprv…) of 40 characters or more, a compressed WIF (K, L: 52 characters), and an
+# uncompressed WIF (5H, 5J, 5K: 51 characters — `5H` and 49 more, never 30: that width matched nothing)
+KeyLike = re.compile(r"\b(?:xprv|tprv|dprv)[1-9A-HJ-NP-Za-km-z]{40,}|\b[LK][1-9A-HJ-NP-Za-km-z]{51}\b|\b5[HJK][1-9A-HJ-NP-Za-km-z]{49}\b")
 
 
 def canonical(value) -> str:
