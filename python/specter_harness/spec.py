@@ -1210,17 +1210,31 @@ class SpecModel:
         prefix and goes by its name here, as its wallets app reads a stream without one
         (`parse_stream`); what no app takes is tried as a mnemonic (`maybe_import_mnemonic`).
         A command the table gives to the calls between apps only is the request of no app:
-        `set_mnemonic` lives in `cross_app_communicate`, where an app asks the root."""
-        first = request.split(" ", 1)[0]
-        for cmd_id, cmd in self.spec["commands"].items():
-            prefix = cmd.get("prefix") or ""
-            if prefix and not prefix.startswith("(") and first == prefix:
-                if "cross-app only" in str(cmd.get("app", "")):
-                    break   # said by the first word, but no app of the host has that prefix
-                return cmd_id
-        if first.startswith("cHNi") or request.startswith("UR:BYTES/"):
+        `set_mnemonic` lives in `cross_app_communicate`, where an app asks the root.
+
+        The first word is what the 20 first bytes of the request hold before a blank, and a
+        request shorter than 20 bytes with no blank is its own word (`get_prefix`,
+        src/app.py:32-43). A word that no app has names nothing, and nothing more is read
+        of the request: it is tried as a mnemonic, as the legacy tries it (#506)."""
+        data = request.encode()
+        head20 = data[:20]
+        if b" " in head20:
+            first: str | None = request[: head20.index(b" ")]
+        elif len(data) < 20:
+            first = request
+        else:
+            first = None
+        if first is not None:
+            for cmd_id, cmd in self.spec["commands"].items():
+                prefix = cmd.get("prefix") or ""
+                if prefix and not prefix.startswith("(") and first == prefix:
+                    if "cross-app only" in str(cmd.get("app", "")):
+                        break   # said by the first word, but no app of the host has that prefix
+                    return cmd_id
+            return "import_mnemonic"
+        if request.startswith("cHNi") or request.startswith("UR:BYTES/"):
             return "sign"
-        head = request.encode()[:40].decode(errors="ignore")
+        head = data[:40].decode(errors="ignore")
         if any(marker in head for marker in ("&", "tr(", "wsh(", "sh(")) and "?" not in head:
             return "addwallet"
         if head.startswith(("bitcoin:", "BITCOIN:")) or "index=" in head:
